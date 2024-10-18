@@ -1,0 +1,10 @@
+﻿@page "/"
+@using KDScheduler.Maui.Services.Navigation
+@inherits KDSchedulerMainLayoutPageComponentBase
+
+@code {
+    protected override void OnInitialized()
+    {
+        Resolve<INavigationService>().NavigateTo(NavigationUrlConsts.User);
+    }
+}
