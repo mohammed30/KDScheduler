@@ -3,6 +3,13 @@ import { DashboardChartBase } from '../dashboard-chart-base';
 import { TenantDashboardServiceProxy } from '@shared/service-proxies/service-proxies';
 import { curveBasis } from 'd3-shape';
 import { WidgetComponentBaseComponent } from '../widget-component-base';
+// ---------------
+import { NgModule, enableProdMode } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { DxSchedulerModule } from 'devextreme-angular';
+import { Appointment, Service } from './app.service';
+// import { Appointment, Service } from './app.service';
 
 class RegionalStatsTable extends DashboardChartBase {
     stats: Array<any>;
@@ -22,38 +29,38 @@ class RegionalStatsTable extends DashboardChartBase {
     }
 
     init() {
-        this.reload();
+        // this.reload();
     }
 
-    formatData(): any {
-        for (let j = 0; j < this.stats.length; j++) {
-            let stat = this.stats[j];
+    // formatData(): any {
+    //     for (let j = 0; j < this.stats.length; j++) {
+    //         let stat = this.stats[j];
 
-            let series = [];
-            for (let i = 0; i < stat.change.length; i++) {
-                series.push({
-                    name: i + 1,
-                    value: stat.change[i],
-                });
-            }
+    //         let series = [];
+    //         for (let i = 0; i < stat.change.length; i++) {
+    //             series.push({
+    //                 name: i + 1,
+    //                 value: stat.change[i],
+    //             });
+    //         }
 
-            stat.changeData = [
-                {
-                    name: j + 1,
-                    series: series,
-                },
-            ];
-        }
-    }
+    //         stat.changeData = [
+    //             {
+    //                 name: j + 1,
+    //                 series: series,
+    //             },
+    //         ];
+    //     }
+    // }
 
-    reload() {
-        this.showLoading();
-        this._dashboardService.getRegionalStats().subscribe((result) => {
-            this.stats = result.stats;
-            this.formatData();
-            this.hideLoading();
-        });
-    }
+    // reload() {
+    //     this.showLoading();
+    //     this._dashboardService.getRegionalStats().subscribe((result) => {
+    //         this.stats = result.stats;
+    //         this.formatData();
+    //         this.hideLoading();
+    //     });
+    // }
 }
 
 @Component({
@@ -70,6 +77,15 @@ export class WidgetRegionalStatsComponent extends WidgetComponentBaseComponent i
     }
 
     ngOnInit() {
-        this.regionalStatsTable.init();
+        // this.regionalStatsTable.init();
     }
 }
+export class AppComponent {
+    appointmentsData: Appointment[];
+  
+    currentDate: Date = new Date(2021, 2, 28);
+  
+    constructor(service: Service) {
+      this.appointmentsData = service.getAppointments();
+    }
+  }

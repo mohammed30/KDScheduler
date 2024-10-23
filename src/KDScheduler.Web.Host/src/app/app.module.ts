@@ -97,8 +97,20 @@ import { AddFriendModalComponent } from './shared/layout/chat/add-friend-modal.c
 import { AddFromDifferentTenantModalComponent } from './shared/layout/chat/add-from-different-tenant-modal.component';
 import { FriendsLookupTableComponent } from './shared/layout/chat/friends-lookup-table.component';
 
+import {
+    DxButtonModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxListModule,
+    DxDrawerModule,
+    DxChartComponent,
+    DxChartModule,
+    DxSchedulerModule,
+  } from "devextreme-angular";
 @NgModule({
     declarations: [
+        DxButtonModule,
+        DxSchedulerModule,
         AppComponent,
         DefaultLayoutComponent,
         Theme2LayoutComponent,

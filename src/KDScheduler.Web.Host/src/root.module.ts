@@ -32,7 +32,9 @@ import { NgxBootstrapDatePickerConfigService } from 'assets/ngx-bootstrap/ngx-bo
 import { LocaleMappingService } from '@shared/locale-mapping.service';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { DateTimeService } from '@app/shared/common/timing/date-time.service';
-
+import config from 'devextreme/core/config'; 
+import { licenseKey } from "./devextreme-license";
+config({ licenseKey });   
 export function appInitializerFactory(injector: Injector, platformLocation: PlatformLocation) {
     return () => {
         let spinnerService = injector.get(NgxSpinnerService);
