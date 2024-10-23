@@ -29,7 +29,15 @@ import { AppBsModalModule } from '@shared/common/appBsModal/app-bs-modal.module'
 import { FileUploadModule } from 'ng2-file-upload';
 import { FileUploadModule as PrimeNgFileUploadModule } from 'primeng/fileupload';
 import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module';
-
+import {
+    DxButtonModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxListModule,
+    DxDrawerModule,
+    DxChartComponent,
+    DxChartModule,DxSchedulerModule
+  } from "devextreme-angular";
 @NgModule({
     declarations: [
         RoleComboComponent,
@@ -66,6 +74,8 @@ import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module'
         FileUploadModule,
         PrimeNgFileUploadModule,
         SubheaderModule,
+        DxButtonModule,
+        DxSchedulerModule
     ],
     exports: [
         RoleComboComponent,
@@ -100,6 +110,8 @@ import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module'
         FileUploadModule,
         PrimeNgFileUploadModule,
         SubheaderModule,
+        DxButtonModule,
+        DxSchedulerModule
     ],
 })
 export class AdminSharedModule {}

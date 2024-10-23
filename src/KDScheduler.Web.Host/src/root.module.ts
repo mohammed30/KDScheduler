@@ -32,6 +32,17 @@ import { NgxBootstrapDatePickerConfigService } from 'assets/ngx-bootstrap/ngx-bo
 import { LocaleMappingService } from '@shared/locale-mapping.service';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { DateTimeService } from '@app/shared/common/timing/date-time.service';
+
+import {
+    DxButtonModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxListModule,
+    DxDrawerModule,
+    DxChartComponent,
+    DxChartModule,
+    DxSchedulerModule,
+  } from "devextreme-angular";
 import config from 'devextreme/core/config'; 
 import { licenseKey } from "./devextreme-license";
 config({ licenseKey });   
@@ -273,6 +284,8 @@ function handleLogoutRequest(authService: AppAuthService) {
         HttpClientModule,
         RootRoutingModule,
         NgxSpinnerModule,
+        DxButtonModule,
+        DxSchedulerModule
     ],
     declarations: [RootComponent],
     providers: [

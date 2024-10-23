@@ -15,7 +15,16 @@ import { BsDatepickerConfig, BsDaterangepickerConfig, BsLocaleService } from 'ng
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxBootstrapDatePickerConfigService } from 'assets/ngx-bootstrap/ngx-bootstrap-datepicker-config.service';
 import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module';
-
+import {
+    DxButtonModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxListModule,
+    DxDrawerModule,
+    DxChartComponent,
+    DxChartModule,
+    DxSchedulerModule
+  } from "devextreme-angular";
 NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
 
 @NgModule({
@@ -33,6 +42,8 @@ NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
         BsDropdownModule.forRoot(),
         PopoverModule.forRoot(),
         SubheaderModule,
+        DxButtonModule,
+        DxSchedulerModule,
     ],
     declarations: [],
     providers: [

@@ -19,6 +19,7 @@ import {
   DxLookupModule,
   DxDrawerModule,
   DxBarGaugeModule,
+  DxSchedulerModule
 } from "devextreme-angular";
 
 const modules = [
@@ -41,11 +42,10 @@ const modules = [
   DxBarGaugeModule,
   DxButtonModule,
   DxLookupModule,
+  DxSchedulerModule
 ];
 @NgModule({
   imports: [...modules],
   exports: [...modules],
 })
 export class DevExtreemModule {}
-
-

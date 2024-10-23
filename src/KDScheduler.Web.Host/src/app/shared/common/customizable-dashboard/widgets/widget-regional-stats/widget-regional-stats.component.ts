@@ -21,11 +21,14 @@ class RegionalStatsTable extends DashboardChartBase {
         { name: '4', value: '#ffb822' },
         { name: '5', value: '#00c5dc' },
     ];
-
+    appointmentsData: Appointment[];
+  
+    currentDate: Date = new Date(2021, 2, 28);
     curve: any = curveBasis;
 
-    constructor(private _dashboardService: TenantDashboardServiceProxy) {
+    constructor(private _dashboardService: TenantDashboardServiceProxy,private _service: Service) {
         super();
+        this.appointmentsData = _service.getAppointments();
     }
 
     init() {
@@ -67,25 +70,20 @@ class RegionalStatsTable extends DashboardChartBase {
     selector: 'app-widget-regional-stats',
     templateUrl: './widget-regional-stats.component.html',
     styleUrls: ['./widget-regional-stats.component.css'],
+    providers: [Service],
 })
 export class WidgetRegionalStatsComponent extends WidgetComponentBaseComponent implements OnInit {
     regionalStatsTable: RegionalStatsTable;
+    appointmentsData: Appointment[];
 
-    constructor(injector: Injector, private _dashboardService: TenantDashboardServiceProxy) {
+    constructor(injector: Injector, private _dashboardService: TenantDashboardServiceProxy,private _service: Service) {
         super(injector);
-        this.regionalStatsTable = new RegionalStatsTable(this._dashboardService);
+        // this.regionalStatsTable = new RegionalStatsTable(this._dashboardService);
+        this.appointmentsData = _service.getAppointments();
+        console.log(this.appointmentsData);
     }
 
     ngOnInit() {
         // this.regionalStatsTable.init();
     }
 }
-export class AppComponent {
-    appointmentsData: Appointment[];
-  
-    currentDate: Date = new Date(2021, 2, 28);
-  
-    constructor(service: Service) {
-      this.appointmentsData = service.getAppointments();
-    }
-  }

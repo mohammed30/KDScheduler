@@ -37,7 +37,7 @@ import { Theme7LayoutComponent } from './shared/layout/themes/theme7/theme7-layo
 import { Theme8LayoutComponent } from './shared/layout/themes/theme8/theme8-layout.component';
 import { Theme10LayoutComponent } from './shared/layout/themes/theme10/theme10-layout.component';
 import { Theme11LayoutComponent } from './shared/layout/themes/theme11/theme11-layout.component';
-import { Theme12LayoutComponent } from './shared/layout/themes/theme12/theme12-layout.component';
+// import { Theme12LayoutComponent } from './shared/layout/themes/theme12/theme12-layout.component';
 import { Theme13LayoutComponent } from './shared/layout/themes/theme13/theme13-layout.component';
 import { AppCommonModule } from './shared/common/app-common.module';
 import { ChatBarComponent } from './shared/layout/chat/chat-bar.component';
@@ -64,7 +64,7 @@ import { Theme8BrandComponent } from './shared/layout/themes/theme8/theme8-brand
 import { Theme9BrandComponent } from './shared/layout/themes/theme9/theme9-brand.component';
 import { Theme10BrandComponent } from './shared/layout/themes/theme10/theme10-brand.component';
 import { Theme11BrandComponent } from './shared/layout/themes/theme11/theme11-brand.component';
-import { Theme12BrandComponent } from './shared/layout/themes/theme12/theme12-brand.component';
+// import { Theme12BrandComponent } from './shared/layout/themes/theme12/theme12-brand.component';
 import { Theme13BrandComponent } from './shared/layout/themes/theme13/theme13-brand.component';
 import { UserNotificationHelper } from './shared/layout/notifications/UserNotificationHelper';
 import { HeaderNotificationsComponent } from './shared/layout/notifications/header-notifications.component';
@@ -109,8 +109,8 @@ import {
   } from "devextreme-angular";
 @NgModule({
     declarations: [
-        DxButtonModule,
-        DxSchedulerModule,
+        // DxButtonModule,
+        // DxSchedulerModule,
         AppComponent,
         DefaultLayoutComponent,
         Theme2LayoutComponent,
@@ -123,7 +123,7 @@ import {
         Theme9LayoutComponent,
         Theme10LayoutComponent,
         Theme11LayoutComponent,
-        Theme12LayoutComponent,
+        // Theme12LayoutComponent,
         Theme13LayoutComponent,
         HeaderNotificationsComponent,
         SideBarMenuComponent,
@@ -166,7 +166,7 @@ import {
         Theme9BrandComponent,
         Theme10BrandComponent,
         Theme11BrandComponent,
-        Theme12BrandComponent,
+        // Theme12BrandComponent,
         Theme13BrandComponent,
         SessionTimeoutModalComponent,
         SessionTimeoutComponent,
