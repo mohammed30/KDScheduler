@@ -264,16 +264,16 @@ function handleLogoutRequest(authService: AppAuthService) {
 
 @NgModule({
   imports: [
-    BrowserModule,
-    BrowserAnimationsModule,
     AppModule,
-    KDSchedulerCommonModule.forRoot(),
-    ServiceProxyModule,
-    HttpClientModule,
-    RootRoutingModule,
-    NgxSpinnerModule,
+    BrowserModule,
     DxButtonModule,
+    HttpClientModule,
+    NgxSpinnerModule,
     DxSchedulerModule,
+    RootRoutingModule,
+    ServiceProxyModule,
+    BrowserAnimationsModule,
+    KDSchedulerCommonModule.forRoot(),
   ],
   declarations: [RootComponent],
   providers: [
