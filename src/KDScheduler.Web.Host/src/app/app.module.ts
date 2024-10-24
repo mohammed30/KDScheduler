@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { APP_INITIALIZER, Injector, NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule, HttpClientJsonpModule } from '@angular/common/http';
 import { ChatSignalrService } from '@app/shared/layout/chat/chat-signalr.service';
@@ -77,18 +77,16 @@ import { DefaultLogoComponent } from './shared/layout/themes/default/default-log
 import { IMaskModule } from 'angular-imask';
 // Metronic
 import { PerfectScrollbarModule } from '@craftsjs/perfect-scrollbar';
-
 import { SessionTimeoutModalComponent } from './shared/common/session-timeout/session-timeout-modal-component';
 import { SessionTimeoutComponent } from './shared/common/session-timeout/session-timeout.component';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { MenuSearchBarComponent } from './shared/layout/nav/menu-search-bar/menu-search-bar.component';
-import { NgxSpinnerModule, NgxSpinnerComponent } from 'ngx-spinner';
+import { NgxSpinnerModule } from 'ngx-spinner';
 import { ScrollTopComponent } from './shared/layout/scroll-top.component';
 import { AppBsModalModule } from '@shared/common/appBsModal/app-bs-modal.module';
 import { SubheaderModule } from './shared/common/sub-header/subheader.module';
 import { ChangeProfilePictureModalModule } from './shared/layout/profile/change-profile-picture-modal.module';
 import { ToggleDarkModeComponent } from './shared/layout/toggle-dark-mode/toggle-dark-mode.component';
-import { ActivatedRoute, Router } from '@angular/router';
 import { EnableTwoFactorAuthenticationModalComponent } from './shared/layout/profile/enable-two-factor-authentication-modal.component';
 import { RecoveryCodesComponent } from './shared/layout/profile/recovery-codes.component';
 import { VerifyCodeModalComponent } from './shared/layout/profile/verify-code-modal.component';
@@ -97,136 +95,125 @@ import { AddFriendModalComponent } from './shared/layout/chat/add-friend-modal.c
 import { AddFromDifferentTenantModalComponent } from './shared/layout/chat/add-from-different-tenant-modal.component';
 import { FriendsLookupTableComponent } from './shared/layout/chat/friends-lookup-table.component';
 
-import {
-    DxButtonModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxListModule,
-    DxDrawerModule,
-    DxChartComponent,
-    DxChartModule,
-    DxSchedulerModule,
-  } from "devextreme-angular";
 @NgModule({
-    declarations: [
-        // DxButtonModule,
-        // DxSchedulerModule,
-        AppComponent,
-        DefaultLayoutComponent,
-        Theme2LayoutComponent,
-        Theme3LayoutComponent,
-        Theme4LayoutComponent,
-        Theme5LayoutComponent,
-        Theme6LayoutComponent,
-        Theme7LayoutComponent,
-        Theme8LayoutComponent,
-        Theme9LayoutComponent,
-        Theme10LayoutComponent,
-        Theme11LayoutComponent,
-        // Theme12LayoutComponent,
-        Theme13LayoutComponent,
-        HeaderNotificationsComponent,
-        SideBarMenuComponent,
-        TopBarMenuComponent,
-        FooterComponent,
-        ScrollTopComponent,
-        LinkedAccountsModalComponent,
-        UserDelegationsModalComponent,
-        CreateNewUserDelegationModalComponent,
-        LinkAccountModalComponent,
-        ChangePasswordModalComponent,
-        MySettingsModalComponent,
-        SmsVerificationModalComponent,
-        EnableTwoFactorAuthenticationModalComponent,
-        RecoveryCodesComponent,
-        VerifyCodeModalComponent,
-        ViewRecoveryCodesModalComponent,
-        NotificationsComponent,
-        ChatBarComponent,
-        AddFriendModalComponent,
-        AddFromDifferentTenantModalComponent,
-        FriendsLookupTableComponent,
-        ThemeSelectionPanelComponent,
-        ChatFriendListItemComponent,
-        NotificationSettingsModalComponent,
-        ChatMessageComponent,
-        QuickThemeSelectionComponent,
-        LanguageSwitchDropdownComponent,
-        ChatToggleButtonComponent,
-        SubscriptionNotificationBarComponent,
-        UserMenuComponent,
-        DefaultBrandComponent,
-        Theme2BrandComponent,
-        Theme3BrandComponent,
-        Theme4BrandComponent,
-        Theme5BrandComponent,
-        Theme6BrandComponent,
-        Theme7BrandComponent,
-        Theme8BrandComponent,
-        Theme9BrandComponent,
-        Theme10BrandComponent,
-        Theme11BrandComponent,
-        // Theme12BrandComponent,
-        Theme13BrandComponent,
-        SessionTimeoutModalComponent,
-        SessionTimeoutComponent,
-        MenuSearchBarComponent,
-        ActiveDelegatedUsersComboComponent,
-        DefaultLogoComponent,
-        ToggleDarkModeComponent,
-    ],
-    providers: [
-        ImpersonationService,
-        LinkedAccountService,
-        UserNotificationHelper,
-        ChatSignalrService,
-        {
-            provide: APP_INITIALIZER,
-            useFactory: appInitializerFactory,
-            multi: true,
-        },
-    ],
-    imports: [
-        CommonModule,
-        FormsModule,
-        HttpClientModule,
-        HttpClientJsonpModule,
-        ModalModule.forRoot(),
-        TooltipModule.forRoot(),
-        TabsModule.forRoot(),
-        BsDropdownModule.forRoot(),
-        PopoverModule.forRoot(),
-        BsDatepickerModule.forRoot(),
-        FileUploadModule,
-        AppRoutingModule,
-        UtilsModule,
-        AppCommonModule.forRoot(),
-        ServiceProxyModule,
-        TableModule,
-        PaginatorModule,
-        PrimeNgFileUploadModule,
-        ProgressBarModule,
-        PerfectScrollbarModule,
-        IMaskModule,
-        ImageCropperComponent,
-        AutoCompleteModule,
-        NgxSpinnerModule,
-        AppBsModalModule,
-        SubheaderModule,
-        ChangeProfilePictureModalModule
-    ]
+  declarations: [
+    // DxButtonModule,
+    // DxSchedulerModule,
+    AppComponent,
+    DefaultLayoutComponent,
+    Theme2LayoutComponent,
+    Theme3LayoutComponent,
+    Theme4LayoutComponent,
+    Theme5LayoutComponent,
+    Theme6LayoutComponent,
+    Theme7LayoutComponent,
+    Theme8LayoutComponent,
+    Theme9LayoutComponent,
+    Theme10LayoutComponent,
+    Theme11LayoutComponent,
+    // Theme12LayoutComponent,
+    Theme13LayoutComponent,
+    HeaderNotificationsComponent,
+    SideBarMenuComponent,
+    TopBarMenuComponent,
+    FooterComponent,
+    ScrollTopComponent,
+    LinkedAccountsModalComponent,
+    UserDelegationsModalComponent,
+    CreateNewUserDelegationModalComponent,
+    LinkAccountModalComponent,
+    ChangePasswordModalComponent,
+    MySettingsModalComponent,
+    SmsVerificationModalComponent,
+    EnableTwoFactorAuthenticationModalComponent,
+    RecoveryCodesComponent,
+    VerifyCodeModalComponent,
+    ViewRecoveryCodesModalComponent,
+    NotificationsComponent,
+    ChatBarComponent,
+    AddFriendModalComponent,
+    AddFromDifferentTenantModalComponent,
+    FriendsLookupTableComponent,
+    ThemeSelectionPanelComponent,
+    ChatFriendListItemComponent,
+    NotificationSettingsModalComponent,
+    ChatMessageComponent,
+    QuickThemeSelectionComponent,
+    LanguageSwitchDropdownComponent,
+    ChatToggleButtonComponent,
+    SubscriptionNotificationBarComponent,
+    UserMenuComponent,
+    DefaultBrandComponent,
+    Theme2BrandComponent,
+    Theme3BrandComponent,
+    Theme4BrandComponent,
+    Theme5BrandComponent,
+    Theme6BrandComponent,
+    Theme7BrandComponent,
+    Theme8BrandComponent,
+    Theme9BrandComponent,
+    Theme10BrandComponent,
+    Theme11BrandComponent,
+    // Theme12BrandComponent,
+    Theme13BrandComponent,
+    SessionTimeoutModalComponent,
+    SessionTimeoutComponent,
+    MenuSearchBarComponent,
+    ActiveDelegatedUsersComboComponent,
+    DefaultLogoComponent,
+    ToggleDarkModeComponent,
+  ],
+  providers: [
+    ImpersonationService,
+    LinkedAccountService,
+    UserNotificationHelper,
+    ChatSignalrService,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: appInitializerFactory,
+      multi: true,
+    },
+  ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    HttpClientModule,
+    HttpClientJsonpModule,
+    ModalModule.forRoot(),
+    TooltipModule.forRoot(),
+    TabsModule.forRoot(),
+    BsDropdownModule.forRoot(),
+    PopoverModule.forRoot(),
+    BsDatepickerModule.forRoot(),
+    FileUploadModule,
+    AppRoutingModule,
+    UtilsModule,
+    AppCommonModule.forRoot(),
+    ServiceProxyModule,
+    TableModule,
+    PaginatorModule,
+    PrimeNgFileUploadModule,
+    ProgressBarModule,
+    PerfectScrollbarModule,
+    IMaskModule,
+    ImageCropperComponent,
+    AutoCompleteModule,
+    NgxSpinnerModule,
+    AppBsModalModule,
+    SubheaderModule,
+    ChangeProfilePictureModalModule,
+  ],
 })
-export class AppModule { }
+export class AppModule {}
 
 function appInitializerFactory() {
-    return () => {
+  return () => {
+    const url = new URL(location.href);
+    const params = url.searchParams;
 
-        const url = new URL(location.href);
-        const params = url.searchParams;
-
-        if (params.has('t')) {
-            params.delete('t');
-            window.location.href = url.toString();
-        }
-    };
+    if (params.has('t')) {
+      params.delete('t');
+      window.location.href = url.toString();
+    }
+  };
 }
