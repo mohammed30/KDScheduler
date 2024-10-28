@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Staff_bankholiday = "Pages.Staff_bankholiday";
+        public const string Pages_Staff_bankholiday_Create = "Pages.Staff_bankholiday.Create";
+        public const string Pages_Staff_bankholiday_Edit = "Pages.Staff_bankholiday.Edit";
+        public const string Pages_Staff_bankholiday_Delete = "Pages.Staff_bankholiday.Delete";
+
         public const string Pages_Staff = "Pages.Staff";
         public const string Pages_Staff_Create = "Pages.Staff.Create";
         public const string Pages_Staff_Edit = "Pages.Staff.Edit";
