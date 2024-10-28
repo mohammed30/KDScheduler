@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Plot_service_deleteds">Plot _service _deleteds</text>
+  <texts>    <text name="Reminder">Reminder</text>
+    <text name="Reminders">Reminders</text>
+    <text name="CreateNewReminders">Create new reminders</text>
+    <text name="EditReminders">Edit reminders</text>
+    <text name="DeleteReminders">Delete reminders</text>
+    <text name="Plot_service_deleteds">Plot _service _deleteds</text>
     <text name="Plot_service_deleted">Plot _service _deleted</text>
     <text name="CreateNewPlot_service_deleted">Create new plot _service _deleted</text>
     <text name="EditPlot_service_deleted">Edit plot _service _deleted</text>

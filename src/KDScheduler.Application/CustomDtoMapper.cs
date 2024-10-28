@@ -1,4 +1,6 @@
-﻿using KDScheduler.Plot_service_deleteds.Dtos;
+﻿using KDScheduler.Reminder.Dtos;
+using KDScheduler.Reminder;
+using KDScheduler.Plot_service_deleteds.Dtos;
 using KDScheduler.Plot_service_deleteds;
 using KDScheduler.Plot_services.Dtos;
 using KDScheduler.Plot_services;
@@ -77,6 +79,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditRemindersDto, Reminders>().ReverseMap();
+            configuration.CreateMap<RemindersDto, Reminders>().ReverseMap();
             configuration.CreateMap<CreateOrEditPlot_service_deletedDto, Plot_service_deleted>().ReverseMap();
             configuration.CreateMap<Plot_service_deletedDto, Plot_service_deleted>().ReverseMap();
             configuration.CreateMap<CreateOrEditPlot_serviceDto, Plot_service>().ReverseMap();
