@@ -30,6 +30,11 @@ namespace KDScheduler.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var plot_service = pages.CreateChildPermission(AppPermissions.Pages_Plot_service, L("Plot_service"), multiTenancySides: MultiTenancySides.Tenant);
+            plot_service.CreateChildPermission(AppPermissions.Pages_Plot_service_Create, L("CreateNewPlot_service"), multiTenancySides: MultiTenancySides.Tenant);
+            plot_service.CreateChildPermission(AppPermissions.Pages_Plot_service_Edit, L("EditPlot_service"), multiTenancySides: MultiTenancySides.Tenant);
+            plot_service.CreateChildPermission(AppPermissions.Pages_Plot_service_Delete, L("DeletePlot_service"), multiTenancySides: MultiTenancySides.Tenant);
+
             var plot_colours = pages.CreateChildPermission(AppPermissions.Pages_Plot_colours, L("Plot_colours"), multiTenancySides: MultiTenancySides.Tenant);
             plot_colours.CreateChildPermission(AppPermissions.Pages_Plot_colours_Create, L("CreateNewPlot_colours"), multiTenancySides: MultiTenancySides.Tenant);
             plot_colours.CreateChildPermission(AppPermissions.Pages_Plot_colours_Edit, L("EditPlot_colours"), multiTenancySides: MultiTenancySides.Tenant);

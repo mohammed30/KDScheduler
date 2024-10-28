@@ -1,4 +1,5 @@
-﻿using KDScheduler.Plot_colour;
+﻿using KDScheduler.Plot_services;
+using KDScheduler.Plot_colour;
 using KDScheduler.Plots;
 using KDScheduler.Maint_sub_services;
 using KDScheduler.Maint_services;
@@ -34,6 +35,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Plot_service> Plot_service { get; set; }
+
         public virtual DbSet<Plot_colours> Plot_colours { get; set; }
 
         public virtual DbSet<Plot> Plot { get; set; }
@@ -93,11 +96,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Plot_colours>(p =>
+            modelBuilder.Entity<Plot_service>(p =>
             {
                 p.HasIndex(e => new { e.TenantId });
                 p.HasNoKey();
             });
+            modelBuilder.Entity<Plot_colours>(p =>
+                       {
+                           p.HasIndex(e => new { e.TenantId });
+                           p.HasNoKey();
+                       });
             modelBuilder.Entity<Plot>(p =>
                        {
                            p.HasIndex(e => new { e.TenantId });

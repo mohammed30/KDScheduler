@@ -1,4 +1,6 @@
-﻿using KDScheduler.Plot_colour.Dtos;
+﻿using KDScheduler.Plot_services.Dtos;
+using KDScheduler.Plot_services;
+using KDScheduler.Plot_colour.Dtos;
 using KDScheduler.Plot_colour;
 using KDScheduler.Plots.Dtos;
 using KDScheduler.Plots;
@@ -73,6 +75,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditPlot_serviceDto, Plot_service>().ReverseMap();
+            configuration.CreateMap<Plot_serviceDto, Plot_service>().ReverseMap();
             configuration.CreateMap<CreateOrEditPlot_coloursDto, Plot_colours>().ReverseMap();
             configuration.CreateMap<Plot_coloursDto, Plot_colours>().ReverseMap();
             configuration.CreateMap<CreateOrEditPlotDto, Plot>().ReverseMap();
