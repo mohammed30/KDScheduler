@@ -33,7 +33,7 @@ namespace KDScheduler.Jobs.Dtos
 
         [Required]
         [StringLength(JobConsts.MaxrefLength, MinimumLength = JobConsts.MinrefLength)]
-        public string ref { get; set; }
+        public string @ref { get; set; }
 
     [Required]
     [StringLength(JobConsts.MaxnotesLength, MinimumLength = JobConsts.MinnotesLength)]

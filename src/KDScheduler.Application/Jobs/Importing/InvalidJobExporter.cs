@@ -28,7 +28,7 @@ namespace KDScheduler.Jobs
                     {"staff_nominated", job.staff_nominated},
                     {"staff_completed", job.staff_completed},
                     {"status", job.status},
-                    {"ref", job.ref},
+                    {"ref", job.@ref},
                     {"notes", job.notes}
                 });
         }

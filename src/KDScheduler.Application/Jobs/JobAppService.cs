@@ -33,7 +33,7 @@ namespace KDScheduler.Jobs
         {
 
             var filteredJob = _jobRepository.GetAll()
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ref.Contains(input.Filter) || e.notes.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.@ref.Contains(input.Filter) || e.notes.Contains(input.Filter))
                         .WhereIf(input.MinidFilter != null, e => e.id >= input.MinidFilter)
                         .WhereIf(input.MaxidFilter != null, e => e.id <= input.MaxidFilter)
                         .WhereIf(input.Mindate_dueFilter != null, e => e.date_due >= input.Mindate_dueFilter)
@@ -50,7 +50,7 @@ namespace KDScheduler.Jobs
                         .WhereIf(input.Maxstaff_completedFilter != null, e => e.staff_completed <= input.Maxstaff_completedFilter)
                         .WhereIf(input.MinstatusFilter != null, e => e.status >= input.MinstatusFilter)
                         .WhereIf(input.MaxstatusFilter != null, e => e.status <= input.MaxstatusFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.refFilter), e => e.ref.Contains(input.refFilter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.refFilter), e => e.@ref.Contains(input.refFilter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.notesFilter), e => e.notes.Contains(input.notesFilter));
 
             var pagedAndFilteredJob = filteredJob
@@ -69,7 +69,7 @@ namespace KDScheduler.Jobs
                           o.staff_nominated,
                           o.staff_completed,
                           o.status,
-                          o.ref,
+                          o.@ref,
                           o.notes,
                           Id = o.Id
                       };
@@ -94,7 +94,7 @@ namespace KDScheduler.Jobs
                         staff_nominated = o.staff_nominated,
                         staff_completed = o.staff_completed,
                         status = o.status,
-                        ref = o.ref,
+                        @ref = o.@ref,
                         notes = o.notes,
                         Id = o.Id,
                     }

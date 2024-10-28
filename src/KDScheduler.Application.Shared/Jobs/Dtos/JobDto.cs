@@ -21,7 +21,7 @@ namespace KDScheduler.Jobs.Dtos
 
         public int status { get; set; }
 
-        public string ref { get; set; }
+        public string @ref { get; set; }
 
     public string notes { get; set; }
 

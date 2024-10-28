@@ -37,8 +37,8 @@ namespace KDScheduler.Jobs
             job.staff_nominated = Convert.ToInt32(GetRequiredValueFromRowOrNull(row, nameof(job.staff_nominated), exceptionMessage));
             job.staff_completed = Convert.ToInt32(GetRequiredValueFromRowOrNull(row, nameof(job.staff_completed), exceptionMessage));
             job.status = Convert.ToInt32(GetRequiredValueFromRowOrNull(row, nameof(job.status), exceptionMessage));
-            job.ref = GetRequiredValueFromRowOrNull(row, nameof(job.ref), exceptionMessage);
-            job.notes = GetRequiredValueFromRowOrNull(row, nameof(job.notes), exceptionMessage);
+            //job.ref = GetRequiredValueFromRowOrNull(row, nameof(job.ref), exceptionMessage);
+            //job.notes = GetRequiredValueFromRowOrNull(row, nameof(job.notes), exceptionMessage);
 
         }
         catch (Exception exception)

@@ -16,7 +16,7 @@ namespace KDScheduler.Jobs.Importing.Dto
         public int staff_nominated { get; set; }
         public int staff_completed { get; set; }
         public int status { get; set; }
-        public string ref { get; set; }
+        public string @ref { get; set; }
     public string notes { get; set; }
 
 }
