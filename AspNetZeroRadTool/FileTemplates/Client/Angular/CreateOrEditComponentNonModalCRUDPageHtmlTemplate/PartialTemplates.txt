@@ -246,7 +246,7 @@
 					"relation" : "single",
 					"viewType": "LookupTable",	
 					"preventDuplicate":true,
-					"content" : "<{{entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableModal #{{entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableModal{{NP_Duplication_Number_Here}} (modalSave)=\"getNew{{NP_Name_Here}}()\"></{{entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableModal>
+					"content" : "<{{master_Detail_Child_Prefix_Here}}{{entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableModal #{{entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableModal{{NP_Duplication_Number_Here}} (modalSave)=\"getNew{{NP_Name_Here}}()\"></{{master_Detail_Child_Prefix_Here}}{{entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableModal>
 		 "
 					}
 				]

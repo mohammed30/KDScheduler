@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using KDScheduler.Calloffs;
+using System.Collections.Generic;
 using System.Text.Json;
 using Abp.OpenIddict.Applications;
 using Abp.OpenIddict.Authorizations;
@@ -23,16 +24,18 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Calloff> Calloff { get; set; }
+
         /* Define an IDbSet for each entity of the application */
 
         public virtual DbSet<OpenIddictApplication> Applications { get; }
-        
+
         public virtual DbSet<OpenIddictAuthorization> Authorizations { get; }
-        
+
         public virtual DbSet<OpenIddictScope> Scopes { get; }
-        
+
         public virtual DbSet<OpenIddictToken> Tokens { get; }
-        
+
         public virtual DbSet<BinaryObject> BinaryObjects { get; set; }
 
         public virtual DbSet<Friendship> Friendships { get; set; }
@@ -42,7 +45,7 @@ namespace KDScheduler.EntityFrameworkCore
         public virtual DbSet<SubscribableEdition> SubscribableEditions { get; set; }
 
         public virtual DbSet<SubscriptionPayment> SubscriptionPayments { get; set; }
-        
+
         public virtual DbSet<SubscriptionPaymentProduct> SubscriptionPaymentProducts { get; set; }
 
         public virtual DbSet<Invoice> Invoices { get; set; }
@@ -60,6 +63,11 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Calloff>(c =>
+            {
+                c.HasIndex(e => new { e.TenantId });
+                c.HasNoKey();
+            });
             modelBuilder.Entity<BinaryObject>(b => { b.HasIndex(e => new { e.TenantId }); });
 
             modelBuilder.Entity<SubscriptionPayment>(x =>
@@ -76,7 +84,7 @@ namespace KDScheduler.EntityFrameworkCore
                         })
                     );
             });
-            
+
             modelBuilder.Entity<SubscriptionPaymentProduct>(x =>
             {
                 x.Property(u => u.ExtraProperties)
@@ -125,7 +133,7 @@ namespace KDScheduler.EntityFrameworkCore
                 b.HasIndex(e => new { e.TenantId, e.SourceUserId });
                 b.HasIndex(e => new { e.TenantId, e.TargetUserId });
             });
-            
+
             modelBuilder.ConfigureOpenIddict();
         }
     }

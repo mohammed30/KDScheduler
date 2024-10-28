@@ -309,7 +309,17 @@
 			"placeholder": "{{Id_Null_Check_Here}}",
 			"condition": "{{Primary_Key_Here}} == 'string'",
 			"content": "!id.IsNullOrWhiteSpace()"
-		}
+		},
+        {
+            "placeholder": "{{ExcelImportBase_Prop_Cons_Here}}",
+            "condition": "{{Create_Excel_Import_Here}} == true",
+            "content": ", IBinaryObjectManager binaryObjectManager, IBackgroundJobManager backgroundJobManager"
+        },
+        {
+            "placeholder": "{{ExcelImportBase_Prop_Cons_Inject_Here}}",
+            "condition": "{{Create_Excel_Import_Here}} == true",
+            "content": ", binaryObjectManager, backgroundJobManager"
+        },
 	]
 }
 

@@ -25,6 +25,14 @@
 		Task<PagedResultDto<{{Entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableDto>> GetAll{{NP_Foreign_Entity_Name_Here}}ForLookupTable(GetAllForLookupTableInput input);
 		"
 					},
+                    {
+                    "relation" : "single",
+                    "viewType": "Typeahead",
+                    "preventDuplicate":true,
+                    "content" : "
+        Task<PagedResultDto<{{Entity_Name_Here}}{{NP_Foreign_Entity_Name_Here}}LookupTableDto>> GetAll{{NP_Foreign_Entity_Name_Here}}ForLookupTable(GetAllForLookupTableInput input);
+        "
+                    },
 					{
 					"relation" : "single",
 					"viewType": "Dropdown",

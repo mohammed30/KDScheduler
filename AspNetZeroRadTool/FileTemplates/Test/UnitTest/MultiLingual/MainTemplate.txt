@@ -70,7 +70,6 @@ namespace {{Namespace_Here}}.Tests.{{Namespace_Relative_Full_Here}}
             var {{entity_Name_Here}} = new CreateOrEdit{{Entity_Name_Here}}Dto
             {
                 {{Seed_Default_Value}}
-                Id = _{{entity_Name_Here}}TestId
             };
             
             await _{{entity_Name_Plural_Here}}AppService.CreateOrEdit({{entity_Name_Here}});

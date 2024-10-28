@@ -14,14 +14,15 @@ import {Observable} from "@node_modules/rxjs";
 {{NP_Import_PrimeNG_AutoComplete}}
 
 @Component({
-    templateUrl: './create-or-edit-{{entity_Name_Here}}.component.html',
+    templateUrl: './{{master_Detail_Child_Prefix_Here}}create-or-edit-{{entity_Name_Here}}.component.html',
     animations: [appModuleAnimation()]
 })
-export class CreateOrEdit{{Entity_Name_Here}}Component extends AppComponentBase implements OnInit {
+export class {{Master_Detail_Child_Prefix_Here}}CreateOrEdit{{Entity_Name_Here}}Component extends AppComponentBase implements OnInit {
+    {{NP_Looped_ViewChild_Here}}
     active = false;
     saving = false;
     {{NP_TYPEAHEAD_PROPERTIES_HERE}}
-    {{NP_Looped_ViewChild_Here}}
+    
     {{entity_Name_Here}}: CreateOrEdit{{Entity_Name_Here}}Dto = new CreateOrEdit{{Entity_Name_Here}}Dto();
 {{Property_Nullable_Datetime_Dec_Looped_Template_Here}}
 {{NP_Looped_Display_Declaration_Here}}

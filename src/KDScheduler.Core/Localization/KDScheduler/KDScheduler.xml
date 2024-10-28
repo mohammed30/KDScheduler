@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
+  <texts>    <text name="Calloffs">Calloffs</text>
+    <text name="Calloff">Calloff</text>
+    <text name="CreateNewCalloff">Create new calloff</text>
+    <text name="EditCalloff">Edit calloff</text>
+    <text name="DeleteCalloff">Delete calloff</text>
+
     <text name="HomePage">Home page</text>
     <text name="AboutUs">About us</text>
     <text name="Administration">Administration</text>

@@ -75,7 +75,7 @@
 				]
 		},
 		{
-			"placeholder" : "{{NP_Filter_Param_Here}}",
+			"placeholder" : "{{NP_Property_Filter_Param_Here}}",
 			"templates" : [
 					{
 					"relation" : "single",
@@ -84,17 +84,17 @@
 					}
 				]
 		},
-		{
-            "placeholder" : "{{NP_Fill_Null_For_Filter_Generated_By_Master_Pages}}",
-            "condition": "{{NP_Is_Generated_By_Master_Page}} == true",
+        {
+            "placeholder" : "{{NP_Fill_Null_For_Excel_Filter}}",
             "templates" : [
                     {
                     "relation" : "single",
                     "content" : "
-                    null,"
+                    undefined,
+                    undefined,"
                     }
                 ]
-        },
+        }
 	],
 "enumTemplates":[
 		{
@@ -215,19 +215,35 @@
 import { EntityTypeHistoryModalComponent } from '@app/shared/common/entityHistory/entity-type-history-modal.component';"
 		},
 		{
-			"placeholder": "{{SetentityHistoryEnabled_Here}}",
+			"placeholder": "{{Set_Entity_History_Enabled_Function_Here}}",
 			"condition": "{{Entity_History_Here}} == true",
 			"content": "
-    ngOnInit(): void {
-        this.entityHistoryEnabled = this.setIsEntityHistoryEnabled();
-    }
-
     private setIsEntityHistoryEnabled(): boolean {
         let customSettings = (abp as any).custom;
         return this.isGrantedAny('Pages.Administration.AuditLogs') && customSettings.EntityHistory && customSettings.EntityHistory.isEnabled && {{Use_Lodash_Filter_Here}}(customSettings.EntityHistory.enabledEntities, entityType => entityType === this._entityTypeFullName).length === 1;
     }
 "
 		},
+        {
+            "placeholder": "{{Implement_OnInit_Here}}",
+            "condition": "{{Entity_History_Here}} == true",
+            "content": " implements OnInit"
+        },
+        {
+            "placeholder": "{{On_Init_Function_Here}}",
+            "condition": "{{Entity_History_Here}} == true",
+            "content": "
+    ngOnInit(): void {
+        {{Set_Entity_History_Enabled_Here}}
+    }
+"
+        },
+        {
+            "placeholder": "{{Set_Entity_History_Enabled_Here}}",
+            "condition": "{{Entity_History_Here}} == true",
+            "content": "
+            this.entityHistoryEnabled = this.setIsEntityHistoryEnabled();"
+        },
 		{
 			"placeholder": "{{EntityTypeHistoryModal_Dev_Here}}",
 			"condition": "{{Entity_History_Here}} == true",
@@ -293,9 +309,10 @@ import { {{Master_Detail_Child_Prefix_Here}}View{{Entity_Name_Here}}ModalCompone
             "placeholder": "{{Get_Excel_Method_Here}}",
             "condition": "{{Create_Excel_Export_Here}} == true && {{Project_Version_Here}} >= 130200",
             "content": "
+            
                 exportToExcel($event): void {
                     this._{{entity_Name_Plural_Here}}ServiceProxy.get{{Entity_Name_Plural_Here}}ToExcel(
-                    this.filterText, $event, {{Property_Filter_Param_Here}}undefined, this.{{master_Detail_Child_Base_Entity_Name_Here}}Id,
+                    this.filterText, $event, {{Property_Filter_Param_Here}}undefined, this.{{master_Detail_Child_Base_Entity_Name_Here}}Id, {{NP_Fill_Null_For_Excel_Filter}}
                     )
                     .subscribe(result => {
                         this._fileDownloadService.downloadTempFile(result);
@@ -309,7 +326,7 @@ import { {{Master_Detail_Child_Prefix_Here}}View{{Entity_Name_Here}}ModalCompone
 
     exportToExcel(): void {
         this._{{entity_Name_Plural_Here}}ServiceProxy.get{{Entity_Name_Plural_Here}}ToExcel(
-        this.filterText,{{Property_Filter_Param_Here}}undefined, this.{{master_Detail_Child_Base_Entity_Name_Here}}Id,
+        this.filterText, $event, {{Property_Filter_Param_Here}}undefined, this.{{master_Detail_Child_Base_Entity_Name_Here}}Id, {{NP_Fill_Null_For_Excel_Filter}}
         )
         .subscribe(result => {
             this._fileDownloadService.downloadTempFile(result);

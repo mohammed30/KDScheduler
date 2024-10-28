@@ -46,8 +46,7 @@
                     "relation" : "single",
                     "content" : ",
                     {\"{{NP_Name_Here}}\", {{entity_Name_Here}}.{{NP_Name_Here}}},
-                    {\"{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}\", {{entity_Name_Here}}.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}},
-                    "
+                    {\"{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}\", {{entity_Name_Here}}.{{NP_Foreign_Entity_Name_Here}}{{NP_Display_Property_Name_Here}}{{NP_Duplication_Number_Here}}}"
                     }
                 ]
         },
