@@ -1,4 +1,5 @@
-﻿using KDScheduler.Reminder;
+﻿using KDScheduler.Serials;
+using KDScheduler.Reminder;
 using KDScheduler.Plot_service_deleteds;
 using KDScheduler.Plot_services;
 using KDScheduler.Plot_colour;
@@ -37,6 +38,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Serial> Serial { get; set; }
+
         public virtual DbSet<Reminders> Reminders { get; set; }
 
         public virtual DbSet<Plot_service_deleted> Plot_service_deleted { get; set; }
@@ -102,11 +105,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Reminders>(r =>
+            modelBuilder.Entity<Serial>(s =>
             {
-                r.HasIndex(e => new { e.TenantId });
-                r.HasNoKey();
+                s.HasIndex(e => new { e.TenantId });
+                s.HasNoKey();
             });
+            modelBuilder.Entity<Reminders>(r =>
+                       {
+                           r.HasIndex(e => new { e.TenantId });
+                           r.HasNoKey();
+                       });
             modelBuilder.Entity<Plot_service_deleted>(p =>
                        {
                            p.HasIndex(e => new { e.TenantId });

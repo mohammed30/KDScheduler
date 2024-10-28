@@ -1,4 +1,6 @@
-﻿using KDScheduler.Reminder.Dtos;
+﻿using KDScheduler.Serials.Dtos;
+using KDScheduler.Serials;
+using KDScheduler.Reminder.Dtos;
 using KDScheduler.Reminder;
 using KDScheduler.Plot_service_deleteds.Dtos;
 using KDScheduler.Plot_service_deleteds;
@@ -79,6 +81,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditSerialDto, Serial>().ReverseMap();
+            configuration.CreateMap<SerialDto, Serial>().ReverseMap();
             configuration.CreateMap<CreateOrEditRemindersDto, Reminders>().ReverseMap();
             configuration.CreateMap<RemindersDto, Reminders>().ReverseMap();
             configuration.CreateMap<CreateOrEditPlot_service_deletedDto, Plot_service_deleted>().ReverseMap();

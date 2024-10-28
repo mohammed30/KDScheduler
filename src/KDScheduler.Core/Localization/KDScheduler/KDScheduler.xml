@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Reminder">Reminder</text>
+  <texts>    <text name="Serials">Serials</text>
+    <text name="Serial">Serial</text>
+    <text name="CreateNewSerial">Create new serial</text>
+    <text name="EditSerial">Edit serial</text>
+    <text name="DeleteSerial">Delete serial</text>
+    <text name="Reminder">Reminder</text>
     <text name="Reminders">Reminders</text>
     <text name="CreateNewReminders">Create new reminders</text>
     <text name="EditReminders">Edit reminders</text>
