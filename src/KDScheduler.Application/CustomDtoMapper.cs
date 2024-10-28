@@ -1,4 +1,6 @@
-﻿using KDScheduler.Houses.Dtos;
+﻿using KDScheduler.House_services.Dtos;
+using KDScheduler.House_services;
+using KDScheduler.Houses.Dtos;
 using KDScheduler.Houses;
 using KDScheduler.Customers.Dtos;
 using KDScheduler.Customers;
@@ -61,6 +63,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditHouse_serviceDto, House_service>().ReverseMap();
+            configuration.CreateMap<House_serviceDto, House_service>().ReverseMap();
             configuration.CreateMap<CreateOrEditHouseDto, House>().ReverseMap();
             configuration.CreateMap<HouseDto, House>().ReverseMap();
             configuration.CreateMap<CreateOrEditCustomerDto, Customer>().ReverseMap();

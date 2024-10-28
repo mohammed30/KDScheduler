@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Houses">Houses</text>
+  <texts>    <text name="House_services">House _services</text>
+    <text name="House_service">House _service</text>
+    <text name="CreateNewHouse_service">Create new house _service</text>
+    <text name="EditHouse_service">Edit house _service</text>
+    <text name="DeleteHouse_service">Delete house _service</text>
+    <text name="Houses">Houses</text>
     <text name="House">House</text>
     <text name="CreateNewHouse">Create new house</text>
     <text name="EditHouse">Edit house</text>

@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_House_service = "Pages.House_service";
+        public const string Pages_House_service_Create = "Pages.House_service.Create";
+        public const string Pages_House_service_Edit = "Pages.House_service.Edit";
+        public const string Pages_House_service_Delete = "Pages.House_service.Delete";
+
         public const string Pages_House = "Pages.House";
         public const string Pages_House_Create = "Pages.House.Create";
         public const string Pages_House_Edit = "Pages.House.Edit";
