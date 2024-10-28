@@ -1,4 +1,5 @@
-﻿using KDScheduler.Customers;
+﻿using KDScheduler.Houses;
+using KDScheduler.Customers;
 using KDScheduler.Colour;
 using KDScheduler.Audits;
 using KDScheduler.Calloffs;
@@ -27,6 +28,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<House> House { get; set; }
+
         public virtual DbSet<Customer> Customer { get; set; }
 
         public virtual DbSet<Colours> Colours { get; set; }
@@ -72,11 +75,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Customer>(c =>
+            modelBuilder.Entity<House>(h =>
             {
-                c.HasIndex(e => new { e.TenantId });
-                c.HasNoKey();
+                h.HasIndex(e => new { e.TenantId });
+                h.HasNoKey();
             });
+            modelBuilder.Entity<Customer>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                           c.HasNoKey();
+                       });
             modelBuilder.Entity<Colours>(c =>
                        {
                            c.HasIndex(e => new { e.TenantId });
