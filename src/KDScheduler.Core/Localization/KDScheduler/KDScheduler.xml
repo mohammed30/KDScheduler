@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Site_Contacts">Site _ contacts</text>
+  <texts>    <text name="Site_note">Site _note</text>
+    <text name="Site_notes">Site _notes</text>
+    <text name="CreateNewSite_notes">Create new site _notes</text>
+    <text name="EditSite_notes">Edit site _notes</text>
+    <text name="DeleteSite_notes">Delete site _notes</text>
+    <text name="Site_Contacts">Site _ contacts</text>
     <text name="Site_Contact">Site _ contact</text>
     <text name="CreateNewSite_Contact">Create new site _ contact</text>
     <text name="EditSite_Contact">Edit site _ contact</text>

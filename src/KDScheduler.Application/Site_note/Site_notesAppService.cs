@@ -1,0 +1,164 @@
+﻿using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using KDScheduler.Site_note.Dtos;
+using KDScheduler.Dto;
+using Abp.Application.Services.Dto;
+using KDScheduler.Authorization;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.UI;
+using KDScheduler.Storage;
+using KDScheduler.Exporting;
+
+namespace KDScheduler.Site_note
+{
+    [AbpAuthorize(AppPermissions.Pages_Site_notes)]
+    public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppService
+    {
+        private readonly IRepository<Site_notes> _site_notesRepository;
+
+        public Site_notesAppService(IRepository<Site_notes> site_notesRepository)
+        {
+            _site_notesRepository = site_notesRepository;
+
+        }
+
+        public virtual async Task<PagedResultDto<GetSite_notesForViewDto>> GetAll(GetAllSite_notesInput input)
+        {
+
+            var filteredSite_notes = _site_notesRepository.GetAll()
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.notes.Contains(input.Filter))
+                        .WhereIf(input.MinidFilter != null, e => e.id >= input.MinidFilter)
+                        .WhereIf(input.MaxidFilter != null, e => e.id <= input.MaxidFilter)
+                        .WhereIf(input.MinsiteidFilter != null, e => e.siteid >= input.MinsiteidFilter)
+                        .WhereIf(input.MaxsiteidFilter != null, e => e.siteid <= input.MaxsiteidFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.notesFilter), e => e.notes.Contains(input.notesFilter))
+                        .WhereIf(input.MinstaffidFilter != null, e => e.staffid >= input.MinstaffidFilter)
+                        .WhereIf(input.MaxstaffidFilter != null, e => e.staffid <= input.MaxstaffidFilter)
+                        .WhereIf(input.MindateFilter != null, e => e.date >= input.MindateFilter)
+                        .WhereIf(input.MaxdateFilter != null, e => e.date <= input.MaxdateFilter)
+                        .WhereIf(input.deletedFilter.HasValue && input.deletedFilter > -1, e => (input.deletedFilter == 1 && e.deleted) || (input.deletedFilter == 0 && !e.deleted))
+                        .WhereIf(input.MincallrefFilter != null, e => e.callref >= input.MincallrefFilter)
+                        .WhereIf(input.MaxcallrefFilter != null, e => e.callref <= input.MaxcallrefFilter)
+                        .WhereIf(input.importantFilter.HasValue && input.importantFilter > -1, e => (input.importantFilter == 1 && e.important) || (input.importantFilter == 0 && !e.important));
+
+            var pagedAndFilteredSite_notes = filteredSite_notes
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var site_notes = from o in pagedAndFilteredSite_notes
+                             select new
+                             {
+
+                                 o.id,
+                                 o.siteid,
+                                 o.notes,
+                                 o.staffid,
+                                 o.date,
+                                 o.deleted,
+                                 o.callref,
+                                 o.important,
+                                 Id = o.Id
+                             };
+
+            var totalCount = await filteredSite_notes.CountAsync();
+
+            var dbList = await site_notes.ToListAsync();
+            var results = new List<GetSite_notesForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetSite_notesForViewDto()
+                {
+                    Site_notes = new Site_notesDto
+                    {
+
+                        id = o.id,
+                        siteid = o.siteid,
+                        notes = o.notes,
+                        staffid = o.staffid,
+                        date = o.date,
+                        deleted = o.deleted,
+                        callref = o.callref,
+                        important = o.important,
+                        Id = o.Id,
+                    }
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetSite_notesForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
+        public virtual async Task<GetSite_notesForViewDto> GetSite_notesForView(int id)
+        {
+            var site_notes = await _site_notesRepository.GetAsync(id);
+
+            var output = new GetSite_notesForViewDto { Site_notes = ObjectMapper.Map<Site_notesDto>(site_notes) };
+
+            return output;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_notes_Edit)]
+        public virtual async Task<GetSite_notesForEditOutput> GetSite_notesForEdit(EntityDto input)
+        {
+            var site_notes = await _site_notesRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetSite_notesForEditOutput { Site_notes = ObjectMapper.Map<CreateOrEditSite_notesDto>(site_notes) };
+
+            return output;
+        }
+
+        public virtual async Task CreateOrEdit(CreateOrEditSite_notesDto input)
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_notes_Create)]
+        protected virtual async Task Create(CreateOrEditSite_notesDto input)
+        {
+            var site_notes = ObjectMapper.Map<Site_notes>(input);
+
+            if (AbpSession.TenantId != null)
+            {
+                site_notes.TenantId = (int)AbpSession.TenantId;
+            }
+
+            await _site_notesRepository.InsertAsync(site_notes);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_notes_Edit)]
+        protected virtual async Task Update(CreateOrEditSite_notesDto input)
+        {
+            var site_notes = await _site_notesRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, site_notes);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_notes_Delete)]
+        public virtual async Task Delete(EntityDto input)
+        {
+            await _site_notesRepository.DeleteAsync(input.Id);
+        }
+
+    }
+}
