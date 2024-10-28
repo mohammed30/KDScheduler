@@ -30,6 +30,11 @@ namespace KDScheduler.Authorization
 
             var pages = context.GetPermissionOrNull(AppPermissions.Pages) ?? context.CreatePermission(AppPermissions.Pages, L("Pages"));
 
+            var audit = pages.CreateChildPermission(AppPermissions.Pages_Audit, L("Audit"), multiTenancySides: MultiTenancySides.Tenant);
+            audit.CreateChildPermission(AppPermissions.Pages_Audit_Create, L("CreateNewAudit"), multiTenancySides: MultiTenancySides.Tenant);
+            audit.CreateChildPermission(AppPermissions.Pages_Audit_Edit, L("EditAudit"), multiTenancySides: MultiTenancySides.Tenant);
+            audit.CreateChildPermission(AppPermissions.Pages_Audit_Delete, L("DeleteAudit"), multiTenancySides: MultiTenancySides.Tenant);
+
             var calloff = pages.CreateChildPermission(AppPermissions.Pages_Calloff, L("Calloff"), multiTenancySides: MultiTenancySides.Tenant);
             calloff.CreateChildPermission(AppPermissions.Pages_Calloff_Create, L("CreateNewCalloff"), multiTenancySides: MultiTenancySides.Tenant);
             calloff.CreateChildPermission(AppPermissions.Pages_Calloff_Edit, L("EditCalloff"), multiTenancySides: MultiTenancySides.Tenant);

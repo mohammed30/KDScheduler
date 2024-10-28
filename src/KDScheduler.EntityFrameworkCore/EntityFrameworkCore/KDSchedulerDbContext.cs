@@ -1,4 +1,5 @@
-﻿using KDScheduler.Calloffs;
+﻿using KDScheduler.Audits;
+using KDScheduler.Calloffs;
 using System.Collections.Generic;
 using System.Text.Json;
 using Abp.OpenIddict.Applications;
@@ -24,6 +25,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Audit> Audit { get; set; }
+
         public virtual DbSet<Calloff> Calloff { get; set; }
 
         /* Define an IDbSet for each entity of the application */
@@ -63,11 +66,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Calloff>(c =>
+            modelBuilder.Entity<Audit>(a =>
             {
-                c.HasIndex(e => new { e.TenantId });
-                c.HasNoKey();
+                a.HasIndex(e => new { e.TenantId });
+                a.HasNoKey();
             });
+            modelBuilder.Entity<Calloff>(c =>
+                       {
+                           c.HasIndex(e => new { e.TenantId });
+                           c.HasNoKey();
+                       });
             modelBuilder.Entity<BinaryObject>(b => { b.HasIndex(e => new { e.TenantId }); });
 
             modelBuilder.Entity<SubscriptionPayment>(x =>

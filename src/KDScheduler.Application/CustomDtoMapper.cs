@@ -1,4 +1,6 @@
-﻿using KDScheduler.Calloffs.Dtos;
+﻿using KDScheduler.Audits.Dtos;
+using KDScheduler.Audits;
+using KDScheduler.Calloffs.Dtos;
 using KDScheduler.Calloffs;
 using Abp.Application.Editions;
 using Abp.Application.Features;
@@ -53,6 +55,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditAuditDto, Audit>().ReverseMap();
+            configuration.CreateMap<AuditDto, Audit>().ReverseMap();
             configuration.CreateMap<CreateOrEditCalloffDto, Calloff>().ReverseMap();
             configuration.CreateMap<CalloffDto, Calloff>().ReverseMap();
             //Inputs
