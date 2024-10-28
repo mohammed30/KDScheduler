@@ -1,4 +1,5 @@
-﻿using KDScheduler.Jobs;
+﻿using KDScheduler.Maint_services;
+using KDScheduler.Jobs;
 using KDScheduler.House_services;
 using KDScheduler.Houses;
 using KDScheduler.Customers;
@@ -30,6 +31,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Maint_service> Maint_service { get; set; }
+
         public virtual DbSet<Job> Job { get; set; }
 
         public virtual DbSet<House_service> House_service { get; set; }
@@ -81,11 +84,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Job>(j =>
+            modelBuilder.Entity<Maint_service>(m =>
             {
-                j.HasIndex(e => new { e.TenantId });
-                j.HasNoKey();
+                m.HasIndex(e => new { e.TenantId });
+                m.HasNoKey();
             });
+            modelBuilder.Entity<Job>(j =>
+                       {
+                           j.HasIndex(e => new { e.TenantId });
+                           j.HasNoKey();
+                       });
             modelBuilder.Entity<House_service>(h =>
                        {
                            h.HasIndex(e => new { e.TenantId });

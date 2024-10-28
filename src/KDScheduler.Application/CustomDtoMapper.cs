@@ -1,4 +1,6 @@
-﻿using KDScheduler.Jobs.Dtos;
+﻿using KDScheduler.Maint_services.Dtos;
+using KDScheduler.Maint_services;
+using KDScheduler.Jobs.Dtos;
 using KDScheduler.Jobs;
 using KDScheduler.House_services.Dtos;
 using KDScheduler.House_services;
@@ -65,6 +67,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditMaint_serviceDto, Maint_service>().ReverseMap();
+            configuration.CreateMap<Maint_serviceDto, Maint_service>().ReverseMap();
             configuration.CreateMap<CreateOrEditJobDto, Job>().ReverseMap();
             configuration.CreateMap<JobDto, Job>().ReverseMap();
             configuration.CreateMap<CreateOrEditHouse_serviceDto, House_service>().ReverseMap();
