@@ -7,10 +7,10 @@ import { ActivatedRoute } from '@angular/router';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 {{Import_Breadcrumb_Here}}
 @Component({
-    templateUrl: './view-{{entity_Name_Here}}.component.html',
+    templateUrl: './{{master_Detail_Child_Prefix_Here}}view-{{entity_Name_Here}}.component.html',
     animations: [appModuleAnimation()]
 })
-export class View{{Entity_Name_Here}}Component extends AppComponentBase implements OnInit {
+export class {{Master_Detail_Child_Prefix_Here}}View{{Entity_Name_Here}}Component extends AppComponentBase implements OnInit {
 
     active = false;
     saving = false;

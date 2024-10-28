@@ -283,7 +283,6 @@
                         using Abp.BackgroundJobs;
                         using {{Namespace_Here}}.Storage;
 						using {{Namespace_Here}}.DataImporting.Excel;
-						using {{Namespace_Here}}.Web.Controllers;
                         "
         },
 		{

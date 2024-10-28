@@ -87,13 +87,22 @@
                            {{property_Name_Here}}FileUploader: FileUploader;
                            {{property_Name_Here}}FileToken: string;
                            {{property_Name_Here}}FileName: string;
-                           {{property_Name_Here}}FileAcceptedTypes: string = '';
-                           @ViewChild('{{Entity_Name_Here}}_{{property_Name_Here}}Label') {{entity_Name_Here}}_{{property_Name_Here}}Label: ElementRef;
-
+                           {{property_Name_Here}}FileAcceptedTypes = '';
                     "
                 }
             ]
 		},
+        {
+            "placeholder" : "{{File_Property_Looped_ViewChild_Definition_Here}}",
+            "templates" : [
+                {
+                    "type" : "file",
+                    "content" : "
+                           @ViewChild('{{Entity_Name_Here}}_{{property_Name_Here}}Label') {{entity_Name_Here}}_{{property_Name_Here}}Label: ElementRef;
+                    "
+                }
+            ]
+        },
 		{
 			"placeholder" : "{{Set_File_Property_Null_Here}}",
 			"templates" : [

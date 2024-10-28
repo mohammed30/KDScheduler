@@ -1,5 +1,5 @@
 ﻿import {AppConsts} from '@shared/AppConsts';
-import { Component, Injector, ViewEncapsulation, ViewChild } from '@angular/core';
+import { Component, Injector, ViewEncapsulation, ViewChild, OnInit } from '@angular/core';
 import { ActivatedRoute , Router} from '@angular/router';
 import { {{Entity_Name_Plural_Here}}ServiceProxy, {{Entity_Name_Here}}Dto {{Enum_Import_After_V060600_Here}}{{Enum_Import_Before_V060600_Here}} } from '@shared/service-proxies/service-proxies';
 {{Notify_Service_Here}}
@@ -22,7 +22,7 @@ import { FileDownloadService } from '@shared/utils/file-download.service';{{Enti
     encapsulation: ViewEncapsulation.None,
     animations: [appModuleAnimation()]
 })
-export class {{Entity_Name_Plural_Here}}Component extends AppComponentBase {
+export class {{Entity_Name_Plural_Here}}Component extends AppComponentBase{{Implement_OnInit_Here}} {
     
     {{EntityTypeHistoryModal_Dev_Here}}
     {{View_Child_Create_Or_Edit_Modal_Def_Here}}   
@@ -52,7 +52,7 @@ export class {{Entity_Name_Plural_Here}}Component extends AppComponentBase {
         super(injector);
         {{Excel_Import_Set_UploadUrl_Here}}
     }
-{{SetentityHistoryEnabled_Here}}
+{{On_Init_Function_Here}}
     get{{Entity_Name_Plural_Here}}(event?: LazyLoadEvent) {
         if (this.{{DataTable_Primenghelper_Here}}{{TruboTable_Primenghelper_Here}}.shouldResetPaging(event)) {
             this.paginator.changePage(0);
@@ -115,4 +115,6 @@ export class {{Entity_Name_Plural_Here}}Component extends AppComponentBase {
     }
     
     {{Show_Excel_Column_Selection_Modal_Here}}
+    
+    {{Set_Entity_History_Enabled_Function_Here}}
 }

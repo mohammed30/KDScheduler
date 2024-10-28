@@ -1,3 +1,45 @@
+﻿using KDScheduler.Staff_holidays.Dtos;
+using KDScheduler.Staff_holidays;
+using KDScheduler.Staff_bankholidays.Dtos;
+using KDScheduler.Staff_bankholidays;
+using KDScheduler.Staffs.Dtos;
+using KDScheduler.Staffs;
+using KDScheduler.Site_note.Dtos;
+using KDScheduler.Site_note;
+using KDScheduler.Site_Contacts.Dtos;
+using KDScheduler.Site_Contacts;
+using KDScheduler.Sites.Dtos;
+using KDScheduler.Sites;
+using KDScheduler.Serials.Dtos;
+using KDScheduler.Serials;
+using KDScheduler.Reminder.Dtos;
+using KDScheduler.Reminder;
+using KDScheduler.Plot_service_deleteds.Dtos;
+using KDScheduler.Plot_service_deleteds;
+using KDScheduler.Plot_services.Dtos;
+using KDScheduler.Plot_services;
+using KDScheduler.Plot_colour.Dtos;
+using KDScheduler.Plot_colour;
+using KDScheduler.Plots.Dtos;
+using KDScheduler.Plots;
+using KDScheduler.Maint_sub_services.Dtos;
+using KDScheduler.Maint_sub_services;
+using KDScheduler.Maint_services.Dtos;
+using KDScheduler.Maint_services;
+using KDScheduler.Jobs.Dtos;
+using KDScheduler.Jobs;
+using KDScheduler.House_services.Dtos;
+using KDScheduler.House_services;
+using KDScheduler.Houses.Dtos;
+using KDScheduler.Houses;
+using KDScheduler.Customers.Dtos;
+using KDScheduler.Customers;
+using KDScheduler.Colour.Dtos;
+using KDScheduler.Colour;
+using KDScheduler.Audits.Dtos;
+using KDScheduler.Audits;
+using KDScheduler.Calloffs.Dtos;
+using KDScheduler.Calloffs;
 using Abp.Application.Editions;
 using Abp.Application.Features;
 using Abp.Auditing;
@@ -51,6 +93,48 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditStaff_holidayDto, Staff_holiday>().ReverseMap();
+            configuration.CreateMap<Staff_holidayDto, Staff_holiday>().ReverseMap();
+            configuration.CreateMap<CreateOrEditStaff_bankholidayDto, Staff_bankholiday>().ReverseMap();
+            configuration.CreateMap<Staff_bankholidayDto, Staff_bankholiday>().ReverseMap();
+            configuration.CreateMap<CreateOrEditStaffDto, Staff>().ReverseMap();
+            configuration.CreateMap<StaffDto, Staff>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSite_notesDto, Site_notes>().ReverseMap();
+            configuration.CreateMap<Site_notesDto, Site_notes>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSite_ContactDto, Site_Contact>().ReverseMap();
+            configuration.CreateMap<Site_ContactDto, Site_Contact>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSiteDto, Site>().ReverseMap();
+            configuration.CreateMap<SiteDto, Site>().ReverseMap();
+            configuration.CreateMap<CreateOrEditSerialDto, Serial>().ReverseMap();
+            configuration.CreateMap<SerialDto, Serial>().ReverseMap();
+            configuration.CreateMap<CreateOrEditRemindersDto, Reminders>().ReverseMap();
+            configuration.CreateMap<RemindersDto, Reminders>().ReverseMap();
+            configuration.CreateMap<CreateOrEditPlot_service_deletedDto, Plot_service_deleted>().ReverseMap();
+            configuration.CreateMap<Plot_service_deletedDto, Plot_service_deleted>().ReverseMap();
+            configuration.CreateMap<CreateOrEditPlot_serviceDto, Plot_service>().ReverseMap();
+            configuration.CreateMap<Plot_serviceDto, Plot_service>().ReverseMap();
+            configuration.CreateMap<CreateOrEditPlot_coloursDto, Plot_colours>().ReverseMap();
+            configuration.CreateMap<Plot_coloursDto, Plot_colours>().ReverseMap();
+            configuration.CreateMap<CreateOrEditPlotDto, Plot>().ReverseMap();
+            configuration.CreateMap<PlotDto, Plot>().ReverseMap();
+            configuration.CreateMap<CreateOrEditMaint_sub_serviceDto, Maint_sub_service>().ReverseMap();
+            configuration.CreateMap<Maint_sub_serviceDto, Maint_sub_service>().ReverseMap();
+            configuration.CreateMap<CreateOrEditMaint_serviceDto, Maint_service>().ReverseMap();
+            configuration.CreateMap<Maint_serviceDto, Maint_service>().ReverseMap();
+            configuration.CreateMap<CreateOrEditJobDto, Job>().ReverseMap();
+            configuration.CreateMap<JobDto, Job>().ReverseMap();
+            configuration.CreateMap<CreateOrEditHouse_serviceDto, House_service>().ReverseMap();
+            configuration.CreateMap<House_serviceDto, House_service>().ReverseMap();
+            configuration.CreateMap<CreateOrEditHouseDto, House>().ReverseMap();
+            configuration.CreateMap<HouseDto, House>().ReverseMap();
+            configuration.CreateMap<CreateOrEditCustomerDto, Customer>().ReverseMap();
+            configuration.CreateMap<CustomerDto, Customer>().ReverseMap();
+            configuration.CreateMap<CreateOrEditColoursDto, Colours>().ReverseMap();
+            configuration.CreateMap<ColoursDto, Colours>().ReverseMap();
+            configuration.CreateMap<CreateOrEditAuditDto, Audit>().ReverseMap();
+            configuration.CreateMap<AuditDto, Audit>().ReverseMap();
+            configuration.CreateMap<CreateOrEditCalloffDto, Calloff>().ReverseMap();
+            configuration.CreateMap<CalloffDto, Calloff>().ReverseMap();
             //Inputs
             configuration.CreateMap<CheckboxInputType, FeatureInputTypeDto>();
             configuration.CreateMap<SingleLineStringInputType, FeatureInputTypeDto>();
@@ -79,7 +163,6 @@ namespace KDScheduler
             configuration.CreateMap<Role, RoleListDto>();
             configuration.CreateMap<UserRole, UserListRoleDto>();
 
-
             //Edition
             configuration.CreateMap<EditionEditDto, SubscribableEdition>().ReverseMap();
             configuration.CreateMap<EditionCreateDto, SubscribableEdition>();
@@ -92,7 +175,6 @@ namespace KDScheduler
             configuration.CreateMap<Edition, EditionEditDto>();
             configuration.CreateMap<Edition, SubscribableEdition>();
             configuration.CreateMap<Edition, EditionSelectDto>();
-
 
             //Payment
             configuration.CreateMap<SubscriptionPaymentDto, SubscriptionPayment>()
