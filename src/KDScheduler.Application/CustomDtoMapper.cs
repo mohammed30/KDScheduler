@@ -1,4 +1,6 @@
-﻿using KDScheduler.Maint_sub_services.Dtos;
+﻿using KDScheduler.Plots.Dtos;
+using KDScheduler.Plots;
+using KDScheduler.Maint_sub_services.Dtos;
 using KDScheduler.Maint_sub_services;
 using KDScheduler.Maint_services.Dtos;
 using KDScheduler.Maint_services;
@@ -69,6 +71,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditPlotDto, Plot>().ReverseMap();
+            configuration.CreateMap<PlotDto, Plot>().ReverseMap();
             configuration.CreateMap<CreateOrEditMaint_sub_serviceDto, Maint_sub_service>().ReverseMap();
             configuration.CreateMap<Maint_sub_serviceDto, Maint_sub_service>().ReverseMap();
             configuration.CreateMap<CreateOrEditMaint_serviceDto, Maint_service>().ReverseMap();

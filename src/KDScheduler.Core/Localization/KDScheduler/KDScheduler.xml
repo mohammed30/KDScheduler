@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Maint_sub_services">Maint _sub _services</text>
+  <texts>    <text name="Plots">Plots</text>
+    <text name="Plot">Plot</text>
+    <text name="CreateNewPlot">Create new plot</text>
+    <text name="EditPlot">Edit plot</text>
+    <text name="DeletePlot">Delete plot</text>
+    <text name="Maint_sub_services">Maint _sub _services</text>
     <text name="Maint_sub_service">Maint _sub _service</text>
     <text name="CreateNewMaint_sub_service">Create new maint _sub _service</text>
     <text name="EditMaint_sub_service">Edit maint _sub _service</text>
