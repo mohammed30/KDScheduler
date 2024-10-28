@@ -1,4 +1,5 @@
-﻿using KDScheduler.Audits;
+﻿using KDScheduler.Colour;
+using KDScheduler.Audits;
 using KDScheduler.Calloffs;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -25,6 +26,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Colours> Colours { get; set; }
+
         public virtual DbSet<Audit> Audit { get; set; }
 
         public virtual DbSet<Calloff> Calloff { get; set; }
@@ -66,11 +69,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Audit>(a =>
+            modelBuilder.Entity<Colours>(c =>
             {
-                a.HasIndex(e => new { e.TenantId });
-                a.HasNoKey();
+                c.HasIndex(e => new { e.TenantId });
+                c.HasNoKey();
             });
+            modelBuilder.Entity<Audit>(a =>
+                       {
+                           a.HasIndex(e => new { e.TenantId });
+                           a.HasNoKey();
+                       });
             modelBuilder.Entity<Calloff>(c =>
                        {
                            c.HasIndex(e => new { e.TenantId });

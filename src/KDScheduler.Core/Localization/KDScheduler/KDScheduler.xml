@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Audits">Audits</text>
+  <texts>    <text name="Colour">Colour</text>
+    <text name="Colours">Colours</text>
+    <text name="CreateNewColours">Create new colours</text>
+    <text name="EditColours">Edit colours</text>
+    <text name="DeleteColours">Delete colours</text>
+    <text name="Audits">Audits</text>
     <text name="Audit">Audit</text>
     <text name="CreateNewAudit">Create new audit</text>
     <text name="EditAudit">Edit audit</text>

@@ -1,4 +1,6 @@
-﻿using KDScheduler.Audits.Dtos;
+﻿using KDScheduler.Colour.Dtos;
+using KDScheduler.Colour;
+using KDScheduler.Audits.Dtos;
 using KDScheduler.Audits;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.Calloffs;
@@ -55,6 +57,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditColoursDto, Colours>().ReverseMap();
+            configuration.CreateMap<ColoursDto, Colours>().ReverseMap();
             configuration.CreateMap<CreateOrEditAuditDto, Audit>().ReverseMap();
             configuration.CreateMap<AuditDto, Audit>().ReverseMap();
             configuration.CreateMap<CreateOrEditCalloffDto, Calloff>().ReverseMap();
