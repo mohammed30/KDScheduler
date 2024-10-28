@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Site = "Pages.Site";
+        public const string Pages_Site_Create = "Pages.Site.Create";
+        public const string Pages_Site_Edit = "Pages.Site.Edit";
+        public const string Pages_Site_Delete = "Pages.Site.Delete";
+
         public const string Pages_Serial = "Pages.Serial";
         public const string Pages_Serial_Create = "Pages.Serial.Create";
         public const string Pages_Serial_Edit = "Pages.Serial.Edit";

@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Serials">Serials</text>
+  <texts>    <text name="Sites">Sites</text>
+    <text name="Site">Site</text>
+    <text name="CreateNewSite">Create new site</text>
+    <text name="EditSite">Edit site</text>
+    <text name="DeleteSite">Delete site</text>
+    <text name="Serials">Serials</text>
     <text name="Serial">Serial</text>
     <text name="CreateNewSerial">Create new serial</text>
     <text name="EditSerial">Edit serial</text>
