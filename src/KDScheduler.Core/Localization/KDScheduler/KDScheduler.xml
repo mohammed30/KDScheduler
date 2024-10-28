@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Plots">Plots</text>
+  <texts>    <text name="Plot_colour">Plot _colour</text>
+    <text name="Plot_colours">Plot _colours</text>
+    <text name="CreateNewPlot_colours">Create new plot _colours</text>
+    <text name="EditPlot_colours">Edit plot _colours</text>
+    <text name="DeletePlot_colours">Delete plot _colours</text>
+    <text name="Plots">Plots</text>
     <text name="Plot">Plot</text>
     <text name="CreateNewPlot">Create new plot</text>
     <text name="EditPlot">Edit plot</text>

@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Plot_colours = "Pages.Plot_colours";
+        public const string Pages_Plot_colours_Create = "Pages.Plot_colours.Create";
+        public const string Pages_Plot_colours_Edit = "Pages.Plot_colours.Edit";
+        public const string Pages_Plot_colours_Delete = "Pages.Plot_colours.Delete";
+
         public const string Pages_Plot = "Pages.Plot";
         public const string Pages_Plot_Create = "Pages.Plot.Create";
         public const string Pages_Plot_Edit = "Pages.Plot.Edit";
