@@ -1,4 +1,5 @@
-﻿using KDScheduler.Staff_bankholidays;
+﻿using KDScheduler.Staff_holidays;
+using KDScheduler.Staff_bankholidays;
 using KDScheduler.Staffs;
 using KDScheduler.Site_note;
 using KDScheduler.Site_Contacts;
@@ -43,6 +44,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Staff_holiday> Staff_holiday { get; set; }
+
         public virtual DbSet<Staff_bankholiday> Staff_bankholiday { get; set; }
 
         public virtual DbSet<Staff> Staff { get; set; }
@@ -120,11 +123,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Staff_bankholiday>(s =>
+            modelBuilder.Entity<Staff_holiday>(s =>
             {
                 s.HasIndex(e => new { e.TenantId });
                 s.HasNoKey();
             });
+            modelBuilder.Entity<Staff_bankholiday>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                           s.HasNoKey();
+                       });
             modelBuilder.Entity<Staff>(s =>
                        {
                            s.HasIndex(e => new { e.TenantId });

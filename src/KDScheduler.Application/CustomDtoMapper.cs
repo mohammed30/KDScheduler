@@ -1,4 +1,6 @@
-﻿using KDScheduler.Staff_bankholidays.Dtos;
+﻿using KDScheduler.Staff_holidays.Dtos;
+using KDScheduler.Staff_holidays;
+using KDScheduler.Staff_bankholidays.Dtos;
 using KDScheduler.Staff_bankholidays;
 using KDScheduler.Staffs.Dtos;
 using KDScheduler.Staffs;
@@ -91,6 +93,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditStaff_holidayDto, Staff_holiday>().ReverseMap();
+            configuration.CreateMap<Staff_holidayDto, Staff_holiday>().ReverseMap();
             configuration.CreateMap<CreateOrEditStaff_bankholidayDto, Staff_bankholiday>().ReverseMap();
             configuration.CreateMap<Staff_bankholidayDto, Staff_bankholiday>().ReverseMap();
             configuration.CreateMap<CreateOrEditStaffDto, Staff>().ReverseMap();

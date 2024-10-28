@@ -1,6 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="Staff_bankholidays">Staff _bankholidays</text>
+  <texts>    <text name="Staff_holidays">Staff _holidays</text>
+    <text name="Staff_holiday">Staff _holiday</text>
+    <text name="CreateNewStaff_holiday">Create new staff _holiday</text>
+    <text name="EditStaff_holiday">Edit staff _holiday</text>
+    <text name="DeleteStaff_holiday">Delete staff _holiday</text>
+    <text name="Staff_bankholidays">Staff _bankholidays</text>
     <text name="Staff_bankholiday">Staff _bankholiday</text>
     <text name="CreateNewStaff_bankholiday">Create new staff _bankholiday</text>
     <text name="EditStaff_bankholiday">Edit staff _bankholiday</text>
