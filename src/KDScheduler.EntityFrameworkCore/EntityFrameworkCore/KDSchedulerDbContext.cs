@@ -1,4 +1,5 @@
-﻿using KDScheduler.Site_note;
+﻿using KDScheduler.Staffs;
+using KDScheduler.Site_note;
 using KDScheduler.Site_Contacts;
 using KDScheduler.Sites;
 using KDScheduler.Serials;
@@ -41,6 +42,8 @@ namespace KDScheduler.EntityFrameworkCore
 {
     public class KDSchedulerDbContext : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>, IOpenIddictDbContext
     {
+        public virtual DbSet<Staff> Staff { get; set; }
+
         public virtual DbSet<Site_notes> Site_notes { get; set; }
 
         public virtual DbSet<Site_Contact> Site_Contact { get; set; }
@@ -114,11 +117,16 @@ namespace KDScheduler.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Site_notes>(s =>
+            modelBuilder.Entity<Staff>(s =>
             {
                 s.HasIndex(e => new { e.TenantId });
                 s.HasNoKey();
             });
+            modelBuilder.Entity<Site_notes>(s =>
+                       {
+                           s.HasIndex(e => new { e.TenantId });
+                           s.HasNoKey();
+                       });
             modelBuilder.Entity<Site_Contact>(s =>
                        {
                            s.HasIndex(e => new { e.TenantId });
