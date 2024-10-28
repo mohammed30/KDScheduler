@@ -1,4 +1,6 @@
-﻿using KDScheduler.Sites.Dtos;
+﻿using KDScheduler.Site_Contacts.Dtos;
+using KDScheduler.Site_Contacts;
+using KDScheduler.Sites.Dtos;
 using KDScheduler.Sites;
 using KDScheduler.Serials.Dtos;
 using KDScheduler.Serials;
@@ -83,6 +85,8 @@ namespace KDScheduler
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditSite_ContactDto, Site_Contact>().ReverseMap();
+            configuration.CreateMap<Site_ContactDto, Site_Contact>().ReverseMap();
             configuration.CreateMap<CreateOrEditSiteDto, Site>().ReverseMap();
             configuration.CreateMap<SiteDto, Site>().ReverseMap();
             configuration.CreateMap<CreateOrEditSerialDto, Serial>().ReverseMap();
