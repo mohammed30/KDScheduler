@@ -1,6 +1,5 @@
-import { NgModule } from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { NgxChartsModule } from "@swimlane/ngx-charts";
+import { NgModule } from '@angular/core';
+import { NgxChartsModule } from '@swimlane/ngx-charts';
 import {
   DxSwitchModule,
   DxToolbarModule,
@@ -19,8 +18,11 @@ import {
   DxLookupModule,
   DxDrawerModule,
   DxBarGaugeModule,
-  DxSchedulerModule
-} from "devextreme-angular";
+  DxSchedulerModule,
+  DxCalendarModule,
+  DxScrollViewModule,
+  DxDraggableModule,
+} from 'devextreme-angular';
 
 const modules = [
   DxDrawerModule,
@@ -42,7 +44,10 @@ const modules = [
   DxBarGaugeModule,
   DxButtonModule,
   DxLookupModule,
-  DxSchedulerModule
+  DxSchedulerModule,
+  DxCalendarModule,
+  DxScrollViewModule,
+  DxDraggableModule,
 ];
 @NgModule({
   imports: [...modules],

@@ -1,0 +1,115 @@
+<div [@routerTransition]>
+  <div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="kt-subheader kt-grid__item">
+      <div [class]="containerClass">
+        <div class="kt-subheader__main">
+          <h3 class="kt-subheader__title">
+            <span>{{ 'Schedule' | localize }}</span>
+          </h3>
+        </div>
+      </div>
+    </div>
+    <div [class]="containerClass + ' kt-grid__item kt-grid__item--fluid'">
+      <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body kt-portlet__body--fit">
+          <div class="flex space-x-2">
+            <mat-accordion class="space-y-2 w-1/4">
+              <!-- Outstanding Call-Offs -->
+              <mat-expansion-panel [expanded]="true">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Outstanding Call-Offs</mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <dx-scroll-view id="scroll">
+                  <dx-draggable
+                    id="list"
+                    data="dropArea"
+                    [group]="draggingGroupName"
+                    (onDragStart)="onListDragStart($event)"
+                  >
+                    <dx-draggable
+                      class="item dx-card"
+                      [clone]="true"
+                      [group]="draggingGroupName"
+                      [data]="task"
+                      (onDragStart)="onItemDragStart($event)"
+                      (onDragEnd)="onItemDragEnd($event)"
+                      *ngFor="let task of currentTasks"
+                    >
+                      {{ task.text }}
+                    </dx-draggable>
+                  </dx-draggable>
+                </dx-scroll-view>
+              </mat-expansion-panel>
+
+              <!-- Cancellation Call-Offs -->
+              <mat-expansion-panel>
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Cancellation Call-Offs</mat-panel-title>
+                </mat-expansion-panel-header>
+                <dx-scroll-view id="scroll">
+                  <dx-draggable
+                    id="list"
+                    data="dropArea"
+                    [group]="draggingGroupName"
+                    (onDragStart)="onListDragStart($event)"
+                  >
+                    <dx-draggable
+                      [data]="task"
+                      [clone]="true"
+                      class="item dx-card"
+                      [group]="draggingGroupName"
+                      (onDragEnd)="onItemDragEnd($event)"
+                      *ngFor="let task of cancellationTasks"
+                      (onDragStart)="onItemDragStart($event)"
+                    >
+                      {{ task.text }}
+                    </dx-draggable>
+                  </dx-draggable>
+                </dx-scroll-view>
+              </mat-expansion-panel>
+            </mat-accordion>
+
+            <!-- Scheduler Section -->
+            <dx-scheduler
+              [groups]="['ownerId']"
+              class="w-3/4 max-h-screen"
+              timeZone="America/Los_Angeles"
+              [dataSource]="appointmentsData"
+              currentView="Vertical Grouping"
+              [currentDate]="currentDate"
+              [showCurrentTimeIndicator]="false"
+              [showAllDayPanel]="false"
+              [crossScrollingEnabled]="true"
+            >
+              <dxi-view
+                type="workWeek"
+                name="Vertical Grouping"
+                groupOrientation="vertical"
+                [intervalCount]="1"
+                [startDayHour]="9"
+                [endDayHour]="16"
+                [firstDayOfWeek]="1"
+              ></dxi-view>
+              <dxo-appointment-dragging
+                [onAdd]="onAppointmentAdd"
+                [group]="draggingGroupName"
+                [onRemove]="onAppointmentRemove"
+              ></dxo-appointment-dragging>
+              <dxi-resource
+                label="Owner"
+                fieldExpr="ownerId"
+                [allowMultiple]="true"
+                [useColorAsDefault]="true"
+                [dataSource]="resourcesData"
+              ></dxi-resource>
+              <div *dxTemplate="let data of 'resourceCell'">
+                <div class="resource-header">onwer name</div>
+              </div>
+            </dx-scheduler>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -20,6 +20,7 @@ export class AppNavigationService {
         '/app/admin/hostDashboard',
       ),
       new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/dashboard'),
+      new AppMenuItem('Schedule', null, 'flaticon-book', '/app/main/schedule'),
       new AppMenuItem(
         'Saas',
         '',

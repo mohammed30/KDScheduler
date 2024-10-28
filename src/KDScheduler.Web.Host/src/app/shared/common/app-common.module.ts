@@ -9,10 +9,10 @@ import { ModalModule } from 'ngx-bootstrap/modal';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import {
-    BsDatepickerModule,
-    BsDatepickerConfig,
-    BsDaterangepickerConfig,
-    BsLocaleService,
+  BsDatepickerModule,
+  BsDatepickerConfig,
+  BsDaterangepickerConfig,
+  BsLocaleService,
 } from 'ngx-bootstrap/datepicker';
 import { PaginatorModule } from 'primeng/paginator';
 import { TableModule } from 'primeng/table';
@@ -41,67 +41,67 @@ import { AbpDateTimePickerComponent } from './timing/abp-datetime-picker/abp-dat
 import { AbpDateRangePickerComponent } from './timing/abp-date-range-picker/abp-date-range-picker.component';
 
 @NgModule({
-    imports: [
-        CommonModule,
-        FormsModule,
-        ReactiveFormsModule,
-        ModalModule.forRoot(),
-        UtilsModule,
-        KDSchedulerCommonModule,
-        TableModule,
-        PaginatorModule,
-        TabsModule.forRoot(),
-        BsDropdownModule.forRoot(),
-        BsDatepickerModule.forRoot(),
-        PerfectScrollbarModule,
-        Angular2CountoModule,
-        AppBsModalModule,
-        AutoCompleteModule,
-    ],
-    declarations: [
-        TimeZoneComboComponent,
-        CommonLookupModalComponent,
-        EntityTypeHistoryModalComponent,
-        EntityChangeDetailModalComponent,
-        DateRangePickerInitialValueSetterDirective,
-        DatePickerInitialValueSetterDirective,
-        SingleLineStringInputTypeComponent,
-        ComboboxInputTypeComponent,
-        CheckboxInputTypeComponent,
-        MultipleSelectComboboxInputTypeComponent,
-        PasswordInputWithShowButtonComponent,
-        KeyValueListManagerComponent,
-        ExcelColumnSelectionModalComponent,
-        AbpDateTimePickerComponent,
-        AbpDateRangePickerComponent
-    ],
-    exports: [
-        TimeZoneComboComponent,
-        CommonLookupModalComponent,
-        EntityTypeHistoryModalComponent,
-        EntityChangeDetailModalComponent,
-        DateRangePickerInitialValueSetterDirective,
-        DatePickerInitialValueSetterDirective,
-        PasswordInputWithShowButtonComponent,
-        KeyValueListManagerComponent,
-        ExcelColumnSelectionModalComponent,
-        AbpDateTimePickerComponent,
-        AbpDateRangePickerComponent
-    ],
-    providers: [
-        DateTimeService,
-        AppLocalizationService,
-        AppNavigationService,
-        { provide: BsDatepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerConfig },
-        { provide: BsDaterangepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDaterangepickerConfig },
-        { provide: BsLocaleService, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerLocale },
-    ]
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    ModalModule.forRoot(),
+    UtilsModule,
+    KDSchedulerCommonModule,
+    TableModule,
+    PaginatorModule,
+    TabsModule.forRoot(),
+    BsDropdownModule.forRoot(),
+    BsDatepickerModule.forRoot(),
+    PerfectScrollbarModule,
+    Angular2CountoModule,
+    AppBsModalModule,
+    AutoCompleteModule,
+  ],
+  declarations: [
+    TimeZoneComboComponent,
+    CommonLookupModalComponent,
+    EntityTypeHistoryModalComponent,
+    EntityChangeDetailModalComponent,
+    DateRangePickerInitialValueSetterDirective,
+    DatePickerInitialValueSetterDirective,
+    SingleLineStringInputTypeComponent,
+    ComboboxInputTypeComponent,
+    CheckboxInputTypeComponent,
+    MultipleSelectComboboxInputTypeComponent,
+    PasswordInputWithShowButtonComponent,
+    KeyValueListManagerComponent,
+    ExcelColumnSelectionModalComponent,
+    AbpDateTimePickerComponent,
+    AbpDateRangePickerComponent,
+  ],
+  exports: [
+    TimeZoneComboComponent,
+    CommonLookupModalComponent,
+    EntityTypeHistoryModalComponent,
+    EntityChangeDetailModalComponent,
+    DateRangePickerInitialValueSetterDirective,
+    DatePickerInitialValueSetterDirective,
+    PasswordInputWithShowButtonComponent,
+    KeyValueListManagerComponent,
+    ExcelColumnSelectionModalComponent,
+    AbpDateTimePickerComponent,
+    AbpDateRangePickerComponent,
+  ],
+  providers: [
+    DateTimeService,
+    AppLocalizationService,
+    AppNavigationService,
+    { provide: BsDatepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerConfig },
+    { provide: BsDaterangepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDaterangepickerConfig },
+    { provide: BsLocaleService, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerLocale },
+  ],
 })
 export class AppCommonModule {
-    static forRoot(): ModuleWithProviders<AppCommonModule> {
-        return {
-            ngModule: AppCommonModule,
-            providers: [AppAuthService, AppRouteGuard],
-        };
-    }
+  static forRoot(): ModuleWithProviders<AppCommonModule> {
+    return {
+      ngModule: AppCommonModule,
+      providers: [AppAuthService, AppRouteGuard],
+    };
+  }
 }
