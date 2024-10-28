@@ -4,48 +4,39 @@ using Abp.EntityFrameworkCore;
 using Abp.Extensions;
 using Microsoft.EntityFrameworkCore;
 
-namespace KDScheduler.EntityFrameworkCore
+namespace KDScheduler.EntityFrameworkCore;
+
+public class DatabaseCheckHelper(
+    IDbContextProvider<KDSchedulerDbContext> dbContextProvider,
+    IUnitOfWorkManager unitOfWorkManager
+    ) : ITransientDependency
 {
-    public class DatabaseCheckHelper : ITransientDependency
+    private readonly IDbContextProvider<KDSchedulerDbContext> _dbContextProvider = dbContextProvider;
+    private readonly IUnitOfWorkManager _unitOfWorkManager = unitOfWorkManager;
+
+    public bool Exist(string connectionString)
     {
-        private readonly IDbContextProvider<KDSchedulerDbContext> _dbContextProvider;
-        private readonly IUnitOfWorkManager _unitOfWorkManager;
-
-        public DatabaseCheckHelper(
-            IDbContextProvider<KDSchedulerDbContext> dbContextProvider,
-            IUnitOfWorkManager unitOfWorkManager
-        )
+        if (connectionString.IsNullOrEmpty())
         {
-            _dbContextProvider = dbContextProvider;
-            _unitOfWorkManager = unitOfWorkManager;
-        }
-
-        public bool Exist(string connectionString)
-        {
-            if (connectionString.IsNullOrEmpty())
-            {
-                //connectionString is null for unit tests
-                return true;
-            }
-
-            try
-            {
-                using (var uow =_unitOfWorkManager.Begin())
-                {
-                    // Switching to host is necessary for single tenant mode.
-                    using (_unitOfWorkManager.Current.SetTenantId(null))
-                    {
-                        _dbContextProvider.GetDbContext().Database.OpenConnection();
-                        uow.Complete();
-                    }
-                }
-            }
-            catch
-            {
-                return false;
-            }
-
+            //connectionString is null for unit tests
             return true;
         }
+
+        try
+        {
+            using var uow = _unitOfWorkManager.Begin();
+            // Switching to host is necessary for single tenant mode.
+            using (_unitOfWorkManager.Current.SetTenantId(null))
+            {
+                _dbContextProvider.GetDbContext().Database.OpenConnection();
+                uow.Complete();
+            }
+        }
+        catch
+        {
+            return false;
+        }
+
+        return true;
     }
 }
