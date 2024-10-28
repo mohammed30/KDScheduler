@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        public const string Pages_Plot_service_deleted = "Pages.Plot_service_deleted";
+        public const string Pages_Plot_service_deleted_Create = "Pages.Plot_service_deleted.Create";
+        public const string Pages_Plot_service_deleted_Edit = "Pages.Plot_service_deleted.Edit";
+        public const string Pages_Plot_service_deleted_Delete = "Pages.Plot_service_deleted.Delete";
+
         public const string Pages_Plot_service = "Pages.Plot_service";
         public const string Pages_Plot_service_Create = "Pages.Plot_service.Create";
         public const string Pages_Plot_service_Edit = "Pages.Plot_service.Edit";
