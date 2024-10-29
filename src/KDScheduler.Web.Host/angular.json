@@ -64,14 +64,12 @@
               "src/assets/metronic/common/fonts/keenthemes-icons/ki.css",
               "src/assets/ngx-bootstrap/bs-datepicker.css",
               "src/assets/metronic/vendors/global/vendors.bundle.css",
-              "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
               "node_modules/devextreme/dist/css/dx.light.css",
-              "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
               "node_modules/devextreme/dist/css/dx.light.css",
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",
               "src/styles.css",
-              "src/output.css"
+              "dist/output.css"
             ],
             "scripts": [
               "node_modules/@microsoft/signalr/dist/browser/signalr.min.js",
@@ -209,7 +207,7 @@
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",
               "src/styles.css",
-              "src/output.css"
+              "dist/output.css"
             ],
             "scripts": [
               "node_modules/@microsoft/signalr/dist/browser/signalr.min.js",

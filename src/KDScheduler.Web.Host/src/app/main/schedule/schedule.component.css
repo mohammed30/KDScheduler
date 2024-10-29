@@ -5,6 +5,8 @@
   top: 0;
   bottom: 0;
   width: 240px;
+  max-height: 400px; /* Limit height */
+  overflow-y: auto; /* Enable vertical scrolling if necessary */
 }
 .item {
   color: var(--dx-color-text);
@@ -18,7 +20,7 @@
   padding: 10px;
 }
 #scheduler {
-  margin-left: 270px;
+  height: 800px; /* Set a fixed height to avoid scrolling */
 }
 .dx-draggable-source {
   opacity: 0.5;
@@ -27,4 +29,57 @@
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.1),
     0 6px 8px rgba(0, 0, 0, 0.2);
+}
+
+::ng-deep #accordion {
+  height: 700px;
+}
+
+::ng-deep #accordion .header {
+  font-size: 20px;
+}
+
+::ng-deep #accordion .header,
+::ng-deep #accordion p {
+  margin: 0;
+}
+
+::ng-deep #accordion-container {
+  margin-right: 400px;
+}
+
+::ng-deep .dx-theme-material #accordion .dx-accordion-item-title {
+  display: flex;
+}
+
+::ng-deep .dx-theme-material #accordion .header {
+  align-self: center;
+}
+
+.options {
+  padding: 20px;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 340px;
+  top: 0;
+  background-color: rgba(191, 191, 191, 0.15);
+}
+
+.options > .caption {
+  font-weight: 500;
+  font-size: 18px;
+}
+
+.option {
+  margin-top: 10px;
+}
+
+.option > .caption {
+  margin-top: 10px;
+  display: inline-block;
+}
+
+::ng-deep .option > .dx-tagbox {
+  margin-top: 2px;
 }

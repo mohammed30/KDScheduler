@@ -22,6 +22,12 @@ import {
   DxCalendarModule,
   DxScrollViewModule,
   DxDraggableModule,
+  DxPopupModule,
+  DxAccordionModule,
+  DxAutocompleteModule,
+  DxTagBoxModule,
+  DxSliderModule,
+  DxCheckBoxModule,
 } from 'devextreme-angular';
 
 const modules = [
@@ -38,7 +44,6 @@ const modules = [
   DxSparklineModule,
   DxDataGridModule,
   DxRangeSelectorModule,
-  DxTemplateModule,
   DxBulletModule,
   DxChartModule,
   DxBarGaugeModule,
@@ -48,6 +53,12 @@ const modules = [
   DxCalendarModule,
   DxScrollViewModule,
   DxDraggableModule,
+  DxPopupModule,
+  DxAccordionModule,
+  DxCheckBoxModule,
+  DxSliderModule,
+  DxTagBoxModule,
+  DxAutocompleteModule,
 ];
 @NgModule({
   imports: [...modules],
