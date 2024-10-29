@@ -1,8 +1,8 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
 
 namespace KDScheduler.Jobs
 {
@@ -10,9 +10,6 @@ namespace KDScheduler.Jobs
     public class Job : Entity, IMustHaveTenant
     {
         public int TenantId { get; set; }
-
-        [Required]
-        public virtual int id { get; set; }
 
         [Required]
         public virtual DateTime date_due { get; set; }
@@ -42,6 +39,5 @@ namespace KDScheduler.Jobs
         [Required]
         [StringLength(JobConsts.MaxnotesLength, MinimumLength = JobConsts.MinnotesLength)]
         public virtual string notes { get; set; }
-
-}
+    }
 }

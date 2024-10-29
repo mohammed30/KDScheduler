@@ -1,8 +1,8 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
 
 namespace KDScheduler.House_services
 {
@@ -10,9 +10,6 @@ namespace KDScheduler.House_services
     public class House_service : Entity, IMustHaveTenant
     {
         public int TenantId { get; set; }
-
-        [Required]
-        public virtual int id { get; set; }
 
         [Required]
         public virtual int serviceID { get; set; }
@@ -24,7 +21,10 @@ namespace KDScheduler.House_services
         public virtual int houseID { get; set; }
 
         [Required]
-        [StringLength(House_serviceConsts.Maxservice_nameLength, MinimumLength = House_serviceConsts.Minservice_nameLength)]
+        [StringLength(
+            House_serviceConsts.Maxservice_nameLength,
+            MinimumLength = House_serviceConsts.Minservice_nameLength
+        )]
         public virtual string service_name { get; set; }
 
         [Required]
@@ -50,6 +50,5 @@ namespace KDScheduler.House_services
 
         [Required]
         public virtual decimal unit_sell { get; set; }
-
     }
 }

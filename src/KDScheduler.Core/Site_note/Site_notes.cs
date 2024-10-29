@@ -1,8 +1,8 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
 
 namespace KDScheduler.Site_note
 {
@@ -12,13 +12,13 @@ namespace KDScheduler.Site_note
         public int TenantId { get; set; }
 
         [Required]
-        public virtual int id { get; set; }
-
-        [Required]
         public virtual int siteid { get; set; }
 
         [Required]
-        [StringLength(Site_notesConsts.MaxnotesLength, MinimumLength = Site_notesConsts.MinnotesLength)]
+        [StringLength(
+            Site_notesConsts.MaxnotesLength,
+            MinimumLength = Site_notesConsts.MinnotesLength
+        )]
         public virtual string notes { get; set; }
 
         [Required]
@@ -35,6 +35,5 @@ namespace KDScheduler.Site_note
 
         [Required]
         public virtual bool important { get; set; }
-
     }
 }
