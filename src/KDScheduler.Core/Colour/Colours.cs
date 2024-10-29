@@ -1,8 +1,8 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
 
 namespace KDScheduler.Colour
 {
@@ -10,9 +10,6 @@ namespace KDScheduler.Colour
     public class Colours : Entity, IMustHaveTenant
     {
         public int TenantId { get; set; }
-
-        [Required]
-        public virtual int id { get; set; }
 
         [Required]
         [StringLength(ColoursConsts.MaxcolourLength, MinimumLength = ColoursConsts.MincolourLength)]
@@ -27,8 +24,10 @@ namespace KDScheduler.Colour
         [Required]
         public virtual bool special { get; set; }
 
-        [StringLength(ColoursConsts.Maxlast_updateLength, MinimumLength = ColoursConsts.Minlast_updateLength)]
+        [StringLength(
+            ColoursConsts.Maxlast_updateLength,
+            MinimumLength = ColoursConsts.Minlast_updateLength
+        )]
         public virtual string last_update { get; set; }
-
     }
 }

@@ -1,7 +1,7 @@
 import { Component, Injector, signal } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { Appointment, Priority, Resource, schedulerService, Task } from './scheduler.service';
+import { Appointment, Resource, schedulerService, Task } from './scheduler.service';
 import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -12,14 +12,22 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
   animations: [appModuleAnimation()],
 })
 export class ScheduleComponent extends AppComponentBase {
+  searchCallOffs: string;
+  searchCustomers: string;
   currentTasks: Task[] = [];
-  cancellationTasks: Task[] = [];
   resourcesData: Resource[];
-  prioritiesData: Priority[];
-  appointmentsData: Appointment[];
-  draggingGroupName = 'appointmentsGroup';
-  readonly panelOpenState = signal(true);
   currentDate: Date = new Date();
+  cancellationTasks: Task[] = [];
+  appointmentsData: Appointment[];
+  draggingGroupName = 'tasksGroup';
+  readonly panelOpenState = signal(true);
+  accordionData = [];
+
+  // The filtered arrays to be displayed
+  filteredCurrentTasks: Task[] = [];
+  filteredCancellationTasks: Task[] = [];
+  selectedCustomer: Resource;
+  isCustomerDialogVisible = false;
 
   constructor(
     injector: Injector,
@@ -28,8 +36,24 @@ export class ScheduleComponent extends AppComponentBase {
     super(injector);
     this.currentTasks = this.schedulerService.getTasks();
     this.resourcesData = this.schedulerService.getResources();
-    this.prioritiesData = this.schedulerService.getPriorities();
     this.appointmentsData = this.schedulerService.getAppointments();
+
+    // Initialize filtered tasks based on static tasks
+    this.filteredCurrentTasks = [...this.currentTasks];
+    this.filteredCancellationTasks = [];
+
+    // Assign accordion data with references to the filtered tasks
+    this.accordionData = [
+      {
+        title: 'Outstanding Call-Offs',
+        tasks: this.filteredCurrentTasks,
+      },
+      {
+        title: 'Cancellation Call-Offs',
+        tasks: this.filteredCancellationTasks,
+      },
+    ];
+    console.log(this.accordionData);
   }
 
   onAppointmentRemove = (e: DxSchedulerTypes.AppointmentDraggingRemoveEvent) => {
@@ -91,6 +115,22 @@ export class ScheduleComponent extends AppComponentBase {
   onItemDragEnd(e: DxDraggableTypes.DragEndEvent) {
     if (e.toData) {
       e.cancel = true;
+    }
+  }
+
+  filterCallOffs() {
+    const searchTerm = this.searchCallOffs.toLowerCase();
+    this.filteredCurrentTasks = this.currentTasks.filter((task) => task.text.toLowerCase().includes(searchTerm));
+    this.filteredCancellationTasks = this.cancellationTasks.filter((task) =>
+      task.text.toLowerCase().includes(searchTerm),
+    );
+  }
+
+  onCustomerSelected(event: any) {
+    const selectedCustomerText = event.selectedItem?.text;
+    if (selectedCustomerText) {
+      this.selectedCustomer = this.resourcesData.find((c) => c.text === selectedCustomerText);
+      this.isCustomerDialogVisible = true;
     }
   }
 }

@@ -12,21 +12,59 @@
     <div [class]="containerClass + ' kt-grid__item kt-grid__item--fluid'">
       <div class="kt-portlet kt-portlet--mobile">
         <div class="kt-portlet__body kt-portlet__body--fit">
+          <!-- Search Inputs -->
+          <div class="flex space-x-4 mb-4 w-3/4">
+            <dx-text-box
+              [(value)]="searchCallOffs"
+              placeholder="Search Call-Offs"
+              stylingMode="filled"
+              class="dx-field-value"
+              (onValueChanged)="filterCallOffs()"
+            ></dx-text-box>
+
+            <dx-autocomplete
+              [(value)]="searchCustomers"
+              [dataSource]="resourcesData"
+              displayExpr="text"
+              valueExpr="text"
+              placeholder="Search Customers"
+              stylingMode="filled"
+              class="w-1/2 dx-field-value"
+              (onSelectionChanged)="onCustomerSelected($event)"
+            ></dx-autocomplete>
+
+            <dx-popup
+              [(visible)]="isCustomerDialogVisible"
+              [title]="'Customer Details'"
+              [width]="500"
+              [height]="400"
+              [closeOnOutsideClick]="true"
+            >
+              <div *ngIf="selectedCustomer">
+                <p>
+                  <strong>Name:</strong>
+                  {{ selectedCustomer.text }}
+                </p>
+                <p>
+                  <strong>ID:</strong>
+                  {{ selectedCustomer.id }}
+                </p>
+              </div>
+            </dx-popup>
+          </div>
+
           <div class="flex space-x-2">
-            <mat-accordion class="space-y-2 w-1/4">
-              <!-- Outstanding Call-Offs -->
-              <mat-expansion-panel [expanded]="true">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>Outstanding Call-Offs</mat-panel-title>
-                </mat-expansion-panel-header>
+            <dx-accordion [dataSource]="accordionData" [selectedIndex]="0" collapsible="true" class="space-y-2 w-1/4">
+              <!-- Title Template -->
+              <div *dxTemplate="let data of 'title'">
+                {{ data.title }}
+              </div>
 
+              <!-- Content Template -->
+              <div *dxTemplate="let data of 'content'">
+                {{ console.log('Rendering tasks for:', data.title) }}
                 <dx-scroll-view id="scroll">
-                  <dx-draggable
-                    id="list"
-                    data="dropArea"
-                    [group]="draggingGroupName"
-                    (onDragStart)="onListDragStart($event)"
-                  >
+                  <div *ngFor="let task of data.tasks">
                     <dx-draggable
                       class="item dx-card"
                       [clone]="true"
@@ -34,46 +72,18 @@
                       [data]="task"
                       (onDragStart)="onItemDragStart($event)"
                       (onDragEnd)="onItemDragEnd($event)"
-                      *ngFor="let task of currentTasks"
                     >
                       {{ task.text }}
                     </dx-draggable>
-                  </dx-draggable>
+                  </div>
                 </dx-scroll-view>
-              </mat-expansion-panel>
-
-              <!-- Cancellation Call-Offs -->
-              <mat-expansion-panel>
-                <mat-expansion-panel-header>
-                  <mat-panel-title>Cancellation Call-Offs</mat-panel-title>
-                </mat-expansion-panel-header>
-                <dx-scroll-view id="scroll">
-                  <dx-draggable
-                    id="list"
-                    data="dropArea"
-                    [group]="draggingGroupName"
-                    (onDragStart)="onListDragStart($event)"
-                  >
-                    <dx-draggable
-                      [data]="task"
-                      [clone]="true"
-                      class="item dx-card"
-                      [group]="draggingGroupName"
-                      (onDragEnd)="onItemDragEnd($event)"
-                      *ngFor="let task of cancellationTasks"
-                      (onDragStart)="onItemDragStart($event)"
-                    >
-                      {{ task.text }}
-                    </dx-draggable>
-                  </dx-draggable>
-                </dx-scroll-view>
-              </mat-expansion-panel>
-            </mat-accordion>
+              </div>
+            </dx-accordion>
 
             <!-- Scheduler Section -->
             <dx-scheduler
               [groups]="['ownerId']"
-              class="w-3/4 max-h-screen"
+              class="w-3/4"
               timeZone="America/Los_Angeles"
               [dataSource]="appointmentsData"
               currentView="Vertical Grouping"
@@ -81,9 +91,10 @@
               [showCurrentTimeIndicator]="false"
               [showAllDayPanel]="false"
               [crossScrollingEnabled]="true"
+              [height]="800"
             >
               <dxi-view
-                type="workWeek"
+                type="timelineMonth"
                 name="Vertical Grouping"
                 groupOrientation="vertical"
                 [intervalCount]="1"
@@ -103,9 +114,6 @@
                 [useColorAsDefault]="true"
                 [dataSource]="resourcesData"
               ></dxi-resource>
-              <div *dxTemplate="let data of 'resourceCell'">
-                <div class="resource-header">onwer name</div>
-              </div>
             </dx-scheduler>
           </div>
         </div>

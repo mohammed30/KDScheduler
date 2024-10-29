@@ -1,8 +1,8 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
 
 namespace KDScheduler.Maint_services
 {
@@ -12,10 +12,10 @@ namespace KDScheduler.Maint_services
         public int TenantId { get; set; }
 
         [Required]
-        public virtual int id { get; set; }
-
-        [Required]
-        [StringLength(Maint_serviceConsts.Maxservice_nameLength, MinimumLength = Maint_serviceConsts.Minservice_nameLength)]
+        [StringLength(
+            Maint_serviceConsts.Maxservice_nameLength,
+            MinimumLength = Maint_serviceConsts.Minservice_nameLength
+        )]
         public virtual string service_name { get; set; }
 
         [Required]
@@ -38,6 +38,5 @@ namespace KDScheduler.Maint_services
 
         [Required]
         public virtual bool exclude_no { get; set; }
-
     }
 }

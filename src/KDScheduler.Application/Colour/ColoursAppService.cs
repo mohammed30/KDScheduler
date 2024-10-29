@@ -1,21 +1,21 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
-using Abp.Linq.Extensions;
-using System.Collections.Generic;
 using System.Threading.Tasks;
-using Abp.Domain.Repositories;
-using KDScheduler.Colour.Exporting;
-using KDScheduler.Colour.Dtos;
-using KDScheduler.Dto;
 using Abp.Application.Services.Dto;
-using KDScheduler.Authorization;
-using Abp.Extensions;
 using Abp.Authorization;
-using Microsoft.EntityFrameworkCore;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
 using Abp.UI;
-using KDScheduler.Storage;
+using KDScheduler.Authorization;
+using KDScheduler.Colour.Dtos;
+using KDScheduler.Colour.Exporting;
+using KDScheduler.Dto;
 using KDScheduler.Exporting;
+using KDScheduler.Storage;
+using Microsoft.EntityFrameworkCore;
 
 namespace KDScheduler.Colour
 {
@@ -25,43 +25,68 @@ namespace KDScheduler.Colour
         private readonly IRepository<Colours> _coloursRepository;
         private readonly IColoursExcelExporter _coloursExcelExporter;
 
-        public ColoursAppService(IRepository<Colours> coloursRepository, IColoursExcelExporter coloursExcelExporter)
+        public ColoursAppService(
+            IRepository<Colours> coloursRepository,
+            IColoursExcelExporter coloursExcelExporter
+        )
         {
             _coloursRepository = coloursRepository;
             _coloursExcelExporter = coloursExcelExporter;
-
         }
 
-        public virtual async Task<PagedResultDto<GetColoursForViewDto>> GetAll(GetAllColoursInput input)
+        public virtual async Task<PagedResultDto<GetColoursForViewDto>> GetAll(
+            GetAllColoursInput input
+        )
         {
-
-            var filteredColours = _coloursRepository.GetAll()
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.colour.Contains(input.Filter) || e.last_update.Contains(input.Filter))
-                        .WhereIf(input.MinidFilter != null, e => e.id >= input.MinidFilter)
-                        .WhereIf(input.MaxidFilter != null, e => e.id <= input.MaxidFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.colourFilter), e => e.colour.Contains(input.colourFilter))
-                        .WhereIf(input.MinrgbFilter != null, e => e.rgb >= input.MinrgbFilter)
-                        .WhereIf(input.MaxrgbFilter != null, e => e.rgb <= input.MaxrgbFilter)
-                        .WhereIf(input.deletedFilter.HasValue && input.deletedFilter > -1, e => (input.deletedFilter == 1 && e.deleted) || (input.deletedFilter == 0 && !e.deleted))
-                        .WhereIf(input.specialFilter.HasValue && input.specialFilter > -1, e => (input.specialFilter == 1 && e.special) || (input.specialFilter == 0 && !e.special))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.last_updateFilter), e => e.last_update.Contains(input.last_updateFilter));
+            var filteredColours = _coloursRepository
+                .GetAll()
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.Filter),
+                    e =>
+                        false
+                        || e.colour.Contains(input.Filter)
+                        || e.last_update.Contains(input.Filter)
+                )
+                .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
+                .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.colourFilter),
+                    e => e.colour.Contains(input.colourFilter)
+                )
+                .WhereIf(input.MinrgbFilter != null, e => e.rgb >= input.MinrgbFilter)
+                .WhereIf(input.MaxrgbFilter != null, e => e.rgb <= input.MaxrgbFilter)
+                .WhereIf(
+                    input.deletedFilter.HasValue && input.deletedFilter > -1,
+                    e =>
+                        (input.deletedFilter == 1 && e.deleted)
+                        || (input.deletedFilter == 0 && !e.deleted)
+                )
+                .WhereIf(
+                    input.specialFilter.HasValue && input.specialFilter > -1,
+                    e =>
+                        (input.specialFilter == 1 && e.special)
+                        || (input.specialFilter == 0 && !e.special)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.last_updateFilter),
+                    e => e.last_update.Contains(input.last_updateFilter)
+                );
 
             var pagedAndFilteredColours = filteredColours
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
-            var colours = from o in pagedAndFilteredColours
-                          select new
-                          {
-
-                              o.id,
-                              o.colour,
-                              o.rgb,
-                              o.deleted,
-                              o.special,
-                              o.last_update,
-                              Id = o.Id
-                          };
+            var colours =
+                from o in pagedAndFilteredColours
+                select new
+                {
+                    o.Id,
+                    o.colour,
+                    o.rgb,
+                    o.deleted,
+                    o.special,
+                    o.last_update,
+                };
 
             var totalCount = await filteredColours.CountAsync();
 
@@ -74,32 +99,30 @@ namespace KDScheduler.Colour
                 {
                     Colours = new ColoursDto
                     {
-
-                        id = o.id,
+                        id = o.Id,
                         colour = o.colour,
                         rgb = o.rgb,
                         deleted = o.deleted,
                         special = o.special,
                         last_update = o.last_update,
                         Id = o.Id,
-                    }
+                    },
                 };
 
                 results.Add(res);
             }
 
-            return new PagedResultDto<GetColoursForViewDto>(
-                totalCount,
-                results
-            );
-
+            return new PagedResultDto<GetColoursForViewDto>(totalCount, results);
         }
 
         public virtual async Task<GetColoursForViewDto> GetColoursForView(int id)
         {
             var colours = await _coloursRepository.GetAsync(id);
 
-            var output = new GetColoursForViewDto { Colours = ObjectMapper.Map<ColoursDto>(colours) };
+            var output = new GetColoursForViewDto
+            {
+                Colours = ObjectMapper.Map<ColoursDto>(colours),
+            };
 
             return output;
         }
@@ -109,7 +132,10 @@ namespace KDScheduler.Colour
         {
             var colours = await _coloursRepository.FirstOrDefaultAsync(input.Id);
 
-            var output = new GetColoursForEditOutput { Colours = ObjectMapper.Map<CreateOrEditColoursDto>(colours) };
+            var output = new GetColoursForEditOutput
+            {
+                Colours = ObjectMapper.Map<CreateOrEditColoursDto>(colours),
+            };
 
             return output;
         }
@@ -137,7 +163,6 @@ namespace KDScheduler.Colour
             }
 
             await _coloursRepository.InsertAsync(colours);
-
         }
 
         [AbpAuthorize(AppPermissions.Pages_Colours_Edit)]
@@ -145,7 +170,6 @@ namespace KDScheduler.Colour
         {
             var colours = await _coloursRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, colours);
-
         }
 
         [AbpAuthorize(AppPermissions.Pages_Colours_Delete)]
@@ -156,32 +180,55 @@ namespace KDScheduler.Colour
 
         public virtual async Task<FileDto> GetColoursToExcel(GetAllColoursForExcelInput input)
         {
-
             var filteredColours = (await _coloursRepository.GetAllReadonlyAsync())
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.colour.Contains(input.Filter) || e.last_update.Contains(input.Filter))
-                        .WhereIf(input.MinidFilter != null, e => e.id >= input.MinidFilter)
-                        .WhereIf(input.MaxidFilter != null, e => e.id <= input.MaxidFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.colourFilter), e => e.colour.Contains(input.colourFilter))
-                        .WhereIf(input.MinrgbFilter != null, e => e.rgb >= input.MinrgbFilter)
-                        .WhereIf(input.MaxrgbFilter != null, e => e.rgb <= input.MaxrgbFilter)
-                        .WhereIf(input.deletedFilter.HasValue && input.deletedFilter > -1, e => (input.deletedFilter == 1 && e.deleted) || (input.deletedFilter == 0 && !e.deleted))
-                        .WhereIf(input.specialFilter.HasValue && input.specialFilter > -1, e => (input.specialFilter == 1 && e.special) || (input.specialFilter == 0 && !e.special))
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.last_updateFilter), e => e.last_update.Contains(input.last_updateFilter));
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.Filter),
+                    e =>
+                        false
+                        || e.colour.Contains(input.Filter)
+                        || e.last_update.Contains(input.Filter)
+                )
+                .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
+                .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.colourFilter),
+                    e => e.colour.Contains(input.colourFilter)
+                )
+                .WhereIf(input.MinrgbFilter != null, e => e.rgb >= input.MinrgbFilter)
+                .WhereIf(input.MaxrgbFilter != null, e => e.rgb <= input.MaxrgbFilter)
+                .WhereIf(
+                    input.deletedFilter.HasValue && input.deletedFilter > -1,
+                    e =>
+                        (input.deletedFilter == 1 && e.deleted)
+                        || (input.deletedFilter == 0 && !e.deleted)
+                )
+                .WhereIf(
+                    input.specialFilter.HasValue && input.specialFilter > -1,
+                    e =>
+                        (input.specialFilter == 1 && e.special)
+                        || (input.specialFilter == 0 && !e.special)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.last_updateFilter),
+                    e => e.last_update.Contains(input.last_updateFilter)
+                );
 
-            var query = (from o in filteredColours
-                         select new GetColoursForViewDto()
-                         {
-                             Colours = new ColoursDto
-                             {
-                                 id = o.id,
-                                 colour = o.colour,
-                                 rgb = o.rgb,
-                                 deleted = o.deleted,
-                                 special = o.special,
-                                 last_update = o.last_update,
-                                 Id = o.Id
-                             }
-                         });
+            var query = (
+                from o in filteredColours
+                select new GetColoursForViewDto()
+                {
+                    Colours = new ColoursDto
+                    {
+                        id = o.Id,
+                        colour = o.colour,
+                        rgb = o.rgb,
+                        deleted = o.deleted,
+                        special = o.special,
+                        last_update = o.last_update,
+                        Id = o.Id,
+                    },
+                }
+            );
 
             var coloursListDtos = await query.ToListAsync();
 
@@ -192,6 +239,5 @@ namespace KDScheduler.Colour
         {
             return await Task.FromResult(EntityExportHelper.GetEntityColumnNames<ColoursDto>());
         }
-
     }
 }
