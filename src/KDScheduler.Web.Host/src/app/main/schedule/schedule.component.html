@@ -62,7 +62,7 @@
 
               <!-- Content Template -->
               <div *dxTemplate="let data of 'content'">
-                {{ console.log('Rendering tasks for:', data.title) }}
+
                 <dx-scroll-view id="scroll">
                   <div *ngFor="let task of data.tasks">
                     <dx-draggable

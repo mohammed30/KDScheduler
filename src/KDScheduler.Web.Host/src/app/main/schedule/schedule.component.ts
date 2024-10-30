@@ -53,7 +53,7 @@ export class ScheduleComponent extends AppComponentBase {
         tasks: this.filteredCancellationTasks,
       },
     ];
-    console.log(this.accordionData);
+    // console.log(this.accordionData);
   }
 
   onAppointmentRemove = (e: DxSchedulerTypes.AppointmentDraggingRemoveEvent) => {
