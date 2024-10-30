@@ -68,7 +68,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpEditions");
+                    b.ToTable("AbpEditions", (string)null);
 
                     b.HasDiscriminator().HasValue("Edition");
 
@@ -109,7 +109,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpFeatures");
+                    b.ToTable("AbpFeatures", (string)null);
 
                     b.HasDiscriminator().HasValue("FeatureSetting");
 
@@ -189,7 +189,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpAuditLogs");
+                    b.ToTable("AbpAuditLogs", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.PermissionSetting", b =>
@@ -226,7 +226,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Name");
 
-                    b.ToTable("AbpPermissions");
+                    b.ToTable("AbpPermissions", (string)null);
 
                     b.HasDiscriminator().HasValue("PermissionSetting");
 
@@ -266,7 +266,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "ClaimType");
 
-                    b.ToTable("AbpRoleClaims");
+                    b.ToTable("AbpRoleClaims", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserAccount", b =>
@@ -327,7 +327,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserName");
 
-                    b.ToTable("AbpUserAccounts");
+                    b.ToTable("AbpUserAccounts", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserClaim", b =>
@@ -363,7 +363,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "ClaimType");
 
-                    b.ToTable("AbpUserClaims");
+                    b.ToTable("AbpUserClaims", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserLogin", b =>
@@ -402,7 +402,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "LoginProvider", "ProviderKey");
 
-                    b.ToTable("AbpUserLogins");
+                    b.ToTable("AbpUserLogins", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserLoginAttempt", b =>
@@ -455,7 +455,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenancyName", "UserNameOrEmailAddress", "Result");
 
-                    b.ToTable("AbpUserLoginAttempts");
+                    b.ToTable("AbpUserLoginAttempts", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserOrganizationUnit", b =>
@@ -492,7 +492,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpUserOrganizationUnits");
+                    b.ToTable("AbpUserOrganizationUnits", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserRole", b =>
@@ -526,7 +526,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpUserRoles");
+                    b.ToTable("AbpUserRoles", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserToken", b =>
@@ -564,7 +564,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpUserTokens");
+                    b.ToTable("AbpUserTokens", (string)null);
                 });
 
             modelBuilder.Entity("Abp.BackgroundJobs.BackgroundJobInfo", b =>
@@ -610,7 +610,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("IsAbandoned", "NextTryTime");
 
-                    b.ToTable("AbpBackgroundJobs");
+                    b.ToTable("AbpBackgroundJobs", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Configuration.Setting", b =>
@@ -654,7 +654,7 @@ namespace KDScheduler.Migrations
                     b.HasIndex("TenantId", "Name", "UserId")
                         .IsUnique();
 
-                    b.ToTable("AbpSettings");
+                    b.ToTable("AbpSettings", (string)null);
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicEntityProperty", b =>
@@ -683,7 +683,7 @@ namespace KDScheduler.Migrations
                         .IsUnique()
                         .HasFilter("[EntityFullName] IS NOT NULL AND [TenantId] IS NOT NULL");
 
-                    b.ToTable("AbpDynamicEntityProperties");
+                    b.ToTable("AbpDynamicEntityProperties", (string)null);
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicEntityPropertyValue", b =>
@@ -711,7 +711,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("DynamicEntityPropertyId");
 
-                    b.ToTable("AbpDynamicEntityPropertyValues");
+                    b.ToTable("AbpDynamicEntityPropertyValues", (string)null);
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicProperty", b =>
@@ -744,7 +744,7 @@ namespace KDScheduler.Migrations
                         .IsUnique()
                         .HasFilter("[PropertyName] IS NOT NULL AND [TenantId] IS NOT NULL");
 
-                    b.ToTable("AbpDynamicProperties");
+                    b.ToTable("AbpDynamicProperties", (string)null);
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicPropertyValue", b =>
@@ -769,7 +769,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("DynamicPropertyId");
 
-                    b.ToTable("AbpDynamicPropertyValues");
+                    b.ToTable("AbpDynamicPropertyValues", (string)null);
                 });
 
             modelBuilder.Entity("Abp.EntityHistory.EntityChange", b =>
@@ -806,7 +806,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("EntityTypeFullName", "EntityId");
 
-                    b.ToTable("AbpEntityChanges");
+                    b.ToTable("AbpEntityChanges", (string)null);
                 });
 
             modelBuilder.Entity("Abp.EntityHistory.EntityChangeSet", b =>
@@ -859,7 +859,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpEntityChangeSets");
+                    b.ToTable("AbpEntityChangeSets", (string)null);
                 });
 
             modelBuilder.Entity("Abp.EntityHistory.EntityPropertyChange", b =>
@@ -902,7 +902,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("EntityChangeId");
 
-                    b.ToTable("AbpEntityPropertyChanges");
+                    b.ToTable("AbpEntityPropertyChanges", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Localization.ApplicationLanguage", b =>
@@ -958,7 +958,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Name");
 
-                    b.ToTable("AbpLanguages");
+                    b.ToTable("AbpLanguages", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Localization.ApplicationLanguageText", b =>
@@ -1008,7 +1008,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Source", "LanguageName", "Key");
 
-                    b.ToTable("AbpLanguageTexts");
+                    b.ToTable("AbpLanguageTexts", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Notifications.NotificationInfo", b =>
@@ -1069,7 +1069,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpNotifications");
+                    b.ToTable("AbpNotifications", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Notifications.NotificationSubscriptionInfo", b =>
@@ -1116,7 +1116,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "NotificationName", "EntityTypeName", "EntityId", "UserId");
 
-                    b.ToTable("AbpNotificationSubscriptions");
+                    b.ToTable("AbpNotificationSubscriptions", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Notifications.TenantNotificationInfo", b =>
@@ -1166,7 +1166,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AbpTenantNotifications");
+                    b.ToTable("AbpTenantNotifications", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Notifications.UserNotificationInfo", b =>
@@ -1198,7 +1198,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("UserId", "State", "CreationTime");
 
-                    b.ToTable("AbpUserNotifications");
+                    b.ToTable("AbpUserNotifications", (string)null);
                 });
 
             modelBuilder.Entity("Abp.OpenIddict.Applications.OpenIddictApplication", b =>
@@ -1527,7 +1527,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Code");
 
-                    b.ToTable("AbpOrganizationUnits");
+                    b.ToTable("AbpOrganizationUnits", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Organizations.OrganizationUnitRole", b =>
@@ -1562,7 +1562,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "RoleId");
 
-                    b.ToTable("AbpOrganizationUnitRoles");
+                    b.ToTable("AbpOrganizationUnitRoles", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Webhooks.WebhookEvent", b =>
@@ -1592,7 +1592,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpWebhookEvents");
+                    b.ToTable("AbpWebhookEvents", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSendAttempt", b =>
@@ -1626,7 +1626,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("WebhookEventId");
 
-                    b.ToTable("AbpWebhookSendAttempts");
+                    b.ToTable("AbpWebhookSendAttempts", (string)null);
                 });
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSubscriptionInfo", b =>
@@ -1663,7 +1663,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpWebhookSubscriptions");
+                    b.ToTable("AbpWebhookSubscriptions", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Audits.Audit", b =>
@@ -1714,7 +1714,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("audit");
+                    b.ToTable("audit", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Delegation.UserDelegation", b =>
@@ -1767,7 +1767,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "TargetUserId");
 
-                    b.ToTable("AppUserDelegations");
+                    b.ToTable("AppUserDelegations", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Roles.Role", b =>
@@ -1838,7 +1838,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "NormalizedName");
 
-                    b.ToTable("AbpRoles");
+                    b.ToTable("AbpRoles", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Users.RecentPassword", b =>
@@ -1865,7 +1865,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AppRecentPasswords");
+                    b.ToTable("AppRecentPasswords", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Users.User", b =>
@@ -2011,7 +2011,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "NormalizedUserName");
 
-                    b.ToTable("AbpUsers");
+                    b.ToTable("AbpUsers", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Calloffs.Calloff", b =>
@@ -2163,7 +2163,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("calloff");
+                    b.ToTable("calloff", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Chat.ChatMessage", b =>
@@ -2216,7 +2216,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId", "ReadState");
 
-                    b.ToTable("AppChatMessages");
+                    b.ToTable("AppChatMessages", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Colour.Colours", b =>
@@ -2247,7 +2247,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("colours");
+                    b.ToTable("colours", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Customers.Customer", b =>
@@ -2326,7 +2326,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("customer");
+                    b.ToTable("customer", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Friendships.Friendship", b =>
@@ -2376,7 +2376,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AppFriendships");
+                    b.ToTable("AppFriendships", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.House_services.House_service", b =>
@@ -2427,7 +2427,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("house_service");
+                    b.ToTable("house_service", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Houses.House", b =>
@@ -2454,7 +2454,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("house");
+                    b.ToTable("house", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Jobs.Job", b =>
@@ -2498,7 +2498,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("job");
+                    b.ToTable("job", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Maint_services.Maint_service", b =>
@@ -2537,7 +2537,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("maint_service");
+                    b.ToTable("maint_service", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Maint_sub_services.Maint_sub_service", b =>
@@ -2563,7 +2563,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("maint_sub_service");
+                    b.ToTable("maint_sub_service", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Accounting.Invoice", b =>
@@ -2591,7 +2591,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AppInvoices");
+                    b.ToTable("AppInvoices", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Payments.SubscriptionPayment", b =>
@@ -2665,7 +2665,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("Status", "CreationTime");
 
-                    b.ToTable("AppSubscriptionPayments");
+                    b.ToTable("AppSubscriptionPayments", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Payments.SubscriptionPaymentProduct", b =>
@@ -2719,7 +2719,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("SubscriptionPaymentId");
 
-                    b.ToTable("AppSubscriptionPaymentProducts");
+                    b.ToTable("AppSubscriptionPaymentProducts", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Tenant", b =>
@@ -2827,7 +2827,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenancyName");
 
-                    b.ToTable("AbpTenants");
+                    b.ToTable("AbpTenants", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Plot_colour.Plot_colours", b =>
@@ -2856,7 +2856,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot_colours");
+                    b.ToTable("plot_colours", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Plot_service_deleteds.Plot_service_deleted", b =>
@@ -2949,7 +2949,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot_service_deleted");
+                    b.ToTable("plot_service_deleted", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Plot_services.Plot_service", b =>
@@ -3043,7 +3043,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot_service");
+                    b.ToTable("plot_service", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Plots.Plot", b =>
@@ -3084,7 +3084,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot");
+                    b.ToTable("plot", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Reminder.Reminders", b =>
@@ -3129,7 +3129,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("reminders");
+                    b.ToTable("reminders", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Serials.Serial", b =>
@@ -3150,7 +3150,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("serial");
+                    b.ToTable("serial", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Site_Contacts.Site_Contact", b =>
@@ -3198,7 +3198,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("site_Contact");
+                    b.ToTable("site_Contact", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Site_note.Site_notes", b =>
@@ -3234,7 +3234,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("site_notes");
+                    b.ToTable("site_notes", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Sites.Site", b =>
@@ -3380,7 +3380,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("site");
+                    b.ToTable("site", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Staff_bankholidays.Staff_bankholiday", b =>
@@ -3407,7 +3407,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("staff_bankholiday");
+                    b.ToTable("staff_bankholiday", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Staff_holidays.Staff_holiday", b =>
@@ -3441,7 +3441,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("staff_holiday");
+                    b.ToTable("staff_holiday", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Staffs.Staff", b =>
@@ -3541,7 +3541,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("staff");
+                    b.ToTable("staff", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Storage.BinaryObject", b =>
@@ -3565,7 +3565,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AppBinaryObjects");
+                    b.ToTable("AppBinaryObjects", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Editions.SubscribableEdition", b =>
@@ -3587,7 +3587,7 @@ namespace KDScheduler.Migrations
                     b.Property<int?>("WaitingDayAfterExpire")
                         .HasColumnType("int");
 
-                    b.ToTable("AbpEditions");
+                    b.ToTable("AbpEditions", (string)null);
 
                     b.HasDiscriminator().HasValue("SubscribableEdition");
                 });
@@ -3601,7 +3601,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("EditionId", "Name");
 
-                    b.ToTable("AbpFeatures");
+                    b.ToTable("AbpFeatures", (string)null);
 
                     b.HasDiscriminator().HasValue("EditionFeatureSetting");
                 });
@@ -3612,7 +3612,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Name");
 
-                    b.ToTable("AbpFeatures");
+                    b.ToTable("AbpFeatures", (string)null);
 
                     b.HasDiscriminator().HasValue("TenantFeatureSetting");
                 });
@@ -3626,7 +3626,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AbpPermissions");
+                    b.ToTable("AbpPermissions", (string)null);
 
                     b.HasDiscriminator().HasValue("RolePermissionSetting");
                 });
@@ -3640,7 +3640,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AbpPermissions");
+                    b.ToTable("AbpPermissions", (string)null);
 
                     b.HasDiscriminator().HasValue("UserPermissionSetting");
                 });

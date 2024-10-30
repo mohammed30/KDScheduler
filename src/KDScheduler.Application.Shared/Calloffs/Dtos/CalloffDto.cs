@@ -5,8 +5,6 @@ namespace KDScheduler.Calloffs.Dtos
 {
     public class CalloffDto : EntityDto
     {
-        public int id { get; set; }
-
         public string plot_description { get; set; }
 
         public string staff { get; set; }
@@ -88,6 +86,5 @@ namespace KDScheduler.Calloffs.Dtos
         public DateTime ftc_datescheduled { get; set; }
 
         public int ftc_status { get; set; }
-
     }
 }
