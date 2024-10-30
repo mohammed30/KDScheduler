@@ -1,10 +1,11 @@
 import { Component, Injector, signal } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { Appointment, Resource, schedulerService, Task } from './scheduler.service';
+import { Appointment, Resource, schedulerService } from './scheduler.service';
 import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CalloffDto } from './models/callOffe';
 
 @Component({
   templateUrl: './schedule.component.html',
@@ -14,18 +15,18 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 export class ScheduleComponent extends AppComponentBase {
   searchCallOffs: string;
   searchCustomers: string;
-  currentTasks: Task[] = [];
+  currentTasks: CalloffDto[] = [];
   resourcesData: Resource[];
   currentDate: Date = new Date();
-  cancellationTasks: Task[] = [];
+  cancellationTasks: CalloffDto[] = [];
   appointmentsData: Appointment[];
   draggingGroupName = 'tasksGroup';
   readonly panelOpenState = signal(true);
   accordionData = [];
 
   // The filtered arrays to be displayed
-  filteredCurrentTasks: Task[] = [];
-  filteredCancellationTasks: Task[] = [];
+  filteredCurrentTasks: CalloffDto[] = [];
+  filteredCancellationTasks: CalloffDto[] = [];
   selectedCustomer: Resource;
   isCustomerDialogVisible = false;
 
@@ -34,7 +35,11 @@ export class ScheduleComponent extends AppComponentBase {
     private schedulerService: schedulerService,
   ) {
     super(injector);
-    this.currentTasks = this.schedulerService.getTasks();
+    this.schedulerService.getTasks().subscribe((tasks) => {
+      debugger;
+      this.currentTasks = tasks;
+      this.filterCallOffs();
+    });
     this.resourcesData = this.schedulerService.getResources();
     this.appointmentsData = this.schedulerService.getAppointments();
 
@@ -78,7 +83,7 @@ export class ScheduleComponent extends AppComponentBase {
 
   onTaskDragEnd(e: DxDraggableTypes.DragEndEvent, panel: string) {
     if (e.toData) {
-      const draggedTask = e.itemData as Task;
+      const draggedTask = e.itemData as CalloffDto;
       if (panel === 'current') {
         this.moveTask(this.cancellationTasks, this.currentTasks, draggedTask);
       } else if (panel === 'cancellation') {
@@ -88,7 +93,7 @@ export class ScheduleComponent extends AppComponentBase {
     }
   }
 
-  moveTask(fromList: Task[], toList: Task[], task: Task) {
+  moveTask(fromList: CalloffDto[], toList: CalloffDto[], task: CalloffDto) {
     const index = fromList.indexOf(task);
     if (index >= 0) {
       fromList.splice(index, 1);
@@ -120,9 +125,9 @@ export class ScheduleComponent extends AppComponentBase {
 
   filterCallOffs() {
     const searchTerm = this.searchCallOffs.toLowerCase();
-    this.filteredCurrentTasks = this.currentTasks.filter((task) => task.text.toLowerCase().includes(searchTerm));
+    this.filteredCurrentTasks = this.currentTasks.filter((task) => task.staff.toLowerCase().includes(searchTerm));
     this.filteredCancellationTasks = this.cancellationTasks.filter((task) =>
-      task.text.toLowerCase().includes(searchTerm),
+      task.staff.toLowerCase().includes(searchTerm),
     );
   }
 
