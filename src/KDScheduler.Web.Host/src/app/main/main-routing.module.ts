@@ -11,7 +11,12 @@ import { RouterModule } from '@angular/router';
             path: 'dashboard',
             loadChildren: () => import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
             data: { permission: 'Pages.Tenant.Dashboard' },
-          },
+            },
+            {
+                path: 'mainPage',
+                loadChildren: () => import('./mainPage/mainPage.module').then((m) => m.MainPageModule),
+                
+            },
           {
             path: 'schedule',
             loadChildren: () => import('./schedule/schedule.module').then((m) => m.ScheduleModule),

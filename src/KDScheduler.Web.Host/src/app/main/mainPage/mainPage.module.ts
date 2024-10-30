@@ -3,10 +3,10 @@ import { AdminSharedModule } from '@app/admin/shared/admin-shared.module';
 import { AppSharedModule } from '@app/shared/app-shared.module';
 import { MainPageRoutingModule } from './mainPage-routing.module';
 import { MainPageComponent } from './mainPage.component';
-import { CustomizableDashboardModule } from '@app/shared/common/customizable-dashboard/customizable-dashboard.module';
-
+import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
+import { MaterialModule } from '@app/shared/modules/material.module';
 @NgModule({
   declarations: [MainPageComponent],
-  imports: [AppSharedModule, AdminSharedModule, MainPageRoutingModule, CustomizableDashboardModule],
+  imports: [AppSharedModule, MainPageRoutingModule, DevExtreemModule, MaterialModule,],
 })
 export class MainPageModule {}

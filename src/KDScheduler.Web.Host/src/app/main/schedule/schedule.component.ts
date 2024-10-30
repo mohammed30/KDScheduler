@@ -36,7 +36,7 @@ export class ScheduleComponent extends AppComponentBase {
   ) {
     super(injector);
     this.schedulerService.getTasks().subscribe((tasks) => {
-      debugger;
+      // debugger;
       this.currentTasks = tasks;
       this.filterCallOffs();
     });
