@@ -1,4 +1,8 @@
 import { Injectable } from '@angular/core';
+import { CalloffDto } from './models/callOffe';
+import { map, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'environments/environment';
 
 export class Appointment {
   text: string;
@@ -505,6 +509,8 @@ const tasks: Task[] = [
 
 @Injectable()
 export class schedulerService {
+  private apiUrl = environment.api.url;
+  constructor(private http: HttpClient) {}
   getAppointments() {
     return appointments;
   }
@@ -514,7 +520,8 @@ export class schedulerService {
   getResources() {
     return resourcesData;
   }
-  getTasks() {
-    return tasks;
+
+  getTasks(): Observable<CalloffDto[]> {
+    return this.http.get<CalloffDto[]>(`${this.apiUrl}Calloff/GetAll`).pipe(map((response) => response));
   }
 }

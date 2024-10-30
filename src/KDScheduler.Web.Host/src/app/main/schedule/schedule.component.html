@@ -62,7 +62,6 @@
 
               <!-- Content Template -->
               <div *dxTemplate="let data of 'content'">
-
                 <dx-scroll-view id="scroll">
                   <div *ngFor="let task of data.tasks">
                     <dx-draggable
@@ -73,7 +72,7 @@
                       (onDragStart)="onItemDragStart($event)"
                       (onDragEnd)="onItemDragEnd($event)"
                     >
-                      {{ task.text }}
+                      {{ task.staff }}
                     </dx-draggable>
                   </div>
                 </dx-scroll-view>
