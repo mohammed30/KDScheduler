@@ -1,2 +1,161 @@
-<!-- <customizable-dashboard ></customizable-dashboard> -->
-<div>Main Page</div>
+
+
+  <div class="main-container">
+    <div class="left-section">
+        <!-- Content for the 30% width section -->
+        <div class="column-container">
+            <!-- Top Section: Search Fields -->
+            <div class="search-section">
+                <div class="search-item">
+                    <dx-text-box
+                    class="search-box"
+                    placeholder="Customer"
+                    [showClearButton]="true"
+                    [inputAttr]="{ 'aria-label': 'Customer' }"
+                  >
+                  </dx-text-box>
+                    <button class="go-button">Go</button>
+                </div>
+                <div class="search-item">
+                    <dx-text-box
+                    class="search-box"
+                    placeholder="Site"
+                    [showClearButton]="true"
+                    [inputAttr]="{ 'aria-label': 'Site' }"
+                  >
+                  </dx-text-box>
+                    <button class="go-button">Go</button>
+                </div>
+                <div class="search-item">
+                    <dx-text-box
+                    class="search-box"
+                    placeholder="Calloff"
+                    [showClearButton]="true"
+                    [inputAttr]="{ 'aria-label': 'Calloff' }"
+                  >
+                  </dx-text-box>
+                    <button class="go-button">Go</button>
+                </div>
+            </div>
+    
+            <!-- Middle Section: Filter Options -->
+            <div class="filter-section">
+                <!-- <input type="radio" name="status" id="all" checked>
+                <label for="all">All</label>
+                <input type="radio" name="status" id="active">
+                <label for="active">Active Customers</label>
+                <input type="radio" name="status" id="inactive">
+                <label for="inactive">Inactive Customers</label>
+                <input type="radio" name="status" id="complete">
+                <label for="complete">Complete Site</label> -->
+               
+                <dx-radio-group
+                [items]="priorities"
+                [(value)]="colorPriority"
+                [ngClass]="colorPriority.toLowerCase()"
+              >
+                <div *dxTemplate="let priority of 'item'">
+                  <div>{{ priority }}</div>
+                </div>
+              </dx-radio-group>
+       
+          
+     
+    
+            </div>
+    
+            <!-- Bottom Section: Customer List -->
+            <!-- <div class="customer-list">
+                <div class="customer-item active">
+                    <img src="user1.jpg" alt="user profile" />
+                    <div class="customer-info">
+                        <h4>Aspects Building Services Ltd</h4>
+                        <span>dania.amella</span>
+                    </div>
+                </div>
+                <div class="customer-item">
+                    <img src="user2.jpg" alt="user profile" />
+                    <div class="customer-info">
+                        <h4>Avant Homes</h4>
+                        <span>daniel.dickens</span>
+                    </div>
+                </div> -->
+                <!-- Additional customer items here -->
+                  <h3>Customer List</h3>
+        <div class="customer-list">
+            <dx-list
+            #list
+            [dataSource]="GetCustomersDataSource"
+            [height]="500"
+            [searchEnabled]="false"
+            searchExpr="company"
+            searchMode="contains">
+            <div *dxTemplate="let data of 'item'">
+              <div class="customer-item active" >
+                <div class="customer-info">
+                    <h4>{{ data.company }}</h4>
+                    <span>daniel.dickens</span>
+            </div>
+            </div>
+            </div>
+          </dx-list>
+
+        </div>
+            <!-- </div> -->
+        </div>
+       
+    </div>
+
+    <div class="right-section">
+        <!-- Content for the 70% width section -->
+        <div class="customer-details">
+            <div class="customer-header">
+                <img src="logo.png" alt="customer logo">
+                <h2>Aspects Building Services Ltd</h2>
+                <span>2 SIET(S)</span>
+                <div class="tags">
+                    <span>#Kettering</span>
+                    <span>#Northampton</span>
+                    <span>#Stanion</span>
+                </div>
+                <button>Edit Customer</button>
+                <button>Add New Site</button>
+                <button>Edit House</button>
+            </div>
+
+            <table class="site-table">
+                <thead>
+                    <tr>
+                        <th>Site Name</th>
+                        <th>Entry Date</th>
+                        <th>Completed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Broadmead Avenue, Northampton (5)</td>
+                        <td>13/8/2021</td>
+                        <td>
+                            <div class="progress-bar">
+                                <span style="width: 80%;"></span>
+                            </div>
+                        </td>
+                        <td><button>Edit Site</button></td>
+                        <td><button>Edit House</button></td>
+                    </tr>
+                    <tr>
+                        <td>Willow Lane, Stanion (04)</td>
+                        <td>7/6/2021</td>
+                        <td>
+                            <div class="progress-bar">
+                                <span style="width: 60%;"></span>
+                            </div>
+                        </td>
+                        <td><button>Edit Site</button></td>
+                        <td><button>Edit House</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

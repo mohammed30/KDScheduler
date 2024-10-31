@@ -5,10 +5,8 @@ using Abp.Domain.Entities;
 namespace KDScheduler.Customers;
 
 [Table("customer")]
-public class Customer : Entity, IMustHaveTenant
+public class Customer : Entity
 {
-    public int TenantId { get; set; }
-
     [Required]
     [StringLength(CustomerConsts.MaxcompanyLength, MinimumLength = CustomerConsts.MincompanyLength)]
     public virtual string company { get; set; }

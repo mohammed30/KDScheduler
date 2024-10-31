@@ -373,10 +373,10 @@ namespace KDScheduler.Sites
         {
             var site = ObjectMapper.Map<Site>(input);
 
-            if (AbpSession.TenantId != null)
-            {
-                site.TenantId = (int)AbpSession.TenantId;
-            }
+            //if (AbpSession.TenantId != null)
+            //{
+            //    site.TenantId = (int)AbpSession.TenantId;
+            //}
 
             await _siteRepository.InsertAsync(site);
         }
