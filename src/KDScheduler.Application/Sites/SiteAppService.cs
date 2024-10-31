@@ -335,9 +335,9 @@ namespace KDScheduler.Sites
         }
         public virtual async Task<PagedResultDto<GetSiteForViewDto>> GetSiteById(string customerid)
         {
-            int.Parse(customerid);
+            var  CustomerId = int.Parse(customerid);
             var filteredSite = _siteRepository
-                .GetAll().Where(x => x.customerid == 48);
+                .GetAll().Where(x => x.customerid == CustomerId);
 
 
 
@@ -429,7 +429,7 @@ namespace KDScheduler.Sites
                         notes_part_skiting = o.notes_part_skiting,
                         qslimit = o.qslimit,
                         Complete_Overide = o.Complete_Overide,
-                        Id = o.Id,
+                        //Id = o.Id,
                     },
                 };
 

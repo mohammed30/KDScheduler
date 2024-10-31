@@ -20,6 +20,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     colorPriority: string;
     currentCustomer: Customer;
     dataSource : DataSource
+    dataSource2 : DataSource
     gridDataSource: any;
     priorities = [
         'All',
@@ -38,12 +39,13 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     }
     ngOnInit(): void {
         this.GetCustomersData() ;
-        this.GetSiteData("48");
+        
     }
 
     listSelectionChanged = (e) => {
         this.currentCustomer = e.addedItems[0];
         console.log(this.currentCustomer,"this.currentCustomer");
+        this.GetSiteData(this.currentCustomer.customer_id.toString());
       };
     GetCustomersData() {
         this._CustomerAppServiceProxy
@@ -53,7 +55,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
             next: (response) => {
               const itemsArray = response.body.result.items;
               this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
-              console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
+            //   console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
                this.dataSource = new DataSource({
                 store: new ArrayStore({
                     data: this.GetCustomersDataSource, // Correct way to assign data
@@ -73,12 +75,12 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
             next: (response) => {
                 console.log(response.body.result.items,"response.body.result.items");
               const itemsArray = response.body.result.items;
-              this.gridDataSource = itemsArray.map((item) => item.customer);
+              this.gridDataSource = itemsArray.map((item) => item.site);
               console.log(this.gridDataSource,"gridDataSource");
-               this.dataSource = new DataSource({
+               this.dataSource2 = new DataSource({
                 store: new ArrayStore({
                     data: this.gridDataSource, // Correct way to assign data
-                  key: "customer_id",
+                  key: "siteid",
                 }),
                
               });

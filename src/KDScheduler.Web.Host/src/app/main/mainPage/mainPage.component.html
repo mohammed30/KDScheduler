@@ -216,9 +216,9 @@ selectionMode="single"
                   <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
                  
                   <dxi-column
-                    caption="id"
-                    name="symbolID"
-                    dataField="symbolID"
+                    caption="siteId"
+                    name="siteId"
+                    dataField="siteId"
                     [width]="20"
                     [visible]="false"
                     [allowSearch]="false"
@@ -226,24 +226,53 @@ selectionMode="single"
                     alignment="center"
                   ></dxi-column>
                   <dxi-column
-                    caption="Symbol"
-                    name="symbolName"
-                    dataField="symbolName"
-                    [width]="110"
+                    caption="Site Name"
+                    name="site_name"
+                    dataField="site_name"
+                    [width]="300"
                     [allowSearch]="true"
                     [allowSorting]="true"
-                    alignment="center"
+                    alignment="left-section"
                   ></dxi-column>
                   <dxi-column
-                    caption="Period "
-                    name="period"
+                  caption="Entry Date"
+                  name="entryDate"
+                  [width]="180"
+                  dataField="complete"
+                  [allowSorting]="true"
+                  [allowSearch]="false"
+                  alignment="center"
+                ></dxi-column>
+                  <dxi-column
+                    caption="Complete"
+                    name="complete"
                     [width]="180"
-                    dataField="period"
+                    dataField="complete"
                     [allowSorting]="true"
                     [allowSearch]="false"
                     alignment="center"
                   ></dxi-column>
-                
+                  <dxi-column name="ert" type="buttons" [width]="110">
+                    <!-- <dxi-button name="edit"></dxi-button> -->
+                    <!-- <dxi-button name="delete"></dxi-button> -->
+                    <dxi-button
+                      hint="Edit Site"
+                      icon="edit"
+                      text="Edit Site"  
+                    ></dxi-button>
+                  </dxi-column>
+                  <dxi-column name="Edit" type="buttons" [width]="130">
+                    <!-- <dxi-button name="edit"></dxi-button> -->
+                    <!-- <dxi-button name="delete"></dxi-button> -->
+                    <dxi-button
+                    stylingMode="contained"
+                    width="120"
+                    type="default"
+                      hint="Edit House"
+                      icon="edit"
+                      text="Edit House"  
+                    ></dxi-button>
+                  </dxi-column>
         
    
            
