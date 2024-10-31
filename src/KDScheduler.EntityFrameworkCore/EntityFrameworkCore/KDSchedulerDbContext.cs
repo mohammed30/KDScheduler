@@ -150,7 +150,6 @@ namespace KDScheduler.EntityFrameworkCore
                        });
             modelBuilder.Entity<Site>(s =>
                        {
-                           s.HasIndex(e => new { e.TenantId });
                            s.HasNoKey();
                        });
             modelBuilder.Entity<Serial>(s =>
@@ -210,12 +209,10 @@ namespace KDScheduler.EntityFrameworkCore
                        });
             modelBuilder.Entity<Customer>(c =>
                        {
-                           c.HasIndex(e => new { e.TenantId });
                            c.HasNoKey();
                        });
             modelBuilder.Entity<Colours>(c =>
                        {
-                           c.HasIndex(e => new { e.TenantId });
                            c.HasNoKey();
                        });
             modelBuilder.Entity<Audit>(a =>

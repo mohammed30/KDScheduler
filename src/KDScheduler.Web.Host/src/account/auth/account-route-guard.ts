@@ -32,6 +32,9 @@ export class AccountRouteGuard implements CanActivate {
         if (this._permissionChecker.isGranted('Pages.Tenant.Dashboard')) {
             return '/app/main/dashboard';
         }
+        //if (this._permissionChecker.isGranted('Pages.Tenant.MainPage')) {
+        //    return '/app/main/mainPage';
+        //}
 
         return '/app/notifications';
     }
