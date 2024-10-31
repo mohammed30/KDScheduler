@@ -2,7 +2,10 @@ import { Component, Injector, OnDestroy, OnInit } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject, takeUntil } from 'rxjs';
-import { CustomerAppServiceProxy ,PriorityEntity} from './mainPage.service';
+import { Customer, CustomerAppServiceProxy ,PriorityEntity} from './mainPage.service';
+import { log } from 'console';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 @Component({
     templateUrl: './mainPage.component.html',
     styleUrls: ['./mainPage.component.css'],
@@ -15,6 +18,9 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     priorityEntities: PriorityEntity[];
     selectionPriorityId: number;
     colorPriority: string;
+    currentCustomer: Customer;
+    dataSource : DataSource
+    gridDataSource: any;
     priorities = [
         'All',
         'Active Customers',
@@ -32,19 +38,50 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     }
     ngOnInit(): void {
         this.GetCustomersData() ;
+        this.GetSiteData("48");
     }
 
-      
+    listSelectionChanged = (e) => {
+        this.currentCustomer = e.addedItems[0];
+        console.log(this.currentCustomer,"this.currentCustomer");
+      };
     GetCustomersData() {
         this._CustomerAppServiceProxy
           .GetAllCustomers()
           .pipe()
           .subscribe({
             next: (response) => {
-                console.log(response.body.result.items,"response.body.result.items");
               const itemsArray = response.body.result.items;
               this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
               console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
+               this.dataSource = new DataSource({
+                store: new ArrayStore({
+                    data: this.GetCustomersDataSource, // Correct way to assign data
+                  key: "customer_id",
+                }),
+               
+              });
+            },
+          });
+      }
+
+      GetSiteData(customerid: string) {
+        this._CustomerAppServiceProxy
+          .GetSiteData(customerid)
+          .pipe()
+          .subscribe({
+            next: (response) => {
+                console.log(response.body.result.items,"response.body.result.items");
+              const itemsArray = response.body.result.items;
+              this.gridDataSource = itemsArray.map((item) => item.customer);
+              console.log(this.gridDataSource,"gridDataSource");
+               this.dataSource = new DataSource({
+                store: new ArrayStore({
+                    data: this.gridDataSource, // Correct way to assign data
+                  key: "customer_id",
+                }),
+               
+              });
             },
           });
       }

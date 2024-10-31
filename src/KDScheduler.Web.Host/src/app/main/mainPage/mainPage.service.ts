@@ -28,7 +28,21 @@ export class CustomerAppServiceProxy {
       }),
     };
 
-    // Return as Observable, not as Promise
+    return this.http.get(url, options);
+  }
+  GetSiteData(customerid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Site/GetSiteById`;
+    let params = new HttpParams();
+    params = params.set('customerid', customerid);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params 
+    };
+
     return this.http.get(url, options);
   }
   getPriorityEntities(): PriorityEntity[] {
@@ -47,5 +61,24 @@ export class PriorityEntity {
   
     text: string;
   }
-
+  export class Customer {
+    customer_id: number;
+  
+    company: string;
+  
+    address_1: string;
+  
+    address_2: string;
+  
+    contact: string;
+  
+    // Hotel_Class: string;
+  
+    // City: string;
+  
+    // Price: number;
+  
+    // Images: Array<any>;
+  }
+  
   
