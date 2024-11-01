@@ -148,8 +148,9 @@ namespace KDScheduler.EntityFrameworkCore
                            s.HasNoKey();
                        });
             modelBuilder.Entity<Site>(s =>
-                       {
-                           s.HasNoKey();
+            {
+                           s.HasKey(s => s.Id);
+                //s.HasNoKey();
                        });
             modelBuilder.Entity<Serial>(s =>
                        {
@@ -221,8 +222,7 @@ namespace KDScheduler.EntityFrameworkCore
                        });
             modelBuilder.Entity<Calloff>(c =>
                        {
-                           c.HasIndex(e => new { e.TenantId });
-                           c.HasNoKey();
+                           c.HasKey(s => s.Id);
                        });
             modelBuilder.Entity<BinaryObject>(b => { b.HasIndex(e => new { e.TenantId }); });
 

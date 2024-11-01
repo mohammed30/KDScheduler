@@ -6,10 +6,10 @@ using Abp.Domain.Entities;
 namespace KDScheduler.Calloffs;
 
 [Table("calloff")]
-public class Calloff : Entity, IMustHaveTenant
+public class Calloff : Entity
 {
-    public int TenantId { get; set; }
-
+    [Key]
+    public virtual int id { get; set; }
     [Required]
     [StringLength(
         CalloffConsts.Maxplot_descriptionLength,

@@ -227,10 +227,10 @@ public class CalloffAppService : KDSchedulerAppServiceBase, ICalloffAppService
     {
         var calloff = ObjectMapper.Map<Calloff>(input);
 
-        if (AbpSession.TenantId != null)
-        {
-            calloff.TenantId = (int)AbpSession.TenantId;
-        }
+        //if (AbpSession.TenantId != null)
+        //{
+        //    calloff.TenantId = (int)AbpSession.TenantId;
+        //}
 
         await _calloffRepository.InsertAsync(calloff);
     }

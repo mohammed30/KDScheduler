@@ -17,17 +17,116 @@ export class CustomerAppServiceProxy {
      * @param tableName (optional) 
      * @return Success
      */
-  GetAllCustomers(): Observable<any> {
-    const url = `${this.baseUrl}/api/services/app/Customer/GetAllCustomers`;
+  // GetAllCustomers(AllFilter: boolean, ActiveCustomersFilter: boolean, InactiveCustomersFilter: boolean, CompleteSiteFilter: boolean): Observable<any> {
+  //   const url = `${this.baseUrl}/api/services/app/Customer/GetAllCustomers`;
+  //   let params = new HttpParams();
+  //   params = params.set('AllFilter', AllFilter);
+  //   const options = {
+  //     observe: 'response' as const,
+  //     responseType: 'json' as const,
+  //     headers: new HttpHeaders({
+  //       'Accept': 'application/json',
+  //     }),
+  //   };
 
+  //   return this.http.get(url, options);
+  // }
+  GetAllCustomers(
+    AllFilter: boolean,
+    ActiveCustomersFilter: boolean,
+    InactiveCustomersFilter: boolean,
+    CompleteSiteFilter: boolean
+  ): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetAllCustomers`;
+    let params = new HttpParams()
+      .set('AllFilter', AllFilter.toString())
+      .set('ActiveCustomersFilter', ActiveCustomersFilter.toString())
+      .set('InactiveCustomersFilter', InactiveCustomersFilter.toString())
+      .set('CompleteSiteFilter', CompleteSiteFilter.toString());
+  
     const options = {
       observe: 'response' as const,
       responseType: 'json' as const,
       headers: new HttpHeaders({
         'Accept': 'application/json',
       }),
+      params: params, // Attach params to options
     };
-
+  
+    return this.http.get(url, options);
+  }
+  SearchCustomers(
+    companyName: string,
+    siteName: string,
+    calloff: string,
+  ): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/SearchCustomers`;
+    let params = new HttpParams()
+      .set('companyName', companyName)
+      .set('siteName', siteName)
+      .set('calloff', calloff);
+  
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, // Attach params to options
+    };
+  
+    return this.http.get(url, options);
+  }
+  SearchCustomersByCompanyName(
+    companyName: string,
+  ): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/SearchCustomersByCompanyName`;
+    let params = new HttpParams()
+      .set('companyName', companyName)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, // Attach params to options
+    };
+  
+    return this.http.get(url, options);
+  }
+  SearchCustomersBySiteName(
+    siteName: string,
+  ): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/SearchCustomersBySiteName`;
+    let params = new HttpParams()
+      .set('siteName', siteName)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, // Attach params to options
+    };
+  
+    return this.http.get(url, options);
+  }
+  SearchCustomersBycalloff(
+    calloff: string,
+  ): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/SearchCustomersByCalloff`;
+    let params = new HttpParams()
+      .set('calloff', calloff);
+  
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, // Attach params to options
+    };
+  
     return this.http.get(url, options);
   }
   GetSiteData(customerid: string): Observable<any> {

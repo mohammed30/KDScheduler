@@ -1,4 +1,4 @@
-import { Component, Injector, OnDestroy, OnInit } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit,ViewChild  } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject, takeUntil } from 'rxjs';
@@ -6,6 +6,8 @@ import { Customer, CustomerAppServiceProxy ,PriorityEntity} from './mainPage.ser
 import { log } from 'console';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
+import { DxTextBoxComponent } from 'devextreme-angular';
 @Component({
     templateUrl: './mainPage.component.html',
     styleUrls: ['./mainPage.component.css'],
@@ -13,6 +15,8 @@ import ArrayStore from 'devextreme/data/array_store';
     animations: [appModuleAnimation()],
 })
 export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy{
+  @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
+
     GetCustomersDataSource: any;
     trendValues: any;
     priorityEntities: PriorityEntity[];
@@ -22,6 +26,10 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     dataSource : DataSource
     dataSource2 : DataSource
     gridDataSource: any;
+    AllFilter:boolean = true;
+    ActiveCustomersFilter:boolean = false;
+    InactiveCustomersFilter:boolean = false;
+    CompleteSiteFilter:boolean = false;
     priorities = [
         'All',
         'Active Customers',
@@ -47,15 +55,53 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         console.log(this.currentCustomer,"this.currentCustomer");
         this.GetSiteData(this.currentCustomer.customer_id.toString());
       };
-    GetCustomersData() {
+    GetCustomersData(AllFilter:boolean = true,ActiveCustomersFilter:boolean = false,InactiveCustomersFilter:boolean = false,CompleteSiteFilter:boolean = false) {
         this._CustomerAppServiceProxy
-          .GetAllCustomers()
+          .GetAllCustomers(AllFilter,ActiveCustomersFilter,InactiveCustomersFilter,CompleteSiteFilter)
           .pipe()
           .subscribe({
             next: (response) => {
               const itemsArray = response.body.result.items;
               this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
             //   console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
+               this.dataSource = new DataSource({
+                store: new ArrayStore({
+                    data: this.GetCustomersDataSource, // Correct way to assign data
+                  key: "customer_id",
+                }),
+               
+              });
+            },
+          });
+      }
+      SearchCustomers(companyName:string,siteName:string,calloff:string)  {
+        this._CustomerAppServiceProxy
+          .SearchCustomers(companyName,siteName,calloff)
+          .pipe()
+          .subscribe({
+            next: (response) => {
+              const itemsArray = response.body.result.items;
+              this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
+              console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
+               this.dataSource = new DataSource({
+                store: new ArrayStore({
+                    data: this.GetCustomersDataSource, // Correct way to assign data
+                  key: "customer_id",
+                }),
+               
+              });
+            },
+          });
+      }
+      SearchCustomersBycompanyName(companyName:string ) {
+        this._CustomerAppServiceProxy
+          .SearchCustomersByCompanyName(companyName,)
+          .pipe()
+          .subscribe({
+            next: (response) => {
+              const itemsArray = response.body.result.items;
+              this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
+              console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
                this.dataSource = new DataSource({
                 store: new ArrayStore({
                     data: this.GetCustomersDataSource, // Correct way to assign data
@@ -87,6 +133,32 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
             },
           });
       }
+      onValueChanged({ value }: DxRadioGroupTypes.ValueChangedEvent) {
+        if (value == 'All') {
+          this.GetCustomersData(true,false,false,false);
+        } else if (value == 'Active Customers') { 
+          this.GetCustomersData(false,true,false,false);
+        } else if (value == 'Inactive Customers') {
+          this.GetCustomersData(false,false,true,false);
+        }
+        else if (value == 'Complete Site') {
+          this.GetCustomersData(false,false,false,true);
+        }
+      }
+      onGoButtonClick(): void {
+        // console.log("Go button clicked!");
+debugger;
+          if (this.txtSearchBoxCompany.value!== '') {
+            var SearchBoxCompany = this.txtSearchBoxCompany.value
+            // this.SearchCustomersBycompanyName(SearchBoxCompany);
+            this.SearchCustomers(SearchBoxCompany,'','');
+            // "Allison"
+          }
+          
+      }
+      
+        
 }
+
 
 

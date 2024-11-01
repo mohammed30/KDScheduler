@@ -9,7 +9,8 @@ namespace KDScheduler.Sites
     [Table("site")]
     public class Site : Entity
     {
-
+        [Key]
+        public virtual int id { get; set; }
         [Required]
         public virtual int customerid { get; set; }
 

@@ -8,33 +8,40 @@
             <div class="search-section">
                 <div class="search-item">
                     <dx-text-box
+                    #SearchBoxCompany
                     class="search-box"
                     placeholder="Customer"
                     [showClearButton]="true"
                     [inputAttr]="{ 'aria-label': 'Customer' }"
+                
                   >
                   </dx-text-box>
-                    <button class="go-button">Go</button>
+                    <button class="go-button" (click)="onGoButtonClick()">Go</button>
                 </div>
                 <div class="search-item">
                     <dx-text-box
+                    #SearchBoxSite
                     class="search-box"
                     placeholder="Site"
                     [showClearButton]="true"
                     [inputAttr]="{ 'aria-label': 'Site' }"
+          
+
                   >
                   </dx-text-box>
-                    <button class="go-button">Go</button>
+                    <button class="go-button" (click)="onGoButtonClick()">Go</button>
                 </div>
                 <div class="search-item">
                     <dx-text-box
+                    #SearchBoxCalloff
                     class="search-box"
                     placeholder="Calloff"
                     [showClearButton]="true"
                     [inputAttr]="{ 'aria-label': 'Calloff' }"
+                 
                   >
                   </dx-text-box>
-                    <button class="go-button">Go</button>
+                    <button class="go-button" (click)="onGoButtonClick()">Go</button>
                 </div>
             </div>
     
@@ -53,6 +60,7 @@
                 [items]="priorities"
                 [(value)]="colorPriority"
                 [ngClass]="colorPriority.toLowerCase()"
+                (onValueChanged)="onValueChanged($event)"
               >
                 <div *dxTemplate="let priority of 'item'">
                   <div>{{ priority }}</div>
