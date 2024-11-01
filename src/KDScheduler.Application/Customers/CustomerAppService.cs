@@ -177,10 +177,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers()
     {
         var filteredCustomer = _customerRepository
-            .GetAll();
-        //.GetAll().Where(x => x.deleted == false);
-
-      
+        .GetAll().Where(x => x.deleted == false).OrderBy(x => x.company); ;
         var pagedAndFilteredCustomer = filteredCustomer;
         var customer =
             from o in pagedAndFilteredCustomer

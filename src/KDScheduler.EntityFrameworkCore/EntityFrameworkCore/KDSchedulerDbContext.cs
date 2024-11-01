@@ -135,7 +135,6 @@ namespace KDScheduler.EntityFrameworkCore
                        });
             modelBuilder.Entity<Staff>(s =>
                        {
-                           s.HasIndex(e => new { e.TenantId });
                            s.HasNoKey();
                        });
             modelBuilder.Entity<Site_notes>(s =>

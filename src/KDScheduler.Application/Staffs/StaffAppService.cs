@@ -247,10 +247,10 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
     {
         var staff = ObjectMapper.Map<Staff>(input);
 
-        if (AbpSession.TenantId != null)
-        {
-            staff.TenantId = (int)AbpSession.TenantId;
-        }
+        //if (AbpSession.TenantId != null)
+        //{
+        //    staff.TenantId = (int)AbpSession.TenantId;
+        //}
 
         await _staffRepository.InsertAsync(staff);
     }
