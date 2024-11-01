@@ -1,0 +1,93 @@
+<div
+    appBsModal
+    #bankHolidaysModal="bs-modal"    
+    class="modal fade create-or-edit-user-modal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="bankHolidaysModal"
+    aria-hidden="true"
+    [config]="{ backdrop: 'static', keyboard: !saving }"
+>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form   novalidate (ngSubmit)="save()">
+                <div class="modal-header">
+                    <h1 class="text-center  w-100">{{ 'Bank Holidays' | localize }}</h1>
+                    <button
+                        type="button"
+                        class="btn-close"
+                        (click)="close()"
+                        [attr.aria-label]="l('Close')"
+                        [disabled]="saving"
+                    ></button>
+                </div>
+                
+                <div class="modal-body">
+                   <table class="table" style="width: auto; margin: 0 auto;">
+                        <thead style="background-color: #007bff; color: white;">
+                            <tr class="text-center">
+                                <th>{{ 'Description' | localize }}</th>
+                                <th>{{ 'From' | localize }}</th>
+                                <th>{{ 'To' | localize }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let row of [].constructor(10); let i = index" style="border: none;">
+                                <td style="padding: 0;">
+                                    <input
+                                        id="Description{{ i }}"
+                                        type="text"
+                                        name="Description{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="FromDate{{ i }}"
+                                        type="text"
+                                        name="FromDate{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="ToDate{{ i }}"
+                                        type="text"
+                                        name="ToDate{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    
+                </div>
+                
+                <div class="modal-footer">
+                    <button
+                        [disabled]="saving"
+                        type="button"
+                        class="btn btn-light-primary fw-bold"
+                        (click)="close()"
+                    >
+                        {{ 'Cancel' | localize }}
+                    </button>
+                    <button
+                        type="submit"
+                        class="btn btn-primary fw-bold"
+                      
+                        
+                       
+                    >
+                        <i class="fa fa-save"></i>
+                        <span>{{ 'Save' | localize }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

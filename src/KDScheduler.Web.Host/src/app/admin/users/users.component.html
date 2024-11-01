@@ -355,6 +355,48 @@
                                                     </a>
                                                 </li>
                                                 <li
+                                                *ngIf="'Pages.Administration.Users.ChangePermissions' | permission"
+                                                role="menuitem"
+                                            >
+                                                <a
+                                                    href="javascript:;"
+                                                    class="dropdown-item"
+                                                    (click)="
+                                                    bankHolidaysModal.show(record.id, record.userName)
+                                                    "
+                                                >
+                                                    {{ 'Bank Holidays' | localize }}
+                                                </a>
+                                            </li>
+                                            <li
+                                            *ngIf="'Pages.Administration.Users.ChangePermissions' | permission"
+                                            role="menuitem"
+                                        >
+                                            <a
+                                                href="javascript:;"
+                                                class="dropdown-item"
+                                                (click)="
+                                                leaveModal.show(record.id, record.userName)
+                                                "
+                                            >
+                                                {{ 'Leave' | localize }}
+                                            </a>
+                                        </li>
+                                        <li
+                                                *ngIf="'Pages.Administration.Users.ChangePermissions' | permission"
+                                                role="menuitem"
+                                            >
+                                                <a
+                                                    href="javascript:;"
+                                                    class="dropdown-item"
+                                                    (click)="
+                                                    auditLogModal.show(record.id, record.userName)
+                                                    "
+                                                >
+                                                    {{ 'Audit Log' | localize }}
+                                                </a>
+                                            </li>
+                                                <li
                                                     *ngIf="'Pages.Administration.Users.Delete' | permission"
                                                     role="menuitem"
                                                 >
@@ -447,6 +489,9 @@
 
     <createOrEditUserModal #createOrEditUserModal (modalSave)="getUsers()"></createOrEditUserModal>
     <editUserPermissionsModal #editUserPermissionsModal></editUserPermissionsModal>
+    <bankHolidaysModal #bankHolidaysModal></bankHolidaysModal>
+    <leaveModal #leaveModal></leaveModal>
+    <auditLogModal #auditLogModal></auditLogModal>
     <dynamic-entity-property-manager #dynamicEntityPropertyManager></dynamic-entity-property-manager>
     <excel-column-selection-modal (modalSave)="exportToExcel($event)" #excelColumnSelectionModal></excel-column-selection-modal>
 </div>

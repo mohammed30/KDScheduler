@@ -7,6 +7,7 @@ import {
     EntityDtoOfInt64,
     GetRolesInput,
     GetUsersInput,
+    StaffServiceProxy,
     UserListDto,
     UserServiceProxy,
 } from '@shared/service-proxies/service-proxies';
@@ -25,6 +26,8 @@ import { LocalStorageService } from '@shared/utils/local-storage.service';
 import { DynamicEntityPropertyManagerComponent } from '@app/shared/common/dynamic-entity-property-manager/dynamic-entity-property-manager.component';
 import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 import { ExcelColumnSelectionModalComponent } from '@app/shared/common/excel-column-selection/excel-column-selection-modal';
+import { BankHolidaysModalComponent } from './bank-holidays-modal.component';
+import { LeaveModalComponent } from './leave-modal.component';
 
 @Component({
     templateUrl: './users.component.html',
@@ -43,7 +46,9 @@ export class UsersComponent extends AppComponentBase implements AfterViewInit {
     @ViewChild('dynamicEntityPropertyManager', { static: true })
     dynamicEntityPropertyManager: DynamicEntityPropertyManagerComponent;
     @ViewChild('excelColumnSelectionModal', { static: true }) excelColumnSelectionModal: ExcelColumnSelectionModalComponent;
-
+    @ViewChild('bankHolidaysModal', { static: true }) bankHolidaysModal: BankHolidaysModalComponent;
+    @ViewChild('leaveModal', { static: true }) leaveModal: LeaveModalComponent;
+   
     uploadUrl: string;
 
     //Filters
@@ -56,6 +61,7 @@ export class UsersComponent extends AppComponentBase implements AfterViewInit {
         injector: Injector,
         public _impersonationService: ImpersonationService,
         private _userServiceProxy: UserServiceProxy,
+        private _staffServiceProxy: StaffServiceProxy,
         private _fileDownloadService: FileDownloadService,
         private _activatedRoute: ActivatedRoute,
         private _httpClient: HttpClient,
@@ -176,10 +182,13 @@ export class UsersComponent extends AppComponentBase implements AfterViewInit {
 
         this.message.confirm(this.l('UserDeleteWarningMessage', user.userName), this.l('AreYouSure'), (isConfirmed) => {
             if (isConfirmed) {
-                this._userServiceProxy.deleteUser(user.id).subscribe(() => {
+                this._userServiceProxy.deleteUser(user.id).subscribe(() => {  
                     this.reloadPage();
-                    this.notify.success(this.l('SuccessfullyDeleted'));
+                    this.notify.success(this.l('SuccessfullyDeleted'));                 
                 });
+              //  this._staffServiceProxy.delete(1).subscribe(() => {
+                   
+               // });
             }
         });
     }

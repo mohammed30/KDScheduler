@@ -5,7 +5,7 @@ namespace KDScheduler.Staffs.Dtos
 {
     public class StaffDto : EntityDto
     {
-        public int id { get; set; }
+       // public int id { get; set; }
 
         public string firstname { get; set; }
 

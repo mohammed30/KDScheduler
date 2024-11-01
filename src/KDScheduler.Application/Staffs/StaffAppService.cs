@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
@@ -175,7 +176,7 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
             {
                 Staff = new StaffDto
                 {
-                    id = o.Id,
+                    // id = o.Id,
                     firstname = o.firstname,
                     lastname = o.lastname,
                     fullname = o.fullname,
@@ -230,41 +231,99 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
         return output;
     }
 
-    public virtual async Task CreateOrEdit(CreateOrEditStaffDto input)
+    public virtual async Task<GetStaffForEditOutput> GetStaffForEditByUserId(EntityDto<long> input)
     {
-        if (input.Id == null)
+      //  var staff =await _staffRepository.FirstOrDefaultAsync(staff => staff.UserId == input.Id);
+        var staff = await _staffRepository.FirstOrDefaultAsync((int)input.Id);
+        var output = new GetStaffForEditOutput
         {
-            await Create(input);
-        }
-        else
-        {
-            await Update(input);
-        }
+            Staff = ObjectMapper.Map<CreateOrEditStaffDto>(staff),
+        };
+
+        return output;
     }
 
-    [AbpAuthorize(AppPermissions.Pages_Staff_Create)]
+    public virtual async Task CreateOrEdit(CreateOrEditStaffDto input)
+    {
+        try
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An error occurred: {ex.Message}");
+        }
+
+    }
+
+
     protected virtual async Task Create(CreateOrEditStaffDto input)
     {
         var staff = ObjectMapper.Map<Staff>(input);
 
-        if (AbpSession.TenantId != null)
+
+        staff.TenantId = 1;
+        try
         {
-            staff.TenantId = (int)AbpSession.TenantId;
+            staff.Id = _staffRepository.Count() + 1;
+
+            var a = await _staffRepository.InsertAndGetIdAsync(staff);
+        }
+        catch (Exception ex)
+        {
+
+            Console.WriteLine($"An error occurred: {ex.Message}");
+
         }
 
-        await _staffRepository.InsertAsync(staff);
     }
 
-    [AbpAuthorize(AppPermissions.Pages_Staff_Edit)]
+     [AbpAuthorize(AppPermissions.Pages_Staff_Edit)]
     protected virtual async Task Update(CreateOrEditStaffDto input)
     {
-        var staff = await _staffRepository.FirstOrDefaultAsync((int)input.Id);
-        ObjectMapper.Map(input, staff);
+        try
+        {
+            var staff = await _staffRepository.FirstOrDefaultAsync(1);
+            ObjectMapper.Map(input, staff);
+            await _staffRepository.UpdateAsync(staff);
+        }
+        catch (Exception ex)
+        {
+
+            Console.WriteLine($"An error occurred: {ex.Message}");
+
+        }
     }
 
     [AbpAuthorize(AppPermissions.Pages_Staff_Delete)]
     public virtual async Task Delete(EntityDto input)
     {
-        await _staffRepository.DeleteAsync(input.Id);
+        try
+        {
+            var staff = await _staffRepository.FirstOrDefaultAsync((int)input.Id);
+            staff.deleted = true;
+            await _staffRepository.UpdateAsync(staff);
+
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An error occurred: {ex.Message}");
+        }
+    }
+
+    [AbpAuthorize(AppPermissions.Pages_Staff_Delete)]
+    public virtual async Task DeleteByUserId(EntityDto<long> input)
+    {
+        // var staff = _staffRepository.FirstOrDefault(staff => staff.UserId == input.Id);
+        var staff = await _staffRepository.FirstOrDefaultAsync((int)input.Id);
+        staff.deleted = true;
+        await _staffRepository.UpdateAsync(staff);
     }
 }
