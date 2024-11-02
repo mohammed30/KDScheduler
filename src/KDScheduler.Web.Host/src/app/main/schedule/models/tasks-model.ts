@@ -1,4 +1,4 @@
-export interface VCalloffDto {
+export interface tasksModel {
   id: number;
   plotDescription: string;
   staff: string;
@@ -43,4 +43,11 @@ export interface VCalloffDto {
   notesPreplaster: string;
   customerId: number;
   aM: boolean;
+  callDesc: string;
+  endDate: string;
+}
+
+export class Task {
+  id: number;
+  text: string;
 }

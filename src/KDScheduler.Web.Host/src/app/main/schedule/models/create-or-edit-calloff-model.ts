@@ -1,4 +1,4 @@
-export interface CalloffDto {
+export interface CreateOrEditCalloffDto {
   id: number;
   plot_description: string;
   staff: string;

@@ -14,7 +14,7 @@ import { RouterModule } from '@angular/router';
           },
           {
             path: 'schedule',
-            loadChildren: () => import('./schedule/schedule.module').then((m) => m.ScheduleModule),
+            loadChildren: () => import('./schedule/modules/schedule.module').then((m) => m.ScheduleModule),
           },
           { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
           { path: '**', redirectTo: 'dashboard' },
