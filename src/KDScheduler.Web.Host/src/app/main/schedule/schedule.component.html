@@ -56,11 +56,11 @@
           <div class="flex space-x-2">
             <!-- DevExtreme Load Panel for loading indicator -->
             <dx-load-panel
+              [showPane]="true"
+              position="center"
+              [showIndicator]="true"
               [visible]="!isAppointmentFeched"
               message="Loading Scheduler data..."
-              [showPane]="true"
-              [showIndicator]="true"
-              position="center"
             ></dx-load-panel>
 
             <!-- Scheduler Component -->
@@ -76,57 +76,63 @@
               [crossScrollingEnabled]="true"
               [views]="['Week View', 'Day View']"
               [showCurrentTimeIndicator]="false"
+              resourceCellTemplate="resourceCellTemplate"
               (currentDateChange)="onCurrentDateChange($event)"
               (onAppointmentDeleting)="onAppointmentDeleting($event)"
               (onAppointmentRendered)="onAppointmentRendered($event)"
             >
-              <!-- Scheduler Views Configuration -->
               <dxi-view
-                type="timelineWeek"
                 name="Week View"
-                groupOrientation="vertical"
-                [cellDuration]="480"
+                [endDayHour]="17"
+                type="timelineWeek"
+                [startDayHour]="9"
                 [intervalCount]="1"
                 [firstDayOfWeek]="1"
-                [startDayHour]="9"
-                [endDayHour]="17"
+                [cellDuration]="480"
+                groupOrientation="vertical"
               ></dxi-view>
 
               <dxi-view
-                type="timelineDay"
                 name="Day View"
-                groupOrientation="vertical"
+                type="timelineDay"
+                [endDayHour]="17"
+                [startDayHour]="8"
                 [cellDuration]="60"
                 [intervalCount]="1"
                 [firstDayOfWeek]="1"
-                [startDayHour]="8"
-                [endDayHour]="17"
+                groupOrientation="vertical"
               ></dxi-view>
 
-              <!-- Appointment Dragging Configuration -->
               <dxo-appointment-dragging
                 [onAdd]="onAppointmentAdd"
                 [group]="draggingGroupName"
                 [onRemove]="onAppointmentRemove"
               ></dxo-appointment-dragging>
 
-              <!-- Resource Configuration -->
               <dxi-resource
                 label="Owner"
                 title="Staff"
                 fieldExpr="ownerId"
-                [allowMultiple]="true"
+                [allowMultiple]="false"
                 [useColorAsDefault]="false"
                 [dataSource]="applicators"
               ></dxi-resource>
+
+              <div *dxTemplate="let employee of 'resourceCellTemplate'">
+                <div class="resource-cell" [style.background]="employee.color">
+                  <h3>{{ employee.text }}</h3>
+                </div>
+              </div>
             </dx-scheduler>
 
+            <!-- accordion -->
             <div id="accordion">
               <dx-accordion
-                [dataSource]="accordionData"
+                [multiple]="false"
+                class="max-h-full"
                 [collapsible]="true"
-                [multiple]="true"
                 [animationDuration]="300"
+                [dataSource]="accordionData"
               >
                 <!-- Accordion section headers -->
                 <div *dxTemplate="let section of 'title'">

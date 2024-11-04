@@ -166,3 +166,10 @@
 ::ng-deep .option > .dx-tagbox {
   margin-top: 2px;
 }
+
+.resource-cell {
+  padding: 10px;
+  color: #fff;
+  text-align: center;
+  align-items: center;
+}
