@@ -57,8 +57,7 @@
             <!-- DevExtreme Load Panel for loading indicator -->
             <dx-load-panel
               [visible]="!isAppointmentFeched"
-              shadingColor="rgba(0, 0, 0, 0.4)"
-              message="Loading..."
+              message="Loading Scheduler data..."
               [showPane]="true"
               [showIndicator]="true"
               position="center"
@@ -82,13 +81,12 @@
             >
               <!-- Scheduler Views Configuration -->
               <dxi-view
-                [startDayHour]="0"
-                [endDayHour]="24"
-                [intervalCount]="1"
-                [firstDayOfWeek]="1"
-                type="timelineMonth"
+                type="timelineWeek"
                 name="Appointment Timeline"
                 groupOrientation="vertical"
+                [cellDuration]="1440"
+                [intervalCount]="1"
+                [firstDayOfWeek]="1"
               ></dxi-view>
 
               <!-- Appointment Dragging Configuration -->

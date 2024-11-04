@@ -142,108 +142,112 @@ public class KDSchedulerDbContext
         modelBuilder.Entity<Staff_holiday>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasNoKey();
+            s.HasKey(x=>x.Id);
         });
 
         modelBuilder.Entity<Staff_bankholiday>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasNoKey();
+            s.HasKey(x=>x.Id);
         });
         modelBuilder.Entity<Staff>(s =>
         {
-            s.HasIndex(e => new { e.TenantId });
-            s.HasNoKey();
+            s.HasIndex(e => e.TenantId);
+            s.HasKey(x => x.Id);
+            s.HasOne(x => x.Users)
+             .WithOne(x => x.Staff)
+             .HasForeignKey<Staff>(x => x.UserId); 
         });
+
         modelBuilder.Entity<Site_notes>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasNoKey();
+            s.HasKey(x=>x.Id);
         });
         modelBuilder.Entity<Site_Contact>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasNoKey();
+            s.HasKey(x=>x.Id);
         });
         modelBuilder.Entity<Site>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasNoKey();
+            s.HasKey(x=>x.Id);
         });
         modelBuilder.Entity<Serial>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasNoKey();
+            s.HasKey(x=>x.Id);
         });
         modelBuilder.Entity<Reminders>(r =>
         {
             r.HasIndex(e => new { e.TenantId });
-            r.HasNoKey();
+            r.HasKey(x=>x.Id);
         });
         modelBuilder.Entity<Plot_service_deleted>(p =>
         {
             p.HasIndex(e => new { e.TenantId });
-            p.HasNoKey();
+            p.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Plot_service>(p =>
         {
             p.HasIndex(e => new { e.TenantId });
-            p.HasNoKey();
+            p.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Plot_colours>(p =>
         {
             p.HasIndex(e => new { e.TenantId });
-            p.HasNoKey();
+            p.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Plot>(p =>
         {
             p.HasIndex(e => new { e.TenantId });
-            p.HasNoKey();
+            p.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Maint_sub_service>(m =>
         {
             m.HasIndex(e => new { e.TenantId });
-            m.HasNoKey();
+            m.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Maint_service>(m =>
         {
             m.HasIndex(e => new { e.TenantId });
-            m.HasNoKey();
+            m.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Job>(j =>
         {
             j.HasIndex(e => new { e.TenantId });
-            j.HasNoKey();
+            j.HasKey(x => x.Id);
         });
         modelBuilder.Entity<House_service>(h =>
         {
             h.HasIndex(e => new { e.TenantId });
-            h.HasNoKey();
+            h.HasKey(x => x.Id);
         });
         modelBuilder.Entity<House>(h =>
         {
             h.HasIndex(e => new { e.TenantId });
-            h.HasNoKey();
+            h.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Customer>(c =>
         {
             c.HasIndex(e => new { e.TenantId });
-            c.HasNoKey();
+            c.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Colours>(c =>
         {
             c.HasIndex(e => new { e.TenantId });
-            c.HasNoKey();
+            c.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Audit>(a =>
         {
             a.HasIndex(e => new { e.TenantId });
-            a.HasNoKey();
+            a.HasKey(x => x.Id);
         });
         modelBuilder.Entity<CallOff>(c =>
         {
             c.HasIndex(e => new { e.TenantId });
-            c.HasNoKey();
+            c.HasKey(x => x.Id);
         });
         modelBuilder.Entity<BinaryObject>(b =>
         {

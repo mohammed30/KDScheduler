@@ -5,7 +5,7 @@ using Abp.Domain.Entities;
 namespace KDScheduler.Customers;
 
 [Table("customer")]
-public class Customer : Entity, IMustHaveTenant
+public class Customer : Entity
 {
     public int TenantId { get; set; }
 

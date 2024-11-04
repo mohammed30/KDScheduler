@@ -126,10 +126,12 @@ export class ScheduleComponent extends AppComponentBase {
 
   onCurrentDateChange(newDate: Date): void {
     this.currentDate = newDate;
-    const startDate = DateTime.fromJSDate(newDate).startOf('month').toJSDate();
-    const endDate = DateTime.fromJSDate(newDate).endOf('month').toJSDate();
+    
+    const startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
+    const endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
     const startDateISO = DateTime.fromJSDate(startDate).toFormat(this.DATE_FORMAT);
     const endDateISO = DateTime.fromJSDate(endDate).toFormat(this.DATE_FORMAT);
+
     this.getTasksByDateRange(startDateISO, endDateISO);
   }
 

@@ -5,7 +5,6 @@ import { environment } from 'environments/environment';
 import { applicatorModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
-import { CreateOrEditCalloffDto } from '../models/create-or-edit-calloff-model';
 
 @Injectable()
 export class schedulerQueryService {
@@ -53,7 +52,7 @@ export class schedulerQueryService {
     );
   }
 
-  getCallOffForEdit(id: number): Observable<CreateOrEditCalloffDto> {
+  getCallOffForEdit(id: number): Observable<CalloffModel> {
     return this.http
       .get<tasksModel>(`${this.apiUrl}Calloff/GetCalloffForEdit/${id}`)
       .pipe(map((res: any) => res.result));
