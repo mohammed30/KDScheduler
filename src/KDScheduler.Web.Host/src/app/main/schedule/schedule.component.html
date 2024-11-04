@@ -69,24 +69,38 @@
               height="600px"
               timeZone="UTC"
               [groups]="['ownerId']"
+              currentView="Week View"
               [showAllDayPanel]="false"
               [currentDate]="currentDate"
               [dataSource]="appointmentsData"
               [crossScrollingEnabled]="true"
-              [views]="['Appointment Timeline', 'timelineWeek', 'timelineDay']"
-              currentView="Appointment Timeline"
+              [views]="['Week View', 'Day View']"
               [showCurrentTimeIndicator]="false"
               (currentDateChange)="onCurrentDateChange($event)"
+              (onAppointmentDeleting)="onAppointmentDeleting($event)"
               (onAppointmentRendered)="onAppointmentRendered($event)"
             >
               <!-- Scheduler Views Configuration -->
               <dxi-view
                 type="timelineWeek"
-                name="Appointment Timeline"
+                name="Week View"
                 groupOrientation="vertical"
-                [cellDuration]="1440"
+                [cellDuration]="480"
                 [intervalCount]="1"
                 [firstDayOfWeek]="1"
+                [startDayHour]="9"
+                [endDayHour]="17"
+              ></dxi-view>
+
+              <dxi-view
+                type="timelineDay"
+                name="Day View"
+                groupOrientation="vertical"
+                [cellDuration]="60"
+                [intervalCount]="1"
+                [firstDayOfWeek]="1"
+                [startDayHour]="8"
+                [endDayHour]="17"
               ></dxi-view>
 
               <!-- Appointment Dragging Configuration -->

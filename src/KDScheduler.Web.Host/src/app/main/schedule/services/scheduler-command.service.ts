@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'environments/environment';
 import { CalloffModel } from '../models/calloff-model';
+import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
+import { Observable } from 'rxjs';
 
 @Injectable()
 export class schedulerCommandService {
@@ -12,7 +14,11 @@ export class schedulerCommandService {
     return this.http.post(`${this.apiUrl}Calloff/CreateOrEdit`, payload);
   }
 
-  deleteCalloff(id: number) {
-    return this.http.delete(`${this.apiUrl}Calloff/Delete/${id}`);
+  deleteCalloff(model: CreateOrEditCalloffModel) {
+    return this.http.post(`${this.apiUrl}Calloff/Delete`, model);
+  }
+
+  getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {
+    return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/CallOff/GetCallOffForEdit?calloffId=${Id}`);
   }
 }
