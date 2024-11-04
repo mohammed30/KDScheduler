@@ -1,7 +1,7 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 
-namespace KDScheduler.Calloffs.Dtos
+namespace KDScheduler.CallOffs.Dtos
 {
     public class CalloffDto : EntityDto
     {
@@ -86,5 +86,7 @@ namespace KDScheduler.Calloffs.Dtos
         public DateTime ftc_datescheduled { get; set; }
 
         public int ftc_status { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
     }
 }

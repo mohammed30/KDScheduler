@@ -1,12 +1,11 @@
 ﻿using System;
-using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using Abp.Application.Services.Dto;
 
-namespace KDScheduler.Calloffs.Dtos
+namespace KDScheduler.CallOffs.Dtos
 {
     public class GetCalloffForEditOutput
     {
         public CreateOrEditCalloffDto Calloff { get; set; }
-
     }
 }

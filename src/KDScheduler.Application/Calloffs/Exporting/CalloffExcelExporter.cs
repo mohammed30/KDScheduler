@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Reflection;
 using Abp.Runtime.Session;
 using Abp.Timing.Timezone;
+using KDScheduler.CallOffs.Dtos;
 using KDScheduler.DataExporting.Excel.MiniExcel;
-using KDScheduler.Calloffs.Dtos;
 using KDScheduler.Dto;
 using KDScheduler.Storage;
 
-namespace KDScheduler.Calloffs.Exporting
+namespace KDScheduler.CallOffs.Exporting
 {
     public class CalloffExcelExporter : MiniExcelExcelExporterBase, ICalloffExcelExporter
     {
@@ -19,17 +19,21 @@ namespace KDScheduler.Calloffs.Exporting
         public CalloffExcelExporter(
             ITimeZoneConverter timeZoneConverter,
             IAbpSession abpSession,
-            ITempFileCacheManager tempFileCacheManager, IPropertyInfoHelper propertyInfoHelper) :
-    base(tempFileCacheManager)
+            ITempFileCacheManager tempFileCacheManager,
+            IPropertyInfoHelper propertyInfoHelper
+        )
+            : base(tempFileCacheManager)
         {
             _timeZoneConverter = timeZoneConverter;
             _abpSession = abpSession;
             _propertyInfoHelper = propertyInfoHelper;
         }
 
-        public FileDto ExportToFile(List<GetCalloffForViewDto> calloff, List<string> selectedColumns)
+        public FileDto ExportToFile(
+            List<GetCalloffForViewDto> calloff,
+            List<string> selectedColumns
+        )
         {
-
             var items = new List<Dictionary<string, object>>();
 
             foreach (var calloffForViewDto in calloff)
@@ -48,7 +52,14 @@ namespace KDScheduler.Calloffs.Exporting
                     // if the property is found, it will be added to the list of items
                     if (typeof(CalloffDto).GetProperty(selectedColumn) is { } property)
                     {
-                        rowItem.Add(property.Name, _propertyInfoHelper.GetConvertedPropertyValue(property, item, HandleLists) ?? string.Empty);
+                        rowItem.Add(
+                            property.Name,
+                            _propertyInfoHelper.GetConvertedPropertyValue(
+                                property,
+                                item,
+                                HandleLists
+                            ) ?? string.Empty
+                        );
                     }
                 }
 
@@ -56,24 +67,22 @@ namespace KDScheduler.Calloffs.Exporting
             }
 
             return CreateExcelPackage("CalloffList.xlsx", items);
-
         }
 
         private static string? HandleLists(PropertyInfo property, object item)
         {
             var propertyType = property.PropertyType;
 
-            if (!typeof(IEnumerable).IsAssignableFrom(propertyType) &&
-                !propertyType.IsGenericType &&
-                propertyType.GetGenericTypeDefinition() != typeof(List<>))
-            {
-            }
+            if (
+                !typeof(IEnumerable).IsAssignableFrom(propertyType)
+                && !propertyType.IsGenericType
+                && propertyType.GetGenericTypeDefinition() != typeof(List<>)
+            ) { }
 
             var genericType = propertyType.GetGenericArguments()[0];
 
             // You can change the way the list is handled here
             return string.Empty;
         }
-
     }
 }

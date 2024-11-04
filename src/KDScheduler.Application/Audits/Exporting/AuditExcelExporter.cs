@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using Abp.Runtime.Session;
 using Abp.Timing.Timezone;
-using KDScheduler.DataExporting.Excel.MiniExcel;
 using KDScheduler.Audits.Dtos;
+using KDScheduler.DataExporting.Excel.MiniExcel;
 using KDScheduler.Dto;
 using KDScheduler.Storage;
 
@@ -19,8 +19,10 @@ namespace KDScheduler.Audits.Exporting
         public AuditExcelExporter(
             ITimeZoneConverter timeZoneConverter,
             IAbpSession abpSession,
-            ITempFileCacheManager tempFileCacheManager, IPropertyInfoHelper propertyInfoHelper) :
-    base(tempFileCacheManager)
+            ITempFileCacheManager tempFileCacheManager,
+            IPropertyInfoHelper propertyInfoHelper
+        )
+            : base(tempFileCacheManager)
         {
             _timeZoneConverter = timeZoneConverter;
             _abpSession = abpSession;
@@ -29,7 +31,6 @@ namespace KDScheduler.Audits.Exporting
 
         public FileDto ExportToFile(List<GetAuditForViewDto> audit, List<string> selectedColumns)
         {
-
             var items = new List<Dictionary<string, object>>();
 
             foreach (var auditForViewDto in audit)
@@ -48,7 +49,14 @@ namespace KDScheduler.Audits.Exporting
                     // if the property is found, it will be added to the list of items
                     if (typeof(AuditDto).GetProperty(selectedColumn) is { } property)
                     {
-                        rowItem.Add(property.Name, _propertyInfoHelper.GetConvertedPropertyValue(property, item, HandleLists) ?? string.Empty);
+                        rowItem.Add(
+                            property.Name,
+                            _propertyInfoHelper.GetConvertedPropertyValue(
+                                property,
+                                item,
+                                HandleLists
+                            ) ?? string.Empty
+                        );
                     }
                 }
 
@@ -56,24 +64,22 @@ namespace KDScheduler.Audits.Exporting
             }
 
             return CreateExcelPackage("AuditList.xlsx", items);
-
         }
 
         private static string? HandleLists(PropertyInfo property, object item)
         {
             var propertyType = property.PropertyType;
 
-            if (!typeof(IEnumerable).IsAssignableFrom(propertyType) &&
-                !propertyType.IsGenericType &&
-                propertyType.GetGenericTypeDefinition() != typeof(List<>))
-            {
-            }
+            if (
+                !typeof(IEnumerable).IsAssignableFrom(propertyType)
+                && !propertyType.IsGenericType
+                && propertyType.GetGenericTypeDefinition() != typeof(List<>)
+            ) { }
 
             var genericType = propertyType.GetGenericArguments()[0];
 
             // You can change the way the list is handled here
             return string.Empty;
         }
-
     }
 }

@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using Abp;
-using Abp.Auditing;
 using Abp.Authorization.Users;
 using Abp.Extensions;
 using Abp.Timing;
+using KDScheduler.Staffs;
 
 namespace KDScheduler.Authorization.Users
 {
@@ -28,6 +26,7 @@ namespace KDScheduler.Authorization.Users
         
         public List<UserOrganizationUnit> OrganizationUnits { get; set; }
 
+        public Staff  Staff { get; set; }
         //Can add application specific user properties here
 
         public User()

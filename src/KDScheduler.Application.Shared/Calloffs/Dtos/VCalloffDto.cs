@@ -49,5 +49,6 @@ namespace KDScheduler.Calloffs.Dtos
         public int CustomerId { get; set; }
         public bool AM { get; set; }
         public string CallDesc { get; set; }
+        public DateTime EndDate { get; set; }
     }
 }

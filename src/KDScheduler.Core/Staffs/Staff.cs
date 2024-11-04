@@ -2,6 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities;
+using KDScheduler.Authorization.Users;
 
 namespace KDScheduler.Staffs;
 
@@ -9,6 +10,9 @@ namespace KDScheduler.Staffs;
 public class Staff : Entity, IMustHaveTenant
 {
     public int TenantId { get; set; }
+
+    public long UserId { get; set; }
+    public User Users { get; set; }
 
     [Required]
     [StringLength(StaffConsts.MaxfirstnameLength, MinimumLength = StaffConsts.MinfirstnameLength)]

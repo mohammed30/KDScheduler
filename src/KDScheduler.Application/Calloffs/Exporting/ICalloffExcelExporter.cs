@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
-using KDScheduler.Calloffs.Dtos;
+using KDScheduler.CallOffs.Dtos;
 using KDScheduler.Dto;
 
-namespace KDScheduler.Calloffs.Exporting
+namespace KDScheduler.CallOffs.Exporting
 {
     public interface ICalloffExcelExporter
     {
