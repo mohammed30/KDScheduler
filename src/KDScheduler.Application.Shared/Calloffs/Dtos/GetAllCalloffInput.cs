@@ -1,7 +1,7 @@
-﻿using Abp.Application.Services.Dto;
-using System;
+﻿using System;
+using Abp.Application.Services.Dto;
 
-namespace KDScheduler.Calloffs.Dtos
+namespace KDScheduler.CallOffs.Dtos
 {
     public class GetAllCalloffInput : PagedAndSortedResultRequestDto
     {
@@ -116,6 +116,5 @@ namespace KDScheduler.Calloffs.Dtos
 
         public int? Maxftc_statusFilter { get; set; }
         public int? Minftc_statusFilter { get; set; }
-
     }
 }

@@ -1,8 +1,7 @@
-﻿namespace KDScheduler.Calloffs
+﻿namespace KDScheduler.CallOffs
 {
     public class CalloffConsts
     {
-
         public const int Minplot_descriptionLength = 0;
         public const int Maxplot_descriptionLength = 100;
 
@@ -32,6 +31,5 @@
 
         public const int Minjob_notesLength = 0;
         public const int Maxjob_notesLength = 1073741823;
-
     }
 }

@@ -1,11 +1,11 @@
 ﻿using System;
 using Abp.AutoMapper;
+using KDScheduler.CallOffs.Dtos;
 using KDScheduler.DataImporting.Excel;
-using KDScheduler.Calloffs.Dtos;
 
-namespace KDScheduler.Calloffs.Importing.Dto
+namespace KDScheduler.CallOffs.Importing.Dto
 {
-    [AutoMapTo(typeof(Calloff))]
+    [AutoMapTo(typeof(CallOff))]
     public class ImportCalloffDto : ImportFromExcelDto
     {
         public int id { get; set; }
@@ -50,6 +50,5 @@ namespace KDScheduler.Calloffs.Importing.Dto
         public int ftc_start_time { get; set; }
         public DateTime ftc_datescheduled { get; set; }
         public int ftc_status { get; set; }
-
     }
 }

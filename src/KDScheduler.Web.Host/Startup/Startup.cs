@@ -1,5 +1,5 @@
-using System.IO;
 using System;
+using System.IO;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -7,45 +7,45 @@ using Abp.AspNetCore;
 using Abp.AspNetCore.Configuration;
 using Abp.AspNetCore.Mvc.Antiforgery;
 using Abp.AspNetCore.Mvc.Extensions;
+using Abp.AspNetCore.OpenIddict;
 using Abp.AspNetCore.SignalR.Hubs;
 using Abp.AspNetZeroCore.Web.Authentication.JwtBearer;
 using Abp.Castle.Logging.Log4Net;
 using Abp.Extensions;
 using Abp.Hangfire;
+using Abp.HtmlSanitizer;
 using Abp.PlugIns;
 using Castle.Facilities.Logging;
+using GraphQL.Server.Ui.Playground;
 using Hangfire;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+using HealthChecks.UI.Client;
 using KDScheduler.Authorization;
 using KDScheduler.Configuration;
+using KDScheduler.Configure;
 using KDScheduler.EntityFrameworkCore;
 using KDScheduler.Identity;
+using KDScheduler.Schemas;
+using KDScheduler.Web.Authentication.PasswordlessLogin;
 using KDScheduler.Web.Chat.SignalR;
 using KDScheduler.Web.Common;
+using KDScheduler.Web.HealthCheck;
+using KDScheduler.Web.MultiTenancy;
+using KDScheduler.Web.OpenIddict;
 using KDScheduler.Web.Swagger;
-using Stripe;
-using ILoggerFactory = Microsoft.Extensions.Logging.ILoggerFactory;
-using GraphQL.Server.Ui.Playground;
-using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Server.Kestrel.Https;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
-using KDScheduler.Configure;
-using KDScheduler.Schemas;
-using KDScheduler.Web.HealthCheck;
 using Owl.reCAPTCHA;
+using Stripe;
 using HealthChecksUISettings = HealthChecks.UI.Configuration.Settings;
-using Microsoft.AspNetCore.Server.Kestrel.Https;
-using KDScheduler.Web.MultiTenancy;
-using Abp.HtmlSanitizer;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using KDScheduler.Web.Authentication.PasswordlessLogin;
-using KDScheduler.Web.OpenIddict;
-using Abp.AspNetCore.OpenIddict;
+using ILoggerFactory = Microsoft.Extensions.Logging.ILoggerFactory;
 
 namespace KDScheduler.Web.Startup
 {
@@ -79,22 +79,25 @@ namespace KDScheduler.Web.Startup
             //Configure CORS for angular2 UI
             services.AddCors(options =>
             {
-                options.AddPolicy(DefaultCorsPolicyName, builder =>
-                {
-                    //App:CorsOrigins in appsettings.json can contain more than one address with splitted by comma.
-                    builder
-                        .WithOrigins(
-                            // App:CorsOrigins in appsettings.json can contain more than one address separated by comma.
-                            _appConfiguration["App:CorsOrigins"]
-                                .Split(",", StringSplitOptions.RemoveEmptyEntries)
-                                .Select(o => o.RemovePostFix("/"))
-                                .ToArray()
-                        )
-                        .SetIsOriginAllowedToAllowWildcardSubdomains()
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowCredentials();
-                });
+                options.AddPolicy(
+                    DefaultCorsPolicyName,
+                    builder =>
+                    {
+                        //App:CorsOrigins in appsettings.json can contain more than one address with splitted by comma.
+                        builder
+                            .WithOrigins(
+                                // App:CorsOrigins in appsettings.json can contain more than one address separated by comma.
+                                _appConfiguration["App:CorsOrigins"]
+                                    .Split(",", StringSplitOptions.RemoveEmptyEntries)
+                                    .Select(o => o.RemovePostFix("/"))
+                                    .ToArray()
+                            )
+                            .SetIsOriginAllowedToAllowWildcardSubdomains()
+                            .AllowAnyHeader()
+                            .AllowAnyMethod()
+                            .AllowCredentials();
+                    }
+                );
             });
 
             if (bool.Parse(_appConfiguration["KestrelServer:IsEnabled"]))
@@ -109,8 +112,13 @@ namespace KDScheduler.Web.Startup
             {
                 OpenIddictRegistrar.Register(services, _appConfiguration);
 
-                services.Configure<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme,
-                    options => { options.LoginPath = "/Ui/Login"; });
+                services.Configure<CookieAuthenticationOptions>(
+                    IdentityConstants.ApplicationScheme,
+                    options =>
+                    {
+                        options.LoginPath = "/Ui/Login";
+                    }
+                );
             }
             else
             {
@@ -127,7 +135,7 @@ namespace KDScheduler.Web.Startup
             }
 
             services.AddPasswordlessLoginRateLimit();
-            
+
             //Recaptcha
             services.AddreCAPTCHAV3(x =>
             {
@@ -160,18 +168,27 @@ namespace KDScheduler.Web.Startup
             return services.AddAbp<KDSchedulerWebHostModule>(options =>
             {
                 //Configure Log4Net logging
-                options.IocManager.IocContainer.AddFacility<LoggingFacility>(
-                    f => f.UseAbpLog4Net().WithConfig(_hostingEnvironment.IsDevelopment()
-                        ? "log4net.config"
-                        : "log4net.Production.config")
+                options.IocManager.IocContainer.AddFacility<LoggingFacility>(f =>
+                    f.UseAbpLog4Net()
+                        .WithConfig(
+                            _hostingEnvironment.IsDevelopment()
+                                ? "log4net.config"
+                                : "log4net.Production.config"
+                        )
                 );
 
-                options.PlugInSources.AddFolder(Path.Combine(_hostingEnvironment.WebRootPath, "Plugins"),
-                    SearchOption.AllDirectories);
+                options.PlugInSources.AddFolder(
+                    Path.Combine(_hostingEnvironment.WebRootPath, "Plugins"),
+                    SearchOption.AllDirectories
+                );
             });
         }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
+        public void Configure(
+            IApplicationBuilder app,
+            IWebHostEnvironment env,
+            ILoggerFactory loggerFactory
+        )
         {
             //Initializes ABP framework.
             app.UseAbp(options =>
@@ -190,10 +207,23 @@ namespace KDScheduler.Web.Startup
                 app.UseExceptionHandler("/Error");
             }
 
-app.Use(async (context, next) =>                {                    await next();                    if (context.Response.StatusCode == 404                        && !Path.HasExtension(context.Request.Path.Value))                    {                        context.Request.Path = "/index.html";                        await next();                    }                });
+            app.Use(
+                async (context, next) =>
+                {
+                    await next();
+                    if (
+                        context.Response.StatusCode == 404
+                        && !Path.HasExtension(context.Request.Path.Value)
+                    )
+                    {
+                        context.Request.Path = "/index.html";
+                        await next();
+                    }
+                }
+            );
             app.UseStaticFiles();
 
-            #pragma warning disable CS0162
+#pragma warning disable CS0162
             if (KDSchedulerConsts.PreventNotExistingTenantSubdomains)
             {
                 app.UseMiddleware<DomainTenantCheckMiddleware>();
@@ -203,7 +233,7 @@ app.Use(async (context, next) =>                {                    await next(
 
             app.UseCors(DefaultCorsPolicyName); //Enable CORS!
             app.UseRateLimiter();
-            
+
             app.UseAuthentication();
             app.UseJwtTokenMiddleware();
 
@@ -216,8 +246,11 @@ app.Use(async (context, next) =>                {                    await next(
 
             using (var scope = app.ApplicationServices.CreateScope())
             {
-                if (scope.ServiceProvider.GetService<DatabaseCheckHelper>()
-                    .Exist(_appConfiguration["ConnectionStrings:Default"]))
+                if (
+                    scope
+                        .ServiceProvider.GetService<DatabaseCheckHelper>()
+                        .Exist(_appConfiguration["ConnectionStrings:Default"])
+                )
                 {
                     app.UseAbpRequestLocalization();
                 }
@@ -226,11 +259,18 @@ app.Use(async (context, next) =>                {                    await next(
             if (WebConsts.HangfireDashboardEnabled)
             {
                 //Hangfire dashboard &server(Enable to use Hangfire instead of default job manager)
-                app.UseHangfireDashboard(WebConsts.HangfireDashboardEndPoint, new DashboardOptions
-                {
-                    Authorization = new[]
-                        {new AbpHangfireAuthorizationFilter(AppPermissions.Pages_Administration_HangfireDashboard)}
-                });
+                app.UseHangfireDashboard(
+                    WebConsts.HangfireDashboardEndPoint,
+                    new DashboardOptions
+                    {
+                        Authorization =
+                        [
+                            new AbpHangfireAuthorizationFilter(
+                                AppPermissions.Pages_Administration_HangfireDashboard
+                            ),
+                        ],
+                    }
+                );
             }
 
             if (bool.Parse(_appConfiguration["Payment:Stripe:IsActive"]))
@@ -256,22 +296,32 @@ app.Use(async (context, next) =>                {                    await next(
                 endpoints.MapHub<AbpCommonHub>("/signalr");
                 endpoints.MapHub<ChatHub>("/signalr-chat");
 
-                endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
+                endpoints.MapControllerRoute(
+                    "defaultWithArea",
+                    "{area}/{controller=Home}/{action=Index}/{id?}"
+                );
                 endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
-                app.ApplicationServices.GetRequiredService<IAbpAspNetCoreConfiguration>().EndpointConfiguration
-                    .ConfigureAllEndpoints(endpoints);
+                app.ApplicationServices.GetRequiredService<IAbpAspNetCoreConfiguration>()
+                    .EndpointConfiguration.ConfigureAllEndpoints(endpoints);
             });
 
             if (bool.Parse(_appConfiguration["HealthChecks:HealthChecksEnabled"]))
             {
-                app.UseHealthChecks("/health", new HealthCheckOptions()
-                {
-                    Predicate = _ => true,
-                    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-                });
+                app.UseHealthChecks(
+                    "/health",
+                    new HealthCheckOptions()
+                    {
+                        Predicate = _ => true,
+                        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
+                    }
+                );
 
-                if (bool.Parse(_appConfiguration["HealthChecks:HealthChecksUI:HealthChecksUIEnabled"]))
+                if (
+                    bool.Parse(
+                        _appConfiguration["HealthChecks:HealthChecksUI:HealthChecksUIEnabled"]
+                    )
+                )
                 {
                     app.UseHealthChecksUI();
                 }
@@ -285,9 +335,16 @@ app.Use(async (context, next) =>                {                    await next(
 
                 app.UseSwaggerUI(options =>
                 {
-                    options.SwaggerEndpoint(_appConfiguration["App:SwaggerEndPoint"], "KDScheduler API V1");
-                    options.IndexStream = () => Assembly.GetExecutingAssembly()
-                        .GetManifestResourceStream("KDScheduler.Web.wwwroot.swagger.ui.index.html");
+                    options.SwaggerEndpoint(
+                        _appConfiguration["App:SwaggerEndPoint"],
+                        "KDScheduler API V1"
+                    );
+                    options.IndexStream = () =>
+                        Assembly
+                            .GetExecutingAssembly()
+                            .GetManifestResourceStream(
+                                "KDScheduler.Web.wwwroot.swagger.ui.index.html"
+                            );
                     options.InjectBaseUrl(_appConfiguration["App:ServerRootAddress"]);
                 }); //URL: /swagger
             }
@@ -295,28 +352,41 @@ app.Use(async (context, next) =>                {                    await next(
 
         private void ConfigureKestrel(IServiceCollection services)
         {
-            services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
-            {
-                options.Listen(new System.Net.IPEndPoint(System.Net.IPAddress.Any, 443),
-                    listenOptions =>
-                    {
-                        var certPassword = _appConfiguration.GetValue<string>("Kestrel:Certificates:Default:Password");
-                        var certPath = _appConfiguration.GetValue<string>("Kestrel:Certificates:Default:Path");
-                        var cert = new System.Security.Cryptography.X509Certificates.X509Certificate2(certPath,
-                            certPassword);
-                        listenOptions.UseHttps(new HttpsConnectionAdapterOptions()
+            services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(
+                options =>
+                {
+                    options.Listen(
+                        new System.Net.IPEndPoint(System.Net.IPAddress.Any, 443),
+                        listenOptions =>
                         {
-                            ServerCertificate = cert
-                        });
-                    });
-            });
+                            var certPassword = _appConfiguration.GetValue<string>(
+                                "Kestrel:Certificates:Default:Password"
+                            );
+                            var certPath = _appConfiguration.GetValue<string>(
+                                "Kestrel:Certificates:Default:Path"
+                            );
+                            var cert =
+                                new System.Security.Cryptography.X509Certificates.X509Certificate2(
+                                    certPath,
+                                    certPassword
+                                );
+                            listenOptions.UseHttps(
+                                new HttpsConnectionAdapterOptions() { ServerCertificate = cert }
+                            );
+                        }
+                    );
+                }
+            );
         }
 
         private void ConfigureSwagger(IServiceCollection services)
         {
             services.AddSwaggerGen(options =>
             {
-                options.SwaggerDoc("v1", new OpenApiInfo() {Title = "KDScheduler API", Version = "v1"});
+                options.SwaggerDoc(
+                    "v1",
+                    new OpenApiInfo() { Title = "KDScheduler API", Version = "v1" }
+                );
                 options.DocInclusionPredicate((docName, description) => true);
                 options.ParameterFilter<SwaggerEnumParameterFilter>();
                 options.SchemaFilter<SwaggerEnumSchemaFilter>();
@@ -347,7 +417,9 @@ app.Use(async (context, next) =>                {                    await next(
         {
             services.AddAbpZeroHealthCheck();
 
-            var healthCheckUISection = _appConfiguration.GetSection("HealthChecks")?.GetSection("HealthChecksUI");
+            var healthCheckUISection = _appConfiguration
+                .GetSection("HealthChecks")
+                ?.GetSection("HealthChecksUI");
 
             if (bool.Parse(healthCheckUISection["HealthChecksUIEnabled"]))
             {
@@ -355,8 +427,7 @@ app.Use(async (context, next) =>                {                    await next(
                 {
                     healthCheckUISection.Bind(settings, c => c.BindNonPublicProperties = true);
                 });
-                services.AddHealthChecksUI()
-                    .AddInMemoryStorage();
+                services.AddHealthChecksUI().AddInMemoryStorage();
             }
         }
     }

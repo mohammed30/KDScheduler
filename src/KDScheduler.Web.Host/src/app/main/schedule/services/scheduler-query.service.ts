@@ -1,0 +1,60 @@
+import { Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'environments/environment';
+import { applicatorModel, Resource } from '../models/applicator-model';
+import { Appointment, CalloffModel } from '../models/calloff-model';
+import { tasksModel } from '../models/tasks-model';
+
+@Injectable()
+export class schedulerQueryService {
+  private apiUrl = environment.api.url;
+  constructor(private http: HttpClient) {}
+
+  getOutstandingCallOffs(): Observable<tasksModel[]> {
+    return this.http
+      .get<tasksModel[]>(`${this.apiUrl}Calloff/GetOutstandingCallOffs`)
+      .pipe(map((res: any) => res.result));
+  }
+
+  getCancellationCallOffs(): Observable<tasksModel[]> {
+    return this.http
+      .get<tasksModel[]>(`${this.apiUrl}Calloff/GetCancellationCallOffs`)
+      .pipe(map((res: any) => res.result));
+  }
+
+  getTasksByDateRange(startDate: string, endDate: string): Observable<Appointment[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}Calloff/GetAllCalloffsByDateRange?startDate=${startDate}&endDate=${endDate}`)
+      .pipe(
+        map((res: any) => {
+          const result = res.result as CalloffModel[];
+          return result.map((task) => ({
+            status: task.status,
+            ownerId: [task.staffid],
+            endDate: new Date(task.endDate),
+            startDate: new Date(task.startDate),
+            text: `${task.callref}-${task.sitetext.trim()}`,
+          }));
+        }),
+      );
+  }
+
+  getApplicators(): Observable<Resource[]> {
+    return this.http.get<any[]>(`${this.apiUrl}Staff/GetApplicators`).pipe(
+      map((res: any) => {
+        const result = res.result as applicatorModel[];
+        return result.map((applicator) => ({
+          id: applicator.id,
+          text: applicator.fullname,
+        }));
+      }),
+    );
+  }
+
+  getCallOffForEdit(id: number): Observable<CalloffModel> {
+    return this.http
+      .get<tasksModel>(`${this.apiUrl}Calloff/GetCalloffForEdit/${id}`)
+      .pipe(map((res: any) => res.result));
+  }
+}

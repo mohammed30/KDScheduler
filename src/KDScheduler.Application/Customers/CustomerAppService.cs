@@ -672,10 +672,10 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     {
         var customer = ObjectMapper.Map<Customer>(input);
 
-        //if (AbpSession.TenantId != null)
-        //{
-        //    customer.TenantId = (int)AbpSession.TenantId;
-        //}
+        if (AbpSession.TenantId != null)
+        {
+            customer.TenantId = (int)AbpSession.TenantId;
+        }
 
         await _customerRepository.InsertAsync(customer);
     }

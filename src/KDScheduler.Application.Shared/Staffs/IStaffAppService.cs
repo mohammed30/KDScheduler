@@ -1,11 +1,11 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
-using KDScheduler.Staffs.Dtos;
 using KDScheduler.Dto;
-
-using System.Collections.Generic;
+using KDScheduler.Staffs.Dtos;
 
 namespace KDScheduler.Staffs
 {
@@ -20,6 +20,6 @@ namespace KDScheduler.Staffs
         Task CreateOrEdit(CreateOrEditStaffDto input);
 
         Task Delete(EntityDto input);
-
+        Task<List<StaffDto>> GetApplicators();
     }
 }

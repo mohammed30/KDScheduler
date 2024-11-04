@@ -24,7 +24,7 @@
 
             <dx-autocomplete
               [(value)]="searchCustomers"
-              [dataSource]="resourcesData"
+              [dataSource]="applicators"
               displayExpr="text"
               valueExpr="text"
               placeholder="Search Customers"
@@ -54,66 +54,105 @@
           </div>
 
           <div class="flex space-x-2">
-            <dx-accordion [dataSource]="accordionData" [selectedIndex]="0" collapsible="true" class="space-y-2 w-1/4">
-              <!-- Title Template -->
-              <div *dxTemplate="let data of 'title'">
-                {{ data.title }}
-              </div>
+            <!-- DevExtreme Load Panel for loading indicator -->
+            <dx-load-panel
+              [visible]="!isAppointmentFeched"
+              message="Loading Scheduler data..."
+              [showPane]="true"
+              [showIndicator]="true"
+              position="center"
+            ></dx-load-panel>
 
-              <!-- Content Template -->
-              <div *dxTemplate="let data of 'content'">
-                <dx-scroll-view id="scroll">
-                  <div *ngFor="let task of data.tasks">
-                    <dx-draggable
-                      class="item dx-card"
-                      [clone]="true"
-                      [group]="draggingGroupName"
-                      [data]="task"
-                      (onDragStart)="onItemDragStart($event)"
-                      (onDragEnd)="onItemDragEnd($event)"
-                    >
-                      {{ task.staff }}
-                    </dx-draggable>
-                  </div>
-                </dx-scroll-view>
-              </div>
-            </dx-accordion>
-
-            <!-- Scheduler Section -->
+            <!-- Scheduler Component -->
             <dx-scheduler
+              width="80%"
+              height="600px"
+              timeZone="UTC"
               [groups]="['ownerId']"
-              class="w-3/4"
-              timeZone="America/Los_Angeles"
-              [dataSource]="appointmentsData"
-              currentView="Vertical Grouping"
-              [currentDate]="currentDate"
-              [showCurrentTimeIndicator]="false"
               [showAllDayPanel]="false"
+              [currentDate]="currentDate"
+              [dataSource]="appointmentsData"
               [crossScrollingEnabled]="true"
-              [height]="800"
+              [views]="['Appointment Timeline', 'timelineWeek', 'timelineDay']"
+              currentView="Appointment Timeline"
+              [showCurrentTimeIndicator]="false"
+              (currentDateChange)="onCurrentDateChange($event)"
+              (onAppointmentRendered)="onAppointmentRendered($event)"
             >
+              <!-- Scheduler Views Configuration -->
               <dxi-view
-                type="timelineMonth"
-                name="Vertical Grouping"
+                type="timelineWeek"
+                name="Appointment Timeline"
                 groupOrientation="vertical"
+                [cellDuration]="1440"
                 [intervalCount]="1"
-                [startDayHour]="9"
-                [endDayHour]="16"
                 [firstDayOfWeek]="1"
               ></dxi-view>
+
+              <!-- Appointment Dragging Configuration -->
               <dxo-appointment-dragging
                 [onAdd]="onAppointmentAdd"
                 [group]="draggingGroupName"
                 [onRemove]="onAppointmentRemove"
               ></dxo-appointment-dragging>
+
+              <!-- Resource Configuration -->
               <dxi-resource
                 label="Owner"
+                title="Staff"
                 fieldExpr="ownerId"
                 [allowMultiple]="true"
-                [useColorAsDefault]="true"
-                [dataSource]="resourcesData"
+                [useColorAsDefault]="false"
+                [dataSource]="applicators"
               ></dxi-resource>
             </dx-scheduler>
+
+            <div id="accordion">
+              <dx-accordion
+                [dataSource]="accordionData"
+                [collapsible]="true"
+                [multiple]="true"
+                [animationDuration]="300"
+              >
+                <!-- Accordion section headers -->
+                <div *dxTemplate="let section of 'title'">
+                  <div class="font-sans font-bold">{{ section.title }}</div>
+                </div>
+
+                <!-- Accordion section content -->
+                <div *dxTemplate="let section of 'item'">
+                  <!-- Scrollable container for tasks -->
+                  <dx-scroll-view class="w-full h-full">
+                    <!-- Draggable task list -->
+                    <dx-draggable
+                      id="task-list"
+                      data="dropArea"
+                      [group]="draggingGroupName"
+                      (onDragStart)="onListDragStart($event)"
+                    >
+                      <dx-draggable
+                        *ngFor="let task of section.tasks"
+                        class="item dx-card"
+                        [clone]="true"
+                        [group]="draggingGroupName"
+                        [data]="task"
+                        (onDragStart)="onItemDragStart($event)"
+                        (onDragEnd)="onItemDragEnd($event)"
+                      >
+                        <div class="relative">
+                          <span
+                            [title]="task.text"
+                            class="block truncate text-ellipsis whitespace-nowrap overflow-hidden"
+                          >
+                            {{ task.text }}
+                          </span>
+                        </div>
+                      </dx-draggable>
+                    </dx-draggable>
+                  </dx-scroll-view>
+                </div>
+              </dx-accordion>
+            </div>
           </div>
         </div>
       </div>

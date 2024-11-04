@@ -157,10 +157,10 @@ namespace KDScheduler.Colour
         {
             var colours = ObjectMapper.Map<Colours>(input);
 
-            //if (AbpSession.TenantId != null)
-            //{
-            //    colours.TenantId = (int)AbpSession.TenantId;
-            //}
+            if (AbpSession.TenantId != null)
+            {
+                colours.TenantId = (int)AbpSession.TenantId;
+            }
 
             await _coloursRepository.InsertAsync(colours);
         }

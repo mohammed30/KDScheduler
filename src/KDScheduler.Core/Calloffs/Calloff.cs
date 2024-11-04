@@ -3,10 +3,10 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities;
 
-namespace KDScheduler.Calloffs;
+namespace KDScheduler.CallOffs;
 
 [Table("calloff")]
-public class Calloff : Entity
+public class CallOff : Entity, IMustHaveTenant
 {
     [Key]
     public virtual int id { get; set; }

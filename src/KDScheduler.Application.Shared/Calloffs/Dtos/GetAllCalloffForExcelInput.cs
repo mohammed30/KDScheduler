@@ -1,9 +1,9 @@
-﻿using Abp.Application.Services.Dto;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Abp.Application.Services.Dto;
 using KDScheduler.DataExporting;
 
-namespace KDScheduler.Calloffs.Dtos
+namespace KDScheduler.CallOffs.Dtos
 {
     public class GetAllCalloffForExcelInput : IExcelColumnSelectionInput
     {
@@ -118,6 +118,5 @@ namespace KDScheduler.Calloffs.Dtos
 
         public int? Maxftc_statusFilter { get; set; }
         public int? Minftc_statusFilter { get; set; }
-
     }
 }
