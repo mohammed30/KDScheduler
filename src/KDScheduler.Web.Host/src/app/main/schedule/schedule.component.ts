@@ -10,6 +10,8 @@ import { Appointment } from 'devextreme/ui/scheduler';
 import { forkJoin, take } from 'rxjs';
 import { Resource } from './models/applicator-model';
 import { accordionModel } from './models/accordion-model';
+import { schedulerCommandService } from './services/scheduler-command.service';
+import { on } from 'events';
 
 @Component({
   templateUrl: './schedule.component.html',
@@ -41,7 +43,8 @@ export class ScheduleComponent extends AppComponentBase {
   constructor(
     injector: Injector,
     private cdr: ChangeDetectorRef,
-    private schedulerService: schedulerQueryService,
+    private schedulerQueryService: schedulerQueryService,
+    private schedulerCommandService: schedulerCommandService,
   ) {
     super(injector);
     this.getApplicators();
@@ -51,8 +54,8 @@ export class ScheduleComponent extends AppComponentBase {
 
   getTasks() {
     forkJoin({
-      outstandingTasks: this.schedulerService.getOutstandingCallOffs().pipe(take(1)),
-      cancellationTasks: this.schedulerService.getCancellationCallOffs().pipe(take(1)),
+      outstandingTasks: this.schedulerQueryService.getOutstandingCallOffs().pipe(take(1)),
+      cancellationTasks: this.schedulerQueryService.getCancellationCallOffs().pipe(take(1)),
     }).subscribe({
       next: ({ outstandingTasks, cancellationTasks }) => {
         this.outStandingTasks = outstandingTasks.map((task: tasksModel) => ({
@@ -114,7 +117,7 @@ export class ScheduleComponent extends AppComponentBase {
   }
 
   getApplicators() {
-    this.schedulerService
+    this.schedulerQueryService
       .getApplicators()
       .pipe(take(1))
       .subscribe({
@@ -126,7 +129,7 @@ export class ScheduleComponent extends AppComponentBase {
 
   onCurrentDateChange(newDate: Date): void {
     this.currentDate = newDate;
-    
+
     const startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
     const endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
     const startDateISO = DateTime.fromJSDate(startDate).toFormat(this.DATE_FORMAT);
@@ -137,7 +140,7 @@ export class ScheduleComponent extends AppComponentBase {
 
   getTasksByDateRange(startDate: string, endDate: string) {
     this.isAppointmentFeched = false;
-    this.schedulerService
+    this.schedulerQueryService
       .getTasksByDateRange(startDate, endDate)
       .pipe(take(1))
       .subscribe({
@@ -155,6 +158,7 @@ export class ScheduleComponent extends AppComponentBase {
 
   onAppointmentRendered(e: any) {
     const status = e.appointmentData.status;
+    console.log(`statuse : ${status}`, `text : ${e.appointmentData.text}`);
 
     if (status > 5) {
       e.appointmentElement.classList.add('appointment-status-high');
@@ -166,13 +170,32 @@ export class ScheduleComponent extends AppComponentBase {
   }
 
   onAppointmentRemove = (e: DxSchedulerTypes.AppointmentDraggingRemoveEvent) => {
-    const index = this.appointmentsData.indexOf(e.itemData);
-
-    if (index >= 0) {
-      this.appointmentsData.splice(index, 1);
-      this.filteredOutstandingTasks.push(e.itemData);
-    }
+    this.onAppointmentDeleting(e);
   };
+
+  onAppointmentDeleting($event: any) {
+    const taskData = this.appointmentsData.find((task) => task.id === $event.appointmentData.id);
+    if (taskData) {
+      this.schedulerCommandService.getCallOffForEdit(taskData.id).subscribe({
+        next: (model) => {
+          this.schedulerCommandService.deleteCalloff(model).subscribe({
+            next: () => {
+              this.appointmentsData = this.appointmentsData.filter((task) => task.id !== $event.itemData.id);
+              this.notify.success('Task removed successfully');
+            },
+            error: (error) => {
+              this.notify.error('An error occurred when removing the task');
+              console.error(`An error occurred when removing the task: ${error}`);
+            },
+          });
+        },
+        error: (error) => {
+          this.notify.error('An error occurred when removing the task');
+          console.error(`An error occurred when removing the task: ${error}`);
+        },
+      });
+    }
+  }
 
   onAppointmentAdd = (e: DxSchedulerTypes.AppointmentDraggingAddEvent) => {
     const taskIndex = this.currentTasks.findIndex((task) => task.id === e.fromData.id);

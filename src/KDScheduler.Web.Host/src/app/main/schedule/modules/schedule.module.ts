@@ -5,9 +5,10 @@ import { ScheduleRoutingModule } from './schedule-routing.module';
 import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 import { MaterialModule } from '@app/shared/modules/material.module';
 import { schedulerQueryService } from '../services/scheduler-query.service';
+import { schedulerCommandService } from '../services/scheduler-command.service';
 
 @NgModule({
-  providers: [schedulerQueryService],
+  providers: [schedulerQueryService,schedulerCommandService],
   declarations: [ScheduleComponent],
   imports: [AppSharedModule, ScheduleRoutingModule, DevExtreemModule, MaterialModule],
 })

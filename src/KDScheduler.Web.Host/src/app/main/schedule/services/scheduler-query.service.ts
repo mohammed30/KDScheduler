@@ -30,11 +30,12 @@ export class schedulerQueryService {
         map((res: any) => {
           const result = res.result as CalloffModel[];
           return result.map((task) => ({
+            id: task.id,
             status: task.status,
             ownerId: [task.staffid],
             endDate: new Date(task.endDate),
             startDate: new Date(task.startDate),
-            text: `${task.callref}-${task.sitetext.trim()}`,
+            text: task.sitetext.trim() != ''? `${task.callref}-${task.sitetext.trim()}` : task.plot_description,
           }));
         }),
       );
