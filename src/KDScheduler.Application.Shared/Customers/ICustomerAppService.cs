@@ -12,6 +12,7 @@ namespace KDScheduler.Customers
     public interface ICustomerAppService : IApplicationService
     {
         Task<PagedResultDto<GetCustomerForViewDto>> GetAll(GetAllCustomerInput input);
+        Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers();
 
         Task<GetCustomerForViewDto> GetCustomerForView(int id);
 

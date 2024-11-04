@@ -1,12 +1,17 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 using Abp.Application.Services.Dto;
 
 namespace KDScheduler.Customers.Dtos
 {
     public class CustomerDto : EntityDto
     {
-        public int id { get; set; }
+        //public int id { get; set; }
+        //[JsonPropertyName("id")]
+        //public int id { get; set; }
 
+        [JsonPropertyName("customer_id")]
+        public int CustomerId { get; set; }
         public string company { get; set; }
 
         public string address_1 { get; set; }

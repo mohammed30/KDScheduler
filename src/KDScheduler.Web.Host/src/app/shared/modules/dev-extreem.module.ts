@@ -28,6 +28,7 @@ import {
   DxTagBoxModule,
   DxSliderModule,
   DxCheckBoxModule,
+  DxRadioGroupModule,
   DxLoadPanelModule,
 } from 'devextreme-angular';
 
@@ -61,6 +62,7 @@ const modules = [
   DxTagBoxModule,
   DxAutocompleteModule,
   DxLoadPanelModule
+  DxRadioGroupModule ,
 ];
 @NgModule({
   imports: [...modules],

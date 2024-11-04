@@ -19,7 +19,8 @@ export class AppNavigationService {
         'flaticon-line-graph',
         '/app/admin/hostDashboard',
       ),
-      new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/dashboard'),
+        new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/dashboard'),
+        new AppMenuItem('Main Page', null, 'flaticon-line-graph', '/app/main/mainPage'),
       new AppMenuItem('Schedule', null, 'flaticon-book', '/app/main/schedule'),
       new AppMenuItem(
         'Saas',

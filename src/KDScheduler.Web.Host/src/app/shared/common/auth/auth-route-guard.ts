@@ -87,7 +87,9 @@ export class AppRouteGuard implements CanActivate, CanActivateChild, CanLoad {
         if (this._permissionChecker.isGranted('Pages.Tenant.Dashboard')) {
             return '/app/main/dashboard';
         }
-
+        //if (this._permissionChecker.isGranted('Pages.Tenant.MainPage')) {
+        //    return '/app/main/mainPage';
+        //}
         if (this._permissionChecker.isGranted('Pages.Tenants')) {
             return '/app/admin/tenants';
         }
