@@ -8,8 +8,7 @@ namespace KDScheduler.CallOffs;
 [Table("calloff")]
 public class CallOff : Entity, IMustHaveTenant
 {
-    public int TenantId { get; set; }
-
+    
     [Required]
     [StringLength(
         CalloffConsts.Maxplot_descriptionLength,
@@ -156,4 +155,5 @@ public class CallOff : Entity, IMustHaveTenant
 
     [Required]
     public virtual int ftc_status { get; set; }
+    public int TenantId { get; set; }
 }

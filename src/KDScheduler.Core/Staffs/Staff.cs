@@ -7,7 +7,7 @@ using KDScheduler.Authorization.Users;
 namespace KDScheduler.Staffs;
 
 [Table("staff")]
-public class Staff : Entity, IMustHaveTenant
+public class Staff : Entity
 {
     public int TenantId { get; set; }
 
