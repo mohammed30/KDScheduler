@@ -43,7 +43,7 @@
   }
   
   .customer-item.active {
-    background-color: #afd2fc ;
+    background-color: #009ef7 ;
     color: white;
   }
   
@@ -79,6 +79,7 @@
     height: 100px;
     width: 100%;
     padding: 10px;
+    border: #d1cfcf solid 1px;
   }
   
   .customer-header img {
@@ -463,4 +464,8 @@
   padding: 5px 10px;
   border-radius: 15px;
   font-size: 0.9em;
+}
+::ng-deep .dx-datagrid .dx-data-row > td.bullet {
+  padding-top: 0;
+  padding-bottom: 0;
 }

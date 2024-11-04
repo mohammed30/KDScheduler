@@ -7,7 +7,8 @@ import { log } from 'console';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
-import { DxTextBoxComponent } from 'devextreme-angular';
+import { DxTextBoxComponent} from 'devextreme-angular';
+
 @Component({
     templateUrl: './mainPage.component.html',
     styleUrls: ['./mainPage.component.css'],
@@ -145,6 +146,11 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
           this.GetCustomersData(false,false,false,true);
         }
       }
+      format(ratio) {
+        return `Loading: ${ratio}%`;
+      }
+      customizeTooltip = ({ originalValue }: Record<string, string>) => ({ text: `${parseInt(originalValue)}%` });
+
       onGoButtonClick(): void {
         // console.log("Go button clicked!");
 debugger;
