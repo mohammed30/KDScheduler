@@ -122,19 +122,33 @@ selectionMode="single"
 <div *dxTemplate="let item of 'item'">
   <div>
     <div class="hotel">
-      <div class="name" style="font-weight: bold; font-size:larger;">{{ item.company }}</div>
-      <br>
-      <div class="address">{{
-        item.address_1 + ",  " + item.address_2
-      }}</div>
+      <div class="name" style="font-weight: bold; font-size:larger; padding: 10px;">{{ item.company }}</div>
+   
+      <div class="address">
+
+        <div>
+          <div class="Listcontainer">
+            <div class="limage">
+              <img src="../../../assets/common/images/Avatar5.png" alt="user profile" />
+            </div>
+            <div class="ltext">
+              {{ item.address_1 + ",  " + item.address_2}}
+            </div>
+        </div>
+        
+      
+      </div>
+    </div>
       <!-- <div class="type" [ngClass]="item.Hotel_Class.toLowerCase()"></div> -->
     </div>
-    <div class="price-container">
+    <!-- <div class="price-container"> -->
+       
+
       <!-- <div class="price">{{
         item.Price | currency : "USD" : "symbol" : "1.0-0"
       }}</div> -->
       <!-- <div class="caption">per<br />night</div> -->
-    </div>
+    <!-- </div> -->
   </div>
 </div>
 <!-- <div *dxTemplate="let item of 'group'">
@@ -152,19 +166,31 @@ selectionMode="single"
         <!-- Content for the 70% width section -->
         <div class="customer-details" *ngIf="currentCustomer?.company">
             <div class="customer-header">
-             
-                <!-- <img src="logo.png" alt="customer logo"> -->
-             <span ><h2>{{currentCustomer.company}}</h2></span>   
-                <br>
-                <!-- <span>2 SIET(S)</span> -->
-                <div class="tags">
+              <img src="../../../assets/common/images/Aspects.jpg" alt="user profile" />
+              <div class="headercontainer">
+                <div class="headerrow" >
+                  <span >
+                    <h2>{{currentCustomer.company}}</h2>
+                  </span> 
+                  <div class="tags">
                     <span>#Kettering</span>
                     <span>#Northampton</span>
                     <span>#Stanion</span>
                 </div>
-                <button>Edit Customer</button>
-                <button>Add New Site</button>
-                <button>Edit House</button>
+              </div>
+                <div class="headerrow" style="justify-content: flex-end;">
+                  <button>Edit Customer</button>
+                  <button>Add New Site</button>
+                  <button>Edit House</button>
+                </div>
+              
+              </div>
+                <!-- <img src="logo.png" alt="customer logo"> -->
+       
+                <br>
+                <!-- <span>2 SIET(S)</span> -->
+               
+               
             </div>
 
             <!-- <table class="site-table">
