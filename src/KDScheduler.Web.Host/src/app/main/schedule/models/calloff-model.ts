@@ -1,4 +1,5 @@
 export interface CalloffModel {
+  id: number;
   startDate: string;
   endDate: string;
   plot_description: string;
@@ -45,6 +46,7 @@ export interface CalloffModel {
 }
 
 export class Appointment {
+  id: number;
   text: string;
   ownerId: number[];
   startDate: Date;

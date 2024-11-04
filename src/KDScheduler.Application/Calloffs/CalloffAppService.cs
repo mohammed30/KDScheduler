@@ -207,12 +207,17 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     {
         var calloff = await _callOffRepository.FirstOrDefaultAsync(input.Id);
 
-        var output = new GetCalloffForEditOutput
+        if (calloff is not null)
         {
-            Calloff = ObjectMapper.Map<CreateOrEditCalloffDto>(calloff),
-        };
+            var output = new GetCalloffForEditOutput
+            {
+                Calloff = ObjectMapper.Map<CreateOrEditCalloffDto>(calloff),
+            };
 
-        return output;
+            return output;
+        }
+
+        return null;
     }
 
     public virtual async Task CreateOrEdit(CreateOrEditCalloffDto input)
@@ -250,7 +255,9 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     [AbpAuthorize(AppPermissions.Pages_Calloff_Delete)]
     public virtual async Task Delete(EntityDto input)
     {
-        await _callOffRepository.DeleteAsync(input.Id);
+        //await _callOffRepository.DeleteAsync(input.Id);
+        var calloff = await _callOffRepository.FirstOrDefaultAsync((int)input.Id);
+        ObjectMapper.Map(input, calloff);
     }
 
     //------------------------------------- new Queries -------------------------------------
@@ -273,13 +280,14 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                 CallRef = vCallOff.CallRef,
                 SiteText = vCallOff.SiteText.Trim(),
                 CreatedBy = vCallOff.CreatedBy.Trim(),
-                DateScheduled = vCallOff.DateScheduled,
+                DateScheduled = vCallOff.DateScheduled.AddHours(9),
                 PlotDescription = vCallOff.PlotDescription.Trim(),
                 ServiceDescription = vCallOff.ServiceDescription.Trim(),
                 CallDesc = vCallOff.CallRef + "-" + vCallOff.SiteText.Trim(),
-                EndDate = vCallOff.DateScheduled.AddMinutes(
-                    (vCallOff.Duration + vCallOff.StartTime) / 100
-                ),
+                EndDate = vCallOff
+                    .DateScheduled.AddHours(9)
+                    .AddMinutes(vCallOff.StartTime)
+                    .AddMinutes(vCallOff.Duration / 100.0 * 480),
             })
             .ToListAsync();
 
@@ -355,7 +363,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         var result = await _callOffRepository
             .GetAll()
             .Where(c =>
-                c.datescheduled.AddMinutes((c.duration + c.start_time) / 100) >= startDate
+                c.datescheduled.Date >= startDate.Date
                 && c.datescheduled <= endDate
                 && c.deleted == 0
                 && c.status > 5
@@ -370,11 +378,12 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                 callref = calloff.callref,
                 sitetext = calloff.sitetext,
                 duration = calloff.duration,
-                StartDate = calloff.datescheduled,
-                datescheduled = calloff.datescheduled,
-                EndDate = calloff.datescheduled.AddMinutes(
-                    (calloff.duration + calloff.start_time) / 100
-                ),
+                plot_description = calloff.plot_description,
+                StartDate = calloff.datescheduled.AddHours(9),
+                EndDate = calloff
+                    .datescheduled.AddHours(9)
+                    .AddMinutes(calloff.start_time)
+                    .AddMinutes(calloff.duration / 100.0 * 480),
             })
             .ToListAsync();
 
