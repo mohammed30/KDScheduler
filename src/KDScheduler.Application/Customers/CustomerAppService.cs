@@ -8,8 +8,8 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
 using KDScheduler.Authorization;
-using KDScheduler.Calloffs;
-using KDScheduler.Calloffs.Dtos;
+using KDScheduler.CallOffs;
+using KDScheduler.CallOffs.Dtos;
 using KDScheduler.Customers.Dtos;
 using KDScheduler.Customers.Exporting;
 using KDScheduler.Dto;
@@ -27,13 +27,13 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 {
     private readonly IRepository<Customer> _customerRepository;
     private readonly IRepository<Site> _siteRepository;
-    private readonly IRepository<Calloff> _calloffRepository;
+    private readonly IRepository<CallOff> _calloffRepository;
     private readonly ICustomerExcelExporter _customerExcelExporter;
 
     public CustomerAppService(
         IRepository<Customer> customerRepository,
         IRepository<Site> siteRepository,
-        IRepository<Calloff> calloffRepository,
+        IRepository<CallOff> calloffRepository,
         ICustomerExcelExporter customerExcelExporter
     )
     {

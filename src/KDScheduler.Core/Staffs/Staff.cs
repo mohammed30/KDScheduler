@@ -9,7 +9,7 @@ namespace KDScheduler.Staffs;
 [Table("staff")]
 public class Staff : Entity
 {
-    //public int TenantId { get; set; }
+    public int TenantId { get; set; }
 
     public long UserId { get; set; }
     public User Users { get; set; }
