@@ -26,7 +26,7 @@ import {
     OrganizationUnitsTreeComponent,
 } from '../shared/organization-unit-tree.component';
 import { map as _map, filter as _filter } from 'lodash-es';
-import { finalize } from 'rxjs/operators';
+import { finalize, switchMap } from 'rxjs/operators';
 import { PasswordMeterComponent } from '@metronic/app/kt/components';
 import { DateTime } from 'luxon';
 
@@ -65,11 +65,12 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
     allOrganizationUnits: OrganizationUnitDto[];
     memberedOrganizationUnits: string[];
     userPasswordRepeat = '';
-selectedAdmin = '';
-selectedApplicator='';
+selectedAdmin:AdminStaff;
+selectedApplicator:ApplicatorStaff;
 holidaysRemaining =0;
 selectedWageType: WageType = WageType.No; 
 wageTypes = WageType;
+
     constructor(
         injector: Injector,
         private _userService: UserServiceProxy,
@@ -118,32 +119,34 @@ wageTypes = WageType;
                
             });
         });
-        //if (userId) {
-        //this._staffService.getStaffForEdit(1).subscribe((staffResult) => {
-           
-               // this.staff = staffResult.staff;
-               // this.selectedAdmin = AdminStaff[this.staff.admin];
-               // this.selectedApplicator = ApplicatorStaff[this.staff.applicator];
-               // this.selectedWageType = this.staff.wagetype;
-              //  this.holidaysRemaining = this.staff.holidays - this.staff.holidays_booked - this.staff.holidays_ill;
-          //  }); } else {
-                // Initialize properties for a new staff entry
+        if (userId) {
+        this._staffService.getStaffForEditByUserId(userId).subscribe((staffResult) => {           
+                this.staff = staffResult.staff;
+              
+               this.selectedApplicator =this.staff.applicator as ApplicatorStaff;
+                 this.selectedAdmin = this.staff.admin as AdminStaff;
+              this.selectedWageType = this.staff.wagetype;
+               this.holidaysRemaining = this.staff.holidays - this.staff.holidays_booked - this.staff.holidays_ill;
+          });
+         } else {
+                //Initialize properties for a new staff entry
                 this.staff = new CreateOrEditStaffDto()
                 
                 this.staff.admin= AdminStaff.NoAccess,      
                 this.staff.applicator= ApplicatorStaff.No, 
-                this.staff.wagetype= WageType.No,            
+                this.staff.wagetype= WageType.No,  
+                this.staff.wage =0,          
                 this.staff.holidays= 0,
                 this.staff.holidays_booked= 0,
                 this.staff.holidays_ill= 0,
                 this.staff.position='';
-                this.selectedAdmin = 'NoAccess';
-                this.selectedApplicator = 'No';
+                this.selectedAdmin = AdminStaff.NoAccess;
+                this.selectedApplicator = ApplicatorStaff.No;
                 this.selectedWageType = WageType.No;
                 this.holidaysRemaining = 0; 
                 this.staff.started=DateTime.now().toUTC();
                 this.staff.ended= DateTime.now().toUTC();
-           // }  
+            }  
         this.modal.show();
     }
     get formattedStarted(): string {
@@ -159,8 +162,8 @@ wageTypes = WageType;
         this.staff.ended = value ? DateTime.fromISO(value) : undefined;  // Convert string to Date or set to null
     }
     onWageTypeChange(value: number) {
-        this.selectedWageType = value; // Update the selected wage type
-        this.staff.wagetype = value; // Also update staff.wagetype
+        this.selectedWageType = value; 
+        this.staff.wagetype = value; 
     }
     setPasswordComplexityInfo(): void {
         this.passwordComplexityInfo = '<ul>';
@@ -204,14 +207,15 @@ wageTypes = WageType;
                 this.profilePicture = this.appRootUrl() + 'assets/common/images/default-profile-picture.png';
             }
         });
-    }
-   
-      adminStaffOptions = Object.keys(AdminStaff)
+    }        
+    
+    adminStaffOptions = Object.keys(AdminStaff)
     .filter((key) => isNaN(Number(key)))
     .map((key) => ({
       name: key,
       value: AdminStaff[key as keyof typeof AdminStaff],
     }));
+
     applicatorStaffOptions = Object.keys(ApplicatorStaff)
     .filter((key) => isNaN(Number(key)))
     .map((key) => ({
@@ -220,14 +224,16 @@ wageTypes = WageType;
     }));
       
       onAdminSelectionChange(selectedValue: number) {
-        console.log('Selected Admin Level:', parseInt(selectedValue.toString().split(',')[0], 10));
-        this.selectedAdmin = AdminStaff[parseInt(selectedValue.toString().split(',')[0], 10)]; 
-        this.staff.admin= parseInt(selectedValue.toString().split(',')[0], 10);            
+        console.log('Selected Admin Level:', selectedValue);
+        this.selectedAdmin = selectedValue as AdminStaff; 
+        this.staff.admin= parseInt(selectedValue.toString().split(',')[0], 10); 
+        console.log( this.selectedAdmin , this.staff.admin);           
       }
       onAPplicatorSelectionChange(selectedValue: number) {
         console.log('Selected ApplicatorStaff Level:', parseInt(selectedValue.toString().split(',')[0], 10));
-        this.selectedApplicator = ApplicatorStaff[parseInt(selectedValue.toString().split(',')[0], 10)];  
-        this.staff.applicator= parseInt(selectedValue.toString().split(',')[0], 10);      
+        this.selectedApplicator =selectedValue as ApplicatorStaff;  
+        this.staff.applicator= parseInt(selectedValue.toString().split(',')[0], 10); 
+        console.log( this.selectedApplicator , this.staff.applicator);      
       }
     onShown(): void {
         this.organizationUnitTree.data = <IOrganizationUnitsTreeComponentData>{
@@ -252,24 +258,15 @@ wageTypes = WageType;
         input.organizationUnits = this.organizationUnitTree.getSelectedOrganizationIds();
 
         this.saving = true;
-        this._userService
-            .createOrUpdateUser(input)
-            .pipe(
-                finalize(() => {
-                    this.saving = false;
-                }),
-            )
-            .subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
-                this.close();
-                this.modalSave.emit(null);
-            });
+        
            
 let staffInput = new CreateOrEditStaffDto()
-
+if(this.staff.id != null){
+staffInput.id = this.staff.id
+}
 staffInput.admin = this.staff.admin;
 staffInput.status = 0;
-staffInput.payrole_ref = "";
+staffInput.payrole_ref = "test";
 staffInput.position=this.staff.position;
 staffInput.holidays=this.staff.holidays;
 staffInput.holidays_booked=this.staff.holidays_booked;
@@ -290,20 +287,29 @@ staffInput.deleted=false;
 staffInput.started= this.staff.started;
 staffInput.ended= this.staff.ended;
 
-        this.saving = true;
-        this._staffService
-            .createOrEdit(staffInput)
-            .pipe(
-                finalize(() => {
-                    this.saving = false;
-                }),
-            )
-            .subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
-                this.close();
-                this.modalSave.emit(null);
-            });
-    }
+       
+        this._userService
+    .createOrUpdateUser(input)
+    .pipe(
+        switchMap(() => 
+            this._staffService.createOrEdit(staffInput)
+        ),
+        finalize(() => {
+            this.saving = false;
+        })
+    )
+    .subscribe(
+        () => {
+            this.notify.info(this.l('SavedSuccessfully'));
+           // this.close();
+            this.modalSave.emit(null);
+        },
+        (error) => {
+            console.error(error);
+            // Handle error if needed
+        }
+    );
+}
 
     close(): void {
         this.active = false;

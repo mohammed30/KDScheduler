@@ -5,7 +5,7 @@ namespace KDScheduler.Staff_bankholidays.Dtos
 {
     public class Staff_bankholidayDto : EntityDto
     {
-        public int id { get; set; }
+      //  public int id { get; set; }
 
         public DateTime fromdate { get; set; }
 

@@ -385,21 +385,26 @@
                         <tab class="pt-5" heading="{{ 'Staff Details' | localize }}">
                             
                             <div class="mb-5">
-                                <label class="form-label" for="Position">{{ 'Position' | localize }}</label>
+                                <label class="form-label required" for="Position">{{ 'Position' | localize }}</label>
                                 <input
-                                    id="Position"                                  
+                                    id="Position" 
+                                    #staffPosition="ngModel"                                 
                                     type="text"
+                                    required
+                                    maxlength="256"
                                     name="Position"
                                     class="form-control"
                                     [(ngModel)]="staff.position"                                                                
                                 />
+                                <validation-messages [formCtrl]="staffPosition"></validation-messages>
+                          
                             </div>
 
                             <div class="row mb-5">
                                 <div class="col-md-6">
                                     <label class="form-label" for="Admin">{{ 'Admin' | localize }}</label>
                                    
-                                    <select
+                                    <select                                    
                                         id="Admin"
                                         name="Admin"
                                         class="form-select"
@@ -414,14 +419,15 @@
                             
                                 <div class="col-md-6">
                                     <label class="form-label" for="Applicator">{{ 'Applicator' | localize }}</label>
-                                    <select
+                                    <select 
                                         id="Applicator"
                                         name="Applicator"
                                         class="form-select"
                                         [(ngModel)]="selectedApplicator" 
                                         (change)="onAPplicatorSelectionChange($event.target.value)"
                                     >
-                                    <option *ngFor="let option of applicatorStaffOptions" [ngValue]="option.value">
+                                    
+                                    <option  *ngFor="let option of applicatorStaffOptions" [ngValue]="option.value">
                                         {{ option.name }}
                                       </option>
                                    

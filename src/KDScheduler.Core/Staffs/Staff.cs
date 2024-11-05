@@ -93,4 +93,4 @@ public class Staff : Entity
         [Required]
         public virtual bool deleted { get; set; }
     }
-}
+

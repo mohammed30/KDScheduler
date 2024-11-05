@@ -10,7 +10,7 @@
 >
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form   novalidate (ngSubmit)="save()">
+            <form   >
                 <div class="modal-header">
                     <h1 class="text-center  w-100">{{ 'Bank Holidays' | localize }}</h1>
                     <button
@@ -29,45 +29,56 @@
                                 <th>{{ 'Description' | localize }}</th>
                                 <th>{{ 'From' | localize }}</th>
                                 <th>{{ 'To' | localize }}</th>
+                                <th></th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr *ngFor="let row of [].constructor(10); let i = index" style="border: none;">
+                        <tbody style="border: 1px solid gray; border-collapse: collapse;">
+                            <tr *ngFor="let row of NewgetStaff_bankholidayForViewDto; let i = index" style="border: 1px solid gray; border-collapse: collapse;">
                                 <td style="padding: 0;">
-                                    <input
-                                        id="Description{{ i }}"
-                                        type="text"
-                                        name="Description{{ i }}"
-                                        class="form-control form-control-sm mb-0"
-                                        style="border-radius: 0;"
-                                    />
+                                  <input
+                                    type="text"
+                                    class="form-control form-control-sm mb-0"
+                                    style="border-radius: 0;border: none;"
+                                    [(ngModel)]="row.staff_bankholiday.description"
+                                    [ngModelOptions]="{standalone: true}"
+                                  />
                                 </td>
                                 <td style="padding: 0;">
-                                    <input
-                                        id="FromDate{{ i }}"
-                                        type="text"
-                                        name="FromDate{{ i }}"
-                                        class="form-control form-control-sm mb-0"
-                                        style="border-radius: 0;"
-                                    />
+                                  <input
+                                    type="date"
+                                    class="form-control form-control-sm mb-0"
+                                    style="border-radius: 0;border: none;"
+                                    [ngModel]="formatDate(row.staff_bankholiday.fromdate)" 
+                                    (ngModelChange)="row.staff_bankholiday.fromdate = parseDate($event)" 
+                                    [ngModelOptions]="{standalone: true}"
+                                  />
                                 </td>
                                 <td style="padding: 0;">
-                                    <input
-                                        id="ToDate{{ i }}"
-                                        type="text"
-                                        name="ToDate{{ i }}"
-                                        class="form-control form-control-sm mb-0"
-                                        style="border-radius: 0;"
-                                    />
+                                  <input
+                                    type="date"
+                                    class="form-control form-control-sm mb-0"
+                                    style="border-radius: 0;border: none;"
+                                    [ngModel]="formatDate(row.staff_bankholiday.todate)" 
+                                    (ngModelChange)="row.staff_bankholiday.todate = parseDate($event)" 
+                                    [ngModelOptions]="{standalone: true}"
+                                  />
                                 </td>
-                            </tr>
+                                <td>
+                                    <i class="fas fa-trash-alt text-danger" style="cursor: pointer; padding-right:8px" (click)="deleteRow(i)" title="Delete"></i> <!-- Delete icon -->
+                                  </td>
+                              </tr>
                         </tbody>
-                    </table>
-                    
+                    </table>                   
                     
                 </div>
                 
                 <div class="modal-footer">
+                    <button                        
+                    class="btn btn-primary fw-bold" 
+                    (click)="addRow()"                   >
+                   
+                    <span>{{ 'Add' | localize }}</span>
+                </button>
                     <button
                         [disabled]="saving"
                         type="button"
@@ -79,13 +90,12 @@
                     <button
                         type="submit"
                         class="btn btn-primary fw-bold"
-                      
-                        
-                       
+                        (click)="save()"
                     >
                         <i class="fa fa-save"></i>
                         <span>{{ 'Save' | localize }}</span>
                     </button>
+                   
                 </div>
             </form>
         </div>

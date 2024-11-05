@@ -35757,8 +35757,8 @@ export enum ApplicatorStaff {
     No = 0,
     Standard = 1,
     Trainer = 2,
-    Traniee = 2,
-    ContractManager = 2,
+    Traniee = 3,
+    ContractManager = 4,
 
 }
 export enum WageType {
