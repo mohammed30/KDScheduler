@@ -1,25 +1,27 @@
-﻿using System.Linq;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
 using KDScheduler.Calloffs.Dtos;
+using KDScheduler.CallOffs.Dtos;
 
 namespace KDScheduler.Calloffs
 {
-    public interface ICalloffAppService : IApplicationService
+    public interface ICallOffAppService : IApplicationService
     {
         Task<PagedResultDto<GetCalloffForViewDto>> GetAll(GetAllCalloffInput input);
 
-        Task<GetCalloffForEditOutput> GetCalloffForEdit(EntityDto input);
+        Task<GetCalloffForEditOutput> GetCallOffForEdit(EntityDto input);
 
         Task CreateOrEdit(CreateOrEditCalloffDto input);
 
         Task Delete(EntityDto input);
 
-        Task<PagedResultDto<VCalloffDto>> GetNextAvailableCalloffs();
+        Task<List<VCalloffDto>> GetCancellationCallOffs();
 
-        IQueryable<VCalloffDto> GetFilteredCalloffs();
+        Task<List<VCalloffDto>> GetOutstandingCallOffs();
 
-        IQueryable<VCalloffDto> GetCalloffs();
+        Task<List<VscheduleCustomerDto>> GetTasksByDateRange(DateTime startDate, DateTime endDate);
     }
 }

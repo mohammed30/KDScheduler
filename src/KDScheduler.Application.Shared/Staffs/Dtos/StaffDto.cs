@@ -5,8 +5,6 @@ namespace KDScheduler.Staffs.Dtos
 {
     public class StaffDto : EntityDto
     {
-       // public int id { get; set; }
-
         public string firstname { get; set; }
 
         public string lastname { get; set; }
@@ -50,6 +48,5 @@ namespace KDScheduler.Staffs.Dtos
         public int wagetype { get; set; }
 
         public bool deleted { get; set; }
-
     }
 }

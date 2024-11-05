@@ -417,6 +417,7 @@ namespace KDScheduler.Sites
                         complete = o.complete,
                         createdby = o.createdby,
                         createddate = o.createddate,
+                        createdddateformated = o.createddate.ToString("dd/MM/yyyy"),
                         disable_no = o.disable_no,
                         validation1 = o.validation1,
                         validation2 = o.validation2,
@@ -477,10 +478,10 @@ namespace KDScheduler.Sites
         {
             var site = ObjectMapper.Map<Site>(input);
 
-            //if (AbpSession.TenantId != null)
-            //{
-            //    site.TenantId = (int)AbpSession.TenantId;
-            //}
+            if (AbpSession.TenantId != null)
+            {
+                site.TenantId = (int)AbpSession.TenantId;
+            }
 
             await _siteRepository.InsertAsync(site);
         }

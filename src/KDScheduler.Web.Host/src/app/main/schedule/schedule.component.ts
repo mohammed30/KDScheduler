@@ -1,11 +1,17 @@
-import { Component, Injector, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Injector, signal } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { Appointment, Resource, schedulerService } from './scheduler.service';
+import { schedulerQueryService } from './services/scheduler-query.service';
 import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { CalloffDto } from './models/callOffe';
+import { Task, tasksModel } from './models/tasks-model';
+import { DateTime } from 'luxon';
+import { Appointment } from 'devextreme/ui/scheduler';
+import { forkJoin, take } from 'rxjs';
+import { Resource } from './models/applicator-model';
+import { accordionModel } from './models/accordion-model';
+import { schedulerCommandService } from './services/scheduler-command.service';
+import { on } from 'events';
 
 @Component({
   templateUrl: './schedule.component.html',
@@ -13,69 +19,227 @@ import { CalloffDto } from './models/callOffe';
   animations: [appModuleAnimation()],
 })
 export class ScheduleComponent extends AppComponentBase {
-  searchCallOffs: string;
-  searchCustomers: string;
-  currentTasks: CalloffDto[] = [];
-  resourcesData: Resource[];
-  currentDate: Date = new Date();
-  cancellationTasks: CalloffDto[] = [];
-  appointmentsData: Appointment[];
+  applicators: Resource[] = [];
+  currentTasks: tasksModel[] = [];
+  cancellTasks: tasksModel[] = [];
   draggingGroupName = 'tasksGroup';
+  appointmentsData: Appointment[] = [];
+  accordionData: accordionModel[] = [];
   readonly panelOpenState = signal(true);
-  accordionData = [];
+  currentDate: Date = new Date(); //'2021-10-01T00:00:00.000Z'
 
   // The filtered arrays to be displayed
-  filteredCurrentTasks: CalloffDto[] = [];
-  filteredCancellationTasks: CalloffDto[] = [];
+  searchCallOffs: string;
+  searchCustomers: string;
   selectedCustomer: Resource;
+  isAppointmentFeched = false;
   isCustomerDialogVisible = false;
+  outStandingTasks: Task[] = [];
+  cancellationTasks: Task[] = [];
+  filteredOutstandingTasks: Task[] = [];
+  filteredCancellationTasks: Task[] = [];
+  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
   constructor(
     injector: Injector,
-    private schedulerService: schedulerService,
+    private cdr: ChangeDetectorRef,
+    private schedulerQueryService: schedulerQueryService,
+    private schedulerCommandService: schedulerCommandService,
   ) {
     super(injector);
-    this.schedulerService.getTasks().subscribe((tasks) => {
-      // debugger;
-      this.currentTasks = tasks;
-      this.filterCallOffs();
+    this.getApplicators();
+    this.onCurrentDateChange(this.currentDate);
+    this.getTasks();
+  }
+
+  getTasks() {
+    forkJoin({
+      outstandingTasks: this.schedulerQueryService.getOutstandingCallOffs().pipe(take(1)),
+      cancellationTasks: this.schedulerQueryService.getCancellationCallOffs().pipe(take(1)),
+    }).subscribe({
+      next: ({ outstandingTasks, cancellationTasks }) => {
+        this.outStandingTasks = outstandingTasks.map((task: tasksModel) => ({
+          id: task.id,
+          text: task.callDesc,
+        }));
+
+        this.cancellationTasks = cancellationTasks.map((task: tasksModel) => ({
+          id: task.id,
+          text: task.callDesc,
+        }));
+
+        this.currentTasks = outstandingTasks;
+        this.cancellTasks = cancellationTasks;
+
+        this.filteredOutstandingTasks = [...this.outStandingTasks];
+        this.filteredCancellationTasks = [...this.cancellationTasks];
+
+        this.updateAccordionData();
+      },
+      error: (error) => {
+        console.error(`An error occurred when fetching tasks: ${error}`);
+      },
     });
-    this.resourcesData = this.schedulerService.getResources();
-    this.appointmentsData = this.schedulerService.getAppointments();
+  }
 
-    // Initialize filtered tasks based on static tasks
-    this.filteredCurrentTasks = [...this.currentTasks];
-    this.filteredCancellationTasks = [];
+  filterCallOffs() {
+    const searchTerm = this.searchCallOffs.toLowerCase();
 
-    // Assign accordion data with references to the filtered tasks
+    this.filteredOutstandingTasks = this.outStandingTasks.filter((task) =>
+      task.text.toLowerCase().includes(searchTerm),
+    );
+
+    this.filteredCancellationTasks = this.cancellationTasks.filter((task) =>
+      task.text.toLowerCase().includes(searchTerm),
+    );
+
+    if (this.filteredOutstandingTasks.length === 0 && this.filteredCancellationTasks.length === 0) {
+      this.notify.warn('No tasks found for the given search term.');
+      return;
+    }
+
+    this.updateAccordionData();
+  }
+
+  updateAccordionData() {
     this.accordionData = [
       {
         title: 'Outstanding Call-Offs',
-        tasks: this.filteredCurrentTasks,
+        tasks: this.filteredOutstandingTasks.length ? this.filteredOutstandingTasks : this.outStandingTasks,
+        isExpanded: this.filteredOutstandingTasks.length > 0,
       },
       {
         title: 'Cancellation Call-Offs',
-        tasks: this.filteredCancellationTasks,
+        tasks: this.filteredCancellationTasks.length ? this.filteredCancellationTasks : this.cancellationTasks,
+        isExpanded: this.filteredCancellationTasks.length > 0,
       },
     ];
-    // console.log(this.accordionData);
+  }
+
+  getApplicators() {
+    this.schedulerQueryService
+      .getApplicators()
+      .pipe(take(1))
+      .subscribe({
+        next: (applicators) => {
+          this.applicators = applicators;
+        },
+      });
+  }
+
+  onCurrentDateChange(newDate: Date): void {
+    this.currentDate = newDate;
+
+    const startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
+    const endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
+    const startDateISO = DateTime.fromJSDate(startDate).toFormat(this.DATE_FORMAT);
+    const endDateISO = DateTime.fromJSDate(endDate).toFormat(this.DATE_FORMAT);
+
+    this.getTasksByDateRange(startDateISO, endDateISO);
+  }
+
+  getTasksByDateRange(startDate: string, endDate: string) {
+    this.isAppointmentFeched = false;
+    this.schedulerQueryService
+      .getTasksByDateRange(startDate, endDate)
+      .pipe(take(1))
+      .subscribe({
+        next: (tasks) => {
+          this.appointmentsData = [...tasks];
+          this.cdr.detectChanges();
+          this.isAppointmentFeched = true;
+        },
+        error: (error) => {
+          this.l(error);
+          this.isAppointmentFeched = true;
+        },
+      });
+  }
+
+  onAppointmentRendered(e: any) {
+    const status = e.appointmentData.status;
+    console.log(`statuse : ${status}`, `text : ${e.appointmentData.text}`);
+
+    if (status > 5) {
+      e.appointmentElement.classList.add('appointment-status-high');
+    } else if (status === 10) {
+      e.appointmentElement.classList.add('appointment-status-medium');
+    } else {
+      e.appointmentElement.classList.add('appointment-status-low');
+    }
   }
 
   onAppointmentRemove = (e: DxSchedulerTypes.AppointmentDraggingRemoveEvent) => {
-    const index = this.appointmentsData.indexOf(e.itemData);
-    if (index >= 0) {
-      this.appointmentsData.splice(index, 1);
-      this.cancellationTasks.push(e.itemData);
+    this.onAppointmentDeleting(e);
+  };
+
+  onAppointmentDeleting($event: any) {
+    const taskData = this.appointmentsData.find((task) => task.id === $event.appointmentData.id);
+    if (taskData) {
+      this.schedulerCommandService.getCallOffForEdit(taskData.id).subscribe({
+        next: (model) => {
+          this.schedulerCommandService.deleteCalloff(model).subscribe({
+            next: () => {
+              this.appointmentsData = this.appointmentsData.filter((task) => task.id !== $event.itemData.id);
+              this.notify.success('Task removed successfully');
+            },
+            error: (error) => {
+              this.notify.error('An error occurred when removing the task');
+              console.error(`An error occurred when removing the task: ${error}`);
+            },
+          });
+        },
+        error: (error) => {
+          this.notify.error('An error occurred when removing the task');
+          console.error(`An error occurred when removing the task: ${error}`);
+        },
+      });
+    }
+  }
+
+  onAppointmentAdd = (e: DxSchedulerTypes.AppointmentDraggingAddEvent) => {
+    const taskIndex = this.currentTasks.findIndex((task) => task.id === e.fromData.id);
+    const { startDate: appointmentStartDate, endDate: appointmentEndDate } = e.itemData;
+
+    if (taskIndex < 0) {
+      this.notify.warn('Task not found in outstanding Tasks');
+      return;
+    }
+
+    const task = this.currentTasks[taskIndex];
+
+    const taskStartDate = task.dateScheduled ? new Date(task.dateScheduled) : null;
+    const taskEndDate = task.endDate ? new Date(task.endDate) : null;
+
+    const appointmentStart = appointmentStartDate ? new Date(appointmentStartDate) : null;
+    const appointmentEnd = appointmentEndDate ? new Date(appointmentEndDate) : null;
+
+    if (this.isWeekend(appointmentStart) || this.isWeekend(appointmentEnd)) {
+      this.notify.error('Cannot add appointment: The selected slot includes a weekend.');
+      return;
+    }
+
+    const datesMatch =
+      appointmentStart &&
+      appointmentEnd &&
+      taskStartDate &&
+      taskEndDate &&
+      appointmentStart.getTime() === taskStartDate.getTime() &&
+      appointmentEnd.getTime() === taskEndDate.getTime();
+
+    if (datesMatch) {
+      this.filteredOutstandingTasks.splice(taskIndex, 1);
+      this.appointmentsData.push(e.itemData);
+    } else {
+      this.notify.error(
+        `Cannot add appointment: Start and end dates do not match the task's scheduled time. Task Start: ${taskStartDate?.toLocaleDateString()} - End: ${taskEndDate?.toLocaleDateString()}`,
+      );
     }
   };
 
-  onAppointmentAdd = (e: DxSchedulerTypes.AppointmentDraggingAddEvent) => {
-    const index = this.currentTasks.indexOf(e.fromData);
-    if (index >= 0) {
-      this.currentTasks.splice(index, 1);
-      this.appointmentsData.push(e.itemData);
-    }
-  };
+  isWeekend(date: Date | null): boolean {
+    return date ? date.getDay() === 0 || date.getDay() === 6 : false;
+  }
 
   onTaskDragStart(e: DxDraggableTypes.DragStartEvent) {
     e.itemData = e.fromData;
@@ -83,30 +247,8 @@ export class ScheduleComponent extends AppComponentBase {
 
   onTaskDragEnd(e: DxDraggableTypes.DragEndEvent, panel: string) {
     if (e.toData) {
-      const draggedTask = e.itemData as CalloffDto;
-      if (panel === 'current') {
-        this.moveTask(this.cancellationTasks, this.currentTasks, draggedTask);
-      } else if (panel === 'cancellation') {
-        this.moveTask(this.currentTasks, this.cancellationTasks, draggedTask);
-      }
       e.cancel = true;
     }
-  }
-
-  moveTask(fromList: CalloffDto[], toList: CalloffDto[], task: CalloffDto) {
-    const index = fromList.indexOf(task);
-    if (index >= 0) {
-      fromList.splice(index, 1);
-      toList.push(task);
-    }
-  }
-
-  dropCurrentTasks(event: CdkDragDrop<string[]>) {
-    moveItemInArray(this.currentTasks, event.previousIndex, event.currentIndex);
-  }
-
-  dropCancellationTasks(event: CdkDragDrop<string[]>) {
-    moveItemInArray(this.cancellationTasks, event.previousIndex, event.currentIndex);
   }
 
   onListDragStart(e: DxDraggableTypes.DragStartEvent) {
@@ -123,18 +265,10 @@ export class ScheduleComponent extends AppComponentBase {
     }
   }
 
-  filterCallOffs() {
-    const searchTerm = this.searchCallOffs.toLowerCase();
-    this.filteredCurrentTasks = this.currentTasks.filter((task) => task.staff.toLowerCase().includes(searchTerm));
-    this.filteredCancellationTasks = this.cancellationTasks.filter((task) =>
-      task.staff.toLowerCase().includes(searchTerm),
-    );
-  }
-
   onCustomerSelected(event: any) {
     const selectedCustomerText = event.selectedItem?.text;
     if (selectedCustomerText) {
-      this.selectedCustomer = this.resourcesData.find((c) => c.text === selectedCustomerText);
+      this.selectedCustomer = this.applicators.find((c) => c.text === selectedCustomerText);
       this.isCustomerDialogVisible = true;
     }
   }

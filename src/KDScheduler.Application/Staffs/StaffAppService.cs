@@ -8,8 +8,10 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
 using KDScheduler.Authorization;
+using KDScheduler.CallOffs;
 using KDScheduler.Staffs.Dtos;
 using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
 
 namespace KDScheduler.Staffs;
 
@@ -17,10 +19,15 @@ namespace KDScheduler.Staffs;
 public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
 {
     private readonly IRepository<Staff> _staffRepository;
+    private readonly IRepository<CallOff> _callOffRepository;
 
-    public StaffAppService(IRepository<Staff> staffRepository)
+    public StaffAppService(
+        IRepository<Staff> staffRepository,
+        IRepository<CallOff> callOffRepository
+    )
     {
         _staffRepository = staffRepository;
+        _callOffRepository = callOffRepository;
     }
 
     public virtual async Task<PagedResultDto<GetStaffForViewDto>> GetAll(GetAllStaffInput input)
@@ -176,7 +183,7 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
             {
                 Staff = new StaffDto
                 {
-                    // id = o.Id,
+                    Id = o.Id,
                     firstname = o.firstname,
                     lastname = o.lastname,
                     fullname = o.fullname,
@@ -199,7 +206,6 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
                     wage = o.wage,
                     wagetype = o.wagetype,
                     deleted = o.deleted,
-                    Id = o.Id,
                 },
             };
 
@@ -325,5 +331,46 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
         var staff = await _staffRepository.FirstOrDefaultAsync((int)input.Id);
         staff.deleted = true;
         await _staffRepository.UpdateAsync(staff);
+    }
+
+    public async Task<List<StaffDto>> GetApplicators()
+    {
+        var staffList = await _staffRepository
+            .GetAll()
+            .Where(s => s.applicator > 0 && s.deleted == false)
+            .OrderBy(s => s.applicator == 4 ? 1 : 0)
+            .ThenBy(s => s.admin != 0 ? 1 : 0)
+            .ThenBy(s => s.applicator)
+            .ThenBy(s => s.lastname)
+            .Select(item => new StaffDto
+            {
+                Id = item.Id,
+                wage = item.wage,
+                admin = item.admin,
+                ended = item.ended,
+                status = item.status,
+                deleted = item.deleted,
+                started = item.started,
+                holidays = item.holidays,
+                wagetype = item.wagetype,
+                email = item.email.Trim(),
+                title = item.title.Trim(),
+                mobile = item.mobile.Trim(),
+                applicator = item.applicator,
+                lastname = item.lastname.Trim(),
+                fullname = item.fullname.Trim(),
+                username = item.username.Trim(),
+                initials = item.initials.Trim(),
+                password = item.password.Trim(),
+                position = item.position.Trim(),
+                firstname = item.firstname.Trim(),
+                holidays_ill = item.holidays_ill,
+                payrole_ref = item.payrole_ref.Trim(),
+                holidays_booked = item.holidays_booked,
+            })
+            .ToListAsync();
+
+        // Project into StaffDto with colors
+        return staffList;
     }
 }

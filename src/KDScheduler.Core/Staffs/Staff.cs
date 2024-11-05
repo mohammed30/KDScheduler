@@ -2,20 +2,21 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities;
+using KDScheduler.Authorization.Users;
 
-namespace KDScheduler.Staffs
+namespace KDScheduler.Staffs;
+
+[Table("staff")]
+public class Staff : Entity
 {
-    [Table("staff")]
-    public class Staff : Entity<int>
-    {
-        public int TenantId { get; set; }
-      //  public long UserId { get; set; }
+    public int TenantId { get; set; }
 
-        // public virtual int Id { get; set; }
+    public long UserId { get; set; }
+    public User Users { get; set; }
 
-        [Required]
-        [StringLength(StaffConsts.MaxfirstnameLength, MinimumLength = StaffConsts.MinfirstnameLength)]
-        public virtual string firstname { get; set; }
+    [Required]
+    [StringLength(StaffConsts.MaxfirstnameLength, MinimumLength = StaffConsts.MinfirstnameLength)]
+    public virtual string firstname { get; set; }
 
         [Required]
         [StringLength(StaffConsts.MaxlastnameLength, MinimumLength = StaffConsts.MinlastnameLength)]

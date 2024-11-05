@@ -1,10 +1,8 @@
-#scroll-outstanding,
-#scroll-cancellation {
+#task-list {
   position: relative;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 240px;
   max-height: 400px; /* Limit height */
   overflow-y: auto; /* Enable vertical scrolling if necessary */
 }
@@ -82,4 +80,96 @@
 
 ::ng-deep .option > .dx-tagbox {
   margin-top: 2px;
+}
+
+/* Example status-based colors */
+::ng-deep .appointment-status-high {
+  background-color: #ca4b10 !important;
+  color: white;
+}
+
+::ng-deep .appointment-status-medium {
+  background-color: #ffc300 !important;
+  color: black;
+}
+
+::ng-deep .appointment-status-low {
+  background-color: #7c5796 !important;
+  color: white;
+}
+
+::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-date-table-cell {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  flex: 1 1 auto;
+  height: inherit;
+  min-height: 100px !important;
+}
+
+::ng-deep .dx-scheduler-appointment {
+  white-space: normal !important; /* Allow multi-line text */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0.9em !important; /* Adjust font size as needed */
+  padding: 5px !important; /* Adjust for better readability */
+}
+
+/* accordion */
+::ng-deep #accordion {
+  height: 600px;
+  width: 20%;
+}
+
+::ng-deep #accordion .header {
+  font-size: 20px;
+}
+
+::ng-deep #accordion .header,
+::ng-deep #accordion p {
+  margin: 0;
+}
+
+::ng-deep .dx-theme-material #accordion .dx-accordion-item-title {
+  display: flex;
+}
+
+::ng-deep .dx-theme-material #accordion .header {
+  align-self: center;
+}
+
+.options {
+  padding: 20px;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 340px;
+  top: 0;
+  background-color: rgba(191, 191, 191, 0.15);
+}
+
+.options > .caption {
+  font-weight: 500;
+  font-size: 18px;
+}
+
+.option {
+  margin-top: 10px;
+}
+
+.option > .caption {
+  margin-top: 10px;
+  display: inline-block;
+}
+
+::ng-deep .option > .dx-tagbox {
+  margin-top: 2px;
+}
+
+.resource-cell {
+  padding: 10px;
+  color: #fff;
+  text-align: center;
+  align-items: center;
 }

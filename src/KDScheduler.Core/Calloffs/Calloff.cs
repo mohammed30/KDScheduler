@@ -3,13 +3,12 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities;
 
-namespace KDScheduler.Calloffs;
+namespace KDScheduler.CallOffs;
 
 [Table("calloff")]
-public class Calloff : Entity, IMustHaveTenant
+public class CallOff : Entity, IMustHaveTenant
 {
-    public int TenantId { get; set; }
-
+    
     [Required]
     [StringLength(
         CalloffConsts.Maxplot_descriptionLength,
@@ -156,4 +155,5 @@ public class Calloff : Entity, IMustHaveTenant
 
     [Required]
     public virtual int ftc_status { get; set; }
+    public int TenantId { get; set; }
 }

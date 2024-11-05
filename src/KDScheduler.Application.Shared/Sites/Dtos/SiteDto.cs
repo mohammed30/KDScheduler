@@ -50,6 +50,7 @@ namespace KDScheduler.Sites.Dtos
         public string createdby { get; set; }
 
         public DateTime createddate { get; set; }
+        public string createdddateformated { get; set; }
 
         public bool disable_no { get; set; }
 

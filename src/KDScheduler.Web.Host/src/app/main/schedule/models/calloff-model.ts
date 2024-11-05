@@ -1,5 +1,7 @@
-export interface CalloffDto {
+export interface CalloffModel {
   id: number;
+  startDate: string;
+  endDate: string;
   plot_description: string;
   staff: string;
   staffid: number;
@@ -41,4 +43,13 @@ export interface CalloffDto {
   ftc_start_time: number;
   ftc_datescheduled: string;
   ftc_status: number;
+}
+
+export class Appointment {
+  id: number;
+  text: string;
+  ownerId: number[];
+  startDate: Date;
+  endDate: Date;
+  status: number;
 }

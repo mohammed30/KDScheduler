@@ -1,17 +1,19 @@
 ﻿using System;
-using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
+using Abp.Application.Services.Dto;
 
-namespace KDScheduler.Calloffs.Dtos
+namespace KDScheduler.CallOffs.Dtos
 {
     public class CreateOrEditCalloffDto : EntityDto<int?>
     {
-
         [Required]
         public int id { get; set; }
 
         [Required]
-        [StringLength(CalloffConsts.Maxplot_descriptionLength, MinimumLength = CalloffConsts.Minplot_descriptionLength)]
+        [StringLength(
+            CalloffConsts.Maxplot_descriptionLength,
+            MinimumLength = CalloffConsts.Minplot_descriptionLength
+        )]
         public string plot_description { get; set; }
 
         [Required]
@@ -34,7 +36,10 @@ namespace KDScheduler.Calloffs.Dtos
         public int siteid { get; set; }
 
         [Required]
-        [StringLength(CalloffConsts.Maxservice_descriptionLength, MinimumLength = CalloffConsts.Minservice_descriptionLength)]
+        [StringLength(
+            CalloffConsts.Maxservice_descriptionLength,
+            MinimumLength = CalloffConsts.Minservice_descriptionLength
+        )]
         public string service_description { get; set; }
 
         [Required]
@@ -50,7 +55,10 @@ namespace KDScheduler.Calloffs.Dtos
         public int start_time { get; set; }
 
         [Required]
-        [StringLength(CalloffConsts.MaxsitetextLength, MinimumLength = CalloffConsts.MinsitetextLength)]
+        [StringLength(
+            CalloffConsts.MaxsitetextLength,
+            MinimumLength = CalloffConsts.MinsitetextLength
+        )]
         public string sitetext { get; set; }
 
         [Required]
@@ -95,7 +103,10 @@ namespace KDScheduler.Calloffs.Dtos
         [Required]
         public bool reminder { get; set; }
 
-        [StringLength(CalloffConsts.MaxReminder_NotesLength, MinimumLength = CalloffConsts.MinReminder_NotesLength)]
+        [StringLength(
+            CalloffConsts.MaxReminder_NotesLength,
+            MinimumLength = CalloffConsts.MinReminder_NotesLength
+        )]
         public string Reminder_Notes { get; set; }
 
         [Required]
@@ -105,20 +116,32 @@ namespace KDScheduler.Calloffs.Dtos
         public DateTime date_created { get; set; }
 
         [Required]
-        [StringLength(CalloffConsts.Maxrequested_byLength, MinimumLength = CalloffConsts.Minrequested_byLength)]
+        [StringLength(
+            CalloffConsts.Maxrequested_byLength,
+            MinimumLength = CalloffConsts.Minrequested_byLength
+        )]
         public string requested_by { get; set; }
 
         [Required]
-        [StringLength(CalloffConsts.Maxcreated_byLength, MinimumLength = CalloffConsts.Mincreated_byLength)]
+        [StringLength(
+            CalloffConsts.Maxcreated_byLength,
+            MinimumLength = CalloffConsts.Mincreated_byLength
+        )]
         public string created_by { get; set; }
 
         [Required]
         public int note_count { get; set; }
 
-        [StringLength(CalloffConsts.MaxcoloursLength, MinimumLength = CalloffConsts.MincoloursLength)]
+        [StringLength(
+            CalloffConsts.MaxcoloursLength,
+            MinimumLength = CalloffConsts.MincoloursLength
+        )]
         public string colours { get; set; }
 
-        [StringLength(CalloffConsts.Maxjob_notesLength, MinimumLength = CalloffConsts.Minjob_notesLength)]
+        [StringLength(
+            CalloffConsts.Maxjob_notesLength,
+            MinimumLength = CalloffConsts.Minjob_notesLength
+        )]
         public string job_notes { get; set; }
 
         [Required]
@@ -138,6 +161,5 @@ namespace KDScheduler.Calloffs.Dtos
 
         [Required]
         public int ftc_status { get; set; }
-
     }
 }

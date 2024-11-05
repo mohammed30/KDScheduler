@@ -12,7 +12,18 @@ namespace KDScheduler.Customers
     public interface ICustomerAppService : IApplicationService
     {
         Task<PagedResultDto<GetCustomerForViewDto>> GetAll(GetAllCustomerInput input);
-        Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers();
+        Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(bool AllFilter,
+           bool ActiveCustomersFilter,
+           bool InactiveCustomersFilter,
+           bool CompleteSiteFilter);
+        //        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(
+        //    string companyName = null,
+        //    string siteName = null,
+        //    string calloff = null
+        //);
+        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersByCompanyName(string companyName);
+        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersBySiteName(string siteName);
+        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersByCalloff(string calloff);
 
         Task<GetCustomerForViewDto> GetCustomerForView(int id);
 

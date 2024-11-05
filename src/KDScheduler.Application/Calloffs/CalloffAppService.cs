@@ -6,33 +6,38 @@ using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
-using Abp.EntityFrameworkCore;
 using Abp.Linq.Extensions;
 using KDScheduler.Authorization;
+using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
-using KDScheduler.EntityFrameworkCore;
+using KDScheduler.CallOffs.Dtos;
+using KDScheduler.VCallOff;
+using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
 
-namespace KDScheduler.Calloffs;
+namespace KDScheduler.CallOffs;
 
 [AbpAuthorize(AppPermissions.Pages_Calloff)]
-public class CalloffAppService : KDSchedulerAppServiceBase, ICalloffAppService
+public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 {
-    private readonly IRepository<Calloff> _calloffRepository;
-    private readonly IDbContextProvider<KDSchedulerDbContext> _dbContextProvider;
+    private readonly IRepository<CallOff> _callOffRepository;
+    private readonly IRepository<VCalloff> _VCallOffRepository;
+    private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
 
-    public CalloffAppService(
-        IRepository<Calloff> calloffRepository,
-        IDbContextProvider<KDSchedulerDbContext> dbContextProvider
+    public CallOffAppService(
+        IRepository<CallOff> callOffRepository,
+        IRepository<VCalloff> vCallOffRepository,
+        IRepository<VscheduleCustomer> vScheduleCustomerRepository
     )
     {
-        _calloffRepository = calloffRepository;
-        _dbContextProvider = dbContextProvider;
+        _callOffRepository = callOffRepository;
+        _VCallOffRepository = vCallOffRepository;
+        _VScheduleCustomerRepository = vScheduleCustomerRepository;
     }
 
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetAll(GetAllCalloffInput input)
     {
-        var filteredCalloff = ApplyFilters(_calloffRepository.GetAll(), input);
+        var filteredCalloff = ApplyFilters(_callOffRepository.GetAll(), input);
 
         var pagedAndFilteredCalloff = filteredCalloff
             .OrderBy(input.Sorting ?? "id asc")
@@ -95,7 +100,7 @@ public class CalloffAppService : KDSchedulerAppServiceBase, ICalloffAppService
         return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
     }
 
-    private IQueryable<Calloff> ApplyFilters(IQueryable<Calloff> query, GetAllCalloffInput input)
+    private IQueryable<CallOff> ApplyFilters(IQueryable<CallOff> query, GetAllCalloffInput input)
     {
         return query
             .WhereIf(
@@ -198,16 +203,21 @@ public class CalloffAppService : KDSchedulerAppServiceBase, ICalloffAppService
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Edit)]
-    public virtual async Task<GetCalloffForEditOutput> GetCalloffForEdit(EntityDto input)
+    public virtual async Task<GetCalloffForEditOutput> GetCallOffForEdit(EntityDto input)
     {
-        var calloff = await _calloffRepository.FirstOrDefaultAsync(input.Id);
+        var calloff = await _callOffRepository.FirstOrDefaultAsync(input.Id);
 
-        var output = new GetCalloffForEditOutput
+        if (calloff is not null)
         {
-            Calloff = ObjectMapper.Map<CreateOrEditCalloffDto>(calloff),
-        };
+            var output = new GetCalloffForEditOutput
+            {
+                Calloff = ObjectMapper.Map<CreateOrEditCalloffDto>(calloff),
+            };
 
-        return output;
+            return output;
+        }
+
+        return null;
     }
 
     public virtual async Task CreateOrEdit(CreateOrEditCalloffDto input)
@@ -225,152 +235,158 @@ public class CalloffAppService : KDSchedulerAppServiceBase, ICalloffAppService
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
     protected virtual async Task Create(CreateOrEditCalloffDto input)
     {
-        var calloff = ObjectMapper.Map<Calloff>(input);
+        var calloff = ObjectMapper.Map<CallOff>(input);
 
-        if (AbpSession.TenantId != null)
-        {
-            calloff.TenantId = (int)AbpSession.TenantId;
-        }
+        //if (AbpSession.TenantId != null)
+        //{
+        //    calloff.TenantId = (int)AbpSession.TenantId;
+        //}
 
-        await _calloffRepository.InsertAsync(calloff);
+        await _callOffRepository.InsertAsync(calloff);
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Edit)]
     protected virtual async Task Update(CreateOrEditCalloffDto input)
     {
-        var calloff = await _calloffRepository.FirstOrDefaultAsync((int)input.Id);
+        var calloff = await _callOffRepository.FirstOrDefaultAsync((int)input.Id);
         ObjectMapper.Map(input, calloff);
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Delete)]
     public virtual async Task Delete(EntityDto input)
     {
-        await _calloffRepository.DeleteAsync(input.Id);
+        //await _callOffRepository.DeleteAsync(input.Id);
+        var calloff = await _callOffRepository.FirstOrDefaultAsync((int)input.Id);
+        ObjectMapper.Map(input, calloff);
     }
 
-    public async Task<PagedResultDto<VCalloffDto>> GetNextAvailableCalloffs()
+    //------------------------------------- new Queries -------------------------------------
+
+
+    public async Task<List<VCalloffDto>> GetOutstandingCallOffs()
     {
-        try
-        {
-            using var context = await _dbContextProvider.GetDbContextAsync();
-            var query = (
-                from calloff in context.Calloff
-                where
-                    calloff.deleted == 0
-                    && calloff.next_available == true
-                    && calloff.ftc_status == 0
-                    && calloff.status < 7
-                    && calloff.next_available == true
-                orderby calloff.callref
-                select new VCalloffDto
-                {
-                    AM = calloff.AM,
-                    TypeId = calloff.typeid,
-                    CallDesc = calloff.callref + "-" + calloff.sitetext.Trim(),
-                    CallRef = calloff.callref,
-                    SiteId = calloff.siteid,
-                    SiteText = calloff.sitetext,
-                    Status = calloff.status,
-                    Id = calloff.Id,
-                    Notes = calloff.notes,
-                    DateScheduled = calloff.datescheduled,
-                    ServiceDescription = calloff.service_description,
-                    CreatedBy = calloff.created_by,
-                    PlotDescription = calloff.plot_description,
-                }
-            ).ToList();
-
-            return new PagedResultDto<VCalloffDto>(query.Count, query);
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
-    }
-
-    public IQueryable<VCalloffDto> GetFilteredCalloffs()
-    {
-        using var context = _dbContextProvider.GetDbContextAsync();
-
-        var query =
-            from vcalloff in GetCalloffs()
-            where vcalloff.Status == 4 && vcalloff.Deleted == 0
-            select new VCalloffDto
+        var query = await _VCallOffRepository
+            .GetAll()
+            .AsNoTracking()
+            .Where(vCallOff => vCallOff.Status == 4 && vCallOff.Deleted == 0)
+            .Select(vCallOff => new VCalloffDto
             {
-                AM = vcalloff.AM,
-                TypeId = vcalloff.TypeId,
-                CallDesc = vcalloff.CallRef + "-" + vcalloff.SiteText.Trim(),
-                CallRef = vcalloff.CallRef,
-                SiteId = vcalloff.SiteId,
-                SiteText = vcalloff.SiteText,
-                Status = vcalloff.Status,
-                Id = vcalloff.Id,
-                Notes = vcalloff.Notes,
-                DateScheduled = vcalloff.DateScheduled,
-                ServiceDescription = vcalloff.ServiceDescription,
-                CreatedBy = vcalloff.CreatedBy,
-                PlotDescription = vcalloff.PlotDescription,
-            };
+                Id = vCallOff.Id,
+                Notes = vCallOff.Notes,
+                SiteId = vCallOff.SiteId,
+                Status = vCallOff.Status,
+                TypeId = vCallOff.TypeId,
+                AM = vCallOff.AM ?? false,
+                CallRef = vCallOff.CallRef,
+                SiteText = vCallOff.SiteText.Trim(),
+                CreatedBy = vCallOff.CreatedBy.Trim(),
+                DateScheduled = vCallOff.DateScheduled.AddHours(9),
+                PlotDescription = vCallOff.PlotDescription.Trim(),
+                ServiceDescription = vCallOff.ServiceDescription.Trim(),
+                CallDesc = vCallOff.CallRef + "-" + vCallOff.SiteText.Trim(),
+                EndDate = vCallOff
+                    .DateScheduled.AddHours(9)
+                    .AddMinutes(vCallOff.StartTime)
+                    .AddMinutes(vCallOff.Duration / 100.0 * 480),
+            })
+            .ToListAsync();
 
         return query;
     }
 
-    public IQueryable<VCalloffDto> GetCalloffs()
+    public async Task<List<VCalloffDto>> GetCancellationCallOffs()
     {
-        using var context = _dbContextProvider.GetDbContext();
+        var query = await _callOffRepository
+            .GetAll()
+            .Where(callOff =>
+                callOff.deleted == 0
+                && callOff.status < 7
+                && callOff.next_available == true
+                && callOff.TenantId == AbpSession.TenantId
+                && (callOff.status > 3 || callOff.ftc_status == 0)
+            )
+            .OrderBy(x => x.callref)
+            .Select(callOff => new VCalloffDto
+            {
+                Id = callOff.Id,
+                AM = callOff.AM,
+                Notes = callOff.notes,
+                Status = callOff.status,
+                TypeId = callOff.typeid,
+                SiteId = callOff.siteid,
+                CallRef = callOff.callref,
+                SiteText = callOff.sitetext.Trim(),
+                CreatedBy = callOff.created_by.Trim(),
+                DateScheduled = callOff.datescheduled,
+                PlotDescription = callOff.plot_description.Trim(),
+                ServiceDescription = callOff.service_description.Trim(),
+                CallDesc = callOff.callref + "-" + callOff.sitetext.Trim(),
+            })
+            .ToListAsync();
 
-        var query =
-            from calloff in context.Calloff
-            join site in context.Site on calloff.siteid equals site.Id into siteGroup
-            from site in siteGroup.DefaultIfEmpty()
-            where calloff.siteid == site.Id || calloff.siteid == -1
-            select new VCalloffDto
+        return query;
+    }
+
+    public async Task<List<VscheduleCustomerDto>> GetTasksByDateRange(
+        DateTime startDate,
+        DateTime endDate
+    )
+    {
+        var result = await _VScheduleCustomerRepository
+            .GetAll()
+            .AsNoTracking()
+            .Where(v =>
+                v.DateScheduled.HasValue
+                && (v.DateScheduled.Value.AddMinutes(v.Duration + v.StartTime / 100) >= startDate)
+                && v.DateScheduled <= endDate
+            )
+            .OrderBy(v => v.Company)
+            .Select(task => new VscheduleCustomerDto
+            {
+                Company = task.Company,
+                Duration = task.Duration,
+                StartTime = task.StartTime,
+                CustomerId = task.CustomerId,
+                DateScheduled = task.DateScheduled,
+            })
+            .Distinct()
+            .ToListAsync();
+
+        return result;
+    }
+
+    public async Task<List<CalloffDto>> GetAllCalloffsByDateRange(
+        DateTime startDate,
+        DateTime endDate
+    )
+    {
+        var result = await _callOffRepository
+            .GetAll()
+            .Where(c =>
+                c.datescheduled.Date >= startDate.Date
+                && c.datescheduled <= endDate
+                && c.deleted == 0
+                && c.status > 5
+                && c.staffid > 0
+            )
+            .Select(calloff => new CalloffDto
             {
                 Id = calloff.Id,
-                PlotDescription = calloff.plot_description,
-                Staff = calloff.staff,
-                StaffId = calloff.staffid,
-                DateScheduled = calloff.datescheduled,
-                DateComplete = calloff.datecomplete,
-                Status = calloff.status,
-                SiteId = calloff.siteid,
-                ServiceDescription = calloff.service_description,
-                Slot = calloff.slot,
-                Company = site.company,
-                SiteName = site.site_name,
-                Duration = calloff.duration,
-                SiteText = calloff.sitetext,
-                CallRef = calloff.callref,
-                Deleted = calloff.deleted,
-                TypeId = calloff.typeid,
-                IndexStaffQty = calloff.index_staff_qty,
-                IndexStaffNumber = calloff.index_staff_number,
-                SiteAddress1 = site.site_address_1,
-                SiteAddress2 = site.site_address_2,
-                SiteAddress3 = site.site_address_3,
-                SiteAddress4 = site.site_address_4,
-                SiteAddress5 = site.site_address_5,
-                NotesSite = site.notes_site,
-                NotesInternal = site.notes_internal,
-                Notes = calloff.notes,
-                NotesPrice = calloff.notesprice,
-                TotalPrice = calloff.totalprice,
-                StartTime = calloff.start_time,
-                NextAvailable = calloff.next_available,
-                HideSiteNotes = calloff.hide_site_notes,
-                HideSpecNotes = calloff.hide_spec_notes,
-                DisableNo = site.disable_no,
-                RequestedBy = calloff.requested_by,
-                CreatedBy = calloff.created_by,
-                JobNotes = calloff.job_notes,
-                NotesPartSkiting = site.notes_part_skiting,
-                NotesSanitary = site.notes_Sanitary,
-                NotesIntFrames = site.notes_int_frames,
-                NotesExtFrames = site.notes_ext_frames,
-                NotesPreplaster = site.notes_preplaster,
-                CustomerId = site.customerid,
                 AM = calloff.AM,
-            };
-        return query;
+                status = calloff.status,
+                staffid = calloff.staffid,
+                callref = calloff.callref,
+                sitetext = calloff.sitetext,
+                duration = calloff.duration,
+                plot_description = calloff.plot_description,
+                StartDate = calloff.datescheduled.AddHours(9),
+                EndDate = calloff
+                    .datescheduled.AddHours(9)
+                    .AddMinutes(calloff.start_time)
+                    .AddMinutes(calloff.duration / 100.0 * 480),
+            })
+            .ToListAsync();
+
+        return result;
     }
 }
