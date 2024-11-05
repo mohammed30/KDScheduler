@@ -17,6 +17,7 @@ export class {{Master_Detail_Child_Prefix_Here}}CreateOrEdit{{Entity_Name_Here}}
    
     @ViewChild('createOrEditModal', { static: true }) modal: ModalDirective;
 {{NP_Looped_ViewChild_Here}}
+{{File_Property_Looped_ViewChild_Definition_Here}}
     @Output() modalSave: EventEmitter<any> = new EventEmitter<any>();
 
     active = false;

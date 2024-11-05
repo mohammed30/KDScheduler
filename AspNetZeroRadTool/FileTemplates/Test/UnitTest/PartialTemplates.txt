@@ -6,7 +6,7 @@
 			"templates" : [					
                     {
 					"type" : "string",
-					"content" : "{{Property_Name_Here}} = GetRandomString({{Get_Property_MinLength_Here}}{{Get_Property_MaxLength_Here}}{{Get_Property_Regex_Here}}),"
+					"content" : "{{Property_Name_Here}} = GetRandomString({{Get_Property_MaxLength_Here}}{{Get_Property_MinLength_Here}}{{Get_Property_Regex_Here}}),"
 					},
                     {
 					"type" : "DateTime",
@@ -44,7 +44,7 @@
             "templates" : [					
                     {
                     "type" : "string",
-                    "content" : "var {{property_Name_Here}} = GetRandomString({{Get_Property_MinLength_Here}}{{Get_Property_MaxLength_Here}}{{Get_Property_Regex_Here}});
+                    "content" : "var {{property_Name_Here}} = GetRandomString({{Get_Property_MaxLength_Here}}{{Get_Property_MinLength_Here}}{{Get_Property_Regex_Here}});
                     "
                     },
                 ]
@@ -201,28 +201,33 @@
         {
             "placeholder": "{{Get_Property_MaxLength_Here}}",
             "condition": "{{Property_MaxLength_Here}} != -1",
-            "content": ", {{Property_MaxLength_Here}}"
+            "content": "{{Property_MaxLength_Here}}"
+        },
+        {
+            "placeholder": "{{Get_Property_MaxLength_Here}}",
+            "condition": "{{Property_MaxLength_Here}} == -1",
+            "content": "13"
         },
         {
             "placeholder": "{{Get_Property_MinLength_Here}}",
             "condition": "{{Property_MinLength_Here}} != -1",
-            "content": "{{Property_MinLength_Here}}"
+            "content": ", {{Property_MinLength_Here}}"
         },
         {
             "placeholder": "{{Get_Property_MinLength_Here}}",
             "condition": "{{Property_MinLength_Here}} == -1",
-            "content": "0"
+            "content": ", 0"
         },
         {
             "placeholder": "{{Get_Property_Regex_Here}}",
-            "condition": "{{Property_Regex_Here}} != null",
-            "content": ", {{Property_Regex_Here}}"
+            "condition": "{{Property_Regex_Here}} != ''",
+            "content": ", @\"{{Property_Regex_Here}}\""
         },
         {
             "placeholder": "{{Get_Random_String_Function_Here}}",
             "condition": "{{Project_Version_Here}} < 130100",
             "content": "        
-                private string GetRandomString(int minLength = 0, int maxLength = 13, string regexPattern = \"[^A-Za-z0-9]\")
+                private string GetRandomString(int maxlength = 13, int minLength = 13, string regexPattern = \"[^A-Za-z0-9]\")
                 {
                     const string DefaultStringChars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\";
                 

@@ -3,73 +3,82 @@ import { DashboardChartBase } from '../dashboard-chart-base';
 import { TenantDashboardServiceProxy } from '@shared/service-proxies/service-proxies';
 import { curveBasis } from 'd3-shape';
 import { WidgetComponentBaseComponent } from '../widget-component-base';
+// ---------------
+import { Appointment, Service } from './app.service';
+// import { Appointment, Service } from './app.service';
 
 class RegionalStatsTable extends DashboardChartBase {
-    stats: Array<any>;
-    colors = ['#00c5dc', '#f4516c', '#34bfa3', '#ffb822'];
-    customColors = [
-        { name: '1', value: '#00c5dc' },
-        { name: '2', value: '#f4516c' },
-        { name: '3', value: '#34bfa3' },
-        { name: '4', value: '#ffb822' },
-        { name: '5', value: '#00c5dc' },
-    ];
+  stats: Array<any>;
+  colors = ['#00c5dc', '#f4516c', '#34bfa3', '#ffb822'];
+  customColors = [
+    { name: '1', value: '#00c5dc' },
+    { name: '2', value: '#f4516c' },
+    { name: '3', value: '#34bfa3' },
+    { name: '4', value: '#ffb822' },
+    { name: '5', value: '#00c5dc' },
+  ];
+  appointmentsData: Appointment[];
 
-    curve: any = curveBasis;
+  currentDate: Date = new Date(2021, 2, 28);
+  curve: any = curveBasis;
 
-    constructor(private _dashboardService: TenantDashboardServiceProxy) {
-        super();
-    }
+  constructor(_service: Service) {
+    super();
+    this.appointmentsData = _service.getAppointments();
+  }
 
-    init() {
-        this.reload();
-    }
+  init() {
+    // this.reload();
+  }
 
-    formatData(): any {
-        for (let j = 0; j < this.stats.length; j++) {
-            let stat = this.stats[j];
+  // formatData(): any {
+  //     for (let j = 0; j < this.stats.length; j++) {
+  //         let stat = this.stats[j];
 
-            let series = [];
-            for (let i = 0; i < stat.change.length; i++) {
-                series.push({
-                    name: i + 1,
-                    value: stat.change[i],
-                });
-            }
+  //         let series = [];
+  //         for (let i = 0; i < stat.change.length; i++) {
+  //             series.push({
+  //                 name: i + 1,
+  //                 value: stat.change[i],
+  //             });
+  //         }
 
-            stat.changeData = [
-                {
-                    name: j + 1,
-                    series: series,
-                },
-            ];
-        }
-    }
+  //         stat.changeData = [
+  //             {
+  //                 name: j + 1,
+  //                 series: series,
+  //             },
+  //         ];
+  //     }
+  // }
 
-    reload() {
-        this.showLoading();
-        this._dashboardService.getRegionalStats().subscribe((result) => {
-            this.stats = result.stats;
-            this.formatData();
-            this.hideLoading();
-        });
-    }
+  // reload() {
+  //     this.showLoading();
+  //     this._dashboardService.getRegionalStats().subscribe((result) => {
+  //         this.stats = result.stats;
+  //         this.formatData();
+  //         this.hideLoading();
+  //     });
+  // }
 }
 
 @Component({
-    selector: 'app-widget-regional-stats',
-    templateUrl: './widget-regional-stats.component.html',
-    styleUrls: ['./widget-regional-stats.component.css'],
+  selector: 'app-widget-regional-stats',
+  templateUrl: './widget-regional-stats.component.html',
+  styleUrls: ['./widget-regional-stats.component.css'],
+  providers: [Service],
 })
 export class WidgetRegionalStatsComponent extends WidgetComponentBaseComponent implements OnInit {
-    regionalStatsTable: RegionalStatsTable;
+  regionalStatsTable: RegionalStatsTable;
+  appointmentsData: Appointment[];
 
-    constructor(injector: Injector, private _dashboardService: TenantDashboardServiceProxy) {
-        super(injector);
-        this.regionalStatsTable = new RegionalStatsTable(this._dashboardService);
-    }
+  constructor(injector: Injector, _service: Service) {
+    super(injector);
+    // this.regionalStatsTable = new RegionalStatsTable(this._dashboardService);
+    this.appointmentsData = _service.getAppointments();
+  }
 
-    ngOnInit() {
-        this.regionalStatsTable.init();
-    }
+  ngOnInit() {
+    // this.regionalStatsTable.init();
+  }
 }

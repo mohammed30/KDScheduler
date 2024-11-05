@@ -1,0 +1,502 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
+using Abp.Application.Services.Dto;
+using Abp.Authorization;
+using Abp.Domain.Repositories;
+using Abp.Extensions;
+using Abp.Linq.Extensions;
+using Abp.UI;
+using KDScheduler.Authorization;
+using KDScheduler.Dto;
+using KDScheduler.Exporting;
+using KDScheduler.Sites.Dtos;
+using KDScheduler.Storage;
+using Microsoft.EntityFrameworkCore;
+
+namespace KDScheduler.Sites
+{
+    [AbpAuthorize(AppPermissions.Pages_Site)]
+    public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
+    {
+        private readonly IRepository<Site> _siteRepository;
+
+        public SiteAppService(IRepository<Site> siteRepository)
+        {
+            _siteRepository = siteRepository;
+        }
+
+        public virtual async Task<PagedResultDto<GetSiteForViewDto>> GetAll(GetAllSiteInput input)
+        {
+            var filteredSite = _siteRepository
+                .GetAll()
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.Filter),
+                    e =>
+                        false
+                        || e.company.Contains(input.Filter)
+                        || e.site_name.Contains(input.Filter)
+                        || e.site_address_1.Contains(input.Filter)
+                        || e.site_address_2.Contains(input.Filter)
+                        || e.site_address_3.Contains(input.Filter)
+                        || e.site_address_4.Contains(input.Filter)
+                        || e.site_address_5.Contains(input.Filter)
+                        || e.purchase_order.Contains(input.Filter)
+                        || e.payment_terms.Contains(input.Filter)
+                        || e.notes_site.Contains(input.Filter)
+                        || e.notes_internal.Contains(input.Filter)
+                        || e.createdby.Contains(input.Filter)
+                        || e.notes_preplaster.Contains(input.Filter)
+                        || e.notes_ext_frames.Contains(input.Filter)
+                        || e.notes_int_frames.Contains(input.Filter)
+                        || e.notes_Sanitary.Contains(input.Filter)
+                        || e.notes_part_skiting.Contains(input.Filter)
+                )
+                .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
+                .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
+                .WhereIf(
+                    input.MincustomeridFilter != null,
+                    e => e.customerid >= input.MincustomeridFilter
+                )
+                .WhereIf(
+                    input.MaxcustomeridFilter != null,
+                    e => e.customerid <= input.MaxcustomeridFilter
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.companyFilter),
+                    e => e.company.Contains(input.companyFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.site_nameFilter),
+                    e => e.site_name.Contains(input.site_nameFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.site_address_1Filter),
+                    e => e.site_address_1.Contains(input.site_address_1Filter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.site_address_2Filter),
+                    e => e.site_address_2.Contains(input.site_address_2Filter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.site_address_3Filter),
+                    e => e.site_address_3.Contains(input.site_address_3Filter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.site_address_4Filter),
+                    e => e.site_address_4.Contains(input.site_address_4Filter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.site_address_5Filter),
+                    e => e.site_address_5.Contains(input.site_address_5Filter)
+                )
+                .WhereIf(
+                    input.Minsite_statusFilter != null,
+                    e => e.site_status >= input.Minsite_statusFilter
+                )
+                .WhereIf(
+                    input.Maxsite_statusFilter != null,
+                    e => e.site_status <= input.Maxsite_statusFilter
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.purchase_orderFilter),
+                    e => e.purchase_order.Contains(input.purchase_orderFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.payment_termsFilter),
+                    e => e.payment_terms.Contains(input.payment_termsFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.notes_siteFilter),
+                    e => e.notes_site.Contains(input.notes_siteFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.notes_internalFilter),
+                    e => e.notes_internal.Contains(input.notes_internalFilter)
+                )
+                .WhereIf(
+                    input.Mincalloff_noticeFilter != null,
+                    e => e.calloff_notice >= input.Mincalloff_noticeFilter
+                )
+                .WhereIf(
+                    input.Maxcalloff_noticeFilter != null,
+                    e => e.calloff_notice <= input.Maxcalloff_noticeFilter
+                )
+                .WhereIf(
+                    input.deletedFilter.HasValue && input.deletedFilter > -1,
+                    e =>
+                        (input.deletedFilter == 1 && e.deleted)
+                        || (input.deletedFilter == 0 && !e.deleted)
+                )
+                .WhereIf(
+                    input.Mindate_startFilter != null,
+                    e => e.date_start >= input.Mindate_startFilter
+                )
+                .WhereIf(
+                    input.Maxdate_startFilter != null,
+                    e => e.date_start <= input.Maxdate_startFilter
+                )
+                .WhereIf(
+                    input.Mindate_completeFilter != null,
+                    e => e.date_complete >= input.Mindate_completeFilter
+                )
+                .WhereIf(
+                    input.Maxdate_completeFilter != null,
+                    e => e.date_complete <= input.Maxdate_completeFilter
+                )
+                .WhereIf(input.MinstatusFilter != null, e => e.status >= input.MinstatusFilter)
+                .WhereIf(input.MaxstatusFilter != null, e => e.status <= input.MaxstatusFilter)
+                .WhereIf(
+                    input.MincompleteFilter != null,
+                    e => e.complete >= input.MincompleteFilter
+                )
+                .WhereIf(
+                    input.MaxcompleteFilter != null,
+                    e => e.complete <= input.MaxcompleteFilter
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.createdbyFilter),
+                    e => e.createdby.Contains(input.createdbyFilter)
+                )
+                .WhereIf(
+                    input.MincreateddateFilter != null,
+                    e => e.createddate >= input.MincreateddateFilter
+                )
+                .WhereIf(
+                    input.MaxcreateddateFilter != null,
+                    e => e.createddate <= input.MaxcreateddateFilter
+                )
+                .WhereIf(
+                    input.disable_noFilter.HasValue && input.disable_noFilter > -1,
+                    e =>
+                        (input.disable_noFilter == 1 && e.disable_no)
+                        || (input.disable_noFilter == 0 && !e.disable_no)
+                )
+                .WhereIf(
+                    input.Minvalidation1Filter != null,
+                    e => e.validation1 >= input.Minvalidation1Filter
+                )
+                .WhereIf(
+                    input.Maxvalidation1Filter != null,
+                    e => e.validation1 <= input.Maxvalidation1Filter
+                )
+                .WhereIf(
+                    input.Minvalidation2Filter != null,
+                    e => e.validation2 >= input.Minvalidation2Filter
+                )
+                .WhereIf(
+                    input.Maxvalidation2Filter != null,
+                    e => e.validation2 <= input.Maxvalidation2Filter
+                )
+                .WhereIf(
+                    input.Minvalidation3Filter != null,
+                    e => e.validation3 >= input.Minvalidation3Filter
+                )
+                .WhereIf(
+                    input.Maxvalidation3Filter != null,
+                    e => e.validation3 <= input.Maxvalidation3Filter
+                )
+                .WhereIf(
+                    input.Minvalidation4Filter != null,
+                    e => e.validation4 >= input.Minvalidation4Filter
+                )
+                .WhereIf(
+                    input.Maxvalidation4Filter != null,
+                    e => e.validation4 <= input.Maxvalidation4Filter
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.notes_preplasterFilter),
+                    e => e.notes_preplaster.Contains(input.notes_preplasterFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.notes_ext_framesFilter),
+                    e => e.notes_ext_frames.Contains(input.notes_ext_framesFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.notes_int_framesFilter),
+                    e => e.notes_int_frames.Contains(input.notes_int_framesFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.notes_SanitaryFilter),
+                    e => e.notes_Sanitary.Contains(input.notes_SanitaryFilter)
+                )
+                .WhereIf(
+                    !string.IsNullOrWhiteSpace(input.notes_part_skitingFilter),
+                    e => e.notes_part_skiting.Contains(input.notes_part_skitingFilter)
+                )
+                .WhereIf(input.MinqslimitFilter != null, e => e.qslimit >= input.MinqslimitFilter)
+                .WhereIf(input.MaxqslimitFilter != null, e => e.qslimit <= input.MaxqslimitFilter)
+                .WhereIf(
+                    input.Complete_OverideFilter.HasValue && input.Complete_OverideFilter > -1,
+                    e =>
+                        (input.Complete_OverideFilter == 1 && e.Complete_Overide)
+                        || (input.Complete_OverideFilter == 0 && !e.Complete_Overide)
+                );
+
+            var pagedAndFilteredSite = filteredSite
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var site =
+                from o in pagedAndFilteredSite
+                select new
+                {
+                    o.Id,
+                    o.customerid,
+                    o.company,
+                    o.site_name,
+                    o.site_address_1,
+                    o.site_address_2,
+                    o.site_address_3,
+                    o.site_address_4,
+                    o.site_address_5,
+                    o.site_status,
+                    o.purchase_order,
+                    o.payment_terms,
+                    o.notes_site,
+                    o.notes_internal,
+                    o.calloff_notice,
+                    o.deleted,
+                    o.date_start,
+                    o.date_complete,
+                    o.status,
+                    o.complete,
+                    o.createdby,
+                    o.createddate,
+                    o.disable_no,
+                    o.validation1,
+                    o.validation2,
+                    o.validation3,
+                    o.validation4,
+                    o.notes_preplaster,
+                    o.notes_ext_frames,
+                    o.notes_int_frames,
+                    o.notes_Sanitary,
+                    o.notes_part_skiting,
+                    o.qslimit,
+                    o.Complete_Overide,
+                };
+
+            var totalCount = await filteredSite.CountAsync();
+
+            var dbList = await site.ToListAsync();
+            var results = new List<GetSiteForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetSiteForViewDto()
+                {
+                    Site = new SiteDto
+                    {
+                        siteId = o.Id,
+                        customerid = o.customerid,
+                        company = o.company,
+                        site_name = o.site_name,
+                        site_address_1 = o.site_address_1,
+                        site_address_2 = o.site_address_2,
+                        site_address_3 = o.site_address_3,
+                        site_address_4 = o.site_address_4,
+                        site_address_5 = o.site_address_5,
+                        site_status = o.site_status,
+                        purchase_order = o.purchase_order,
+                        payment_terms = o.payment_terms,
+                        notes_site = o.notes_site,
+                        notes_internal = o.notes_internal,
+                        calloff_notice = o.calloff_notice,
+                        deleted = o.deleted,
+                        date_start = o.date_start,
+                        date_complete = o.date_complete,
+                        status = o.status,
+                        complete = o.complete,
+                        createdby = o.createdby,
+                        createddate = o.createddate,
+                        disable_no = o.disable_no,
+                        validation1 = o.validation1,
+                        validation2 = o.validation2,
+                        validation3 = o.validation3,
+                        validation4 = o.validation4,
+                        notes_preplaster = o.notes_preplaster,
+                        notes_ext_frames = o.notes_ext_frames,
+                        notes_int_frames = o.notes_int_frames,
+                        notes_Sanitary = o.notes_Sanitary,
+                        notes_part_skiting = o.notes_part_skiting,
+                        qslimit = o.qslimit,
+                        Complete_Overide = o.Complete_Overide,
+                        Id = o.Id,
+                    },
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetSiteForViewDto>(totalCount, results);
+        }
+        public virtual async Task<PagedResultDto<GetSiteForViewDto>> GetSiteById(string customerid)
+        {
+            var  CustomerId = int.Parse(customerid);
+            var filteredSite = _siteRepository
+                .GetAll().Where(x => x.customerid == CustomerId);
+
+
+
+            var pagedAndFilteredSite = filteredSite;
+             
+
+            var site =
+                from o in pagedAndFilteredSite
+                select new
+                {
+                    o.Id,
+                    o.customerid,
+                    o.company,
+                    o.site_name,
+                    o.site_address_1,
+                    o.site_address_2,
+                    o.site_address_3,
+                    o.site_address_4,
+                    o.site_address_5,
+                    o.site_status,
+                    o.purchase_order,
+                    o.payment_terms,
+                    o.notes_site,
+                    o.notes_internal,
+                    o.calloff_notice,
+                    o.deleted,
+                    o.date_start,
+                    o.date_complete,
+                    o.status,
+                    o.complete,
+                    o.createdby,
+                    o.createddate,
+                    o.disable_no,
+                    o.validation1,
+                    o.validation2,
+                    o.validation3,
+                    o.validation4,
+                    o.notes_preplaster,
+                    o.notes_ext_frames,
+                    o.notes_int_frames,
+                    o.notes_Sanitary,
+                    o.notes_part_skiting,
+                    o.qslimit,
+                    o.Complete_Overide,
+                };
+
+            var totalCount = await filteredSite.CountAsync();
+
+            var dbList = await site.ToListAsync();
+            var results = new List<GetSiteForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetSiteForViewDto()
+                {
+                    Site = new SiteDto
+                    {
+                        siteId = o.Id,
+                        customerid = o.customerid,
+                        company = o.company,
+                        site_name = o.site_name,
+                        site_address_1 = o.site_address_1,
+                        site_address_2 = o.site_address_2,
+                        site_address_3 = o.site_address_3,
+                        site_address_4 = o.site_address_4,
+                        site_address_5 = o.site_address_5,
+                        site_status = o.site_status,
+                        purchase_order = o.purchase_order,
+                        payment_terms = o.payment_terms,
+                        notes_site = o.notes_site,
+                        notes_internal = o.notes_internal,
+                        calloff_notice = o.calloff_notice,
+                        deleted = o.deleted,
+                        date_start = o.date_start,
+                        date_complete = o.date_complete,
+                        status = o.status,
+                        complete = o.complete,
+                        createdby = o.createdby,
+                        createddate = o.createddate,
+                        createdddateformated = o.createddate.ToString("dd/MM/yyyy"),
+                        disable_no = o.disable_no,
+                        validation1 = o.validation1,
+                        validation2 = o.validation2,
+                        validation3 = o.validation3,
+                        validation4 = o.validation4,
+                        notes_preplaster = o.notes_preplaster,
+                        notes_ext_frames = o.notes_ext_frames,
+                        notes_int_frames = o.notes_int_frames,
+                        notes_Sanitary = o.notes_Sanitary,
+                        notes_part_skiting = o.notes_part_skiting,
+                        qslimit = o.qslimit,
+                        Complete_Overide = o.Complete_Overide,
+                        //Id = o.Id,
+                    },
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetSiteForViewDto>(totalCount, results);
+        }
+        public virtual async Task<GetSiteForViewDto> GetSiteForView(int id)
+        {
+            var site = await _siteRepository.GetAsync(id);
+
+            var output = new GetSiteForViewDto { Site = ObjectMapper.Map<SiteDto>(site) };
+
+            return output;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_Edit)]
+        public virtual async Task<GetSiteForEditOutput> GetSiteForEdit(EntityDto input)
+        {
+            var site = await _siteRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetSiteForEditOutput
+            {
+                Site = ObjectMapper.Map<CreateOrEditSiteDto>(site),
+            };
+
+            return output;
+        }
+
+        public virtual async Task CreateOrEdit(CreateOrEditSiteDto input)
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_Create)]
+        protected virtual async Task Create(CreateOrEditSiteDto input)
+        {
+            var site = ObjectMapper.Map<Site>(input);
+
+            if (AbpSession.TenantId != null)
+            {
+                site.TenantId = (int)AbpSession.TenantId;
+            }
+
+            await _siteRepository.InsertAsync(site);
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_Edit)]
+        protected virtual async Task Update(CreateOrEditSiteDto input)
+        {
+            var site = await _siteRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, site);
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Site_Delete)]
+        public virtual async Task Delete(EntityDto input)
+        {
+            await _siteRepository.DeleteAsync(input.Id);
+        }
+    }
+}

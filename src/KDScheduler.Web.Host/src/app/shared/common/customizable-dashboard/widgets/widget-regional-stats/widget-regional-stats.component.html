@@ -5,53 +5,14 @@
         </h3>
     </div>
     <div class="card-body" perfectScrollbar>
-        <div class="table-responsive">
-            <!--begin::Table-->
-            <table class="table">
-                <!--begin::Thead-->
-                <thead>
-                    <tr>
-                        <td class="m-widget11__label">#</td>
-                        <td class="m-widget11__app">Country</td>
-                        <td class="m-widget11__sales">Sales</td>
-                        <td class="m-widget11__change">Change</td>
-                        <td class="m-widget11__price">Avg Price</td>
-                        <td class="m-widget11__total">Total</td>
-                    </tr>
-                </thead>
-                <!--end::Thead-->
-                <!--begin::Tbody-->
-                <tbody>
-                    <tr *ngFor="let stat of regionalStatsTable.stats; let index = index">
-                        <td>
-                            <label class="form-check form-check-custom form-check-solid py-1">
-                                <input
-                                    type="checkbox"
-                                    class="form-check-input"
-                                />
-                                <span class="form-check-label">
-                                </span>
-                            </label>
-                        </td>
-                        <td>{{ stat.countryName }}</td>
-                        <td>{{ stat.sales | currency }}</td>
-                        <td>
-                            <div class="m-widget11__chart" style="height: 50px; width: 100px">
-                                <ngx-charts-line-chart
-                                    [results]="stat.changeData"
-                                    [showGridLines]="false"
-                                    [animations]="false"
-                                    [tooltipDisabled]="true"
-                                    [customColors]="regionalStatsTable.customColors"
-                                    [curve]="regionalStatsTable.curve"
-                                ></ngx-charts-line-chart>
-                            </div>
-                        </td>
-                        <td>{{ stat.averagePrice | currency }}</td>
-                        <td>{{ stat.totalPrice | currency }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <dx-scheduler
+        timeZone="America/Los_Angeles"
+        [dataSource]="appointmentsData"
+        [views]="['week', 'month']"
+        currentView="week"
+        [startDayHour]="9"
+        [height]="730">
+      </dx-scheduler>
+      <div class="underline text-red-400 bg-primary"> HI</div>
     </div>
 </div>

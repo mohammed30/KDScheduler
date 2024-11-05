@@ -30,6 +30,7 @@ import { Angular2CountoModule } from '@awaismirza/angular2-counto';
 import { TableModule } from 'primeng/table';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { SubheaderModule } from '../sub-header/subheader.module';
+import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 
 @NgModule({
     imports: [
@@ -50,6 +51,7 @@ import { SubheaderModule } from '../sub-header/subheader.module';
         TableModule,
         BsDatepickerModule,
         SubheaderModule,
+        DevExtreemModule,
     ],
 
     declarations: [

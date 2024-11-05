@@ -118,8 +118,7 @@
             "templates" : [
                     {
                     "relation" : "single",
-                    "content" : "IRepository<{{NP_Foreign_Entity_Name_Here}}{{Primary_Key_With_Comma_Here}}> {{nP_Foreign_Entity_Name_Here}}Repository,
-                    "
+                    "content" : "IRepository<{{NP_Foreign_Entity_Name_Here}}{{NP_Primary_Key_With_Comma_Here}}> _lookup_{{nP_Foreign_Entity_Name_Here}}Repository,"
                     }
                 ]
         },        
@@ -131,7 +130,7 @@
                     "content" : "
                         if (entity.{{NP_Name_Here}}.HasValue)
                         {                            
-                            {{entity_Name_Here}}.{{NP_Object_Name_Here}}Fk = await {{nP_Foreign_Entity_Name_Here}}Repository.GetAsync(entity.{{NP_Name_Here}}.Value);
+                            {{entity_Name_Here}}.{{NP_Object_Name_Here}}Fk = await _lookup_{{nP_Foreign_Entity_Name_Here}}Repository.GetAsync(entity.{{NP_Name_Here}}.Value);
                         }
                     "
                     }
@@ -167,6 +166,11 @@
     		}
     	],
 	"conditionalTemplates":[
+		{
+			"placeholder": "{{NP_Primary_Key_With_Comma_Here}}",
+			"condition": "{{NP_Id_Type_Here}} != 'int'",
+			"content": ", {{NP_Id_Type_Here}}"
+		},
 		{
 			"placeholder": "{{Primary_Key_With_Comma_Here}}",
 			"condition": "{{Primary_Key_Here}} != 'int'",

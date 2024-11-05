@@ -16,11 +16,12 @@ export class {{Master_Detail_Child_Prefix_Here}}{{Entity_Name_Here}}{{NP_Foreign
     @ViewChild('dataTable', { static: true }) dataTable: {{DataTable_Dec_Here}}Table;
     @ViewChild('paginator', { static: true }) paginator: Paginator;
 
+    @Output() modalSave: EventEmitter<any> = new EventEmitter<any>();
+
     filterText = '';
     id: {{NP_Id_Type_TS_Here}};
     displayName: string;
     
-    @Output() modalSave: EventEmitter<any> = new EventEmitter<any>();
     active = false;
     saving = false;
 

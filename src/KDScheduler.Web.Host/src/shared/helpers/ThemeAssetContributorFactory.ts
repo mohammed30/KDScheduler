@@ -11,7 +11,7 @@ import { Theme8ThemeAssetContributor } from '@app/shared/layout/themes/theme8/Th
 import { Theme9ThemeAssetContributor } from '@app/shared/layout/themes/theme9/Theme9ThemeAssetContributor';
 import { Theme10ThemeAssetContributor } from '@app/shared/layout/themes/theme10/Theme10ThemeAssetContributor';
 import { Theme11ThemeAssetContributor } from '@app/shared/layout/themes/theme11/Theme11ThemeAssetContributor';
-import { Theme12ThemeAssetContributor } from '@app/shared/layout/themes/theme12/Theme12ThemeAssetContributor';
+// import { Theme12ThemeAssetContributor } from '@app/shared/layout/themes/theme12/Theme12ThemeAssetContributor';
 import { Theme13ThemeAssetContributor } from '@app/shared/layout/themes/theme13/Theme13ThemeAssetContributor';
 export class ThemeAssetContributorFactory {
     static getCurrent(): IThemeAssetContributor {
@@ -61,9 +61,9 @@ export class ThemeAssetContributorFactory {
             return new Theme11ThemeAssetContributor();
         }
 
-        if (theme === 'theme12') {
-            return new Theme12ThemeAssetContributor();
-        }
+        // if (theme === 'theme12') {
+        //     return new Theme12ThemeAssetContributor();
+        // }
 
         if (theme === 'theme13') {
             return new Theme13ThemeAssetContributor();

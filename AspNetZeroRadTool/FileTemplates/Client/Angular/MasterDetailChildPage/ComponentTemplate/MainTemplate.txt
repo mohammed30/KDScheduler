@@ -1,5 +1,5 @@
 ﻿import {AppConsts} from '@shared/AppConsts';
-import { Component, Injector, ViewEncapsulation, ViewChild, Input } from '@angular/core';
+import { Component, Injector, ViewEncapsulation, ViewChild, Input, OnInit } from '@angular/core';
 import { ActivatedRoute , Router} from '@angular/router';
 import { {{Entity_Name_Plural_Here}}ServiceProxy, {{Entity_Name_Here}}Dto {{Enum_Import_After_V060600_Here}}{{Enum_Import_Before_V060600_Here}} } from '@shared/service-proxies/service-proxies';
 {{Notify_Service_Here}}
@@ -23,7 +23,7 @@ import { FileDownloadService } from '@shared/utils/file-download.service';{{Enti
     encapsulation: ViewEncapsulation.None,
     animations: [appModuleAnimation()]
 })
-export class {{Master_Detail_Child_Prefix_Here}}{{Entity_Name_Plural_Here}}Component extends AppComponentBase {
+export class {{Master_Detail_Child_Prefix_Here}}{{Entity_Name_Plural_Here}}Component extends AppComponentBase {{Implement_OnInit_Here}} {
     @Input("{{master_Detail_Child_Base_Entity_Name_Here}}Id") {{master_Detail_Child_Base_Entity_Name_Here}}Id: any;
     {{EntityTypeHistoryModal_Dev_Here}}
     {{View_Child_Create_Or_Edit_Modal_Def_Here}}   
@@ -50,7 +50,9 @@ export class {{Master_Detail_Child_Prefix_Here}}{{Entity_Name_Plural_Here}}Compo
         super(injector);
         {{Excel_Import_Set_UploadUrl_Here}}
     }
-{{SetentityHistoryEnabled_Here}}
+    
+    {{On_Init_Function_Here}}
+
     get{{Entity_Name_Plural_Here}}(event?: LazyLoadEvent) {
         if (this.{{DataTable_Primenghelper_Here}}{{TruboTable_Primenghelper_Here}}.shouldResetPaging(event)) {
             this.paginator.changePage(0);
@@ -64,7 +66,7 @@ export class {{Master_Detail_Child_Prefix_Here}}{{Entity_Name_Plural_Here}}Compo
 
         this._{{entity_Name_Plural_Here}}ServiceProxy.getAll(
             this.filterText,{{Property_Filter_Param_Here}}
-            undefined,{{NP_Filter_Param_Here}}
+            undefined, {{NP_Property_Filter_Param_Here}}
             this.{{master_Detail_Child_Base_Entity_Name_Here}}Id,
             this.{{DataTable_Primenghelper_Here}}{{TruboTable_Primenghelper_Here}}.getSorting(this.dataTable),
             this.{{DataTable_Primenghelper_Here}}{{TruboTable_Primenghelper_Here}}.getSkipCount(this.paginator, event),
@@ -107,4 +109,5 @@ export class {{Master_Detail_Child_Prefix_Here}}{{Entity_Name_Plural_Here}}Compo
     
     {{Get_Download_Url_Here}}
     {{Show_Excel_Column_Selection_Modal_Here}}
+    {{Set_Entity_History_Enabled_Function_Here}}
 }

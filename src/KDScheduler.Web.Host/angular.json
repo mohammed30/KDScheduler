@@ -46,6 +46,7 @@
               }
             ],
             "styles": [
+              "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/animate.css/animate.min.css",
               "node_modules/quill/dist/quill.core.css",
               "node_modules/quill/dist/quill.snow.css",
@@ -63,9 +64,12 @@
               "src/assets/metronic/common/fonts/keenthemes-icons/ki.css",
               "src/assets/ngx-bootstrap/bs-datepicker.css",
               "src/assets/metronic/vendors/global/vendors.bundle.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",
-              "src/styles.css"
+              "src/styles.css",
+              "dist/output.css"
             ],
             "scripts": [
               "node_modules/@microsoft/signalr/dist/browser/signalr.min.js",
@@ -202,7 +206,8 @@
               "src/assets/metronic/vendors/global/vendors.bundle.css",
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",
-              "src/styles.css"
+              "src/styles.css",
+              "dist/output.css"
             ],
             "scripts": [
               "node_modules/@microsoft/signalr/dist/browser/signalr.min.js",

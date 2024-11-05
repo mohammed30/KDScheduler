@@ -1,0 +1,181 @@
+<div [@routerTransition]>
+  <div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="kt-subheader kt-grid__item">
+      <div [class]="containerClass">
+        <div class="kt-subheader__main">
+          <h3 class="kt-subheader__title">
+            <span>{{ 'Schedule' | localize }}</span>
+          </h3>
+        </div>
+      </div>
+    </div>
+    <div [class]="containerClass + ' kt-grid__item kt-grid__item--fluid'">
+      <div class="kt-portlet kt-portlet--mobile">
+        <div class="kt-portlet__body kt-portlet__body--fit">
+          <!-- Search Inputs -->
+          <div class="flex space-x-4 mb-4 w-3/4">
+            <dx-text-box
+              [(value)]="searchCallOffs"
+              placeholder="Search Call-Offs"
+              stylingMode="filled"
+              class="dx-field-value"
+              (onValueChanged)="filterCallOffs()"
+            ></dx-text-box>
+
+            <dx-autocomplete
+              [(value)]="searchCustomers"
+              [dataSource]="applicators"
+              displayExpr="text"
+              valueExpr="text"
+              placeholder="Search Customers"
+              stylingMode="filled"
+              class="w-1/2 dx-field-value"
+              (onSelectionChanged)="onCustomerSelected($event)"
+            ></dx-autocomplete>
+
+            <dx-popup
+              [(visible)]="isCustomerDialogVisible"
+              [title]="'Customer Details'"
+              [width]="500"
+              [height]="400"
+              [closeOnOutsideClick]="true"
+            >
+              <div *ngIf="selectedCustomer">
+                <p>
+                  <strong>Name:</strong>
+                  {{ selectedCustomer.text }}
+                </p>
+                <p>
+                  <strong>ID:</strong>
+                  {{ selectedCustomer.id }}
+                </p>
+              </div>
+            </dx-popup>
+          </div>
+
+          <div class="flex space-x-2">
+            <!-- DevExtreme Load Panel for loading indicator -->
+            <dx-load-panel
+              [showPane]="true"
+              position="center"
+              [showIndicator]="true"
+              [visible]="!isAppointmentFeched"
+              message="Loading Scheduler data..."
+            ></dx-load-panel>
+
+            <!-- Scheduler Component -->
+            <dx-scheduler
+              width="80%"
+              height="600px"
+              timeZone="UTC"
+              [groups]="['ownerId']"
+              currentView="Week View"
+              [showAllDayPanel]="false"
+              [currentDate]="currentDate"
+              [dataSource]="appointmentsData"
+              [crossScrollingEnabled]="true"
+              [views]="['Week View', 'Day View']"
+              [showCurrentTimeIndicator]="false"
+              resourceCellTemplate="resourceCellTemplate"
+              (currentDateChange)="onCurrentDateChange($event)"
+              (onAppointmentDeleting)="onAppointmentDeleting($event)"
+              (onAppointmentRendered)="onAppointmentRendered($event)"
+            >
+              <dxi-view
+                name="Week View"
+                [endDayHour]="17"
+                type="timelineWeek"
+                [startDayHour]="9"
+                [intervalCount]="1"
+                [firstDayOfWeek]="1"
+                [cellDuration]="480"
+                groupOrientation="vertical"
+              ></dxi-view>
+
+              <dxi-view
+                name="Day View"
+                type="timelineDay"
+                [endDayHour]="17"
+                [startDayHour]="8"
+                [cellDuration]="60"
+                [intervalCount]="1"
+                [firstDayOfWeek]="1"
+                groupOrientation="vertical"
+              ></dxi-view>
+
+              <dxo-appointment-dragging
+                [onAdd]="onAppointmentAdd"
+                [group]="draggingGroupName"
+                [onRemove]="onAppointmentRemove"
+              ></dxo-appointment-dragging>
+
+              <dxi-resource
+                label="Owner"
+                title="Staff"
+                fieldExpr="ownerId"
+                [allowMultiple]="false"
+                [useColorAsDefault]="false"
+                [dataSource]="applicators"
+              ></dxi-resource>
+
+              <div *dxTemplate="let employee of 'resourceCellTemplate'">
+                <div class="resource-cell" [style.background]="employee.color">
+                  <h3>{{ employee.text }}</h3>
+                </div>
+              </div>
+            </dx-scheduler>
+
+            <!-- accordion -->
+            <div id="accordion">
+              <dx-accordion
+                [multiple]="false"
+                class="max-h-full"
+                [collapsible]="true"
+                [animationDuration]="300"
+                [dataSource]="accordionData"
+              >
+                <!-- Accordion section headers -->
+                <div *dxTemplate="let section of 'title'">
+                  <div class="font-sans font-bold">{{ section.title }}</div>
+                </div>
+
+                <!-- Accordion section content -->
+                <div *dxTemplate="let section of 'item'">
+                  <!-- Scrollable container for tasks -->
+                  <dx-scroll-view class="w-full h-full">
+                    <!-- Draggable task list -->
+                    <dx-draggable
+                      id="task-list"
+                      data="dropArea"
+                      [group]="draggingGroupName"
+                      (onDragStart)="onListDragStart($event)"
+                    >
+                      <dx-draggable
+                        *ngFor="let task of section.tasks"
+                        class="item dx-card"
+                        [clone]="true"
+                        [group]="draggingGroupName"
+                        [data]="task"
+                        (onDragStart)="onItemDragStart($event)"
+                        (onDragEnd)="onItemDragEnd($event)"
+                      >
+                        <div class="relative">
+                          <span
+                            [title]="task.text"
+                            class="block truncate text-ellipsis whitespace-nowrap overflow-hidden"
+                          >
+                            {{ task.text }}
+                          </span>
+                        </div>
+                      </dx-draggable>
+                    </dx-draggable>
+                  </dx-scroll-view>
+                </div>
+              </dx-accordion>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

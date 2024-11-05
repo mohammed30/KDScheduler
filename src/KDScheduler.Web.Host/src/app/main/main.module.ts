@@ -10,35 +10,39 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { PopoverModule } from 'ngx-bootstrap/popover';
 import { MainRoutingModule } from './main-routing.module';
-
 import { BsDatepickerConfig, BsDaterangepickerConfig, BsLocaleService } from 'ngx-bootstrap/datepicker';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxBootstrapDatePickerConfigService } from 'assets/ngx-bootstrap/ngx-bootstrap-datepicker-config.service';
 import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module';
-
+import { DxButtonModule, DxProgressBarModule, DxSchedulerModule } from 'devextreme-angular';
+import dxProgressBar from 'devextreme/ui/progress_bar';
 NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
 
 @NgModule({
-    imports: [
-        CommonModule,
-        FormsModule,
-        ModalModule,
-        TabsModule,
-        TooltipModule,
-        AppCommonModule,
-        UtilsModule,
-        MainRoutingModule,
-        Angular2CountoModule,
-        BsDatepickerModule.forRoot(),
-        BsDropdownModule.forRoot(),
-        PopoverModule.forRoot(),
-        SubheaderModule,
-    ],
-    declarations: [],
-    providers: [
-        { provide: BsDatepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerConfig },
-        { provide: BsDaterangepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDaterangepickerConfig },
-        { provide: BsLocaleService, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerLocale },
-    ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ModalModule,
+    TabsModule,
+    TooltipModule,
+    AppCommonModule,
+    UtilsModule,
+    MainRoutingModule,
+    Angular2CountoModule,
+    BsDatepickerModule.forRoot(),
+    BsDropdownModule.forRoot(),
+    PopoverModule.forRoot(),
+    SubheaderModule,
+    DxButtonModule,
+    DxSchedulerModule,
+    DxProgressBarModule,
+    
+  ],
+  declarations: [],
+  providers: [
+    { provide: BsDatepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerConfig },
+    { provide: BsDaterangepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDaterangepickerConfig },
+    { provide: BsLocaleService, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerLocale },
+  ],
 })
 export class MainModule {}
