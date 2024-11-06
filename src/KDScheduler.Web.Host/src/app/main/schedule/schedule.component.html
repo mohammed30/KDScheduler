@@ -70,6 +70,7 @@
               timeZone="UTC"
               [groups]="['ownerId']"
               currentView="Week View"
+              (currentViewChange)="onCurrentViewChange($event)"
               [showAllDayPanel]="false"
               [currentDate]="currentDate"
               [dataSource]="appointmentsData"
@@ -83,20 +84,20 @@
             >
               <dxi-view
                 name="Week View"
-                [endDayHour]="17"
                 type="timelineWeek"
-                [startDayHour]="9"
+                [startDayHour]="8"
+                [endDayHour]="18"
                 [intervalCount]="1"
                 [firstDayOfWeek]="1"
-                [cellDuration]="480"
+                [cellDuration]="600"
                 groupOrientation="vertical"
               ></dxi-view>
 
               <dxi-view
                 name="Day View"
                 type="timelineDay"
-                [endDayHour]="17"
                 [startDayHour]="8"
+                [endDayHour]="18"
                 [cellDuration]="60"
                 [intervalCount]="1"
                 [firstDayOfWeek]="1"
