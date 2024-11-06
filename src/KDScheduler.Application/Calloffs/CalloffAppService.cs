@@ -11,6 +11,8 @@ using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
+using KDScheduler.Staff_bankholidays;
+using KDScheduler.Staff_holidays;
 using KDScheduler.VCallOff;
 using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
@@ -22,17 +24,23 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 {
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
+    private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
+    private readonly IRepository<Staff_bankholiday> _staff_bankHolidayRepository;
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
 
     public CallOffAppService(
         IRepository<CallOff> callOffRepository,
         IRepository<VCalloff> vCallOffRepository,
-        IRepository<VscheduleCustomer> vScheduleCustomerRepository
+        IRepository<Staff_holiday> staff_holidayRepository,
+        IRepository<VscheduleCustomer> vScheduleCustomerRepository,
+        IRepository<Staff_bankholiday> staff_bankHolidayRepository
     )
     {
         _callOffRepository = callOffRepository;
         _VCallOffRepository = vCallOffRepository;
+        _Staff_holidayRepository = staff_holidayRepository;
         _VScheduleCustomerRepository = vScheduleCustomerRepository;
+        _staff_bankHolidayRepository = staff_bankHolidayRepository;
     }
 
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetAll(GetAllCalloffInput input)
@@ -256,8 +264,13 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     public virtual async Task Delete(EntityDto input)
     {
         //await _callOffRepository.DeleteAsync(input.Id);
-        var calloff = await _callOffRepository.FirstOrDefaultAsync((int)input.Id);
-        ObjectMapper.Map(input, calloff);
+        var calloff = await _callOffRepository.FirstOrDefaultAsync(input.Id);
+        if (calloff is not null)
+        {
+            calloff.status = 4;
+            calloff.deleted = 1;
+            ObjectMapper.Map(input, calloff);
+        }
     }
 
     //------------------------------------- new Queries -------------------------------------
@@ -357,36 +370,134 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public async Task<List<CalloffDto>> GetAllCalloffsByDateRange(
         DateTime startDate,
-        DateTime endDate
+        DateTime endDate,
+        string currentView
     )
     {
-        var result = await _callOffRepository
-            .GetAll()
-            .Where(c =>
-                c.datescheduled.Date >= startDate.Date
-                && c.datescheduled <= endDate
-                && c.deleted == 0
-                && c.status > 5
-                && c.staffid > 0
-            )
-            .Select(calloff => new CalloffDto
-            {
-                Id = calloff.Id,
-                AM = calloff.AM,
-                status = calloff.status,
-                staffid = calloff.staffid,
-                callref = calloff.callref,
-                sitetext = calloff.sitetext,
-                duration = calloff.duration,
-                plot_description = calloff.plot_description,
-                StartDate = calloff.datescheduled.AddHours(9),
-                EndDate = calloff
-                    .datescheduled.AddHours(9)
-                    .AddMinutes(calloff.start_time)
-                    .AddMinutes(calloff.duration / 100.0 * 480),
-            })
-            .ToListAsync();
+        try
+        {
+            // Retrieve all necessary bank and staff holidays.
+            var bankHoliday = await _staff_bankHolidayRepository
+                .GetAll()
+                .Where(x =>
+                    x.fromdate.Date <= endDate.Date
+                    && x.todate.Date >= startDate.Date
+                    && x.deleted == false
+                )
+                .ToListAsync();
 
-        return result;
+            var staffHoliday = await _Staff_holidayRepository
+                .GetAll()
+                .Where(x =>
+                    x.fromdate.Date <= endDate.Date
+                    && x.todate.Date >= startDate.Date
+                    && x.deleted == false
+                )
+                .ToListAsync();
+
+            // Fetch calloffs within the specified date range.
+            var calloffs = await _callOffRepository
+                .GetAll()
+                .Where(c =>
+                    c.status > 5
+                    && c.staffid > 0
+                    && c.deleted == 0
+                    && c.datescheduled.Date <= endDate.Date
+                    && c.datescheduled.Date >= startDate.Date
+                )
+                .OrderBy(c => c.datescheduled)
+                .ThenBy(c => c.staffid)
+                .ThenBy(c => c.start_time) // Adjust tasks on the same day by staff and start time
+                .ToListAsync();
+
+            int totalWorkingMinutes = 10 * 60;
+            TimeSpan workingStartTime = new(8, 0, 0);
+
+            List<CalloffDto> result = [];
+
+            foreach (var calloff in calloffs)
+            {
+                int taskDurationMinutes = (int)(calloff.duration / 100.0 * totalWorkingMinutes);
+
+                // If previous task exists for the same day and staff, continue from the previous end time.
+                DateTime startDateTime =
+                    result
+                        .LastOrDefault(r =>
+                            r.staffid == calloff.staffid
+                            && r.StartDate.Date == calloff.datescheduled.Date
+                        )
+                        ?.EndDate ?? calloff.datescheduled.Date.Add(workingStartTime);
+
+                DateTime endDateTime = startDateTime.AddMinutes(taskDurationMinutes);
+                string description = GetHolidayText(calloff, bankHoliday, staffHoliday);
+
+                result.Add(
+                    new CalloffDto
+                    {
+                        Id = calloff.Id,
+                        AM = calloff.AM,
+                        status = calloff.status,
+                        staffid = calloff.staffid,
+                        colours = calloff.colours,
+                        StartDate = startDateTime,
+                        EndDate = endDateTime,
+                        Text = description,
+                    }
+                );
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
+    }
+
+    private static string GetHolidayText(
+        CallOff calloff,
+        List<Staff_bankholiday> bankHolidays,
+        List<Staff_holiday> staffHolidays
+    )
+    {
+        var bankHolidayDescription = bankHolidays
+            .Where(bh =>
+                bh.fromdate.Date <= calloff.datescheduled.Date
+                && bh.todate.Date >= calloff.datescheduled.Date
+            )
+            .Select(bh => bh.description.Trim())
+            .FirstOrDefault();
+
+        if (!string.IsNullOrEmpty(bankHolidayDescription))
+        {
+            return bankHolidayDescription;
+        }
+
+        var staffHolidayType = staffHolidays
+            .Where(sh =>
+                sh.staffid == calloff.staffid
+                && sh.fromdate.Date <= calloff.datescheduled.Date
+                && sh.todate.Date >= calloff.datescheduled.Date
+                && sh.deleted == false
+            )
+            .Select(sh => (holidayType?)sh.type)
+            .DefaultIfEmpty(null)
+            .FirstOrDefault();
+
+        if (staffHolidayType is not null && Enum.IsDefined(typeof(holidayType), staffHolidayType))
+        {
+            return staffHolidayType.ToString();
+        }
+
+        return $"{calloff.callref}-{calloff.sitetext.Trim()}";
+    }
+
+    public enum holidayType
+    {
+        Holiday,
+        Sick,
+        Meeting,
+        Training,
+        Other,
     }
 }

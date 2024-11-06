@@ -19,6 +19,7 @@ import { on } from 'events';
   animations: [appModuleAnimation()],
 })
 export class ScheduleComponent extends AppComponentBase {
+  currentView = 'Week View';
   applicators: Resource[] = [];
   currentTasks: tasksModel[] = [];
   cancellTasks: tasksModel[] = [];
@@ -130,8 +131,17 @@ export class ScheduleComponent extends AppComponentBase {
   onCurrentDateChange(newDate: Date): void {
     this.currentDate = newDate;
 
-    const startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
-    const endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
+    let startDate: Date;
+    let endDate: Date;
+
+    if (this.currentView === 'Week View') {
+      startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
+      endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
+    } else {
+      startDate = newDate;
+      endDate = newDate;
+    }
+
     const startDateISO = DateTime.fromJSDate(startDate).toFormat(this.DATE_FORMAT);
     const endDateISO = DateTime.fromJSDate(endDate).toFormat(this.DATE_FORMAT);
 
@@ -141,7 +151,7 @@ export class ScheduleComponent extends AppComponentBase {
   getTasksByDateRange(startDate: string, endDate: string) {
     this.isAppointmentFeched = false;
     this.schedulerQueryService
-      .getTasksByDateRange(startDate, endDate)
+      .getTasksByDateRange(startDate, endDate, this.currentView)
       .pipe(take(1))
       .subscribe({
         next: (tasks) => {
@@ -158,7 +168,7 @@ export class ScheduleComponent extends AppComponentBase {
 
   onAppointmentRendered(e: any) {
     const status = e.appointmentData.status;
-    console.log(`statuse : ${status}`, `text : ${e.appointmentData.text}`);
+    // console.log(`statuse : ${status}`, `text : ${e.appointmentData.text}`);
 
     if (status > 5) {
       e.appointmentElement.classList.add('appointment-status-high');
@@ -177,8 +187,8 @@ export class ScheduleComponent extends AppComponentBase {
     const taskData = this.appointmentsData.find((task) => task.id === $event.appointmentData.id);
     if (taskData) {
       this.schedulerCommandService.getCallOffForEdit(taskData.id).subscribe({
-        next: (model) => {
-          this.schedulerCommandService.deleteCalloff(model).subscribe({
+        next: (model: any) => {
+          this.schedulerCommandService.deleteCalloff(model.result).subscribe({
             next: () => {
               this.appointmentsData = this.appointmentsData.filter((task) => task.id !== $event.itemData.id);
               this.notify.success('Task removed successfully');
@@ -191,7 +201,7 @@ export class ScheduleComponent extends AppComponentBase {
         },
         error: (error) => {
           this.notify.error('An error occurred when removing the task');
-          console.error(`An error occurred when removing the task: ${error}`);
+          console.error(`An error occurred when removing the task: ${error.message}`);
         },
       });
     }
@@ -271,5 +281,9 @@ export class ScheduleComponent extends AppComponentBase {
       this.selectedCustomer = this.applicators.find((c) => c.text === selectedCustomerText);
       this.isCustomerDialogVisible = true;
     }
+  }
+
+  onCurrentViewChange($event: any) {
+    this.currentView = $event;
   }
 }
