@@ -19,6 +19,6 @@ export class schedulerCommandService {
   }
 
   getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {
-    return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/CallOff/GetCallOffForEdit?calloffId=${Id}`);
+    return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/GetCallOffForEdit?Id=${Id}`);
   }
 }
