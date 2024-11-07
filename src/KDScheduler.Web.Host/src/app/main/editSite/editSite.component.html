@@ -65,8 +65,8 @@
   </div>
 </div>
 
-<div class="container" style="display: flex;gap: 20px;">
-  <div class="child left-child">
+<div style="display: flex;gap: 20px; padding: 20px;">
+  <div class="child left-child"  style=" flex: 0 0 30%;">
   <div class="form-section">
     <label for="customer">Customer</label>
     <input type="text" id="customer" placeholder="Customer Name" value="Avant Homes">
@@ -79,15 +79,15 @@
 Mickleover
 Derby</textarea>
 
-    <button>Select All</button>
-    <button>Deselect</button>
+    <!-- <button>Select All</button>
+    <button>Deselect</button> -->
   </div>
 
 </div>
 
-<div class="child left-child">
+<div class="child left-child" style=" flex: 0 0 70%;">
 
-<div class="contacts-section">
+<div >
  
   <div class="form-section">
     <label for="po">PO#</label>
@@ -257,7 +257,28 @@ Derby</textarea>
         <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
       </ng-template>
     </dxi-column>
-  
+    <dxo-toolbar>
+      <dxi-item location="before">
+        <div *dxTemplate>
+          <dx-button
+            text="Select All"
+            width="130"
+          >
+          </dx-button>
+        </div>
+      </dxi-item>
+      <dxi-item location="before">
+        <div *dxTemplate>
+          <dx-button  text="Deselect"
+          width="130" > </dx-button>
+        </div>
+      </dxi-item>
+      <!-- <dxi-item location="before">
+        <div *dxTemplate>
+          <dx-button icon="refresh" > </dx-button>
+        </div>
+      </dxi-item> -->
+    </dxo-toolbar>
   </dx-data-grid>
   
   </div>
