@@ -7,7 +7,7 @@
     role="dialog"
     aria-labelledby="createOrEditModal"
     aria-hidden="true"
-    [config]="{ backdrop: 'static', keyboard: !saving }"
+    [config]="{ backdrop: false, keyboard: !saving }"
 >
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -556,7 +556,8 @@
                                 </div>
                             
                                 <div class="col-md-4 mb-3 d-flex align-items-end">
-                                    <button type="button" class="btn btn-primary btn-sm w-100">
+                                    <button type="button" class="btn btn-primary btn-sm w-100"
+                                    (click)="bankHolidaysModal.show()">
                                         {{ 'Bank Holidays' | localize }}
                                     </button>
                                 </div>
@@ -595,3 +596,5 @@
     #changeProfilePictureModal
     (modalSave)="getProfilePicture($event)"
 ></changeProfilePictureModal>
+<bankHolidaysModal #bankHolidaysModal></bankHolidaysModal>
+   

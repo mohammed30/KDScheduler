@@ -6,9 +6,9 @@
     role="dialog"
     aria-labelledby="bankHolidaysModal"
     aria-hidden="true"
-    [config]="{ backdrop: 'static', keyboard: !saving }"
+    [config]="{ backdrop: false, keyboard: !saving }"
 >
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog ">
         <div class="modal-content">
             <form   >
                 <div class="modal-header">
@@ -22,7 +22,7 @@
                     ></button>
                 </div>
                 
-                <div class="modal-body">
+                <div class="modal-body" style="min-height: 400px;">
                    <table class="table" style="width: auto; margin: 0 auto;">
                         <thead style="background-color: #007bff; color: white;">
                             <tr class="text-center">

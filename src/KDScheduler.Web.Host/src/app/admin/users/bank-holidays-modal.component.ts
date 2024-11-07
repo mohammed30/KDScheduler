@@ -63,9 +63,7 @@ export class BankHolidaysModalComponent extends AppComponentBase {
         this.NewgetStaff_bankholidayForViewDto.splice(index, 1);
       }
      
-    show(userId: number, userName?: string): void {
-        this.userId = userId;
-        this.userName = userName;
+    show(): void {      
 
         this._staffBankHolidaysService.getAll(undefined,undefined,undefined,
             undefined,undefined,undefined,undefined,

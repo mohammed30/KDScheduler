@@ -11,6 +11,7 @@
                     aria-haspopup="true"
                     aria-expanded="false"
                     aria-controls="dropdownMenuExcelOperations"
+                   
                 >
                     <i class="far fa-file-excel btn-md-icon"></i>
                     <span class="d-none d-md-inline-block">
@@ -362,7 +363,7 @@
                                                     href="javascript:;"
                                                     class="dropdown-item"
                                                     (click)="
-                                                    bankHolidaysModal.show(record.id, record.userName)
+                                                    bankHolidaysModal.show()
                                                     "
                                                 >
                                                     {{ 'Bank Holidays' | localize }}

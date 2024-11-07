@@ -29460,6 +29460,7 @@ export interface ICreateOrUpdateRoleInput {
 
 export class CreateOrUpdateUserInput implements ICreateOrUpdateUserInput {
     user!: UserEditDto;
+    staff!: CreateOrEditStaffDto;
     assignedRoleNames!: string[];
     sendActivationEmail!: boolean;
     setRandomPassword!: boolean;
@@ -29481,6 +29482,7 @@ export class CreateOrUpdateUserInput implements ICreateOrUpdateUserInput {
     init(_data?: any) {
         if (_data) {
             this.user = _data["user"] ? UserEditDto.fromJS(_data["user"]) : new UserEditDto();
+            this.staff = _data["staff"] ? CreateOrEditStaffDto.fromJS(_data["staff"]) : new CreateOrEditStaffDto();
             if (Array.isArray(_data["assignedRoleNames"])) {
                 this.assignedRoleNames = [] as any;
                 for (let item of _data["assignedRoleNames"])
@@ -29506,6 +29508,7 @@ export class CreateOrUpdateUserInput implements ICreateOrUpdateUserInput {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["user"] = this.user ? this.user.toJSON() : <any>undefined;
+        data["staff"] = this.staff ? this.staff.toJSON() : <any>undefined;
         if (Array.isArray(this.assignedRoleNames)) {
             data["assignedRoleNames"] = [];
             for (let item of this.assignedRoleNames)
@@ -29524,6 +29527,7 @@ export class CreateOrUpdateUserInput implements ICreateOrUpdateUserInput {
 
 export interface ICreateOrUpdateUserInput {
     user: UserEditDto;
+    staff : CreateOrEditStaffDto;
     assignedRoleNames: string[];
     sendActivationEmail: boolean;
     setRandomPassword: boolean;

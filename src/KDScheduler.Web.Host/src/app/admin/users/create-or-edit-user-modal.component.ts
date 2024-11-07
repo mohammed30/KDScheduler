@@ -119,34 +119,32 @@ wageTypes = WageType;
                
             });
         });
-        if (userId) {
+               
+        this.staff.admin= AdminStaff.NoAccess,      
+        this.staff.applicator= ApplicatorStaff.No, 
+        this.staff.wagetype= WageType.No,  
+        this.staff.wage =0,          
+        this.staff.holidays= 0,
+        this.staff.holidays_booked= 0,
+        this.staff.holidays_ill= 0,
+        this.selectedAdmin = AdminStaff.NoAccess;
+        this.selectedApplicator = ApplicatorStaff.No;
+        this.selectedWageType = WageType.No;
+        this.holidaysRemaining = 0; 
+        this.staff.started=DateTime.now().toUTC();
+        this.staff.ended= DateTime.now().toUTC();
+       
         this._staffService.getStaffForEditByUserId(userId).subscribe((staffResult) => {           
-                this.staff = staffResult.staff;
+            if (staffResult.staff) {    
+            this.staff = staffResult.staff;
               
                this.selectedApplicator =this.staff.applicator as ApplicatorStaff;
                  this.selectedAdmin = this.staff.admin as AdminStaff;
               this.selectedWageType = this.staff.wagetype;
                this.holidaysRemaining = this.staff.holidays - this.staff.holidays_booked - this.staff.holidays_ill;
-          });
-         } else {
-                //Initialize properties for a new staff entry
-                this.staff = new CreateOrEditStaffDto()
-                
-                this.staff.admin= AdminStaff.NoAccess,      
-                this.staff.applicator= ApplicatorStaff.No, 
-                this.staff.wagetype= WageType.No,  
-                this.staff.wage =0,          
-                this.staff.holidays= 0,
-                this.staff.holidays_booked= 0,
-                this.staff.holidays_ill= 0,
-                this.staff.position='';
-                this.selectedAdmin = AdminStaff.NoAccess;
-                this.selectedApplicator = ApplicatorStaff.No;
-                this.selectedWageType = WageType.No;
-                this.holidaysRemaining = 0; 
-                this.staff.started=DateTime.now().toUTC();
-                this.staff.ended= DateTime.now().toUTC();
-            }  
+            } 
+            });
+        
         this.modal.show();
     }
     get formattedStarted(): string {
@@ -245,22 +243,7 @@ wageTypes = WageType;
     }
 
     save(): void {
-        let input = new CreateOrUpdateUserInput();
-
-        input.user = this.user;
-        input.setRandomPassword = this.setRandomPassword;
-        input.sendActivationEmail = this.sendActivationEmail;
-        input.assignedRoleNames = _map(
-            _filter(this.roles, { isAssigned: true, inheritedFromOrganizationUnit: false }),
-            (role) => role.roleName,
-        );
-
-        input.organizationUnits = this.organizationUnitTree.getSelectedOrganizationIds();
-
-        this.saving = true;
-        
-           
-let staffInput = new CreateOrEditStaffDto()
+        let staffInput = new CreateOrEditStaffDto()
 if(this.staff.id != null){
 staffInput.id = this.staff.id
 }
@@ -287,28 +270,32 @@ staffInput.deleted=false;
 staffInput.started= this.staff.started;
 staffInput.ended= this.staff.ended;
 
+        let input = new CreateOrUpdateUserInput();
+
+        input.user = this.user;
+        input.setRandomPassword = this.setRandomPassword;
+        input.sendActivationEmail = this.sendActivationEmail;
+        input.assignedRoleNames = _map(
+            _filter(this.roles, { isAssigned: true, inheritedFromOrganizationUnit: false }),
+            (role) => role.roleName,
+        );
+        input.staff = staffInput;
+        input.organizationUnits = this.organizationUnitTree.getSelectedOrganizationIds();
+        
+        this.saving = true;       
        
         this._userService
-    .createOrUpdateUser(input)
-    .pipe(
-        switchMap(() => 
-            this._staffService.createOrEdit(staffInput)
-        ),
-        finalize(() => {
-            this.saving = false;
-        })
-    )
-    .subscribe(
-        () => {
-            this.notify.info(this.l('SavedSuccessfully'));
-           // this.close();
-            this.modalSave.emit(null);
-        },
-        (error) => {
-            console.error(error);
-            // Handle error if needed
-        }
-    );
+            .createOrUpdateUser(input)
+            .pipe(
+                finalize(() => {
+                    this.saving = false;
+                }),
+            )
+            .subscribe(() => {
+                this.notify.info(this.l('SavedSuccessfully'));
+                this.close();
+                this.modalSave.emit(null);
+            });
 }
 
     close(): void {
