@@ -1,362 +1,306 @@
-<div class="main-container">
-  <div class="left-section">
-    <!-- Content for the 30% width section -->
-    <div class="column-container">
-      <!-- Top Section: Search Fields -->
-      <div class="search-section">
-        <div class="search-item">
-          <dx-text-box
-            #SearchBoxCompany
-            class="search-box"
-            placeholder="Customer"
-            [showClearButton]="true"
-            [inputAttr]="{ 'aria-label': 'Customer' }"
-          ></dx-text-box>
-          <button class="go-button" (click)="onGoButtonClick()">Go</button>
-        </div>
-        <div class="search-item">
-          <dx-text-box
-            #SearchBoxSite
-            class="search-box"
-            placeholder="Site"
-            [showClearButton]="true"
-            [inputAttr]="{ 'aria-label': 'Site' }"
-          ></dx-text-box>
-          <button class="go-button" (click)="onGoButtonClick()">Go</button>
-        </div>
-        <div class="search-item">
-          <dx-text-box
-            #SearchBoxCalloff
-            class="search-box"
-            placeholder="Calloff"
-            [showClearButton]="true"
-            [inputAttr]="{ 'aria-label': 'Calloff' }"
-          ></dx-text-box>
-          <button class="go-button" (click)="onGoButtonClick()">Go</button>
-        </div>
-      </div>
+<div class="toolbar">
+  <!-- Left Icons Section -->
+  <div class="toolbar-icons">
+    <button class="icon-container ">
+      <img src="../../../assets/common/images/calloff_add.png" alt="Add Snag/Extras">
+      <span>Add Snag / Extras</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/calloff_edit.png" alt="Edit Snag/Extras">
+      <span>Edit Snag / Extras</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/calloff_deleted.png" alt="Deleted Calloffs">
+      <span>Deleted Calloffs</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/applicant_user.ico" alt="Site Visit">
+      <span>Site Visit</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/supp_user.ico" alt="Meeting">
+      <span>Meeting</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/house2.png" alt="House Types">
+      <span>House Types</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/notes.png" alt="Admin Notes">
+      <span>Admin Notes</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/on.png" alt="Disable NO ON">
+      <span>Disable NO ON</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/warnoing.png" alt="Variation Rules">
+      <span>Variation Rules</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/log.png" alt="Audit Log">
+      <span>Audit Log</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/cancelr.png" alt="Cancel">
+      <span>Cancel</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/save.png" alt="Save">
+      <span>Save</span>
+    </button>
+  </div>
 
-      <!-- Middle Section: Filter Options -->
-      <div class="filter-section">
-        <!-- <input type="radio" name="status" id="all" checked>
-                <label for="all">All</label>
-                <input type="radio" name="status" id="active">
-                <label for="active">Active Customers</label>
-                <input type="radio" name="status" id="inactive">
-                <label for="inactive">Inactive Customers</label>
-                <input type="radio" name="status" id="complete">
-                <label for="complete">Complete Site</label> -->
+  <!-- Center Title Section -->
+  <div class="toolbar-title">
+    <img src="../../../assets/common/images/calloff_add.png" alt="Edit Site Icon">
+    <h1>EDIT SITE</h1>
+  </div>
 
-        <dx-radio-group
-          [items]="priorities"
-          [(value)]="colorPriority"
-          [ngClass]="colorPriority.toLowerCase()"
-          (onValueChanged)="onValueChanged($event)"
-        >
-          <div *dxTemplate="let priority of 'item'">
-            <div>{{ priority }}</div>
-          </div>
-        </dx-radio-group>
-      </div>
+  <!-- Right Status Section -->
+  <div class="toolbar-status">
+    <p>Status: <strong>ACTIVE</strong></p>
+    <p>(23% Complete)</p>
+    <p>Created By Toni Branson - 24/09/2019</p>
+  </div>
+</div>
 
-      <!-- Bottom Section: Customer List -->
-      <!-- <div class="customer-list">
-                <div class="customer-item active">
-                    <img src="user1.jpg" alt="user profile" />
-                    <div class="customer-info">
-                        <h4>Aspects Building Services Ltd</h4>
-                        <span>dania.amella</span>
-                    </div>
-                </div>
-                <div class="customer-item">
-                    <img src="user2.jpg" alt="user profile" />
-                    <div class="customer-info">
-                        <h4>Avant Homes</h4>
-                        <span>daniel.dickens</span>
-                    </div>
-                </div> -->
-      <!-- Additional customer items here -->
-      <!-- <div class="customer-list">
-            <dx-list
-            #list
-            [dataSource]="GetCustomersDataSource"
-            selectionMode="single"
-            [height]="500"
-          
-            [searchEnabled]="false"
-            searchExpr="company"
-            (onSelectionChanged)="listSelectionChanged($event)"
-            searchMode="contains">
-            <div *dxTemplate="let data of 'item'">
-              <div class="customer-item active" >
-                <div class="customer-info">
-                    <h4>{{ data.company }}</h4>
-                    <span>daniel.dickens</span>
-            </div>
-            </div>
-            </div>
-          </dx-list> -->
-      <!-- <from></from> -->
-      <dx-list
-        class="list"
-        [dataSource]="dataSource"
-        [grouped]="false"
-        [searchEnabled]="false"
-        selectionMode="single"
-        [height]="500"
-        (onSelectionChanged)="listSelectionChanged($event)"
+<div class="container" style="display: flex;gap: 20px;">
+  <div class="child left-child">
+  <div class="form-section">
+    <label for="customer">Customer</label>
+    <input type="text" id="customer" placeholder="Customer Name" value="Avant Homes">
+
+    <label for="site">Site</label>
+    <textarea id="site" rows="4">Mickleover Park - Plots 1-238, 259-298, 300-303, 307-311 (20)</textarea>
+
+    <label for="address">Address</label>
+    <textarea id="address" rows="4">Etwall Road
+Mickleover
+Derby</textarea>
+
+    <button>Select All</button>
+    <button>Deselect</button>
+  </div>
+
+</div>
+
+<div class="child left-child">
+
+<div class="contacts-section">
+ 
+  <div class="form-section">
+    <label for="po">PO#</label>
+    <input type="text" id="po" placeholder="PO Number" value="MS-3195/0036">
+
+    <div class="inline-field">
+      <label for="calloff">Calloff Notice</label>
+      <input type="number" id="calloff" value="7">
+      <span>(Days)</span>
+    </div>
+
+    <div class="inline-field">
+      <label for="start-date">Start Date</label>
+      <input type="text" id="start-date"  class="date-field" style="margin-left: 17px;">
+    </div>
+
+    <div class="inline-field">
+      <label for="complete-by">Complete By</label>
+      <input type="text" id="complete-by"  class="date-field">
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Contact</th>
+        <th>Position</th>
+        <th>Phone</th>
+        <th>FAX</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Steve Spencer (SM)</td>
+        <td></td>
+        <td>07787 666 241</td>
+        <td></td>
+        <td>steve.spenceravant.co.uk</td>
+      </tr>
+      <tr>
+        <td>Kevin</td>
+        <td></td>
+        <td>07877 735 721</td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Mark</td>
+        <td></td>
+        <td>07741 168 837</td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Steve Alcock (ASM)</td>
+        <td></td>
+        <td>07826 944 811</td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+
+ 
+</div>
+</div>
+</div>
+<div >
+ 
+  <div class="contacts-section">
+  
+ 
+  <div>
+    <dx-data-grid
+    [dataSource]="data"
+    [showBorders]="true"
+    [columnAutoWidth]="true"
+    [columnHidingEnabled]="true"
+    [allowColumnResizing]="true"
+    (onCellPrepared)="onCellPrepared($event)">
+    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+
+    <!-- Column Definitions with Custom Templates for Color Coding -->
+    <dxi-column dataField="plotNumber" caption="Plot Number"  [fixed]="true"></dxi-column>
+    <dxi-column dataField="houseType" caption="House Type"  [fixed]="true"></dxi-column>
+  
+    <dxi-column dataField="ppFrames" caption="PP Frames" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="ppFormers" caption="PP Formers">
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="externalFrames" caption="External Frames" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="internalFrames" caption="Internal Frames" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="sanitary" caption="Sanitary" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="partLSkirtings" caption="Part-L Skirtings" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="doorCanopies" caption="Door Canopies" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="fireline" caption="Fireline" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="garageDoorDet" caption="Garage Door Det" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="garageDoorInt" caption="Garage Door Int" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="lowLevelSoffits" caption="Low Level Soffits" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="roofLights" caption="Roof Lights" [width]="100">
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="servicePenetrations" caption="Service Penetrations" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+    <dxi-column dataField="servicePenPPStage" caption="Service Pen PP Stage" >
+      <ng-template dxTemplate="cellTemplate" let-data>
+        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
+      </ng-template>
+    </dxi-column>
+  
+  </dx-data-grid>
+  
+  </div>
+</div>
+
+<div  class="contacts-section">
+  <div class=".notecontainer" style="display: flex;
+    gap: 20px;">
+  <div class="child left-child">
+  <!-- Site Notes Section -->
+  <div class="site-notes">
+    <h2>Site Notes</h2>
+    <textarea readonly>
+LADS TO SEND - PHIL & SCOTT TAYLOR
+GREEN TEAM
+MUST NOT SEND LEWIS ALONZO 18/12/2020
+
+DO NOT TOUCH INTERNAL ON PLOT 25 & 37 AS ANOTHER CONTRACTOR DID THE INTERNALS TO OUR EXTERNALS
+
+Face Masks MUST be worn around all offices / signing in & out & where unable to socially distance.
+    </textarea>
+  </div>
+</div>
+<div class="child  right-child">
+  <!-- Tabbed Section -->
+  <div class="tabbed-section">
+    <div class="tabs">
+      <button
+        class="tab"
+        *ngFor="let tab of tabs"
+        [class.active]="tab === activeTab"
+        (click)="selectTab(tab)"
       >
-        <div *dxTemplate="let item of 'item'">
-          <div>
-            <div class="hotel">
-              <div class="name" style="font-weight: bold; font-size: larger; padding: 10px">{{ item.company }}</div>
-
-              <div class="address">
-                <div>
-                  <div class="Listcontainer">
-                    <div class="limage">
-                      <img src="../../../assets/common/images/Avatar5.png" alt="user profile" />
-                    </div>
-                    <div class="ltext">
-                      {{ item.address_1 + ',  ' + item.address_2 }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <!-- <div class="type" [ngClass]="item.Hotel_Class.toLowerCase()"></div> -->
-            </div>
-            <!-- <div class="price-container"> -->
-
-            <!-- <div class="price">{{
-        item.Price | currency : "USD" : "symbol" : "1.0-0"
-      }}</div> -->
-            <!-- <div class="caption">per<br />night</div> -->
-            <!-- </div> -->
-          </div>
-        </div>
-        <!-- <div *dxTemplate="let item of 'group'">
-  <div class="city">{{ item.key }}</div>
-</div> -->
-      </dx-list>
-      <!-- <to></to> -->
-      <!-- </div> -->
-      <!-- </div> -->
+        {{ tab.label }}
+      </button>
+    </div>
+    
+    <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+      <p>{{ tab.content }}</p>
     </div>
   </div>
+</div>
+</div>
+</div>
 
-  <div class="right-section">
-    <!-- Content for the 70% width section -->
-    <div class="customer-details" *ngIf="currentCustomer?.company">
-      <div class="customer-header">
-        <img src="../../../assets/common/images/Aspects.jpg" alt="user profile" />
-        <div class="headercontainer">
-          <div class="headerrow">
-            <span>
-              <h2>{{ currentCustomer.company }}</h2>
-            </span>
-            <div class="tags">
-              <span>#Kettering</span>
-              <span>#Northampton</span>
-              <span>#Stanion</span>
-            </div>
-          </div>
-          <div class="headerrow" style="justify-content: flex-end">
-            <button>Edit Customer</button>
-            <button>Add New Site</button>
-            <button>Edit House</button>
-          </div>
-        </div>
-        <!-- <img src="logo.png" alt="customer logo"> -->
-
-        <br />
-        <!-- <span>2 SIET(S)</span> -->
-      </div>
-
-      <!-- <table class="site-table">
-                <thead>
-                    <tr>
-                        <th>Site Name</th>
-                        <th>Entry Date</th>
-                        <th>Completed</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Broadmead Avenue, Northampton (5)</td>
-                        <td>13/8/2021</td>
-                        <td>
-                            <div class="progress-bar">
-                                <span style="width: 80%;"></span>
-                            </div>
-                        </td>
-                        <td><button>Edit Site</button></td>
-                        <td><button>Edit House</button></td>
-                    </tr>
-                    <tr>
-                        <td>Willow Lane, Stanion (04)</td>
-                        <td>7/6/2021</td>
-                        <td>
-                            <div class="progress-bar">
-                                <span style="width: 60%;"></span>
-                            </div>
-                        </td>
-                        <td><button>Edit Site</button></td>
-                        <td><button>Edit House</button></td>
-                    </tr>
-                </tbody>
-            </table> -->
-      <div class="table_bx">
-        <dx-data-grid
-          class="thead-light"
-          #grid
-          id="gridContainer"
-          [dataSource]="gridDataSource"
-          keyExpr="id"
-          [showRowLines]="true"
-          [showColumnLines]="false"
-          [showBorders]="true"
-          [hoverStateEnabled]="true"
-          [showColumnHeaders]="true"
-          [remoteOperations]="true"
-          width="100%"
-          height="100%"
-          rowAlternationEnabled="true"
-        >
-          <dxo-selection mode="single"></dxo-selection>
-          <dxo-sorting mode="single"></dxo-sorting>
-
-          <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
-
-          <dxi-column
-            caption="siteId"
-            name="siteId"
-            dataField="siteId"
-            [width]="20"
-            [visible]="false"
-            [allowSearch]="false"
-            [allowSorting]="false"
-            alignment="center"
-          ></dxi-column>
-          <dxi-column
-            caption="Site Name"
-            name="site_name"
-            dataField="site_name"
-            [width]="300"
-            [allowSearch]="true"
-            [allowSorting]="true"
-            alignment="left-section"
-          ></dxi-column>
-          <dxi-column
-            caption="Entry Date"
-            name="entryDate"
-            [width]="180"
-            dataField="createdddateformated"
-            [allowSorting]="true"
-            [allowSearch]="false"
-            alignment="center"
-          ></dxi-column>
-          <!-- <dxi-column
-                    caption="Complete"
-                    name="complete"
-                    [width]="180"
-                    dataField="complete"
-                    [allowSorting]="true"
-                    [allowSearch]="false"
-                    alignment="center"
-                  ></dxi-column> -->
-          <dxi-column
-            caption="Complete"
-            cellTemplate="discountCellTemplate"
-            [width]="100"
-            dataField="complete"
-            alignment="center"
-          ></dxi-column>
-          <dxi-column caption="Image" cellTemplate="ImageCellTemplate" [width]="100" alignment="left"></dxi-column>
-          <dxi-column name="ert" cellTemplate="SiteButtonCellTemplate" [width]="130">
-            <!-- <dxi-button
-                      hint="Edit Site"
-                      icon="edit"
-                      text="Edit Site"  
-                    ></dxi-button> -->
-          </dxi-column>
-          <dxi-column name="Edit" cellTemplate="HouseButtonCellTemplate" [width]="130">
-            <!-- <dxi-button
-                    stylingMode="contained"
-                    width="120"
-                    type="default"
-                      hint="Edit House"
-                      icon="edit"
-                      text="Edit House"  
-                    ></dxi-button> -->
-          </dxi-column>
-
-          <div *dxTemplate="let data of 'ImageCellTemplate'">
-            <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90" height="70" />
-          </div>
-          <div *dxTemplate="let data of 'SiteButtonCellTemplate'">
-            <button
-              style="
-                background-color: #4b7bec;
-                color: white;
-                padding: 10px 15px;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                margin-left: 5px;
-                height: 35px;
-                width: 100px;
-              "
-            >
-              Edit Site
-            </button>
-          </div>
-          <div *dxTemplate="let data of 'HouseButtonCellTemplate'">
-            <button
-              style="
-                background-color: #4b7bec;
-                color: white;
-                padding: 10px 15px;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                margin-left: 5px;
-                height: 35px;
-                width: 100px;
-              "
-            >
-              Edit House
-            </button>
-          </div>
-          <div *dxTemplate="let d of 'discountCellTemplate'">
-            <div class="chart-cell">
-              <dx-bullet
-                [showTarget]="false"
-                [showZeroLevel]="false"
-                [startScaleValue]="0"
-                [endScaleValue]="100"
-                [value]="d.value"
-              >
-                <dxo-size [width]="70" [height]="35"></dxo-size>
-                <dxo-tooltip [enabled]="true" [paddingTopBottom]="2" [customizeTooltip]="customizeTooltip">
-                  <dxo-font [size]="18"></dxo-font>
-                </dxo-tooltip>
-                <dxo-margin [top]="5" [bottom]="0" [left]="5"></dxo-margin>
-              </dx-bullet>
-            </div>
-            <!-- <dx-progress-bar            
-                        #progressBar
-                        id="progress-bar-status"
-                        width="90%"
-                        [elementAttr]="{ 'aria-label': 'Progress Bar' }"
-                        [min]="0"
-                        [max]="100"
-                        [statusFormat]="format"
-                        [value]="70"
-                      > -->
-            <!-- </dx-progress-bar> -->
-          </div>
-        </dx-data-grid>
-      </div>
-    </div>
-  </div>
 </div>

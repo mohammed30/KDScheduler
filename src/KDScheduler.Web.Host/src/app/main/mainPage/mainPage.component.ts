@@ -146,6 +146,9 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
           this.GetCustomersData(false,false,false,true);
         }
       }
+      onEditSiteButtonClick() {
+        console.log("Edit Site button clicked!");
+      }
       format(ratio) {
         return `Loading: ${ratio}%`;
       }

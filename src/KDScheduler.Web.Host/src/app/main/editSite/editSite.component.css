@@ -469,3 +469,393 @@
   padding-top: 0;
   padding-bottom: 0;
 }
+
+.red-cell {
+  background-color: #ffcccc; /* Light red */
+}
+
+.blue-cell {
+  background-color: #b3abfa; /* Light blue */
+}
+
+.green-cell {
+  background-color: #9cecaf; /* Light green */
+}
+
+.default-cell {
+  background-color: white;
+}
+.red-rectangle {
+  display: inline-block;
+  background-color: red;
+  color: white;
+  font-size: 10px;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+  text-align: center;
+  border-radius: 3px;
+  margin: 0 4px;
+}
+
+/* ------------------ */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f7fa;
+  color: #333;
+}
+
+.container {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px;
+  padding: 20px;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.form-section {
+  width: 48%;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+  width: 100%;
+  padding: 5px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+textarea {
+  resize: none;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.inline-field label {
+  margin-right: 10px;
+  font-weight: normal;
+}
+
+.inline-field input {
+  width: auto;
+  margin-right: 5px;
+}
+
+.date-field {
+  border: 1px solid red;
+  padding: 5px;
+  text-align: center;
+}
+
+button {
+  padding: 5px 10px;
+  margin-top: 10px;
+  border: 1px solid #333;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+
+.contacts-section {
+  margin: 20px;
+  padding: 20px;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  background-color: #e6e6e6;
+  padding: 8px;
+  border: 1px solid #ccc;
+  text-align: left;
+}
+
+tbody td {
+  padding: 8px;
+  border: 1px solid #ccc;
+  text-align: left;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.date-field::placeholder {
+  color: #ccc;
+}
+
+
+/* toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background-color: #e6eff9;
+  border-bottom: 1px solid #ccc;
+}
+
+.toolbar-icons {
+  display: flex;
+  gap: 15px;
+}
+
+.icon-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 70px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 5px;
+  text-align: center;
+}
+
+.icon-container img {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 4px;
+}
+
+.icon-container span {
+  font-size: 12px;
+  color: #333;
+}
+
+/* Add border to specific buttons */
+.with-border {
+  border: 1px solid #333;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.icon-container:focus,
+.icon-container:hover {
+  background-color: #dce7f3;
+  border-radius: 4px;
+  outline: none;
+}
+
+.toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar-title img {
+  width: 24px;
+  height: 24px;
+}
+
+.toolbar-title h1 {
+  font-size: 20px;
+  margin: 0;
+  font-weight: bold;
+  color: #333;
+}
+
+.toolbar-status {
+  text-align: right;
+  font-size: 12px;
+  color: #333;
+}
+
+.toolbar-status p {
+  margin: 0;
+}
+
+.toolbar-status .active-status {
+  color: green;
+}
+
+
+.notecontainer {
+    display: flex;
+    gap: 20px;
+    /* padding: 20px; */
+    background-color: #f5f7fa;
+    /* border: 1px solid #ccc; */
+    /* border-radius: 8px; */
+    /* max-width: 1000px; */
+    margin: 0 auto;
+}
+
+/* Site Notes Section */
+.site-notes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-notes h2 {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.site-notes textarea {
+  flex: 1;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  resize: none;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #333;
+  background-color: #ffffff;
+  height: 300px; /* Adjust height as needed */
+}
+
+/* Tabbed Section */
+.tabbed-section {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.tabs {
+  display: flex;
+  gap: 5px;
+  background-color: #e6eff9;
+  padding: 5px;
+  border-bottom: 1px solid #ccc;
+  overflow-x: auto; /* Allow horizontal scrolling if tabs overflow */
+}
+
+.tab {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px 4px 0 0;
+  background-color: #f0f4f8;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap; /* Prevent wrapping */
+}
+
+.tab.active {
+  background-color: #ffffff;
+  font-weight: bold;
+  border-bottom: none;
+}
+
+.tab-content {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-top: none;
+  background-color: #ffffff;
+  overflow-y: auto;
+  font-size: 14px;
+  color: #333;
+  height: 250px; /* Adjust height as needed */
+}
+.child {
+  flex: 1; /* Make each child take equal width */
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #ffffff;
+}
+
+
+/* Left Panel (35%) */
+.left-panel {
+  flex: 0 0 35%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.left-panel label {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.left-panel input,
+.left-panel textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.left-panel button {
+  padding: 8px 12px;
+  margin-top: 10px;
+  border: 1px solid #333;
+  background-color: #f0f0f0;
+  cursor: pointer;
+  width: 48%; /* Set width for side-by-side buttons */
+}
+
+/* Right Panel (65%) */
+.right-panel {
+  flex: 0 0 65%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.right-panel label {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.right-panel input[type="text"],
+.right-panel input[type="number"] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+table th,
+table td {
+  padding: 8px;
+  border: 1px solid #ccc;
+  text-align: left;
+}
+
+table th {
+  background-color: #e6e6e6;
+}
+
+table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}

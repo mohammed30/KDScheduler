@@ -1,12 +1,12 @@
 import { NgModule } from '@angular/core';
 import { AdminSharedModule } from '@app/admin/shared/admin-shared.module';
 import { AppSharedModule } from '@app/shared/app-shared.module';
-import { MainPageRoutingModule } from './mainPage-routing.module';
-import { MainPageComponent } from './mainPage.component';
+import { editSiteRoutingModule } from './editSite-routing.module';
+import { EditSiteComponent } from './editSite.component';
 import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 import { MaterialModule } from '@app/shared/modules/material.module';
 @NgModule({
-  declarations: [MainPageComponent],
-  imports: [AppSharedModule, MainPageRoutingModule, DevExtreemModule, MaterialModule,],
+  declarations: [EditSiteComponent],
+  imports: [AppSharedModule, editSiteRoutingModule, DevExtreemModule, MaterialModule,],
 })
-export class MainPageModule {}
+export class EditSiteModule {}

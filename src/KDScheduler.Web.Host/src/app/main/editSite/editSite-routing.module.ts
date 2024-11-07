@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { MainPageComponent } from './mainPage.component';
+import { EditSiteComponent } from './editSite.component';
 
 const routes: Routes = [
     {
         path: '',
-        component: MainPageComponent,
+        component: EditSiteComponent,
         pathMatch: 'full',
     },
 ];
@@ -14,4 +14,4 @@ const routes: Routes = [
     imports: [RouterModule.forChild(routes)],
     exports: [RouterModule],
 })
-export class MainPageRoutingModule {}
+export class editSiteRoutingModule {}

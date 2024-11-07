@@ -13,24 +13,7 @@ export class CustomerAppServiceProxy {
         this.http = http;
         this.baseUrl = baseUrl ?? "";
     }
-  /**
-     * @param tableName (optional) 
-     * @return Success
-     */
-  // GetAllCustomers(AllFilter: boolean, ActiveCustomersFilter: boolean, InactiveCustomersFilter: boolean, CompleteSiteFilter: boolean): Observable<any> {
-  //   const url = `${this.baseUrl}/api/services/app/Customer/GetAllCustomers`;
-  //   let params = new HttpParams();
-  //   params = params.set('AllFilter', AllFilter);
-  //   const options = {
-  //     observe: 'response' as const,
-  //     responseType: 'json' as const,
-  //     headers: new HttpHeaders({
-  //       'Accept': 'application/json',
-  //     }),
-  //   };
 
-  //   return this.http.get(url, options);
-  // }
   GetAllCustomers(
     AllFilter: boolean,
     ActiveCustomersFilter: boolean,

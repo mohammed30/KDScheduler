@@ -295,6 +295,7 @@
           </div>
           <div *dxTemplate="let data of 'SiteButtonCellTemplate'">
             <button
+            (click)="onEditSiteButtonClick()"
               style="
                 background-color: #4b7bec;
                 color: white;

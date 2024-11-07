@@ -17,6 +17,11 @@ import { RouterModule } from '@angular/router';
                 loadChildren: () => import('./mainPage/mainPage.module').then((m) => m.MainPageModule),
                 
             },
+            {
+                path: 'editSite',
+                loadChildren: () => import('./editSite/editSite.module').then((m) => m.EditSiteModule),
+
+            },
           {
             path: 'schedule',
             loadChildren: () => import('./schedule/modules/schedule.module').then((m) => m.ScheduleModule),
