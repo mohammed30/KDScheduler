@@ -313,6 +313,7 @@
           </div>
           <div *dxTemplate="let data of 'HouseButtonCellTemplate'">
             <button
+            (click)="onEditHouseButtonClick()"
               style="
                 background-color: #4b7bec;
                 color: white;

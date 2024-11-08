@@ -8,6 +8,8 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 import { DxTextBoxComponent} from 'devextreme-angular';
+import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
     templateUrl: './mainPage.component.html',
@@ -37,7 +39,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         'Inactive Customers',
         'Complete Site',
       ];
-    constructor(injector: Injector,private _CustomerAppServiceProxy: CustomerAppServiceProxy
+    constructor(injector: Injector,private _dialog: MatDialog,private _CustomerAppServiceProxy: CustomerAppServiceProxy
     ) {
         super(injector);
         this.priorityEntities = _CustomerAppServiceProxy.getPriorityEntities();
@@ -145,6 +147,26 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         else if (value == 'Complete Site') {
           this.GetCustomersData(false,false,false,true);
         }
+      }
+      onEditHouseButtonClick() {
+
+      }
+      openAddWidgetModal(): void {
+        const dialogRef = this._dialog.open(AddHouseModalComponent, {
+          width: "30%",     
+          // data: {
+          //   dashboardName: this.dashboardName,
+          //   application: "Angular", // or whatever application you are using
+          //   pageId: this.selectedPage.id,
+          // },
+        });
+    
+        // dialogRef
+        //   .afterClosed()
+        //   .pipe(takeUntil(this.destroyed$))
+        //   .subscribe((result) => {
+        //     if (result) this.addWidget(result);
+        //   });
       }
       onEditSiteButtonClick() {
         console.log("Edit Site button clicked!");

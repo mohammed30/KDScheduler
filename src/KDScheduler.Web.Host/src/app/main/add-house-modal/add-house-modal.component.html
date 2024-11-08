@@ -1,0 +1,76 @@
+<div class="flex justify-between">
+  <h2 mat-dialog-title class="text-lg font-semibold">
+    {{ 'AddWidget' | localize }}
+  </h2>
+  <!-- mat-icon-button -->
+  <button
+    class="absolute top-0 right-0 m-2"
+    (click)="close()"
+    [matTooltip]=" 'Close' | localize "
+  >
+    <mat-icon> {{ 'close' | localize }}</mat-icon>
+  </button>
+</div>
+<mat-dialog-content class="p-4">
+  <form
+    (ngSubmit)="onSubmit()"
+    [formGroup]="addWidgetForm"
+    *ngIf="widgets && widgets.length > 0"
+  >
+    <div class="mb-5">
+      <mat-form-field class="w-full">
+        <mat-label> {{ 'SelectWidget'  | localize}}</mat-label>
+        <mat-select formControlName="selectedWidget">
+          <mat-option *ngFor="let widget of widgets" [value]="widget.id">
+            {{ widget.name | localize }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div
+      class="mb-5"
+      *ngIf="addWidgetForm.get('selectedWidget')?.value === 'Widgets_Tenant_MyWatchlist'"
+    >
+      <mat-form-field class="w-full">
+        <mat-label>{{ 'WatchlistName'  | localize}}</mat-label>
+        <input
+          matInput
+          formControlName="watchlistInput"
+          placeholder="{{ 'EnterWatchListName' | localize}}"
+        />
+        <mat-error
+          *ngIf="addWidgetForm.get('watchlistInput').hasError('required')"
+        >
+          {{ 'WatchListNameRequired'  | localize}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="mb-5" *ngIf="!widgets || widgets.length === 0">
+      {{ 'NoWidgetAvailableMessage' | localize }}
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions
+  class="flex justify-end p-4 border-t border-gray-200 gap-2"
+  align="end"
+>
+  <button
+    type="button"
+    class="btn btn-light-primary fw-bold"
+    (click)="close()"
+    [disabled]="saving"
+  >
+    {{ 'Cancel' | localize }}
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary fw-bold save-button"
+    (click)="onSubmit()"
+    [disabled]="saving || addWidgetForm.invalid"
+  >
+    <i class="fa fa-save"></i> {{ 'Save' | localize }}
+  </button>
+</mat-dialog-actions>
