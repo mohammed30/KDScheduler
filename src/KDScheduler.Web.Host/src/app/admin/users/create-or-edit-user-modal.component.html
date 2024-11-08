@@ -46,22 +46,40 @@
                                     </button>
                                 </div>
                                 <div class="col-sm-9">
-                                    <div class="mb-5">
-                                        <label class="form-label required" for="Name">{{ 'FirstName' | localize }}</label>
-                                        <input
-                                            id="Name"
-                                            #nameInput="ngModel"
-                                            class="form-control"
-                                            type="text"
-                                            name="Name"
-                                            [(ngModel)]="user.name"
-                                            required
-                                            maxlength="64"
-                                        />
-                                        <validation-messages [formCtrl]="nameInput"></validation-messages>
-                                    </div>
+                                    <div class="mb-5 d-flex">
+                                        <div class="col-auto">
+                                            <label class="form-label" for="Title">{{ 'Title' | localize }}</label>
+                                            <input
+                                                id="Title"
+                                                
+                                                class="form-control"
+                                                type="text"
+                                                name="Title"
+                                                [(ngModel)]="staff.title"                                               
+                                                maxlength="10"
+                                                style="width: 80px; margin-right: 10px;"
+                                            />
+                                              </div>
+                                    
+                                        <!-- FirstName Section -->
+                                        <div class="col">
+                                            <label class="form-label required" for="Name">{{ 'FirstName' | localize }}</label>
+                                            <input
+                                                id="Name"
+                                                #nameInput="ngModel"
+                                                class="form-control"
+                                                type="text"
+                                                name="Name"
+                                                [(ngModel)]="user.name"
+                                                required
+                                                maxlength="64"
+                                            />
+                                            <validation-messages [formCtrl]="nameInput"></validation-messages>
+                                        </div>
+                                     </div>
 
-                                    <div class="mb-5">
+                                    <div class="mb-5 d-flex">
+                                        <div class="col">
                                         <label class="form-label required" for="Surname">{{ 'Surname' | localize }}</label>
                                         <input
                                             id="Surname"
@@ -74,6 +92,19 @@
                                             maxlength="64"
                                         />
                                         <validation-messages [formCtrl]="surnameInput"></validation-messages>
+                                    </div>
+                                    <div class="col-auto  ms-3">
+                                        <label class="form-label" for="Initial">{{ 'Initial' | localize }}</label>
+                                        <input
+                                            id="Initial"                                            
+                                            class="form-control"
+                                            type="text"
+                                            name="Initial"
+                                            [(ngModel)]="staff.initials"                                           
+                                            maxlength="10"
+                                            style="width: 80px; "
+                                        />
+                                          </div>
                                     </div>
                                 </div>
                             </div>
