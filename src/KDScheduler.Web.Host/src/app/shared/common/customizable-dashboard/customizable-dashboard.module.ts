@@ -31,6 +31,7 @@ import { TableModule } from 'primeng/table';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { SubheaderModule } from '../sub-header/subheader.module';
 import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
+import { AddHouseModalComponent } from '@app/main/add-house-modal/add-house-modal.component';
 
 @NgModule({
     imports: [
@@ -91,6 +92,7 @@ import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
         WidgetTopStatsComponent,
         FilterDateRangePickerComponent,
         AddWidgetModalComponent,
+
     ],
 })
 export class CustomizableDashboardModule {}

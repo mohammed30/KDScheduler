@@ -1,94 +1,71 @@
-import { Component, Injector, OnInit, OnDestroy } from "@angular/core";
-import { MatDialogRef, MAT_DIALOG_DATA } from "@angular/material/dialog";
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { takeUntil } from "rxjs/operators";
-import { Subject } from "rxjs";
-import {
-  WidgetOutput,
-  DashboardCustomizationServiceProxy,
-} from "@shared/service-proxies/service-proxies";
-// import { WidgetIds } from "./widgets-ids-enum";
-
+import { Component, Injector,Output,ViewChild,EventEmitter,NgModule, ChangeDetectionStrategy } from "@angular/core";
+import { ModalDirective } from 'ngx-bootstrap/modal';
+import { AppComponentBase } from '@shared/common/app-component-base';
+import { DashboardCustomizationServiceProxy, WidgetOutput } from '@shared/service-proxies/service-proxies';
+import { DashboardCustomizationConst } from "@app/shared/common/customizable-dashboard/DashboardCustomizationConsts";
+import { FormsModule } from '@angular/forms';
+import { MatDialogModule } from "@angular/material/dialog";
+import { MatButtonModule } from "@angular/material/button";
 @Component({
-  selector: "app-add-widget-modal",
+  selector: "app-add-house-modal",
   templateUrl: "./add-house-modal.component.html",
   styleUrls: ["./add-house-modal.component.css"],
 })
-export class AddHouseModalComponent implements OnInit {
-   
+export class AddHouseModalComponent extends AppComponentBase {
+  @Output() onClose = new EventEmitter();
+  @ViewChild('addHouseModal', { static: true }) modal: ModalDirective;
+ // Static data for `selectedHouse`
+ selectedHouse = {
+    name: 'Type A',
+    services: [
+      { name: 'External Frames', length: 51, unitApp: 0.37, unitSell: 0.0, appPrice: 18.87, sell: 0.0, measure: false },
+      { name: 'Internal Frames', length: 51, unitApp: 0.16, unitSell: 0.0, appPrice: 8.16, sell: 0.0, measure: false },
+      { name: 'Sanitary', length: 38, unitApp: 0.21, unitSell: 0.0, appPrice: 7.98, sell: 0.0, measure: false },
+      { name: 'Part-L Skirtings', length: 96, unitApp: 0.15, unitSell: 0.0, appPrice: 14.4, sell: 0.0, measure: false },
+      { name: 'Door Canopies', length: 5, unitApp: 0.37, unitSell: 0.0, appPrice: 1.85, sell: 0.0, measure: false },
+      { name: 'Tiled - Vinyl Floors', length: 36, unitApp: 0.21, unitSell: 0.0, appPrice: 7.56, sell: 0.0, measure: false }
+    ]
+  };
+  // Static data for `houseList`
+  houseList = [
+    { name: 'Type A' },
+    { name: 'B' },
+    { name: 'C' },
+    { name: 'D' },
+    { name: 'E' },
+    { name: 'Sample House' }
+  ];
+  saving = false;
 
-  constructor(
-    
-    injector: Injector, 
-    private _dashboardCustomizationServiceProxy: DashboardCustomizationServiceProxy
-  ) {}
-
-  ngOnInit() {
-    // this.addWidgetForm = this.fb.group({
-    //   selectedWidget: ["", Validators.required],
-    //   watchlistInput: [""],
-    // });
-
-    // this.addWidgetForm
-    //   .get("selectedWidget")
-    //   .valueChanges.pipe(takeUntil(this.destroyed$))
-    //   .subscribe((selectedWidgetId) => {
-    //     const watchlistControl = this.addWidgetForm.get("watchlistInput");
-    //     selectedWidgetId === WidgetIds.Widgets_Tenant_MyWatchlist
-    //       ? watchlistControl.setValidators([Validators.required])
-    //       : watchlistControl.clearValidators();
-
-    //     watchlistControl.updateValueAndValidity();
-    //   });
-
-    // this.loadWidgets();
+  constructor(injector: Injector,
+      ) {
+      super(injector);
   }
 
-  // loadWidgets() {
-  //   this._dashboardCustomizationServiceProxy
-  //     .getAllAvailableWidgetDefinitionsForPage(
-  //       this.data.dashboardName,
-  //       this.data.application,
-  //       this.data.pageId
-  //     )
-  //     .pipe(takeUntil(this.destroyed$))
-  //     .subscribe((availableWidgets) => {
-  //       const removedWidgets = [
-  //         WidgetIds.Widgets_Tenant_ReversalPredections,
-  //         WidgetIds.Widgets_Tenant_BestCurrentPostion,
-  //         WidgetIds.Widgets_Tenant_Candlestick,
-  //         WidgetIds.Widgets_Tenant_Period,
-  //         WidgetIds.Widgets_Tenant_SymbolNote,
-  //         WidgetIds.Widgets_Tenant_TopNotes,
-  //         WidgetIds.Widgets_Tenant_AreaChart,
-  //         WidgetIds.Widgets_Tenant_SalesSummary,
-  //       ];
-
-  //       this.widgets = availableWidgets.filter(
-  //         (widget) =>
-  //           !removedWidgets.includes((widget.id as unknown) as WidgetIds)
-  //       );
-
-  //       this.selectedWidgetId =
-  //         this.widgets && this.widgets.length ? this.widgets[0].id : null;
-  //     });
-  // }
-
-  onSubmit() {
-    // if (this.addWidgetForm.valid) {
-    //   this.saving = true;
-    //   const widgetId = this.addWidgetForm.get("selectedWidget").value;
-    //   const watchlistInput = this.addWidgetForm.get("watchlistInput").value;
-    //   this.dialogRef.close({ widgetId, widgetName: watchlistInput });
-    //   this.saving = false;
-    //   this.addWidgetForm.reset();
-    // }
+  close(): void {
+      this.onClose.emit();
+      this.hide();
   }
 
-  close() {
-    // this.dialogRef.close();
-    // this.addWidgetForm.reset();
+  save(): void {
+      // this.onClose.emit(this.selectedWidgetId);
+      this.hide();
   }
 
- 
+  show(): void {
+    //   this._dashboardCustomizationServiceProxy.getAllAvailableWidgetDefinitionsForPage(dashboardName, DashboardCustomizationConst.Applications.Angular, pageId)
+    //       .subscribe(availableWidgets => {
+    //           this.widgets = availableWidgets;
+    //           if (this.widgets && this.widgets.length) {
+    //               this.selectedWidgetId = this.widgets[0].id;
+    //           } else {
+    //               this.selectedWidgetId = null;
+    //           }
+              this.modal.show();
+        //   });
+  }
+
+  hide(): void {
+      this.modal.hide();
+  }
 }

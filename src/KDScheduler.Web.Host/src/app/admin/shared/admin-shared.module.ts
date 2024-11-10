@@ -38,6 +38,7 @@ import {
     DxChartComponent,
     DxChartModule,DxSchedulerModule
   } from "devextreme-angular";
+import { ModalModule } from 'ngx-bootstrap/modal';
 @NgModule({
     declarations: [
         RoleComboComponent,

@@ -1,4 +1,4 @@
-import { Component, Injector, OnDestroy, OnInit,ViewChild  } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit,ViewChild ,AfterViewInit } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject, takeUntil } from 'rxjs';
@@ -9,7 +9,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 import { DxTextBoxComponent} from 'devextreme-angular';
 import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
-import { MatDialog } from '@angular/material/dialog';
+
 
 @Component({
     templateUrl: './mainPage.component.html',
@@ -17,8 +17,9 @@ import { MatDialog } from '@angular/material/dialog';
     providers: [ CustomerAppServiceProxy ],
     animations: [appModuleAnimation()],
 })
-export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy{
+export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit{
   @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
+  @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
 
     GetCustomersDataSource: any;
     trendValues: any;
@@ -39,7 +40,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         'Inactive Customers',
         'Complete Site',
       ];
-    constructor(injector: Injector,private _dialog: MatDialog,private _CustomerAppServiceProxy: CustomerAppServiceProxy
+    constructor(injector: Injector,private _CustomerAppServiceProxy: CustomerAppServiceProxy
     ) {
         super(injector);
         this.priorityEntities = _CustomerAppServiceProxy.getPriorityEntities();
@@ -48,6 +49,13 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     this.selectionPriorityId = this.priorityEntities[0].id;
 
     }
+    ngAfterViewInit() {
+      if (this.addHouseModal) {
+          console.log("Modal component initialized", this.addHouseModal);
+      } else {
+          console.error("Modal component not found.");
+      }
+  }
     ngOnInit(): void {
         this.GetCustomersData() ;
         
@@ -149,24 +157,16 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         }
       }
       onEditHouseButtonClick() {
-
+        debugger;
+        this.openAdHouseModal();
       }
-      openAddWidgetModal(): void {
-        const dialogRef = this._dialog.open(AddHouseModalComponent, {
-          width: "30%",     
-          // data: {
-          //   dashboardName: this.dashboardName,
-          //   application: "Angular", // or whatever application you are using
-          //   pageId: this.selectedPage.id,
-          // },
-        });
+      openAdHouseModal(): void {
+        this.addHouseModal.show();
+        // <button mat-button (click)="openDialog()">Open dialog</button>
+        this.addHouseModal.show();
+
     
-        // dialogRef
-        //   .afterClosed()
-        //   .pipe(takeUntil(this.destroyed$))
-        //   .subscribe((result) => {
-        //     if (result) this.addWidget(result);
-        //   });
+     
       }
       onEditSiteButtonClick() {
         console.log("Edit Site button clicked!");

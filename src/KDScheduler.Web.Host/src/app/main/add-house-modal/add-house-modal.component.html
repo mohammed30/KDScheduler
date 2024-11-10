@@ -1,76 +1,92 @@
-<div class="flex justify-between">
-  <h2 mat-dialog-title class="text-lg font-semibold">
-    {{ 'AddWidget' | localize }}
-  </h2>
-  <!-- mat-icon-button -->
-  <button
-    class="absolute top-0 right-0 m-2"
-    (click)="close()"
-    [matTooltip]=" 'Close' | localize "
-  >
-    <mat-icon> {{ 'close' | localize }}</mat-icon>
-  </button>
-</div>
-<mat-dialog-content class="p-4">
-  <form
-    (ngSubmit)="onSubmit()"
-    [formGroup]="addWidgetForm"
-    *ngIf="widgets && widgets.length > 0"
-  >
-    <div class="mb-5">
-      <mat-form-field class="w-full">
-        <mat-label> {{ 'SelectWidget'  | localize}}</mat-label>
-        <mat-select formControlName="selectedWidget">
-          <mat-option *ngFor="let widget of widgets" [value]="widget.id">
-            {{ widget.name | localize }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
-
-    <div
-      class="mb-5"
-      *ngIf="addWidgetForm.get('selectedWidget')?.value === 'Widgets_Tenant_MyWatchlist'"
-    >
-      <mat-form-field class="w-full">
-        <mat-label>{{ 'WatchlistName'  | localize}}</mat-label>
-        <input
-          matInput
-          formControlName="watchlistInput"
-          placeholder="{{ 'EnterWatchListName' | localize}}"
-        />
-        <mat-error
-          *ngIf="addWidgetForm.get('watchlistInput').hasError('required')"
-        >
-          {{ 'WatchListNameRequired'  | localize}}
-        </mat-error>
-      </mat-form-field>
-    </div>
-
-    <div class="mb-5" *ngIf="!widgets || widgets.length === 0">
-      {{ 'NoWidgetAvailableMessage' | localize }}
-    </div>
-  </form>
-</mat-dialog-content>
-
-<mat-dialog-actions
-  class="flex justify-end p-4 border-t border-gray-200 gap-2"
-  align="end"
+<div
+    appBsModal
+    #addHouseModal="bs-modal"
+    class="modal fade"
+    tabindex="-1"
+    role="dialog"
+    aria-hidden="true"
+    
 >
-  <button
-    type="button"
-    class="btn btn-light-primary fw-bold"
-    (click)="close()"
-    [disabled]="saving"
-  >
-    {{ 'Cancel' | localize }}
-  </button>
-  <button
-    type="button"
-    class="btn btn-primary fw-bold save-button"
-    (click)="onSubmit()"
-    [disabled]="saving || addWidgetForm.invalid"
-  >
-    <i class="fa fa-save"></i> {{ 'Save' | localize }}
-  </button>
-</mat-dialog-actions>
+    <div class="modal-dialog modal-lg">
+        <div class="housemodal-content">
+    
+            <!-- <form #addHouseModalForm="ngForm" (ngSubmit)="save()">
+                
+               
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="btn btn-light-primary fw-bold"
+                        (click)="close()"
+                        [disabled]="saving"
+                    >
+                       
+                    </button>
+                    <button type="submit" class="btn btn-primary fw-bold" [disabled]="saving">
+                        <i class="fa fa-save"></i>
+                        <span>save</span>
+                    </button>
+                </div>
+            </form> -->
+            <div class="modal-container">
+                <div class="modal-header">
+                    <img src="../../../assets/common/images/icons8-house-64.png" alt="Home Icon" class="home-icon" />
+                    <h2>House Types For This Site</h2>
+                </div>
+            
+                <div class="housemodal-content">
+                    <div class="house-list">
+                        <label>House Name</label>
+                        <select size="10" class="house-select">
+                            <option *ngFor="let house of houseList">{{ house.name }}</option>
+                        </select>
+                        <div class="button-group">
+                            <button class="add-button">Add</button>
+                            <button class="delete-button">Delete</button>
+                        </div>
+                    </div>
+            
+                    <div class="house-details">
+                        <div class="house-details-header">
+                            <label>House Name</label>
+                            <input type="text" [(ngModel)]="selectedHouse.name" />
+                            <button class="default-services-button">Default Services</button>
+                        </div>
+            
+                        <table class="services-table">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Length</th>
+                                    <th>Unit App</th>
+                                    <th>Unit Sell</th>
+                                    <th>App Price</th>
+                                    <th>Sell</th>
+                                    <th>Measure</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let service of selectedHouse.services">
+                                    <td>{{ service.name }}</td>
+                                    <td>{{ service.length }}</td>
+                                    <td>{{ service.unitApp }}</td>
+                                    <td>{{ service.unitSell }}</td>
+                                    <td>{{ service.appPrice }}</td>
+                                    <td>{{ service.sell }}</td>
+                                    <td><input type="checkbox" [(ngModel)]="service.measure" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            
+                <div class="modal-footer">
+                    <button class="cancel-button" (click)="close()">Cancel</button>
+                    <button class="save-button">Save</button>
+                </div>
+            </div>
+            
+            <!-- end -->
+        </div>
+    </div>
+</div>
