@@ -25,6 +25,9 @@ export class AppNavigationService {
       new AppMenuItem('Meeting', null, 'flaticon-users', '/app/main/meeting'),
       new AppMenuItem('Customer', null, 'flaticon-user', '/app/main/customer'),
       new AppMenuItem('Notifications', null, 'flaticon-bell-1', '/app/main/notifications'),
+      new AppMenuItem('Services', null, 'flaticon-tool-1', '/app/main/services'),
+      new AppMenuItem('Colours', null, 'flaticon-tool-1', '/app/main/colours'),
+
       new AppMenuItem(
         'Saas',
         '',

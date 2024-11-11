@@ -114,10 +114,10 @@
   font-weight: bold;
 }
 .cancellation {
-  background: linear-gradient(to right, #f44336 0%, rgba(244, 67, 54, 0.5) 100%); /* Red fades to transparent */
+  background: linear-gradient(to right, #4caf50 0%, rgba(76, 175, 80, 0.5) 100%); /* Red fades to transparent */
 }
 .calloff {
-  background: linear-gradient(to right, #ff9800 0%, rgba(255, 152, 0, 0.5) 100%); /* Orange fades to transparent */
+  background: linear-gradient(to right, #2196f3 0%, rgba(33, 150, 243, 0.5) 100%); /* Orange fades to transparent */
 }
 
 .all {
@@ -136,6 +136,7 @@
   display: flex;
   padding: 20px;
   gap: 20px;
+  flex-direction: column;
 }
 
 .details-section {
@@ -143,6 +144,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 10px;
+  width:50%
 }
 
 .details-section h3 {
@@ -231,7 +234,7 @@ textarea {
 }
 
 .reminder-table th {
-  background: #50cd89;
+  background: #2196f3;
   color: #ffffff;
 }
 
