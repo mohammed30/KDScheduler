@@ -34,6 +34,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
+using KDScheduler.Staffs;
 
 namespace KDScheduler.Authorization.Users
 {
@@ -262,7 +263,7 @@ namespace KDScheduler.Authorization.Users
         public async Task CreateOrUpdateUser(CreateOrUpdateUserInput input)
         {
             if (input.User.Id.HasValue)
-            {
+            {                
                 await UpdateUserAsync(input);
             }
             else
@@ -311,7 +312,9 @@ namespace KDScheduler.Authorization.Users
 
             //Update user properties
             ObjectMapper.Map(input.User, user); //Passwords is not mapped (see mapping configuration)
-
+            var staff = ObjectMapper.Map<Staff>(input.staff);
+            staff.TenantId = (int)user.TenantId;
+            user.Staff = staff;
             CheckErrors(await UserManager.UpdateAsync(user));
 
             if (input.SetRandomPassword)
@@ -350,10 +353,11 @@ namespace KDScheduler.Authorization.Users
             {
                 await _userPolicy.CheckMaxUserCountAsync(AbpSession.GetTenantId());
             }
-
+            var staff = ObjectMapper.Map<Staff>(input.staff);
             var user = ObjectMapper.Map<User>(input.User); //Passwords is not mapped (see mapping configuration)
             user.TenantId = AbpSession.TenantId;
-
+            staff.TenantId = (int)user.TenantId;
+            user.Staff = staff;           
             //Set password
             if (input.SetRandomPassword)
             {

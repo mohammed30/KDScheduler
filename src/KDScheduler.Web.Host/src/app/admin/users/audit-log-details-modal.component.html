@@ -1,0 +1,58 @@
+<div
+    appBsModal
+    #auditLogDetailsModal="bs-modal"    
+    class="modal fade create-or-edit-user-modal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="auditLogDetailsModal"
+    aria-hidden="true"
+    [config]="{ backdrop: 'static', keyboard: !saving }"
+>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form   novalidate (ngSubmit)="save()">
+                <div class="modal-header text-center w-100">
+                    <button
+                        type="button"
+                        class="btn-close position-absolute top-6 end-8"
+                        (click)="close()"
+                        [attr.aria-label]="l('Close')"
+                        [disabled]="saving"
+                    ></button>
+                    
+                        <h1 class="modal-title d-flex align-items-center text-center  w-100">
+                            <i class="fa fa-exclamation-circle" style="font-size: 1.4em; margin-right: 10px;"></i>
+                            Audit Log More Detail Info
+                        </h1>                   
+                </div>                 
+                
+                <div class="modal-body">
+                    <div class="modal-body">
+                        <div class="card">
+                          
+                                <textarea
+                                    rows="10"
+                                    class="form-control"
+                                    placeholder="Enter details here..."
+                                    style="border-radius: 0;"
+                                ></textarea>
+                            
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button
+                        [disabled]="saving"
+                        type="button"
+                        class="btn btn-light-primary fw-bold"
+                        (click)="close()"
+                    >
+                        {{ 'Close' | localize }}
+                    </button>
+                    
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

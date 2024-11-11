@@ -8,9 +8,13 @@ import { CreateOrEditUserModalComponent } from './create-or-edit-user-modal.comp
 import { ImpersonationService } from '@app/admin/users/impersonation.service';
 import { DynamicEntityPropertyManagerModule } from '@app/shared/common/dynamic-entity-property-manager/dynamic-entity-property-manager.module';
 import { ChangeProfilePictureModalModule } from '@app/shared/layout/profile/change-profile-picture-modal.module';
+import { BankHolidaysModalComponent } from './bank-holidays-modal.component';
+import { LeaveModalComponent } from './leave-modal.component';
+import { AuditLogModalComponent } from './audit-log-modal.component';
+import { AuditLogDetailsModalComponent } from './audit-log-details-modal.component';
 
 @NgModule({
-    declarations: [UsersComponent, EditUserPermissionsModalComponent, CreateOrEditUserModalComponent],
+    declarations: [UsersComponent, EditUserPermissionsModalComponent, CreateOrEditUserModalComponent,BankHolidaysModalComponent,LeaveModalComponent,AuditLogModalComponent,AuditLogDetailsModalComponent],
     imports: [AppSharedModule, AdminSharedModule, UsersRoutingModule, DynamicEntityPropertyManagerModule, ChangeProfilePictureModalModule],
     providers: [ImpersonationService],
 })

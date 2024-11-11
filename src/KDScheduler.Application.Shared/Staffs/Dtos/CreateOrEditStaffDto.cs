@@ -7,8 +7,8 @@ namespace KDScheduler.Staffs.Dtos
     public class CreateOrEditStaffDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
+      //  [Required]
+       // public int id { get; set; }
 
         [Required]
         [StringLength(StaffConsts.MaxfirstnameLength, MinimumLength = StaffConsts.MinfirstnameLength)]

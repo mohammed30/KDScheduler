@@ -2,13 +2,23 @@ import { Component, EventEmitter, Injector, Output, ViewChild, ViewEncapsulation
 import { AppConsts } from '@shared/AppConsts';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
+    AdminStaff,
+    ApplicatorStaff,
+    CreateOrEditStaffDto,
     CreateOrUpdateUserInput,
     OrganizationUnitDto,
     PasswordComplexitySetting,
     ProfileServiceProxy,
+    
+    StaffDto,
+    
+    StaffServiceProxy,
+    
     UserEditDto,
     UserRoleDto,
     UserServiceProxy,
+    WageType,
+    
 } from '@shared/service-proxies/service-proxies';
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import {
@@ -16,8 +26,9 @@ import {
     OrganizationUnitsTreeComponent,
 } from '../shared/organization-unit-tree.component';
 import { map as _map, filter as _filter } from 'lodash-es';
-import { finalize } from 'rxjs/operators';
+import { finalize, switchMap } from 'rxjs/operators';
 import { PasswordMeterComponent } from '@metronic/app/kt/components';
+import { DateTime } from 'luxon';
 
 @Component({
     selector: 'createOrEditUserModal',
@@ -40,6 +51,7 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
     passwordComplexitySetting: PasswordComplexitySetting = new PasswordComplexitySetting();
 
     user: UserEditDto = new UserEditDto();
+   staff: CreateOrEditStaffDto = new CreateOrEditStaffDto();
     roles: UserRoleDto[];
     sendActivationEmail = true;
     setRandomPassword = true;
@@ -48,14 +60,21 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
     allowedUserNameCharacters = '';
     isSMTPSettingsProvided = false;
     passwordMeterInitialized = false;
-
+    AdminStaff = AdminStaff;
+    ApplicatorStaff = ApplicatorStaff;
     allOrganizationUnits: OrganizationUnitDto[];
     memberedOrganizationUnits: string[];
     userPasswordRepeat = '';
+selectedAdmin:AdminStaff;
+selectedApplicator:ApplicatorStaff;
+holidaysRemaining =0;
+selectedWageType: WageType = WageType.No; 
+wageTypes = WageType;
 
     constructor(
         injector: Injector,
         private _userService: UserServiceProxy,
+        private _staffService: StaffServiceProxy,
         private _profileService: ProfileServiceProxy,
     ) {
         super(injector);
@@ -97,11 +116,53 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
             this._profileService.getPasswordComplexitySetting().subscribe((passwordComplexityResult) => {
                 this.passwordComplexitySetting = passwordComplexityResult.setting;
                 this.setPasswordComplexityInfo();
-                this.modal.show();
+               
             });
         });
+               
+        this.staff.admin= AdminStaff.NoAccess,      
+        this.staff.applicator= ApplicatorStaff.No, 
+        this.staff.wagetype= WageType.No,  
+        this.staff.wage =0,          
+        this.staff.holidays= 0,
+        this.staff.holidays_booked= 0,
+        this.staff.holidays_ill= 0,
+        this.selectedAdmin = AdminStaff.NoAccess;
+        this.selectedApplicator = ApplicatorStaff.No;
+        this.selectedWageType = WageType.No;
+        this.holidaysRemaining = 0; 
+        this.staff.started=DateTime.now().toUTC();
+        this.staff.ended= DateTime.now().toUTC();
+       
+        this._staffService.getStaffForEditByUserId(userId).subscribe((staffResult) => {           
+            if (staffResult.staff) {    
+            this.staff = staffResult.staff;
+              
+               this.selectedApplicator =this.staff.applicator as ApplicatorStaff;
+                 this.selectedAdmin = this.staff.admin as AdminStaff;
+              this.selectedWageType = this.staff.wagetype;
+               this.holidaysRemaining = this.staff.holidays - this.staff.holidays_booked - this.staff.holidays_ill;
+            } 
+            });
+        
+        this.modal.show();
     }
-
+    get formattedStarted(): string {
+        return this.staff.started ? this.staff.started.toISODate() : '';
+    }
+    set formattedStarted(value: string) {
+        this.staff.started = value ? DateTime.fromISO(value) : undefined; // Convert string to Date or set to null
+    }
+    get formattedEnded(): string {
+        return this.staff.ended ? this.staff.ended.toISODate() : '';
+    }
+    set formattedEnded(value: string) {
+        this.staff.ended = value ? DateTime.fromISO(value) : undefined;  // Convert string to Date or set to null
+    }
+    onWageTypeChange(value: number) {
+        this.selectedWageType = value; 
+        this.staff.wagetype = value; 
+    }
     setPasswordComplexityInfo(): void {
         this.passwordComplexityInfo = '<ul>';
 
@@ -144,8 +205,34 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
                 this.profilePicture = this.appRootUrl() + 'assets/common/images/default-profile-picture.png';
             }
         });
-    }
+    }        
+    
+    adminStaffOptions = Object.keys(AdminStaff)
+    .filter((key) => isNaN(Number(key)))
+    .map((key) => ({
+      name: key,
+      value: AdminStaff[key as keyof typeof AdminStaff],
+    }));
 
+    applicatorStaffOptions = Object.keys(ApplicatorStaff)
+    .filter((key) => isNaN(Number(key)))
+    .map((key) => ({
+      name: key,
+      value: ApplicatorStaff[key as keyof typeof ApplicatorStaff],
+    }));
+      
+      onAdminSelectionChange(selectedValue: number) {
+        console.log('Selected Admin Level:', selectedValue);
+        this.selectedAdmin = selectedValue as AdminStaff; 
+        this.staff.admin= parseInt(selectedValue.toString().split(',')[0], 10); 
+        console.log( this.selectedAdmin , this.staff.admin);           
+      }
+      onAPplicatorSelectionChange(selectedValue: number) {
+        console.log('Selected ApplicatorStaff Level:', parseInt(selectedValue.toString().split(',')[0], 10));
+        this.selectedApplicator =selectedValue as ApplicatorStaff;  
+        this.staff.applicator= parseInt(selectedValue.toString().split(',')[0], 10); 
+        console.log( this.selectedApplicator , this.staff.applicator);      
+      }
     onShown(): void {
         this.organizationUnitTree.data = <IOrganizationUnitsTreeComponentData>{
             allOrganizationUnits: this.allOrganizationUnits,
@@ -156,6 +243,33 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
     }
 
     save(): void {
+        let staffInput = new CreateOrEditStaffDto()
+if(this.staff.id != null){
+staffInput.id = this.staff.id
+}
+staffInput.admin = this.staff.admin;
+staffInput.status = 0;
+staffInput.payrole_ref = "test";
+staffInput.position=this.staff.position;
+staffInput.holidays=this.staff.holidays;
+staffInput.holidays_booked=this.staff.holidays_booked;
+staffInput.holidays_ill=this.staff.holidays_ill;
+staffInput.wage=this.staff.wage;
+staffInput.wagetype=this.staff.wagetype;
+staffInput.applicator = this.staff.applicator; 
+staffInput.firstname= this.user.name;
+staffInput.lastname = this.user.surname;
+staffInput.username= this.user.userName;
+staffInput.password = this.user.password ? this.user.password : '123456';       
+staffInput.email= this.user.emailAddress;        
+staffInput.mobile= this.user.phoneNumber;        
+staffInput.title=this.staff.title?this.staff.title:"xx";        
+staffInput.initials= this.staff.initials?this.staff.initials:"xx";        
+staffInput.fullname= this.user.userName;        
+staffInput.deleted=false;
+staffInput.started= this.staff.started;
+staffInput.ended= this.staff.ended;
+
         let input = new CreateOrUpdateUserInput();
 
         input.user = this.user;
@@ -165,10 +279,11 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
             _filter(this.roles, { isAssigned: true, inheritedFromOrganizationUnit: false }),
             (role) => role.roleName,
         );
-
+        input.staff = staffInput;
         input.organizationUnits = this.organizationUnitTree.getSelectedOrganizationIds();
-
-        this.saving = true;
+        
+        this.saving = true;       
+       
         this._userService
             .createOrUpdateUser(input)
             .pipe(
@@ -181,7 +296,7 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
                 this.close();
                 this.modalSave.emit(null);
             });
-    }
+}
 
     close(): void {
         this.active = false;

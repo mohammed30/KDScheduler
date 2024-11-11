@@ -1,0 +1,138 @@
+<div class="main-container">  
+ 
+  <div class=" title-section ">
+  <h1 >
+    <span><i class="fas fa-tools custom-icon"></i>{{ 'Default Services' | localize }}</span>
+  </h1>
+</div>
+  <div class="card card-section ">       
+         
+        
+        <div class="table-section">
+          <table class="customer-table">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Default</th>
+                <th>Measured</th>
+                <th>Cost Price/m</th>
+                <th>Sell Price/m</th>
+                <th>Disable No</th>                
+              </tr>
+            </thead>
+            <tbody>
+              <tr>                
+                <td>PP Frames</td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.20</td>   
+                <td>0.00</td>                
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>PP Formers</td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.20</td>   
+                <td>0.00</td>            
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>PP Joists</td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.20</td>   
+                <td>0.00</td>                  
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>External Frames</td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.37</td>   
+                <td>0.00</td>                  
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>Expansion Joints</td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.50</td>   
+                <td>0.00</td>                   
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>Internal Frames</td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.16</td>   
+                <td>0.00</td>             
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>Door Canopies</td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.21</td>   
+                <td>0.00</td>                 
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>Part-L Skirtings   </td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.15</td>   
+                <td>0.00</td>                
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <tr>                
+                <td>Sanitary </td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td><input type="checkbox" class="large-checkbox"></td>
+                <td>0.37</td>   
+                <td>0.00</td>                 
+                <td><input type="checkbox" class="large-checkbox"></td>
+              </tr>
+              <!-- Additional hardcoded rows -->
+            </tbody>
+          </table>
+        </div>        
+        <div class="d-flex justify-content-between mb-3"> 
+            <div class="d-flex">
+                <button
+                    type="submit"
+                    class="btn btn-primary fw-bold"
+                   
+                >
+                    <span>{{ 'Add New' | localize }}</span>
+                </button>
+                <button
+                    type="submit"
+                    class="btn btn-primary fw-bold"
+                    (click)="subservicesModal.show()"
+                >
+                    <span>{{ 'SubServices' | localize }}</span>
+                </button>
+            </div>        
+             <div class="d-flex">
+                <button
+                    type="button"
+                    class="btn btn-light-primary fw-bold"
+                    (click)="close()"
+                >
+                    {{ 'Cancel' | localize }}
+                </button>
+                <button
+                    type="submit"
+                    class="btn btn-primary fw-bold"
+                    (click)="save()"
+                >
+                    <i class="fa fa-save"></i>
+                    <span>{{ 'Save' | localize }}</span>
+                </button>
+            </div>
+       
+    </div>
+   <subservicesModal #subservicesModal></subservicesModal>
+</div>
+  
