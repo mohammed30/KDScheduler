@@ -7,7 +7,6 @@ import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 import { MaterialModule } from '@app/shared/modules/material.module';
 import { AppBsModalModule } from '@shared/common/appBsModal/app-bs-modal.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
 
 @NgModule({
   declarations: [MainPageComponent],

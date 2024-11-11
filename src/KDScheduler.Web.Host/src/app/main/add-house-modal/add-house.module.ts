@@ -14,4 +14,4 @@ import { ModalModule } from 'ngx-bootstrap/modal';
   imports: [AppSharedModule, AddHouseRoutingModule, DevExtreemModule, MaterialModule,FormsModule,CommonModule,ModalModule.forRoot(),
   ]
 })
-export class EditSiteModule {}
+export class AddHouseModule {}

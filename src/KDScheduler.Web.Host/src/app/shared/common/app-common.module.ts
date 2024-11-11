@@ -41,6 +41,7 @@ import { AbpDateTimePickerComponent } from './timing/abp-datetime-picker/abp-dat
 import { AbpDateRangePickerComponent } from './timing/abp-date-range-picker/abp-date-range-picker.component';
 import { add } from 'ngx-bootstrap/chronos';
 import { AddHouseModalComponent } from '@app/main/add-house-modal/add-house-modal.component';
+import { AddHouseUnderCustomerModalComponent } from '@app/main/add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
 
 @NgModule({
   imports: [
@@ -77,6 +78,7 @@ import { AddHouseModalComponent } from '@app/main/add-house-modal/add-house-moda
     AbpDateTimePickerComponent,
     AbpDateRangePickerComponent,
     AddHouseModalComponent,
+    AddHouseUnderCustomerModalComponent,
   ],
   exports: [
     TimeZoneComboComponent,
@@ -91,6 +93,7 @@ import { AddHouseModalComponent } from '@app/main/add-house-modal/add-house-moda
     AbpDateTimePickerComponent,
     AbpDateRangePickerComponent,
     AddHouseModalComponent,
+    AddHouseUnderCustomerModalComponent,
   ],
   providers: [
     DateTimeService,

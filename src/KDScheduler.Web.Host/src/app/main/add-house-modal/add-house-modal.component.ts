@@ -4,8 +4,7 @@ import { AppComponentBase } from '@shared/common/app-component-base';
 import { DashboardCustomizationServiceProxy, WidgetOutput } from '@shared/service-proxies/service-proxies';
 import { DashboardCustomizationConst } from "@app/shared/common/customizable-dashboard/DashboardCustomizationConsts";
 import { FormsModule } from '@angular/forms';
-import { MatDialogModule } from "@angular/material/dialog";
-import { MatButtonModule } from "@angular/material/button";
+
 @Component({
   selector: "app-add-house-modal",
   templateUrl: "./add-house-modal.component.html",

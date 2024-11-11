@@ -7,8 +7,9 @@ import { log } from 'console';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
-import { DxTextBoxComponent} from 'devextreme-angular';
+import { DxTextBoxComponent,DxPopupModule} from 'devextreme-angular';
 import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
+import { AddHouseUnderCustomerModalComponent } from '../add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
 
 
 @Component({
@@ -20,7 +21,7 @@ import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.compo
 export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit{
   @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
   @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
-
+  @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
     GetCustomersDataSource: any;
     trendValues: any;
     priorityEntities: PriorityEntity[];
@@ -31,6 +32,8 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     dataSource2 : DataSource
     gridDataSource: any;
     AllFilter:boolean = true;
+    popupVisible = false;
+    positionOf: string;
     ActiveCustomersFilter:boolean = false;
     InactiveCustomersFilter:boolean = false;
     CompleteSiteFilter:boolean = false;
@@ -55,6 +58,11 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
       } else {
           console.error("Modal component not found.");
       }
+      if (this.addHouseUnderCustomerModal) {
+        console.log("Modal add House component initialized", this.addHouseUnderCustomerModal);
+    } else {
+        console.error("Modal add House c component not found.");
+    }
   }
     ngOnInit(): void {
         this.GetCustomersData() ;
@@ -157,19 +165,24 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         }
       }
       onEditHouseButtonClick() {
-        debugger;
+     
         this.openAdHouseModal();
       }
       openAdHouseModal(): void {
         this.addHouseModal.show();
-        // <button mat-button (click)="openDialog()">Open dialog</button>
-        this.addHouseModal.show();
-
-    
-     
+        // this.addHouseModal.show();
+      }
+      onEditHouseCustomerClick() {
+        this.openAdHouseUnderModal();
+      }
+      openAdHouseUnderModal(): void {
+        this.addHouseUnderCustomerModal.show();
       }
       onEditSiteButtonClick() {
-        console.log("Edit Site button clicked!");
+       }
+       showCustomersInfo() {
+        debugger
+        this.popupVisible = true;
       }
       format(ratio) {
         return `Loading: ${ratio}%`;
