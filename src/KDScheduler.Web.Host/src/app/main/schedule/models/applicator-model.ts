@@ -6,22 +6,22 @@ export interface applicatorModel {
   status: number;
   mobile: string;
   email: string;
-  payrole_ref: string;
   position: string;
   username: string;
   password: string;
   title: string;
-  applicator: number;
   admin: number;
   holidays: number;
-  holidays_booked: number;
-  holidays_ill: number;
   initials: string;
   started: string;
   ended: string;
   wage: number;
   wagetype: number;
   deleted: boolean;
+  applicator: number;
+  payrole_ref: string;
+  holidays_ill: number;
+  holidays_booked: number;
 }
 
 

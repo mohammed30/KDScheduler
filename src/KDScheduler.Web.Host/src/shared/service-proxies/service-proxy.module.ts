@@ -28,6 +28,8 @@ import { ZeroTemplateHttpInterceptor } from './zero-template-http-interceptor';
         ApiServiceProxies.TenantSettingsServiceProxy,
         ApiServiceProxies.TimingServiceProxy,
         ApiServiceProxies.UserServiceProxy,
+        ApiServiceProxies.StaffServiceProxy,
+        ApiServiceProxies.Staff_bankholidayServiceProxy,
         ApiServiceProxies.UserLinkServiceProxy,
         ApiServiceProxies.UserLoginServiceProxy,
         ApiServiceProxies.WebLogServiceProxy,

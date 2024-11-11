@@ -1,0 +1,137 @@
+<div
+    appBsModal
+    #leaveModal="bs-modal"    
+    class="modal fade create-or-edit-user-modal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="leaveModal"
+    aria-hidden="true"
+    [config]="{ backdrop: 'static', keyboard: !saving }"
+>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form   novalidate (ngSubmit)="save()">
+                <div class="modal-header text-center w-100">
+                    <button
+                        type="button"
+                        class="btn-close position-absolute top-6 end-8"
+                        (click)="close()"
+                        [attr.aria-label]="l('Close')"
+                        [disabled]="saving"
+                    ></button>
+                    <h1 class="text-center  w-100">
+                        {{ 'Staff Holidays & Absence Record' | localize }}<br>
+                        <span class="d-inline-flex align-items-center">
+                            <button (click)="decrementYear()" class="btn btn-link" aria-label="Previous Year">&lt;</button>
+                            <span class="mx-2">{{ currentYear }}</span>
+                            <button (click)="incrementYear()" class="btn btn-link" aria-label="Next Year">&gt;</button>
+                        </span>
+                    </h1>
+                </div>                          
+                
+                <div class="modal-body">
+                   <table class="table" style="width: auto; margin: 0 auto;">
+                        <thead style="background-color: #007bff; color: white;">
+                            <tr class="text-center">                                
+                                <th>{{ 'From' | localize }}</th>
+                                <th>{{ 'To' | localize }}</th>
+                                <th>{{ 'Type' | localize }}</th>
+                                <th>{{ 'Period' | localize }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let row of [].constructor(10); let i = index" style="border: none;">
+                               
+                                <td style="padding: 0;">
+                                    <input
+                                        id="FromDate{{ i }}"
+                                        type="text"
+                                        name="FromDate{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="ToDate{{ i }}"
+                                        type="text"
+                                        name="ToDate{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="Type{{ i }}"
+                                        type="text"
+                                        name="Type{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="Period{{ i }}"
+                                        type="text"
+                                        name="Period{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>                   
+                    
+                </div>
+                <div class="row mb-5" style="padding-left: 27px;">
+                    <div class="col-md-12 mb-3" >
+                        <div class="d-flex align-items-center">
+                            <label class="form-label me-3" style="width: 12%;" for="TotalHolidays">{{ 'Total Holidays' | localize }}</label>
+                            <input
+                                type="text"
+                                id="TotalHolidays"
+                                name="TotalHolidays"
+                                class="form-control"
+                                style="width: 12%;"
+                            />
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <div class="d-flex align-items-center">
+                            <label class="form-label me-3 "style="width: 12%;" for="TotalSick">{{ 'Total Sick' | localize }}</label>
+                            <input
+                                type="text"
+                                id="TotalSick"
+                                name="TotalSick"
+                                class="form-control "
+                                style="width: 12%;"
+                            />
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button
+                        [disabled]="saving"
+                        type="button"
+                        class="btn btn-light-primary fw-bold"
+                        (click)="close()"
+                    >
+                        {{ 'Cancel' | localize }}
+                    </button>
+                    <button
+                        type="submit"
+                        class="btn btn-primary fw-bold"
+                      
+                        
+                       
+                    >
+                        <i class="fa fa-save"></i>
+                        <span>{{ 'Save' | localize }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

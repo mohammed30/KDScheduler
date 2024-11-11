@@ -1,0 +1,105 @@
+<div
+    appBsModal
+    #auditLogModal="bs-modal"    
+    class="modal fade create-or-edit-user-modal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="auditLogModal"
+    aria-hidden="true"
+    [config]="{ backdrop: 'static', keyboard: !saving }"
+>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form   novalidate (ngSubmit)="save()">
+                <div class="modal-header">
+                    <h1 class="text-center  w-100">{{ 'Audit Log Event Viewer' | localize }}</h1>
+                    <button
+                        type="button"
+                        class="btn-close"
+                        (click)="close()"
+                        [attr.aria-label]="l('Close')"
+                        [disabled]="saving"
+                    ></button>
+                </div>
+                
+                <div class="modal-body">
+                   <table class="table" style="width: auto; margin: 0 auto;">
+                        <thead style="background-color: #007bff; color: white;">
+                            <tr class="text-center">
+                                <th>{{ 'Event Description' | localize }}</th>
+                                <th>{{ '' | localize }}</th>
+                                <th>{{ 'Actioned By' | localize }}</th>                               
+                                <th>{{ 'Date Actioned' | localize }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let row of [].constructor(10); let i = index" style="border: none;">
+                                <td style="padding: 0;">
+                                    <input
+                                        id="EventDescription{{ i }}"
+                                        type="text"
+                                        name="EventDescription{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="DateActioned{{ i }}"
+                                        type="text"
+                                        name="DateActioned{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;width:40px"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="ActionedBy{{ i }}"
+                                        type="text"
+                                        name="ActionedBy{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>
+                                <td style="padding: 0;">
+                                    <input
+                                        id="DateActioned{{ i }}"
+                                        type="text"
+                                        name="DateActioned{{ i }}"
+                                        class="form-control form-control-sm mb-0"
+                                        style="border-radius: 0;"
+                                    />
+                                </td>                                
+                            </tr>
+                        </tbody>
+                    </table>   
+                                                      
+                </div>
+                <div class="col-md-12 mb-3">
+                    <div class="d-flex align-items-center" >
+                        <i class="fa fa-exclamation-circle" style="font-size: 1.2em;padding-left: 55px;"></i>
+                        <span style="font-size: 1.2em;">- Double click to show more info</span>
+                    </div>  
+                </div>
+                <div class="modal-footer">
+                    <button
+                        [disabled]="saving"
+                        type="button"
+                        class="btn btn-light-primary fw-bold"
+                        (click)="close()"
+                    >
+                        {{ 'Cancel' | localize }}
+                    </button>
+                    <button
+                        type="submit"
+                        class="btn btn-primary fw-bold"
+                      
+                    >
+                        <i class="fa fa-save"></i>
+                        <span>{{ 'Save' | localize }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

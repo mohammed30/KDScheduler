@@ -1,0 +1,103 @@
+<div
+    appBsModal
+    #bankHolidaysModal="bs-modal"    
+    class="modal fade create-or-edit-user-modal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="bankHolidaysModal"
+    aria-hidden="true"
+    [config]="{ backdrop: false, keyboard: !saving }"
+>
+    <div class="modal-dialog ">
+        <div class="modal-content">
+            <form   >
+                <div class="modal-header">
+                    <h1 class="text-center  w-100">{{ 'Bank Holidays' | localize }}</h1>
+                    <button
+                        type="button"
+                        class="btn-close"
+                        (click)="close()"
+                        [attr.aria-label]="l('Close')"
+                        [disabled]="saving"
+                    ></button>
+                </div>
+                
+                <div class="modal-body" style="min-height: 400px;">
+                   <table class="table" style="width: auto; margin: 0 auto;">
+                        <thead style="background-color: #007bff; color: white;">
+                            <tr class="text-center">
+                                <th>{{ 'Description' | localize }}</th>
+                                <th>{{ 'From' | localize }}</th>
+                                <th>{{ 'To' | localize }}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody style="border: 1px solid gray; border-collapse: collapse;">
+                            <tr *ngFor="let row of NewgetStaff_bankholidayForViewDto; let i = index" style="border: 1px solid gray; border-collapse: collapse;">
+                                <td style="padding: 0;">
+                                  <input
+                                    type="text"
+                                    class="form-control form-control-sm mb-0"
+                                    style="border-radius: 0;border: none;"
+                                    [(ngModel)]="row.staff_bankholiday.description"
+                                    [ngModelOptions]="{standalone: true}"
+                                  />
+                                </td>
+                                <td style="padding: 0;">
+                                  <input
+                                    type="date"
+                                    class="form-control form-control-sm mb-0"
+                                    style="border-radius: 0;border: none;"
+                                    [ngModel]="formatDate(row.staff_bankholiday.fromdate)" 
+                                    (ngModelChange)="row.staff_bankholiday.fromdate = parseDate($event)" 
+                                    [ngModelOptions]="{standalone: true}"
+                                  />
+                                </td>
+                                <td style="padding: 0;">
+                                  <input
+                                    type="date"
+                                    class="form-control form-control-sm mb-0"
+                                    style="border-radius: 0;border: none;"
+                                    [ngModel]="formatDate(row.staff_bankholiday.todate)" 
+                                    (ngModelChange)="row.staff_bankholiday.todate = parseDate($event)" 
+                                    [ngModelOptions]="{standalone: true}"
+                                  />
+                                </td>
+                                <td>
+                                    <i class="fas fa-trash-alt text-danger" style="cursor: pointer; padding-right:8px" (click)="deleteRow(i)" title="Delete"></i> <!-- Delete icon -->
+                                  </td>
+                              </tr>
+                        </tbody>
+                    </table>                   
+                    
+                </div>
+                
+                <div class="modal-footer">
+                    <button                        
+                    class="btn btn-primary fw-bold" 
+                    (click)="addRow()"                   >
+                   
+                    <span>{{ 'Add' | localize }}</span>
+                </button>
+                    <button
+                        [disabled]="saving"
+                        type="button"
+                        class="btn btn-light-primary fw-bold"
+                        (click)="close()"
+                    >
+                        {{ 'Cancel' | localize }}
+                    </button>
+                    <button
+                        type="submit"
+                        class="btn btn-primary fw-bold"
+                        (click)="save()"
+                    >
+                        <i class="fa fa-save"></i>
+                        <span>{{ 'Save' | localize }}</span>
+                    </button>
+                   
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

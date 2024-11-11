@@ -68,8 +68,8 @@
               "node_modules/devextreme/dist/css/dx.light.css",
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",
-              "src/styles.css",
-              "dist/output.css"
+              "src/styles.css"
+             
             ],
             "scripts": [
               "node_modules/@microsoft/signalr/dist/browser/signalr.min.js",

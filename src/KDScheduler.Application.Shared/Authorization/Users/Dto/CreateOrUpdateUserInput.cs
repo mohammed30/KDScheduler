@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using KDScheduler.Staffs.Dtos;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace KDScheduler.Authorization.Users.Dto
@@ -7,7 +8,8 @@ namespace KDScheduler.Authorization.Users.Dto
     {
         [Required]
         public UserEditDto User { get; set; }
-
+        [Required]
+        public CreateOrEditStaffDto staff { get; set; }
         [Required]
         public string[] AssignedRoleNames { get; set; }
 

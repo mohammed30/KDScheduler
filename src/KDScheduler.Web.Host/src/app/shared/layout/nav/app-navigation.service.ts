@@ -23,6 +23,12 @@ export class AppNavigationService {
         new AppMenuItem('Main Page', null, 'flaticon-line-graph', '/app/main/mainPage'),
         new AppMenuItem('Edit Site', null, 'flaticon-line-graph', '/app/main/editSite'),
       new AppMenuItem('Schedule', null, 'flaticon-book', '/app/main/schedule'),
+      new AppMenuItem('Meeting', null, 'flaticon-users', '/app/main/meeting'),
+      new AppMenuItem('Customer', null, 'flaticon-user', '/app/main/customer'),
+      new AppMenuItem('Notifications', null, 'flaticon-bell-1', '/app/main/notifications'),
+      new AppMenuItem('Services', null, 'flaticon-tool-1', '/app/main/services'),
+      new AppMenuItem('Colours', null, 'flaticon-tool-1', '/app/main/colours'),
+
       new AppMenuItem(
         'Saas',
         '',

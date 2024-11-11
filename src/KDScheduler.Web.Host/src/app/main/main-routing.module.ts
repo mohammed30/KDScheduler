@@ -26,6 +26,31 @@ import { RouterModule } from '@angular/router';
             path: 'schedule',
             loadChildren: () => import('./schedule/modules/schedule.module').then((m) => m.ScheduleModule),
           },
+          {
+            path: 'meeting',
+            loadChildren: () => import('./meeting/meeting.module').then((m) => m.MeetingPageModule),
+            
+        },
+        {
+          path: 'customer',
+          loadChildren: () => import('./customer/customer.module').then((m) => m.CustomerPageModule),
+          
+      },
+      {
+        path: 'notifications',
+        loadChildren: () => import('./notifications/notifications.module').then((m) => m.NotificationsPageModule),
+        
+        },
+        {
+         path: 'services',
+          loadChildren: () => import('./services/default-services.module').then((m) => m.DefaultServicesPageModule),
+          
+        }, 
+        {
+          path: 'colours',
+           loadChildren: () => import('./colours/colours.module').then((m) => m.ColoursPageModule),
+           
+         }, 
           { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
           { path: '**', redirectTo: 'dashboard' },
         ],

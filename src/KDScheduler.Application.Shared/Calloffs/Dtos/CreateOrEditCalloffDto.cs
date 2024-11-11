@@ -7,9 +7,6 @@ namespace KDScheduler.CallOffs.Dtos
     public class CreateOrEditCalloffDto : EntityDto<int?>
     {
         [Required]
-        public int id { get; set; }
-
-        [Required]
         [StringLength(
             CalloffConsts.Maxplot_descriptionLength,
             MinimumLength = CalloffConsts.Minplot_descriptionLength

@@ -1,0 +1,263 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f5f7;
+}
+
+.main-container {    
+  align-items: center;   
+  width: 100%;
+  padding: 20px;
+}
+
+.title-section {
+  width: 80%;
+  margin: 20px;
+  margin-left: 55px;
+  margin-top:0px;
+  padding-bottom: 0px;
+}
+
+.card-section {
+  width: 90%;
+  padding: 30px;
+  margin: 20px;
+  margin-left: 55px;
+  
+}
+.custom-section {
+  width: 500px;
+  padding: 0px;
+  margin: 8px;   
+}
+.custom-textbox {   
+  padding: 0px;
+  margin: 8px;   
+}
+.custom-icon {
+  font-size: 2rem; 
+  color: black;
+  padding: 6px;
+}
+.container1 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr); /* 5 cards per row */
+  gap: 20px;
+  max-width: 1000px;
+  padding-bottom: 15px;
+}
+
+.colour-card {
+  width: 180px;
+  height: 120px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+ 
+  color: white;
+  position: relative;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  margin-bottom: 10px;
+}
+
+.color-box {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.3); /* Semi-transparent background */
+}
+
+.color-box i {
+  color: white;
+  font-size: 14px;
+}
+
+.card-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #333;
+  font-weight: bold;
+}
+.footer {
+  background-color: #ffffff;
+  color: #333;
+  width: 100%;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  
+  gap: 7px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.footer input[type="checkbox"] {
+  transform: scale(1.5); /* Make the checkbox bigger */
+  margin: 0;
+}
+.color-name-input {
+  border: none;
+  background: transparent;
+  color: black;
+  font-weight: bold;
+  width: 100%;
+  
+}
+.color-picker {
+  position: absolute;
+  display: block;
+  z-index: 10;
+  cursor: pointer;
+}
+.gradient-1 { background: linear-gradient(45deg, #FF9800, #FFC107); }
+.gradient-2 { background: linear-gradient(45deg, #4CAF50, #8BC34A); }
+.gradient-3 { background: linear-gradient(45deg, #E91E63, #FF4081); }
+.gradient-4 { background: linear-gradient(45deg, #2196F3, #03A9F4); }
+.gradient-5 { background: linear-gradient(45deg, #9C27B0, #E91E63); }
+.gradient-6 { background: linear-gradient(45deg, #FF5722, #FF7043); }
+.gradient-7 { background: linear-gradient(45deg, #F44336, #E53935); }
+.gradient-8 { background: linear-gradient(45deg, #9E9E9E, #BDBDBD); }
+.gradient-9 { background: linear-gradient(45deg, #009688, #4CAF50); }
+.gradient-10 { background: linear-gradient(45deg, #3F51B5, #2196F3); }
+.gradient-11 { background: linear-gradient(45deg, #FFB300, #FFC107); }
+.gradient-12 { background: linear-gradient(45deg, #757575, #BDBDBD); }
+.gradient-13 { background: linear-gradient(45deg, #81D4FA, #4FC3F7); } /* Light Blue */
+.gradient-14 { background: linear-gradient(45deg, #FFCCBC, #FFAB91); } /* Peach */
+.gradient-15 { background: linear-gradient(45deg, #CE93D8, #BA68C8); } /* Lavender */
+.gradient-16 { background: linear-gradient(45deg, #A5D6A7, #81C784); } /* Mint */
+.gradient-17 { background: linear-gradient(45deg, #FF8A65, #FF7043); } /* Coral */
+.gradient-18 { background: linear-gradient(45deg, #4DB6AC, #26A69A); } /* Sea Green */
+.gradient-19 { background: linear-gradient(45deg, #64B5F6, #42A5F5); } /* Sky Blue */
+.gradient-20 { background: linear-gradient(45deg, #9E9D24, #AFB42B); } /* Olive */
+.gradient-21 { background: linear-gradient(45deg, #8D6E63, #795548); } /* Maroon */
+.gradient-22 { background: linear-gradient(45deg, #4DD0E1, #26C6DA); } /* Turquoise */
+
+.btn-lg {    
+  font-size: 1.2rem; 
+  padding: 11px 25px; 
+}
+.btn i {
+  font-size: 2rem; 
+}
+.d-flex {
+  gap: 40px; 
+}
+
+::ng-deep .dx-theme-material #accordion .dx-accordion-item-title {
+display: flex;
+}
+
+::ng-deep .dx-theme-material #accordion .header {
+align-self: center;
+}
+.large-checkbox {
+  transform: scale(1); 
+  width: 18px; 
+  height: 18px; 
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  position: relative;
+  width: 267px;
+}
+
+.modal-buttons {
+  margin-top: 15px;
+}
+
+.modal-buttons button {
+  margin: 5px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #2196f3;
+  color: white;
+}
+
+.color-picker {
+  border: 1px solid #ccc;
+  width: 200px;
+  padding: 10px;
+  font-family: Arial, sans-serif;
+}
+
+.color-picker h3 {
+  margin-top: 0;
+}
+
+.color-section {
+  margin-bottom: 10px;
+}
+
+.color-section label {
+  font-size: 12px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 23px);
+  gap: 5px;
+}
+
+.color-box1 {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+}
+
+.buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+button {
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.center-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100%;
+}

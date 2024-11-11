@@ -7,8 +7,8 @@ namespace KDScheduler.Staff_bankholidays.Dtos
     public class CreateOrEditStaff_bankholidayDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
+        //[Required]
+     //   public int id { get; set; }
 
         [Required]
         public DateTime fromdate { get; set; }

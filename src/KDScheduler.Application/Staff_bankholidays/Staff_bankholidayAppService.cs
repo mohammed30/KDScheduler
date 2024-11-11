@@ -64,7 +64,7 @@ namespace KDScheduler.Staff_bankholidays
                         (input.deletedFilter == 1 && e.deleted)
                         || (input.deletedFilter == 0 && !e.deleted)
                 );
-
+            
             var pagedAndFilteredStaff_bankholiday = filteredStaff_bankholiday
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
@@ -91,12 +91,11 @@ namespace KDScheduler.Staff_bankholidays
                 {
                     Staff_bankholiday = new Staff_bankholidayDto
                     {
-                        id = o.Id,
+                        Id = o.Id,
                         fromdate = o.fromdate,
                         todate = o.todate,
                         description = o.description,
-                        deleted = o.deleted,
-                        Id = o.Id,
+                        deleted = o.deleted,                     
                     },
                 };
 
@@ -141,7 +140,7 @@ namespace KDScheduler.Staff_bankholidays
 
         public virtual async Task CreateOrEdit(CreateOrEditStaff_bankholidayDto input)
         {
-            if (input.Id == null)
+                if (input.Id == null)
             {
                 await Create(input);
             }
@@ -149,7 +148,7 @@ namespace KDScheduler.Staff_bankholidays
             {
                 await Update(input);
             }
-        }
+            }
 
         [AbpAuthorize(AppPermissions.Pages_Staff_bankholiday_Create)]
         protected virtual async Task Create(CreateOrEditStaff_bankholidayDto input)
@@ -159,8 +158,8 @@ namespace KDScheduler.Staff_bankholidays
             if (AbpSession.TenantId != null)
             {
                 staff_bankholiday.TenantId = (int)AbpSession.TenantId;
-            }
-
+            }                         
+          
             await _staff_bankholidayRepository.InsertAsync(staff_bankholiday);
         }
 
@@ -171,12 +170,18 @@ namespace KDScheduler.Staff_bankholidays
                 (int)input.Id
             );
             ObjectMapper.Map(input, staff_bankholiday);
+            await _staff_bankholidayRepository.UpdateAsync(staff_bankholiday);         
         }
 
         [AbpAuthorize(AppPermissions.Pages_Staff_bankholiday_Delete)]
         public virtual async Task Delete(EntityDto input)
         {
-            await _staff_bankholidayRepository.DeleteAsync(input.Id);
+            var staff_bankholiday = await _staff_bankholidayRepository.FirstOrDefaultAsync((int)input.Id);
+            if (staff_bankholiday != null)
+            {
+                staff_bankholiday.deleted = true;
+                await _staff_bankholidayRepository.UpdateAsync(staff_bankholiday);
+            }            
         }
     }
 }
