@@ -24,7 +24,7 @@ namespace KDScheduler.Calloffs
 
         Task<List<VscheduleCustomerDto>> GetTasksByDateRange(DateTime startDate, DateTime endDate);
 
-        Task<List<CalloffDto>> GetAllCalloffsByDateRange(
+        Task<List<CalloffDto>> GetAllCallOffsByDateRange(
             DateTime startDate,
             DateTime endDate,
             string typeView

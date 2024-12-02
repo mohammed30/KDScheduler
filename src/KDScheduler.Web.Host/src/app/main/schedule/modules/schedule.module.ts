@@ -6,10 +6,11 @@ import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 import { MaterialModule } from '@app/shared/modules/material.module';
 import { schedulerQueryService } from '../services/scheduler-query.service';
 import { schedulerCommandService } from '../services/scheduler-command.service';
+import { CustomerSummaryComponent } from '../CustomerSummaryPopup/CustomerSummaryPopup.component';
 
 @NgModule({
-  providers: [schedulerQueryService,schedulerCommandService],
-  declarations: [ScheduleComponent],
+  providers: [schedulerQueryService, schedulerCommandService],
+  declarations: [ScheduleComponent, CustomerSummaryComponent],
   imports: [AppSharedModule, ScheduleRoutingModule, DevExtreemModule, MaterialModule],
 })
 export class ScheduleModule {}

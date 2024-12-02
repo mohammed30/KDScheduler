@@ -31,13 +31,16 @@ export class schedulerQueryService {
       .pipe(
         map((res: any) => {
           const result = res.result as CalloffModel[];
-          console.log(result);
 
           return result.map((task) => ({
             id: task.id,
             text: task.text,
+            notes: task.notes,
             status: task.status,
+            siteid: task.siteid,
+            sitetext: task.sitetext,
             ownerId: [task.staffid],
+            note_count: task.note_count,
             endDate: new Date(task.endDate),
             startDate: new Date(task.startDate),
           }));
@@ -60,6 +63,14 @@ export class schedulerQueryService {
   getCallOffForEdit(id: number): Observable<CalloffModel> {
     return this.http
       .get<tasksModel>(`${this.apiUrl}Calloff/GetCalloffForEdit/${id}`)
+      .pipe(map((res: any) => res.result));
+  }
+
+  fetchCustomerData(customerId: number, startDate: string, endDate: string): Observable<CalloffModel[]> {
+    return this.http
+      .get<
+        any[]
+      >(`${this.apiUrl}Calloff/GetCallOffsByDateRangeAndCustomer?startDate=${startDate}&endDate=${endDate}&customerId=${customerId}`)
       .pipe(map((res: any) => res.result));
   }
 }

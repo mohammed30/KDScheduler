@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Injector, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Injector, signal, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -8,10 +8,11 @@ import { Task, tasksModel } from './models/tasks-model';
 import { DateTime } from 'luxon';
 import { Appointment } from 'devextreme/ui/scheduler';
 import { forkJoin, take } from 'rxjs';
-import { Resource } from './models/applicator-model';
+import { customerListModel, Resource } from './models/applicator-model';
 import { accordionModel } from './models/accordion-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { on } from 'events';
+import { DxAutocompleteComponent } from 'devextreme-angular';
 
 @Component({
   templateUrl: './schedule.component.html',
@@ -27,18 +28,22 @@ export class ScheduleComponent extends AppComponentBase {
   appointmentsData: Appointment[] = [];
   accordionData: accordionModel[] = [];
   readonly panelOpenState = signal(true);
+  selectedCustomerId: number | null = null;
+  startDate: Date;
+  endDate: Date;
   currentDate: Date = new Date(); //'2021-10-01T00:00:00.000Z'
-
-  // The filtered arrays to be displayed
   searchCallOffs: string;
   searchCustomers: string;
-  selectedCustomer: Resource;
   isAppointmentFeched = false;
   isCustomerDialogVisible = false;
   outStandingTasks: Task[] = [];
   cancellationTasks: Task[] = [];
   filteredOutstandingTasks: Task[] = [];
   filteredCancellationTasks: Task[] = [];
+  customerList: customerListModel[] = [];
+  filteredCustomerList: customerListModel[];
+  @ViewChild('customerAutocomplete', { static: true })
+  customerAutocomplete!: DxAutocompleteComponent;
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
   constructor(
@@ -131,19 +136,16 @@ export class ScheduleComponent extends AppComponentBase {
   onCurrentDateChange(newDate: Date): void {
     this.currentDate = newDate;
 
-    let startDate: Date;
-    let endDate: Date;
-
     if (this.currentView === 'Week View') {
-      startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
-      endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
+      this.startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
+      this.endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
     } else {
-      startDate = newDate;
-      endDate = newDate;
+      this.startDate = newDate;
+      this.endDate = newDate;
     }
 
-    const startDateISO = DateTime.fromJSDate(startDate).toFormat(this.DATE_FORMAT);
-    const endDateISO = DateTime.fromJSDate(endDate).toFormat(this.DATE_FORMAT);
+    const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
+    const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
 
     this.getTasksByDateRange(startDateISO, endDateISO);
   }
@@ -156,6 +158,10 @@ export class ScheduleComponent extends AppComponentBase {
       .subscribe({
         next: (tasks) => {
           this.appointmentsData = [...tasks];
+          this.customerList = tasks.map((task) => ({
+            id: task.siteid,
+            text: task.sitetext.split(':')[0],
+          }));
           this.cdr.detectChanges();
           this.isAppointmentFeched = true;
         },
@@ -168,14 +174,48 @@ export class ScheduleComponent extends AppComponentBase {
 
   onAppointmentRendered(e: any) {
     const status = e.appointmentData.status;
-    // console.log(`statuse : ${status}`, `text : ${e.appointmentData.text}`);
+    const noteCount = e.appointmentData.note_count;
 
-    if (status > 5) {
-      e.appointmentElement.classList.add('appointment-status-high');
-    } else if (status === 10) {
-      e.appointmentElement.classList.add('appointment-status-medium');
-    } else {
-      e.appointmentElement.classList.add('appointment-status-low');
+    switch (status) {
+      case 5:
+        e.appointmentElement.style.backgroundColor = '#ca4b10';
+        e.appointmentElement.style.color = 'white';
+        break;
+      case 6:
+        e.appointmentElement.style.backgroundColor = '#ff0000';
+        e.appointmentElement.style.color = 'white';
+        break;
+      case 10:
+        e.appointmentElement.style.backgroundColor = '#ffc300';
+        e.appointmentElement.style.color = 'black';
+        break;
+      default:
+        e.appointmentElement.style.backgroundColor = '#7c5796';
+        e.appointmentElement.style.color = 'white';
+        break;
+    }
+
+    if (noteCount != null && noteCount > 0) {
+      const badge = document.createElement('div');
+      //badge.className = 'note-count-badge';
+      badge.textContent = noteCount.toString();
+
+      //e.appointmentElement.style.position = 'relative';
+      badge.style.position = 'absolute';
+      badge.style.top = '5px';
+      badge.style.right = '5px';
+      badge.style.backgroundColor = 'red';
+      badge.style.color = 'white';
+      badge.style.borderRadius = '50%';
+      badge.style.padding = '5px';
+      badge.style.fontSize = '12px';
+      badge.style.width = '20px';
+      badge.style.height = '20px';
+      badge.style.display = 'flex';
+      badge.style.alignItems = 'center';
+      badge.style.justifyContent = 'center';
+
+      e.appointmentElement.appendChild(badge);
     }
   }
 
@@ -278,9 +318,24 @@ export class ScheduleComponent extends AppComponentBase {
   onCustomerSelected(event: any) {
     const selectedCustomerText = event.selectedItem?.text;
     if (selectedCustomerText) {
-      this.selectedCustomer = this.applicators.find((c) => c.text === selectedCustomerText);
-      this.isCustomerDialogVisible = true;
+      const selectedCustomer = this.customerList.find((c) => c.text === selectedCustomerText);
+      if (selectedCustomer) {
+        this.selectedCustomerId = selectedCustomer.id;
+        this.isCustomerDialogVisible = true;
+      }
     }
+  }
+
+  filterCustomerList() {
+    const searchValue = this.searchCustomers.toLowerCase();
+    this.filteredCustomerList = this.customerList.filter((customer) =>
+      customer.text.toLowerCase().includes(searchValue),
+    );
+  }
+
+  showAllCustomers(autocomplete: DxAutocompleteComponent) {
+    this.filteredCustomerList = this.customerList;
+    autocomplete.instance.open();
   }
 
   onCurrentViewChange($event: any) {

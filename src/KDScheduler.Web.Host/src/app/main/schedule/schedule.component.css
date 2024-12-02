@@ -6,6 +6,7 @@
   max-height: 400px; /* Limit height */
   overflow-y: auto; /* Enable vertical scrolling if necessary */
 }
+
 .item {
   color: var(--dx-color-text);
   background-color: var(--dx-component-color-bg);
@@ -14,15 +15,19 @@
   padding: 10px 20px;
   margin-bottom: 10px;
 }
+
 .example-list {
   padding: 10px;
 }
+
 #scheduler {
   height: 800px; /* Set a fixed height to avoid scrolling */
 }
+
 .dx-draggable-source {
   opacity: 0.5;
 }
+
 .dx-draggable-dragging > * {
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.1),
@@ -80,22 +85,6 @@
 
 ::ng-deep .option > .dx-tagbox {
   margin-top: 2px;
-}
-
-/* Example status-based colors */
-::ng-deep .appointment-status-high {
-  background-color: #ca4b10 !important;
-  color: white;
-}
-
-::ng-deep .appointment-status-medium {
-  background-color: #ffc300 !important;
-  color: black;
-}
-
-::ng-deep .appointment-status-low {
-  background-color: #7c5796 !important;
-  color: white;
 }
 
 ::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-date-table-cell {
@@ -172,4 +161,25 @@
   color: #fff;
   text-align: center;
   align-items: center;
+}
+
+
+.custom-appointment {
+  padding: 5px;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+
+.badge {
+  background-color: #bb0909;
+  color: #fff;
+  border-radius: 12px;
+  padding: 2px 6px;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: bold;
 }

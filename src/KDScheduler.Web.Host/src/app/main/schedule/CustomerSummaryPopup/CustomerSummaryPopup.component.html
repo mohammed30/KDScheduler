@@ -1,0 +1,33 @@
+<div *ngIf="isVisible" class="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-lg w-3/4 p-5 relative">
+    <h2 class="text-xl font-bold mb-4">Customer Summary List: {{ selectedCustomer?.text }}</h2>
+
+    <!-- Show loader when data is being fetched -->
+    <div *ngIf="isLoading" class="text-center text-gray-500">Loading data...</div>
+
+    <!-- DevExtreme Data Grid -->
+    <dx-data-grid *ngIf="!isLoading" [dataSource]="customerData" [showBorders]="true" class="w-full">
+      <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
+
+      <!-- Define grid columns -->
+      <dxi-column dataField="callRef" caption="Calloff Ref" width="100"></dxi-column>
+      <dxi-column dataField="siteName" caption="Site"></dxi-column>
+      <dxi-column dataField="totalPrice" caption="Price" [format]="{ type: 'currency' }"></dxi-column>
+      <dxi-column dataField="dateScheduled" caption="Date" [dataType]="'date'"></dxi-column>
+      <dxi-column dataField="staff" caption="Applicator"></dxi-column>
+      <dxi-column dataField="status" caption="Status"></dxi-column>
+      <dxi-column dataField="typeId" caption="Type"></dxi-column>
+    </dx-data-grid>
+
+    <!-- Footer with total price and close button -->
+    <div class="flex justify-between mt-4">
+      <div class="flex space-x-4">
+        <div class="text-sm font-semibold">Total Price:</div>
+        <div>{{ totalPrice | currency }}</div>
+      </div>
+      <button (click)="onClose()" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">Close</button>
+    </div>
+  </div>
+</div>

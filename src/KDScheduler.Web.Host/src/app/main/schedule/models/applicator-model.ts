@@ -29,3 +29,8 @@ export class Resource {
   text: string;
   id: number;
 }
+
+export interface customerListModel {
+  id: number;
+  text: string;
+}
