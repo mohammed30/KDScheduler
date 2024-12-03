@@ -1,4 +1,5 @@
-import { Component, Injector, OnDestroy, OnInit,ViewChild ,AfterViewInit } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit,ViewChild ,AfterViewInit  } from '@angular/core';
+import { Router } from '@angular/router';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject, takeUntil } from 'rxjs';
@@ -43,7 +44,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         'Inactive Customers',
         'Complete Site',
       ];
-    constructor(injector: Injector,private _CustomerAppServiceProxy: CustomerAppServiceProxy
+    constructor(injector: Injector,private _CustomerAppServiceProxy: CustomerAppServiceProxy,private router: Router
     ) {
         super(injector);
         this.priorityEntities = _CustomerAppServiceProxy.getPriorityEntities();
@@ -179,6 +180,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         this.addHouseUnderCustomerModal.show();
       }
       onEditSiteButtonClick() {
+        this.router.navigate(['/app/main/editSite']);
        }
        showCustomersInfo() {
         debugger

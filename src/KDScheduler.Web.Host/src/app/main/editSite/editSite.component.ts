@@ -39,7 +39,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         'Inactive Customers',
         'Complete Site',
     ];
-
+    data2 = [
+        { plotNumber: '101', houseType: 'Detached' },
+        { plotNumber: '102', houseType: 'Semi-Detached' },
+        { plotNumber: '103', houseType: 'Terraced' },
+      ];
+    
+      isPopupVisible = false;
+      popupData: any = null;
     constructor(
         injector: Injector,
         private _CustomerAppServiceProxy: CustomerAppServiceProxy,
@@ -116,6 +123,15 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         this.GetSiteData(this.currentCustomer.customer_id.toString());
     };
 
+    
+      handleCellClick(event: any): void {
+        this.popupData = {
+          column: event.column.dataField,
+          row: event.data2,
+          value: event.value,
+        };
+        this.isPopupVisible = true;
+      }
     GetCustomersData(AllFilter: boolean = true, ActiveCustomersFilter: boolean = false, InactiveCustomersFilter: boolean = false, CompleteSiteFilter: boolean = false) {
         this._CustomerAppServiceProxy
             .GetAllCustomers(AllFilter, ActiveCustomersFilter, InactiveCustomersFilter, CompleteSiteFilter)

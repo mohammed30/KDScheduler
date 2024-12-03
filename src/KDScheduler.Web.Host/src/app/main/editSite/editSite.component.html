@@ -168,6 +168,8 @@ Derby</textarea>
     [columnAutoWidth]="true"
     [columnHidingEnabled]="true"
     [allowColumnResizing]="true"
+    [showBorders]="true"
+    (onCellClick)="handleCellClick($event)"
     (onCellPrepared)="onCellPrepared($event)">
     <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
     <dxo-paging [pageSize]="10"></dxo-paging>
@@ -281,7 +283,21 @@ Derby</textarea>
       </dxi-item> -->
     </dxo-toolbar>
   </dx-data-grid>
-  
+  <dx-popup
+  [(visible)]="isPopupVisible"
+  [width]="500"
+  [height]="400"
+  [showTitle]="true"
+  title="Cell Details"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+>
+  <div *ngIf="popupData">
+    <p><strong>Column:</strong> {{ popupData.column }}</p>
+    <p><strong>Row:</strong> {{ popupData.row }}</p>
+    <p><strong>Value:</strong> {{ popupData.value }}</p>
+  </div>
+</dx-popup>
   </div>
 </div>
 
