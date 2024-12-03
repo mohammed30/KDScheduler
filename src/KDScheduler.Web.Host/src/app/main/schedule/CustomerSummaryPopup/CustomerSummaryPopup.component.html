@@ -1,33 +1,73 @@
-<div *ngIf="isVisible" class="fixed inset-0 bg-gray-800 bg-opacity-50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-lg shadow-lg w-3/4 p-5 relative">
-    <h2 class="text-xl font-bold mb-4">Customer Summary List: {{ selectedCustomer?.text }}</h2>
+<dx-popup
+  [(visible)]="isVisible"
+  [width]="popupWidth"
+  [height]="popupHeight"
+  [closeOnOutsideClick]="true"
+  [showCloseButton]="true"
+  [title]="'Customer Summary List: ' + (selectedCustomer?.text || 'N/A')"
+  [dragEnabled]="true"
+  [resizeEnabled]="true"
+  [showTitle]="true"
+  position="{ of: window }"
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <dx-load-panel
+      [showPane]="true"
+      position="center"
+      [showIndicator]="true"
+      [visible]="isLoading"
+      message="Loading Customer data..."
+    ></dx-load-panel>
 
-    <!-- Show loader when data is being fetched -->
-    <div *ngIf="isLoading" class="text-center text-gray-500">Loading data...</div>
-
-    <!-- DevExtreme Data Grid -->
-    <dx-data-grid *ngIf="!isLoading" [dataSource]="customerData" [showBorders]="true" class="w-full">
-      <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
+    <dx-data-grid
+      class="w-full"
+      *ngIf="!isLoading"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [dataSource]="customerData"
+      [allowColumnResizing]="true"
+      [columnResizingMode]="'widget'"
+      (onExporting)="onExportingExcel($event)"
+      (onRowPrepared)="onRowPrepared($event)"
+    >
       <dxo-paging [pageSize]="10"></dxo-paging>
-      <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
+      <dxo-pager [visible]="true"></dxo-pager>
+      <dxo-header-filter [visible]="true"></dxo-header-filter>
 
-      <!-- Define grid columns -->
-      <dxi-column dataField="callRef" caption="Calloff Ref" width="100"></dxi-column>
+      <dxo-export
+        [enabled]="true"
+        [allowExportSelectedData]="true"
+        [formats]="['xlsx', 'pdf']"
+        [texts]="{ exportAll: 'Export All', exportSelectedRows: 'Export Selected', exportTo: 'Export to Excel or PDF' }"
+      ></dxo-export>
+      <dxo-toolbar>
+        <dxi-item location="after" widget="dxButton" [options]="excelExportOptions"></dxi-item>
+        <dxi-item location="after" widget="dxButton" [options]="pdfExportOptions"></dxi-item>
+      </dxo-toolbar>
+
+      <dxi-column dataField="callRef" caption="Calloff Ref" alignment="center"></dxi-column>
       <dxi-column dataField="siteName" caption="Site"></dxi-column>
-      <dxi-column dataField="totalPrice" caption="Price" [format]="{ type: 'currency' }"></dxi-column>
-      <dxi-column dataField="dateScheduled" caption="Date" [dataType]="'date'"></dxi-column>
-      <dxi-column dataField="staff" caption="Applicator"></dxi-column>
-      <dxi-column dataField="status" caption="Status"></dxi-column>
-      <dxi-column dataField="typeId" caption="Type"></dxi-column>
-    </dx-data-grid>
+      <dxi-column dataField="totalPrice" caption="Price" alignment="center"></dxi-column>
+      <dxi-column dataField="dateScheduled" caption="Date" alignment="center" [dataType]="'date'"></dxi-column>
+      <dxi-column dataField="staff" caption="Applicator" alignment="center"></dxi-column>
+      <dxi-column dataField="status" caption="Status" alignment="center"></dxi-column>
+      <dxi-column dataField="typeid" caption="Type" alignment="center"></dxi-column>
 
-    <!-- Footer with total price and close button -->
-    <div class="flex justify-between mt-4">
-      <div class="flex space-x-4">
-        <div class="text-sm font-semibold">Total Price:</div>
-        <div>{{ totalPrice | currency }}</div>
-      </div>
-      <button (click)="onClose()" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">Close</button>
-    </div>
+      <dxo-summary [calculateCustomSummary]="calculateSelectedRow">
+        <dxi-total-item
+          column="totalPrice"
+          summaryType="sum"
+          displayFormat="Total Price: {0}"
+          showInColumn="Site"
+        ></dxi-total-item>
+
+        <dxi-total-item
+          name="completedTotal"
+          summaryType="custom"
+          displayFormat="Total Completed Price: {0}"
+          showInColumn="Site"
+        ></dxi-total-item>
+      </dxo-summary>
+    </dx-data-grid>
   </div>
-</div>
+</dx-popup>

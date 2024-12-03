@@ -10,7 +10,12 @@ export interface CalloffModel {
   startDate: string;
   siteid: number;
   sitetext: string;
-  totalPrice: number;
+  totalprice: number;
+  typeid: number;
+  datescheduled: string;
+  callref: number;
+  siteName: string;
+  staff: string;
 }
 
 export class Appointment {

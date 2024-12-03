@@ -11,18 +11,19 @@ using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
+using KDScheduler.Sites;
 using KDScheduler.Staff_bankholidays;
 using KDScheduler.Staff_holidays;
 using KDScheduler.VCallOff;
 using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
-using SkiaSharp;
 
 namespace KDScheduler.CallOffs;
 
 [AbpAuthorize(AppPermissions.Pages_Calloff)]
 public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 {
+    private readonly IRepository<Site> _siteRepository;
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
@@ -30,6 +31,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
 
     public CallOffAppService(
+        IRepository<Site> siteRepository,
         IRepository<CallOff> callOffRepository,
         IRepository<VCalloff> vCallOffRepository,
         IRepository<Staff_holiday> staff_holidayRepository,
@@ -37,6 +39,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         IRepository<Staff_bankholiday> staff_bankHolidayRepository
     )
     {
+        _siteRepository = siteRepository;
         _callOffRepository = callOffRepository;
         _VCallOffRepository = vCallOffRepository;
         _Staff_holidayRepository = staff_holidayRepository;
@@ -488,30 +491,36 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     public async Task<List<CalloffDto>> GetCallOffsByDateRangeAndCustomerAsync(
         DateTime startDate,
         DateTime endDate,
-        int customerId
+        int siteId
     )
     {
-        var result = await _VCallOffRepository
-            .GetAll()
-            .Where(v =>
-                v.DateScheduled.Date >= startDate.Date
-                && v.DateScheduled.Date <= endDate.Date
-                && v.CustomerId == customerId
-                && v.Deleted == 0
-            )
-            .Select(v => new CalloffDto
-            {
-                callref = v.CallRef,
-                staff = v.Staff,
-                sitetext = v.SiteText,
-                siteName = v.SiteName,
-                totalprice = v.TotalPrice,
-                status = v.Status,
-                datescheduled = v.DateScheduled,
-            })
-            .OrderBy(v => v.callref)
-            .ToListAsync();
-        return result;
+        var site = await _siteRepository.GetAll().FirstOrDefaultAsync(x => x.Id == siteId);
+        if (site is not null)
+        {
+            var result = await _VCallOffRepository
+                .GetAll()
+                .Where(v =>
+                    v.DateScheduled.Date >= startDate.Date
+                    && v.DateScheduled.Date <= endDate.Date
+                    && v.CustomerId == site.customerid
+                    && v.Deleted == 0
+                )
+                .OrderBy(v => v.CallRef)
+                .Select(v => new CalloffDto
+                {
+                    callref = v.CallRef,
+                    staff = v.Staff,
+                    sitetext = v.SiteText,
+                    siteName = v.SiteName,
+                    totalprice = v.TotalPrice,
+                    status = v.Status,
+                    datescheduled = v.DateScheduled,
+                    typeid = v.TypeId,
+                })
+                .ToListAsync();
+            return result;
+        }
+        return null;
     }
 
     public enum HolidayType

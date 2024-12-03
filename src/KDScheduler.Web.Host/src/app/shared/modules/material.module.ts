@@ -13,6 +13,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { DragDropModule } from 'primeng/dragdrop';
+import { MatRadioModule } from '@angular/material/radio';
 
 const modules = [
   MatButtonModule,
@@ -29,6 +30,8 @@ const modules = [
   MatSortModule,
   MatExpansionModule,
   DragDropModule,
+  MatRadioModule,
+  
 ];
 @NgModule({
   imports: [...modules],

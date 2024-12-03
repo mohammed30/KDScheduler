@@ -37,10 +37,11 @@
             ></dx-autocomplete>
 
             <app-customer-summary
-              *ngIf="isCustomerDialogVisible"
-              [customerId]="selectedCustomerId"
-              [startDate]="startDate"
               [endDate]="endDate"
+              [startDate]="startDate"
+              [isVisible]="isCustomerDialogVisible"
+              [customerId]="selectedCustomer.id"
+              [customerName]="selectedCustomer.text"
             ></app-customer-summary>
           </div>
 
@@ -68,10 +69,12 @@
               [views]="['Week View', 'Day View']"
               [showCurrentTimeIndicator]="false"
               resourceCellTemplate="resourceCellTemplate"
+              (onCellContextMenu)="onCellContextMenu($event)"
               (currentViewChange)="onCurrentViewChange($event)"
               (currentDateChange)="onCurrentDateChange($event)"
               (onAppointmentDeleting)="onAppointmentDeleting($event)"
               (onAppointmentRendered)="onAppointmentRendered($event)"
+              (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
             >
               <dxi-view
                 name="Week View"
@@ -116,6 +119,21 @@
                 </div>
               </div>
             </dx-scheduler>
+
+            <dx-context-menu
+              [items]="contextMenuItems"
+              [disabled]="disabled"
+              [target]="target"
+              (onItemClick)="onContextMenuItemClick($event)"
+              [width]="200"
+            >
+              <div *dxTemplate="let e of 'item'">
+                <div *ngIf="e.color">
+                  <div class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
+                </div>
+                <div class="item-text">{{ e.text }}</div>
+              </div>
+            </dx-context-menu>
 
             <!-- accordion -->
             <div id="accordion">

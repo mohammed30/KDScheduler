@@ -5,6 +5,7 @@ import { environment } from 'environments/environment';
 import { applicatorModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
+import { CustomerDataModel } from '../CustomerSummaryPopup/customer-data-model';
 
 @Injectable()
 export class schedulerQueryService {
@@ -66,11 +67,52 @@ export class schedulerQueryService {
       .pipe(map((res: any) => res.result));
   }
 
-  fetchCustomerData(customerId: number, startDate: string, endDate: string): Observable<CalloffModel[]> {
+  fetchCustomerData(siteId: number, startDate: string, endDate: string): Observable<CustomerDataModel[]> {
     return this.http
       .get<
         any[]
-      >(`${this.apiUrl}Calloff/GetCallOffsByDateRangeAndCustomer?startDate=${startDate}&endDate=${endDate}&customerId=${customerId}`)
-      .pipe(map((res: any) => res.result));
+      >(`${this.apiUrl}Calloff/GetCallOffsByDateRangeAndCustomer?startDate=${startDate}&endDate=${endDate}&siteId=${siteId}`)
+      .pipe(
+        map((res: any) => {
+          const result = res.result as CalloffModel[];
+          return result.map((task) => ({
+            callRef: task.callref,
+            siteName: task.siteName?.trim(),
+            totalPrice: task.totalprice,
+            dateScheduled: new Date(task.datescheduled),
+            staff: task.staff?.trim(),
+            status: this.getStatuses(task.status),
+            typeid: this.getType(task.typeid),
+          }));
+        }),
+      );
+  }
+
+  getStatuses(stause: number): string {
+    switch (stause) {
+      case 10:
+        return 'Completed';
+      case 9:
+        return 'Part Complete';
+      case 30:
+        return 'Cancelled';
+      default:
+        return stause.toString();
+    }
+  }
+
+  getType(typeId: number): string {
+    switch (typeId) {
+      case 0:
+        return 'Call Off';
+      case 1:
+        return 'Snag';
+      case 2:
+        return 'Site Visit';
+      case 5:
+        return 'Meeting';
+      default:
+        return typeId.toString();
+    }
   }
 }
