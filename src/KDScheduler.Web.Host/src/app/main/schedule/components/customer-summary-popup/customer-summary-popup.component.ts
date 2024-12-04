@@ -1,22 +1,21 @@
-import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { schedulerQueryService } from '../services/scheduler-query.service';
+import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { DateTime } from 'luxon';
 import { take } from 'rxjs';
 import { CustomerDataModel } from './customer-data-model';
-import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver';
-import { ExportingEvent } from 'devextreme/ui/data_grid';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { jsPDF } from 'jspdf';
+import { Component, OnChanges, Input, ViewChild, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-customer-summary',
-  templateUrl: './CustomerSummaryPopup.component.html',
-  styleUrls: ['./CustomerSummaryPopup.component.css'],
+  templateUrl: './customer-summary-popup.component.html',
+  styleUrls: ['./customer-summary-popup.component.css'],
 })
-export class CustomerSummaryComponent implements OnChanges {
+export class CustomerSummaryPopupComponent implements OnChanges {
   @Input() customerId!: number;
   @Input() customerName!: string;
   @Input() startDate!: Date;
@@ -87,52 +86,43 @@ export class CustomerSummaryComponent implements OnChanges {
     };
   }
 
-  calculateSelectedRow(options: Parameters<DxDataGridTypes.Summary['calculateCustomSummary']>[0]) {
+  calculateSelectedRow(options: any): void {
     if (options.name === 'completedTotal') {
       if (options.summaryProcess === 'start') {
         options.totalValue = 0;
       }
       if (options.summaryProcess === 'calculate') {
         if (options.value.status === 'Completed') {
-          options.totalValue += options.value.totalPrice || 0;
+          options.totalValue += options.value.totalPrice;
         }
       }
-    }
-  }
-
-  onRowPrepared(e: any) {
-    if (e.rowType === 'data') {
-      switch (e.data.status) {
-        case 'Completed':
-          e.rowElement.style.backgroundColor = 'lightblue';
-          break;
-        case 'Part Complete':
-          e.rowElement.style.backgroundColor = 'pink';
-          break;
-        default:
-          e.rowElement.style.backgroundColor = '';
+      if (options.summaryProcess === 'finalize') {
+        options.totalValue = parseFloat(options.totalValue.toFixed(2));
       }
     }
   }
 
-  onExportingExcel(e: any): void {
-    const workbook = new Workbook();
-    const worksheet = workbook.addWorksheet('Main sheet');
+  onRowPrepared(e: any): void {
+    if (e.rowType === 'data') {
+      let tailwindClass = '';
+      switch (e.data.status) {
+        case 'Completed':
+          tailwindClass = 'bg-completed';
+          break;
+        case 'Part Complete':
+          tailwindClass = 'bg-partComplelte';
+          break;
+        case 'Assigned':
+          tailwindClass = 'bg-assigned';
+          break;
+        default:
+          tailwindClass = '';
+      }
 
-    exportDataGrid({
-      component: e.component,
-      worksheet: worksheet,
-      customizeCell: (options) => {
-        options.excelCell.font = { name: 'Arial', size: 12 };
-        options.excelCell.alignment = { horizontal: 'left' };
-      },
-    }).then(() => {
-      workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
-        saveAs(new Blob([buffer], { type: 'application/octet-stream' }), 'CustomerData.xlsx');
-      });
-    });
-
-    e.cancel = true;
+      if (tailwindClass) {
+        e.rowElement.classList.add(...tailwindClass.split(' '));
+      }
+    }
   }
 
   exportToPDF(): void {
@@ -160,7 +150,10 @@ export class CustomerSummaryComponent implements OnChanges {
       },
     }).then(() => {
       workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
-        saveAs(new Blob([buffer], { type: 'application/octet-stream' }), `${this.customerName}.xlsx`);
+        saveAs(
+          new Blob([buffer], { type: 'application/octet-stream' }),
+          `${this.customerName} - ${DateTime.now().toISODate()}.xlsx`,
+        );
       });
     });
   }

@@ -135,6 +135,14 @@
               </div>
             </dx-context-menu>
 
+            <app-outstanding-task-popup
+              (onClose)="onPopupClose()"
+              *ngIf="popupForAddVisible"
+              [(isVisible)]="popupForAddVisible"
+              [tasks]="outStandingTasksForPopup"
+              (onTaskSelected)="handleTaskCreated()"
+            ></app-outstanding-task-popup>
+
             <!-- accordion -->
             <div id="accordion">
               <dx-accordion

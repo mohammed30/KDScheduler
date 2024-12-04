@@ -249,10 +249,10 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     {
         var calloff = ObjectMapper.Map<CallOff>(input);
 
-        //if (AbpSession.TenantId != null)
-        //{
-        //    calloff.TenantId = (int)AbpSession.TenantId;
-        //}
+        if (AbpSession.TenantId != null)
+        {
+            calloff.TenantId = (int)AbpSession.TenantId;
+        }
 
         await _callOffRepository.InsertAsync(calloff);
     }
@@ -305,6 +305,10 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                     .DateScheduled.AddHours(9)
                     .AddMinutes(vCallOff.StartTime)
                     .AddMinutes(vCallOff.Duration / 100.0 * 480),
+                Staff = vCallOff.Staff,
+                StartTime = vCallOff.StartTime,
+                CustomerId = vCallOff.CustomerId,
+                Company = vCallOff.Company,
             })
             .ToListAsync();
 
@@ -344,7 +348,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         return query;
     }
 
-    public async Task<List<VscheduleCustomerDto>> GetTasksByDateRange(
+    public async Task<List<VscheduleCustomerDto>> GetCustomersByDateRange(
         DateTime startDate,
         DateTime endDate
     )
@@ -361,10 +365,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             .Select(task => new VscheduleCustomerDto
             {
                 Company = task.Company,
-                Duration = task.Duration,
-                StartTime = task.StartTime,
                 CustomerId = task.CustomerId,
-                DateScheduled = task.DateScheduled,
             })
             .Distinct()
             .ToListAsync();
@@ -491,36 +492,31 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     public async Task<List<CalloffDto>> GetCallOffsByDateRangeAndCustomerAsync(
         DateTime startDate,
         DateTime endDate,
-        int siteId
+        int customerId
     )
     {
-        var site = await _siteRepository.GetAll().FirstOrDefaultAsync(x => x.Id == siteId);
-        if (site is not null)
-        {
-            var result = await _VCallOffRepository
-                .GetAll()
-                .Where(v =>
-                    v.DateScheduled.Date >= startDate.Date
-                    && v.DateScheduled.Date <= endDate.Date
-                    && v.CustomerId == site.customerid
-                    && v.Deleted == 0
-                )
-                .OrderBy(v => v.CallRef)
-                .Select(v => new CalloffDto
-                {
-                    callref = v.CallRef,
-                    staff = v.Staff,
-                    sitetext = v.SiteText,
-                    siteName = v.SiteName,
-                    totalprice = v.TotalPrice,
-                    status = v.Status,
-                    datescheduled = v.DateScheduled,
-                    typeid = v.TypeId,
-                })
-                .ToListAsync();
-            return result;
-        }
-        return null;
+        var result = await _VCallOffRepository
+            .GetAll()
+            .Where(v =>
+                v.DateScheduled.Date >= startDate.Date
+                && v.DateScheduled.Date <= endDate.Date
+                && v.CustomerId == customerId
+                && v.Deleted == 0
+            )
+            .OrderBy(v => v.CallRef)
+            .Select(v => new CalloffDto
+            {
+                callref = v.CallRef,
+                staff = v.Staff,
+                sitetext = v.SiteText,
+                siteName = v.SiteName,
+                totalprice = v.TotalPrice,
+                status = v.Status,
+                datescheduled = v.DateScheduled,
+                typeid = v.TypeId,
+            })
+            .ToListAsync();
+        return result;
     }
 
     public enum HolidayType

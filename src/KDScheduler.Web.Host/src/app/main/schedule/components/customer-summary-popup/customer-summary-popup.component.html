@@ -8,7 +8,6 @@
   [dragEnabled]="true"
   [resizeEnabled]="true"
   [showTitle]="true"
-  position="{ of: window }"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
     <dx-load-panel
@@ -20,26 +19,18 @@
     ></dx-load-panel>
 
     <dx-data-grid
-      class="w-full"
-      *ngIf="!isLoading"
+      class="w-full h-full"
       [showBorders]="true"
+      [visible]="!isLoading"
       [columnAutoWidth]="true"
       [dataSource]="customerData"
       [allowColumnResizing]="true"
       [columnResizingMode]="'widget'"
-      (onExporting)="onExportingExcel($event)"
       (onRowPrepared)="onRowPrepared($event)"
+      [searchPanel]="{ visible: true, placeholder: 'Search...' }"
     >
       <dxo-paging [pageSize]="10"></dxo-paging>
       <dxo-pager [visible]="true"></dxo-pager>
-      <dxo-header-filter [visible]="true"></dxo-header-filter>
-
-      <dxo-export
-        [enabled]="true"
-        [allowExportSelectedData]="true"
-        [formats]="['xlsx', 'pdf']"
-        [texts]="{ exportAll: 'Export All', exportSelectedRows: 'Export Selected', exportTo: 'Export to Excel or PDF' }"
-      ></dxo-export>
       <dxo-toolbar>
         <dxi-item location="after" widget="dxButton" [options]="excelExportOptions"></dxi-item>
         <dxi-item location="after" widget="dxButton" [options]="pdfExportOptions"></dxi-item>
@@ -47,7 +38,12 @@
 
       <dxi-column dataField="callRef" caption="Calloff Ref" alignment="center"></dxi-column>
       <dxi-column dataField="siteName" caption="Site"></dxi-column>
-      <dxi-column dataField="totalPrice" caption="Price" alignment="center"></dxi-column>
+      <dxi-column
+        dataField="totalPrice"
+        caption="Price"
+        alignment="center"
+        [format]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+      ></dxi-column>
       <dxi-column dataField="dateScheduled" caption="Date" alignment="center" [dataType]="'date'"></dxi-column>
       <dxi-column dataField="staff" caption="Applicator" alignment="center"></dxi-column>
       <dxi-column dataField="status" caption="Status" alignment="center"></dxi-column>
@@ -59,6 +55,7 @@
           summaryType="sum"
           displayFormat="Total Price: {0}"
           showInColumn="Site"
+          [valueFormat]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
         ></dxi-total-item>
 
         <dxi-total-item
@@ -66,6 +63,7 @@
           summaryType="custom"
           displayFormat="Total Completed Price: {0}"
           showInColumn="Site"
+          [valueFormat]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
         ></dxi-total-item>
       </dxo-summary>
     </dx-data-grid>

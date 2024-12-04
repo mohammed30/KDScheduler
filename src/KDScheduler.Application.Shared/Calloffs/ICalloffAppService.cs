@@ -22,7 +22,10 @@ namespace KDScheduler.Calloffs
 
         Task<List<VCalloffDto>> GetOutstandingCallOffs();
 
-        Task<List<VscheduleCustomerDto>> GetTasksByDateRange(DateTime startDate, DateTime endDate);
+        Task<List<VscheduleCustomerDto>> GetCustomersByDateRange(
+            DateTime startDate,
+            DateTime endDate
+        );
 
         Task<List<CalloffDto>> GetAllCallOffsByDateRange(
             DateTime startDate,

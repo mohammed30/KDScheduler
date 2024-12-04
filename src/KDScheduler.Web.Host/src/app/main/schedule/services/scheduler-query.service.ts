@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'environments/environment';
-import { applicatorModel, Resource } from '../models/applicator-model';
+import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
-import { CustomerDataModel } from '../CustomerSummaryPopup/customer-data-model';
+import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
+import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 
 @Injectable()
 export class schedulerQueryService {
@@ -49,6 +50,20 @@ export class schedulerQueryService {
       );
   }
 
+  getCustomersByDateRange(startDate: string, endDate: string): Observable<customerListModel[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}Calloff/GetCustomersByDateRange?startDate=${startDate}&endDate=${endDate}`)
+      .pipe(
+        map((res: any) => {
+          const result = res.result as ScheduleCustomerModel[];
+          return result.map((task) => ({
+            text: task.company.trim(),
+            id: task.customerId,
+          }));
+        }),
+      );
+  }
+
   getApplicators(): Observable<Resource[]> {
     return this.http.get<any[]>(`${this.apiUrl}Staff/GetApplicators`).pipe(
       map((res: any) => {
@@ -67,11 +82,11 @@ export class schedulerQueryService {
       .pipe(map((res: any) => res.result));
   }
 
-  fetchCustomerData(siteId: number, startDate: string, endDate: string): Observable<CustomerDataModel[]> {
+  fetchCustomerData(customerId: number, startDate: string, endDate: string): Observable<CustomerDataModel[]> {
     return this.http
       .get<
         any[]
-      >(`${this.apiUrl}Calloff/GetCallOffsByDateRangeAndCustomer?startDate=${startDate}&endDate=${endDate}&siteId=${siteId}`)
+      >(`${this.apiUrl}Calloff/GetCallOffsByDateRangeAndCustomer?startDate=${startDate}&endDate=${endDate}&customerId=${customerId}`)
       .pipe(
         map((res: any) => {
           const result = res.result as CalloffModel[];
@@ -94,8 +109,8 @@ export class schedulerQueryService {
         return 'Completed';
       case 9:
         return 'Part Complete';
-      case 30:
-        return 'Cancelled';
+      case 6:
+        return 'Assigned';
       default:
         return stause.toString();
     }
