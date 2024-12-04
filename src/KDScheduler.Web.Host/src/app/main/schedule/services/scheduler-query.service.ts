@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'environments/environment';
-import { applicatorModel, Resource } from '../models/applicator-model';
+import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
+import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
+import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 
 @Injectable()
 export class schedulerQueryService {
@@ -31,15 +33,32 @@ export class schedulerQueryService {
       .pipe(
         map((res: any) => {
           const result = res.result as CalloffModel[];
-          console.log(result);
 
           return result.map((task) => ({
             id: task.id,
             text: task.text,
+            notes: task.notes,
             status: task.status,
+            siteid: task.siteid,
+            sitetext: task.sitetext,
             ownerId: [task.staffid],
+            note_count: task.note_count,
             endDate: new Date(task.endDate),
             startDate: new Date(task.startDate),
+          }));
+        }),
+      );
+  }
+
+  getCustomersByDateRange(startDate: string, endDate: string): Observable<customerListModel[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}Calloff/GetCustomersByDateRange?startDate=${startDate}&endDate=${endDate}`)
+      .pipe(
+        map((res: any) => {
+          const result = res.result as ScheduleCustomerModel[];
+          return result.map((task) => ({
+            text: task.company.trim(),
+            id: task.customerId,
           }));
         }),
       );
@@ -61,5 +80,54 @@ export class schedulerQueryService {
     return this.http
       .get<tasksModel>(`${this.apiUrl}Calloff/GetCalloffForEdit/${id}`)
       .pipe(map((res: any) => res.result));
+  }
+
+  fetchCustomerData(customerId: number, startDate: string, endDate: string): Observable<CustomerDataModel[]> {
+    return this.http
+      .get<
+        any[]
+      >(`${this.apiUrl}Calloff/GetCallOffsByDateRangeAndCustomer?startDate=${startDate}&endDate=${endDate}&customerId=${customerId}`)
+      .pipe(
+        map((res: any) => {
+          const result = res.result as CalloffModel[];
+          return result.map((task) => ({
+            callRef: task.callref,
+            siteName: task.siteName?.trim(),
+            totalPrice: task.totalprice,
+            dateScheduled: new Date(task.datescheduled),
+            staff: task.staff?.trim(),
+            status: this.getStatuses(task.status),
+            typeid: this.getType(task.typeid),
+          }));
+        }),
+      );
+  }
+
+  getStatuses(stause: number): string {
+    switch (stause) {
+      case 10:
+        return 'Completed';
+      case 9:
+        return 'Part Complete';
+      case 6:
+        return 'Assigned';
+      default:
+        return stause.toString();
+    }
+  }
+
+  getType(typeId: number): string {
+    switch (typeId) {
+      case 0:
+        return 'Call Off';
+      case 1:
+        return 'Snag';
+      case 2:
+        return 'Site Visit';
+      case 5:
+        return 'Meeting';
+      default:
+        return typeId.toString();
+    }
   }
 }

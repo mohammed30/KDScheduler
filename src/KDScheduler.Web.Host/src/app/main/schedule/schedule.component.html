@@ -23,34 +23,26 @@
             ></dx-text-box>
 
             <dx-autocomplete
+              #customerAutocomplete
               [(value)]="searchCustomers"
-              [dataSource]="applicators"
+              [dataSource]="filteredCustomerList"
               displayExpr="text"
               valueExpr="text"
               placeholder="Search Customers"
               stylingMode="filled"
               class="w-1/2 dx-field-value"
+              (onValueChanged)="filterCustomerList()"
+              (onFocusIn)="showAllCustomers(customerAutocomplete)"
               (onSelectionChanged)="onCustomerSelected($event)"
             ></dx-autocomplete>
 
-            <dx-popup
-              [(visible)]="isCustomerDialogVisible"
-              [title]="'Customer Details'"
-              [width]="500"
-              [height]="400"
-              [closeOnOutsideClick]="true"
-            >
-              <div *ngIf="selectedCustomer">
-                <p>
-                  <strong>Name:</strong>
-                  {{ selectedCustomer.text }}
-                </p>
-                <p>
-                  <strong>ID:</strong>
-                  {{ selectedCustomer.id }}
-                </p>
-              </div>
-            </dx-popup>
+            <app-customer-summary
+              [endDate]="endDate"
+              [startDate]="startDate"
+              [isVisible]="isCustomerDialogVisible"
+              [customerId]="selectedCustomer.id"
+              [customerName]="selectedCustomer.text"
+            ></app-customer-summary>
           </div>
 
           <div class="flex space-x-2">
@@ -70,7 +62,6 @@
               timeZone="UTC"
               [groups]="['ownerId']"
               currentView="Week View"
-              (currentViewChange)="onCurrentViewChange($event)"
               [showAllDayPanel]="false"
               [currentDate]="currentDate"
               [dataSource]="appointmentsData"
@@ -78,9 +69,12 @@
               [views]="['Week View', 'Day View']"
               [showCurrentTimeIndicator]="false"
               resourceCellTemplate="resourceCellTemplate"
+              (onCellContextMenu)="onCellContextMenu($event)"
+              (currentViewChange)="onCurrentViewChange($event)"
               (currentDateChange)="onCurrentDateChange($event)"
               (onAppointmentDeleting)="onAppointmentDeleting($event)"
               (onAppointmentRendered)="onAppointmentRendered($event)"
+              (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
             >
               <dxi-view
                 name="Week View"
@@ -125,6 +119,29 @@
                 </div>
               </div>
             </dx-scheduler>
+
+            <dx-context-menu
+              [items]="contextMenuItems"
+              [disabled]="disabled"
+              [target]="target"
+              (onItemClick)="onContextMenuItemClick($event)"
+              [width]="200"
+            >
+              <div *dxTemplate="let e of 'item'">
+                <div *ngIf="e.color">
+                  <div class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
+                </div>
+                <div class="item-text">{{ e.text }}</div>
+              </div>
+            </dx-context-menu>
+
+            <app-outstanding-task-popup
+              (onClose)="onPopupClose()"
+              *ngIf="popupForAddVisible"
+              [(isVisible)]="popupForAddVisible"
+              [tasks]="outStandingTasksForPopup"
+              (onTaskSelected)="handleTaskCreated()"
+            ></app-outstanding-task-popup>
 
             <!-- accordion -->
             <div id="accordion">
