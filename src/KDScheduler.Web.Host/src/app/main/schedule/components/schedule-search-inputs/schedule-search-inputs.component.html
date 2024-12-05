@@ -1,0 +1,52 @@
+<div class="flex justify-between items-center mb-4 w-full">
+  <!-- Left Section: Inputs -->
+  <div class="flex space-x-4 w-3/4">
+    <dx-text-box
+      [(value)]="searchCallOffs"
+      placeholder="Search Call-Offs"
+      stylingMode="filled"
+      class="dx-field-value w-1/2"
+      (onValueChanged)="filterCallOffs()"
+    ></dx-text-box>
+
+    <dx-autocomplete
+      #customerAutocomplete
+      [(value)]="searchCustomers"
+      [dataSource]="filteredCustomerList"
+      displayExpr="text"
+      valueExpr="text"
+      placeholder="Search Customers"
+      stylingMode="filled"
+      class="dx-field-value w-1/2"
+      (onValueChanged)="filterCustomerList()"
+      (onFocusIn)="showAllCustomers(customerAutocomplete)"
+      (onSelectionChanged)="onCustomerSelected($event)"
+    ></dx-autocomplete>
+  </div>
+
+  <!-- Right Section: Buttons -->
+  <div class="flex space-x-2">
+    <dx-button
+      text="Show Deleted"
+      icon="trash"
+      type="normal"
+      stylingMode="contained"
+      (onClick)="isDeletedCalloffsVisible = true"
+    ></dx-button>
+
+    <app-deleted-calloffs
+      *ngIf="isDeletedCalloffsVisible"
+      [isPopupVisible]="isDeletedCalloffsVisible"
+    ></app-deleted-calloffs>
+  </div>
+</div>
+
+<!-- Customer Summary -->
+<app-customer-summary
+  [endDate]="endDate"
+  [startDate]="startDate"
+  *ngIf="isCustomerDialogVisible"
+  [customerId]="selectedCustomer.id"
+  [isVisible]="isCustomerDialogVisible"
+  [customerName]="selectedCustomer.text"
+></app-customer-summary>

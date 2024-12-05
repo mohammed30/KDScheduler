@@ -16,6 +16,7 @@ export interface CalloffModel {
   callref: number;
   siteName: string;
   staff: string;
+  plot_description: string;
 }
 
 export class Appointment {

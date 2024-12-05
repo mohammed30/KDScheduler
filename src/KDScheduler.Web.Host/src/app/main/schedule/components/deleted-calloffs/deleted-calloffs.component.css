@@ -1,0 +1,6 @@
+.dx-popup {
+  @apply bg-white shadow-lg rounded-lg;
+}
+.dx-data-grid {
+  @apply border border-gray-300 rounded-lg;
+}

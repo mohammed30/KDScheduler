@@ -162,3 +162,11 @@
   text-align: center;
   align-items: center;
 }
+
+.disable-date {
+  @apply bg-gray-200 text-gray-400 pointer-events-none opacity-50;
+}
+
+.dinner {
+  @apply bg-yellow-200 text-black font-bold;
+}

@@ -23,9 +23,7 @@ export class OutstandingTaskPopupComponent {
   constructor(
     private calloffService: schedulerCommandService,
     private notify: NotifyService,
-  ) {
-    console.log('OutstandingTask', this.tasks);
-  }
+  ) {}
 
   selectTask(task: any) {
     this.isLoading = true;

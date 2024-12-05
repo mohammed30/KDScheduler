@@ -1,20 +1,17 @@
-import { ChangeDetectorRef, Component, Injector, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
 import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerComponent, DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
-import { Task, tasksModel } from './models/tasks-model';
+import { AccordionDataUpdate, Task, tasksModel } from './models/tasks-model';
 import { DateTime } from 'luxon';
 import { Appointment } from 'devextreme/ui/scheduler';
 import { forkJoin, switchMap, take, tap } from 'rxjs';
 import { customerListModel, Resource } from './models/applicator-model';
 import { accordionModel } from './models/accordion-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
-import { DxAutocompleteComponent } from 'devextreme-angular';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
-import { MatDialog } from '@angular/material/dialog';
-import { InOfficePopupComponent } from './components/in-office-popup/in-office-popup.component';
 import { CalloffModel } from './models/calloff-model';
 import { CreateOrEditCalloffModel } from './models/CreateOrEdit-calloff-model';
 
@@ -26,44 +23,37 @@ const cellClassName = '.dx-scheduler-date-table-cell';
   animations: [appModuleAnimation()],
 })
 export class ScheduleComponent extends AppComponentBase {
+  @Output() onTaskSelected = new EventEmitter<number>();
+  endDate: Date;
+  startDate: Date;
+  disabled = true;
+  contextMenuItems = [];
+  popupForAddVisible = false;
+  selectedTask: CalloffModel;
+  isAppointmentFeched = false;
   currentView = 'Week View';
   applicators: Resource[] = [];
+  outStandingTasks: Task[] = [];
+  cancellationTasks: Task[] = [];
+  crossScrollingEnabled = false;
   currentTasks: tasksModel[] = [];
   cancellTasks: tasksModel[] = [];
+  customerList: customerListModel[];
   draggingGroupName = 'tasksGroup';
   appointmentsData: Appointment[] = [];
   accordionData: accordionModel[] = [];
-  startDate: Date;
-  endDate: Date;
-  searchCallOffs: string;
-  searchCustomers: string;
-  isAppointmentFeched = false;
-  isCustomerDialogVisible = false;
-  outStandingTasks: Task[] = [];
-  cancellationTasks: Task[] = [];
-  currentDate: Date = new Date('2021-02-08T00:00:00.000Z'); //'2021-10-01T00:00:00.000Z'
-  filteredOutstandingTasks: Task[] = [];
-  filteredCancellationTasks: Task[] = [];
-  customerList: customerListModel[] = [];
-  filteredCustomerList: customerListModel[];
-  selectedCustomer: customerListModel = new customerListModel();
-  @ViewChild('customerAutocomplete', { static: true })
-  customerAutocomplete!: DxAutocompleteComponent;
-  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
-  @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
-  appointmentClassName = '.dx-scheduler-appointment';
-  cellClassName = '.dx-scheduler-date-table-cell';
-  crossScrollingEnabled = false;
-  contextMenuItems = [];
-  disabled = true;
   target: string = appointmentClassName;
-  popupForAddVisible = false;
+  isPopupInOfficeVisible: boolean = false;
   outStandingTasksForPopup: tasksModel[] = [];
-  selectedTask: CalloffModel;
+  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
+  cellClassName = '.dx-scheduler-date-table-cell';
+  appointmentClassName = '.dx-scheduler-appointment';
+  currentDate: Date = new Date('2021-02-08T00:00:00.000Z');
+  popupData: { startDate: Date; type: string } | null = null;
+  @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
   constructor(
     injector: Injector,
-    private dialog: MatDialog,
     private cdr: ChangeDetectorRef,
     private schedulerQueryService: schedulerQueryService,
     private schedulerCommandService: schedulerCommandService,
@@ -94,10 +84,10 @@ export class ScheduleComponent extends AppComponentBase {
         this.currentTasks = outstandingTasks;
         this.cancellTasks = cancellationTasks;
 
-        this.filteredOutstandingTasks = [...this.outStandingTasks];
-        this.filteredCancellationTasks = [...this.cancellationTasks];
-
-        this.updateAccordionData();
+        this.updateAccordionData({
+          filterCancellationTasks: this.cancellationTasks,
+          filterOutStandingTasks: this.outStandingTasks,
+        });
       },
       error: (error) => {
         console.error(`An error occurred when fetching tasks: ${error}`);
@@ -105,36 +95,17 @@ export class ScheduleComponent extends AppComponentBase {
     });
   }
 
-  filterCallOffs() {
-    const searchTerm = this.searchCallOffs.toLowerCase();
-
-    this.filteredOutstandingTasks = this.outStandingTasks.filter((task) =>
-      task.text.toLowerCase().includes(searchTerm),
-    );
-
-    this.filteredCancellationTasks = this.cancellationTasks.filter((task) =>
-      task.text.toLowerCase().includes(searchTerm),
-    );
-
-    if (this.filteredOutstandingTasks.length === 0 && this.filteredCancellationTasks.length === 0) {
-      this.notify.warn('No tasks found for the given search term.');
-      return;
-    }
-
-    this.updateAccordionData();
-  }
-
-  updateAccordionData() {
+  updateAccordionData(accordionDataUpdate: AccordionDataUpdate) {
     this.accordionData = [
       {
         title: 'Outstanding Call-Offs',
-        tasks: this.filteredOutstandingTasks.length ? this.filteredOutstandingTasks : this.outStandingTasks,
-        isExpanded: this.filteredOutstandingTasks.length > 0,
+        tasks: accordionDataUpdate.filterOutStandingTasks,
+        isExpanded: accordionDataUpdate.filterOutStandingTasks.length > 0,
       },
       {
         title: 'Cancellation Call-Offs',
-        tasks: this.filteredCancellationTasks.length ? this.filteredCancellationTasks : this.cancellationTasks,
-        isExpanded: this.filteredCancellationTasks.length > 0,
+        tasks: accordionDataUpdate.filterCancellationTasks,
+        isExpanded: accordionDataUpdate.filterCancellationTasks.length > 0,
       },
     ];
   }
@@ -193,7 +164,6 @@ export class ScheduleComponent extends AppComponentBase {
         this.schedulerQueryService.getCustomersByDateRange(startDate, endDate).pipe(
           tap((customers) => {
             this.customerList = customers;
-            this.filteredCustomerList = customers;
           }),
         ),
       ),
@@ -207,35 +177,35 @@ export class ScheduleComponent extends AppComponentBase {
     }
     const noteCount = e.appointmentData.note_count;
 
-    // Remove any existing classes to avoid conflicts
     e.appointmentElement.classList.remove(
       'bg-completed',
       'bg-partComplelte',
       'bg-assigned',
       'bg-purple-500',
+      'bg-meeting',
       'text-white',
       'text-black',
     );
 
-    // Apply Tailwind classes based on the status
     switch (status) {
       case 5:
         e.appointmentElement.classList.add('bg-purple-200', 'text-white');
         break;
       case 6:
-        e.appointmentElement.classList.add('bg-assigned', 'text-black');
+        e.appointmentElement.classList.add('bg-meeting', 'text-black');
         break;
       case 10:
         e.appointmentElement.classList.add('bg-completed', 'text-black');
         break;
       case 9:
         e.appointmentElement.classList.add('bg-partComplelte', 'text-black');
+        break;
       default:
+        console.log('this  Appoinment statuse default', e.appointmentData);
         e.appointmentElement.classList.add('bg-purple-500', 'text-white');
         break;
     }
 
-    // Add a badge for note count if applicable
     if (noteCount != null && noteCount > 0) {
       const badge = document.createElement('div');
       badge.classList.add(
@@ -317,7 +287,7 @@ export class ScheduleComponent extends AppComponentBase {
       appointmentEnd.getTime() === taskEndDate.getTime();
 
     if (datesMatch) {
-      this.filteredOutstandingTasks.splice(taskIndex, 1);
+      this.onTaskSelected.emit(taskIndex);
       this.appointmentsData.push(e.itemData);
     } else {
       this.notify.error(
@@ -328,6 +298,11 @@ export class ScheduleComponent extends AppComponentBase {
 
   isWeekend(date: Date | null): boolean {
     return date ? date.getDay() === 0 || date.getDay() === 6 : false;
+  }
+
+  isDinner(date: Date): boolean {
+    const hour = date.getHours();
+    return hour >= 18 && hour < 22;
   }
 
   onTaskDragStart(e: DxDraggableTypes.DragStartEvent) {
@@ -354,32 +329,6 @@ export class ScheduleComponent extends AppComponentBase {
     }
   }
 
-  onCustomerSelected(event: any) {
-    const selectedCustomerText = event.selectedItem?.text;
-    if (selectedCustomerText) {
-      this.selectedCustomer = this.customerList.find((c) => c.text === selectedCustomerText);
-      if (this.selectedCustomer) {
-        this.isCustomerDialogVisible = true;
-      }
-    }
-  }
-
-  filterCustomerList() {
-    if (!this.searchCustomers) {
-      this.filteredCustomerList = this.customerList;
-      return;
-    }
-    const searchValue = this.searchCustomers.toLowerCase();
-    this.filteredCustomerList = this.customerList.filter((customer) =>
-      customer.text.toLowerCase().includes(searchValue),
-    );
-  }
-
-  showAllCustomers(autocomplete: DxAutocompleteComponent) {
-    this.filteredCustomerList = this.customerList;
-    autocomplete.instance.open();
-  }
-
   onCurrentViewChange($event: any) {
     this.currentView = $event;
   }
@@ -404,43 +353,6 @@ export class ScheduleComponent extends AppComponentBase {
         onItemClick: () => this.deleteAppointment(appointmentData),
       },
     ];
-  }
-
-  openAppointment(appointmentData: any) {
-    this.schedulerCommandService
-      .getCallOffForEdit(appointmentData.id)
-      .pipe(take(1))
-      .subscribe({
-        next: (data) => {
-          this.selectedTask = this.mapCalloffToTaskModel(data);
-        },
-        error: (error) => {
-          this.notify.error('Failed to fetch appointment details:', 'Error');
-          console.error('Failed to fetch appointment details:', error);
-        },
-      });
-  }
-
-  private mapCalloffToTaskModel(data: CreateOrEditCalloffModel): CalloffModel {
-    return {
-      id: data.id,
-      text: data.service_description,
-      notes: data.notes || '',
-      status: data.status || 0,
-      staffid: data.staffid,
-      endDate: data.datescheduledend,
-      colours: data.colours || '#000000',
-      note_count: data.note_count || 0,
-      startDate: data.datescheduled,
-      siteid: data.siteid,
-      sitetext: data.sitetext,
-      totalprice: data.totalprice || 0,
-      typeid: data.typeid || 1,
-      datescheduled: data.datescheduled,
-      callref: data.callref,
-      siteName: data.plot_description || data.sitetext,
-      staff: data.staff,
-    };
   }
 
   showPopupForAddNewTask() {
@@ -526,79 +438,13 @@ export class ScheduleComponent extends AppComponentBase {
   }
 
   openInOfficeDialog(startDate: Date): void {
-    const dialogRef = this.dialog.open(InOfficePopupComponent, {
-      width: '300px',
-      height: '300px',
-      data: { startDate: startDate, type: 'In Office' },
-    });
-
-    dialogRef.afterClosed().subscribe((result: string) => {
-      if (result) {
-        this.handleAppointmentScheduling(result, startDate);
-      }
-    });
+    this.popupData = { startDate, type: 'In Office' };
+    this.isPopupInOfficeVisible = true;
   }
 
   openUnavailableDialog(startDate: Date): void {
-    const dialogRef = this.dialog.open(InOfficePopupComponent, {
-      width: '300px',
-      height: '300px',
-      data: { startDate: startDate, type: 'Unavailable' },
-    });
-
-    dialogRef.afterClosed().subscribe((result: string) => {
-      if (result) {
-        this.handleAppointmentScheduling(result, startDate);
-      }
-    });
-  }
-
-  handleAppointmentScheduling(option: string, startDate: Date): void {
-    const scheduler = this.scheduler.instance;
-    let startTime = new Date(startDate);
-    let endTime = new Date(startDate);
-
-    switch (option) {
-      case 'allDay':
-        // Set the appointment to be "All Day"
-        startTime.setHours(0, 0, 0, 0); // Start at 12:00 AM
-        endTime.setHours(23, 59, 59, 999); // End at 11:59 PM
-        scheduler.showAppointmentPopup(
-          {
-            startDate: startTime,
-            endDate: endTime,
-          },
-          true,
-        );
-        break;
-      case 'amOnly':
-        // Set the appointment to be in AM period
-        startTime.setHours(9, 0, 0, 0); // Start at 9:00 AM
-        endTime.setHours(12, 0, 0, 0); // End at 12:00 PM
-        scheduler.showAppointmentPopup(
-          {
-            startDate: startTime,
-            endDate: endTime,
-          },
-          true,
-        );
-        break;
-      case 'pmOnly':
-        // Set the appointment to be in PM period
-        startTime.setHours(13, 0, 0, 0); // Start at 1:00 PM
-        endTime.setHours(17, 0, 0, 0); // End at 5:00 PM
-        scheduler.showAppointmentPopup(
-          {
-            startDate: startTime,
-            endDate: endTime,
-          },
-          true,
-        );
-        break;
-      case 'available':
-        // No action taken if 'Available' is chosen
-        break;
-    }
+    this.popupData = { startDate, type: 'Unavailable' };
+    this.isPopupInOfficeVisible = true;
   }
 
   onContextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent) {

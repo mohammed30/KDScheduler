@@ -12,41 +12,16 @@
     <div [class]="containerClass + ' kt-grid__item kt-grid__item--fluid'">
       <div class="kt-portlet kt-portlet--mobile">
         <div class="kt-portlet__body kt-portlet__body--fit">
-          <!-- Search Inputs -->
-          <div class="flex space-x-4 mb-4 w-3/4">
-            <dx-text-box
-              [(value)]="searchCallOffs"
-              placeholder="Search Call-Offs"
-              stylingMode="filled"
-              class="dx-field-value"
-              (onValueChanged)="filterCallOffs()"
-            ></dx-text-box>
-
-            <dx-autocomplete
-              #customerAutocomplete
-              [(value)]="searchCustomers"
-              [dataSource]="filteredCustomerList"
-              displayExpr="text"
-              valueExpr="text"
-              placeholder="Search Customers"
-              stylingMode="filled"
-              class="w-1/2 dx-field-value"
-              (onValueChanged)="filterCustomerList()"
-              (onFocusIn)="showAllCustomers(customerAutocomplete)"
-              (onSelectionChanged)="onCustomerSelected($event)"
-            ></dx-autocomplete>
-
-            <app-customer-summary
-              [endDate]="endDate"
-              [startDate]="startDate"
-              [isVisible]="isCustomerDialogVisible"
-              [customerId]="selectedCustomer.id"
-              [customerName]="selectedCustomer.text"
-            ></app-customer-summary>
-          </div>
+          <app-schedule-search-inputs
+            [endDate]="endDate"
+            [startDate]="startDate"
+            [customerList]="customerList"
+            [outStandingTasks]="outStandingTasks"
+            [cancellationTasks]="cancellationTasks"
+            (updateAccordionData)="updateAccordionData($event)"
+          ></app-schedule-search-inputs>
 
           <div class="flex space-x-2">
-            <!-- DevExtreme Load Panel for loading indicator -->
             <dx-load-panel
               [showPane]="true"
               position="center"
@@ -55,7 +30,6 @@
               message="Loading Scheduler data..."
             ></dx-load-panel>
 
-            <!-- Scheduler Component -->
             <dx-scheduler
               width="80%"
               height="600px"
@@ -66,8 +40,9 @@
               [currentDate]="currentDate"
               [dataSource]="appointmentsData"
               [crossScrollingEnabled]="true"
-              [views]="['Week View', 'Day View']"
               [showCurrentTimeIndicator]="false"
+              [views]="['Week View', 'Day View']"
+              dataCellTemplate="dataCellTemplate"
               resourceCellTemplate="resourceCellTemplate"
               (onCellContextMenu)="onCellContextMenu($event)"
               (currentViewChange)="onCurrentViewChange($event)"
@@ -118,6 +93,17 @@
                   <h3>{{ employee.text }}</h3>
                 </div>
               </div>
+
+              <div
+                *dxTemplate="let dataCell of 'dataCellTemplate'"
+                [ngClass]="{
+                  'disable-date': isWeekend(dataCell.startDate),
+                  dinner: !isWeekend(dataCell.startDate) && isDinner(dataCell.startDate),
+                  'dx-scheduler-date-table-cell-text': currentView === 'month',
+                }"
+              >
+                {{ currentView === 'month' ? (dataCell.startDate | date) : '' }}
+              </div>
             </dx-scheduler>
 
             <dx-context-menu
@@ -143,6 +129,13 @@
               (onTaskSelected)="handleTaskCreated()"
             ></app-outstanding-task-popup>
 
+            <app-in-office-popup
+              [scheduler]="scheduler"
+              [popupData]="popupData"
+              *ngIf="isPopupInOfficeVisible"
+              [isVisible]="isPopupInOfficeVisible"
+            ></app-in-office-popup>
+
             <!-- accordion -->
             <div id="accordion">
               <dx-accordion
@@ -152,16 +145,12 @@
                 [animationDuration]="300"
                 [dataSource]="accordionData"
               >
-                <!-- Accordion section headers -->
                 <div *dxTemplate="let section of 'title'">
                   <div class="font-sans font-bold">{{ section.title }}</div>
                 </div>
 
-                <!-- Accordion section content -->
                 <div *dxTemplate="let section of 'item'">
-                  <!-- Scrollable container for tasks -->
                   <dx-scroll-view class="w-full h-full">
-                    <!-- Draggable task list -->
                     <dx-draggable
                       id="task-list"
                       data="dropArea"
@@ -169,11 +158,12 @@
                       (onDragStart)="onListDragStart($event)"
                     >
                       <dx-draggable
-                        *ngFor="let task of section.tasks"
                         class="item dx-card"
                         [clone]="true"
-                        [group]="draggingGroupName"
                         [data]="task"
+                        [group]="draggingGroupName"
+                        [autoScroll]="true"
+                        *ngFor="let task of section.tasks"
                         (onDragStart)="onItemDragStart($event)"
                         (onDragEnd)="onItemDragEnd($event)"
                       >

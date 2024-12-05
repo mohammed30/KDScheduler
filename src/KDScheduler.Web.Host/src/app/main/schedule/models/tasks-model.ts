@@ -51,3 +51,8 @@ export class Task {
   id: number;
   text: string;
 }
+
+export interface AccordionDataUpdate {
+  filterOutStandingTasks: Task[];
+  filterCancellationTasks: Task[];
+}
