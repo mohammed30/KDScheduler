@@ -1,0 +1,96 @@
+<dx-popup
+  [(visible)]="isPopupVisible"
+  [showTitle]="true"
+  title="Deleted Call-Offs"
+  [width]="1000"
+  [height]="700"
+  [closeOnOutsideClick]="true"
+  class="rounded-lg shadow-lg"
+  [showCloseButton]="true"
+>
+  <div class="p-4 space-y-4">
+    <!-- Popup Header -->
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-lg font-semibold text-gray-800">Deleted Call-Offs</h3>
+      <dx-select-box
+        [items]="orderOptions"
+        [(value)]="selectedOrder"
+        [placeholder]="'Order'"
+        [width]="150"
+        [valueExpr]="'id'"
+        [displayExpr]="'name'"
+        onchange="onOrderChange($event)"
+      ></dx-select-box>
+    </div>
+
+    <!-- DataGrid -->
+    <dx-load-panel
+      width="100%"
+      height="100%"
+      [showPane]="true"
+      position="center"
+      [showIndicator]="true"
+      [visible]="isLoading"
+      message="Loading Deleted Call offs data..."
+    ></dx-load-panel>
+
+    <dx-data-grid
+      [visible]="!isLoading"
+      [dataSource]="calloffs"
+      [columns]="columns"
+      [rowAlternationEnabled]="true"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [allowColumnResizing]="true"
+      [keyExpr]="'callref'"
+      width="100%"
+      [masterDetail]="{ enabled: true, template: detailTemplate }"
+    >
+      <!-- Search Panel -->
+      <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search deleted call-offs...'"></dxo-search-panel>
+
+      <!-- Paging and Group Panel -->
+      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
+      <dxo-group-panel [visible]="true"></dxo-group-panel>
+
+      <!-- Columns -->
+      <dxi-column dataField="callref" caption="Call Ref" [groupIndex]="0"></dxi-column>
+      <dxi-column dataField="typeid" caption="Type"></dxi-column>
+      <dxi-column dataField="status" caption="Status" [width]="100"></dxi-column>
+      <dxi-column dataField="createdBy" caption="Created By"></dxi-column>
+      <dxi-column dataField="datescheduled" caption="Target Date" dataType="date"></dxi-column>
+      <dxi-column dataField="notes" caption="Description"></dxi-column>
+
+      <!-- Detail Row Template -->
+      <ng-template #detailTemplate let-data>
+        <div class="flex flex-col p-4 bg-gray-50 rounded-lg">
+          <div class="flex justify-between mb-2">
+            <span class="font-semibold">Call Ref:</span>
+            <span>{{ data.data.callref }}</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="font-semibold">Type:</span>
+            <span>{{ data.data.typeid }}</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="font-semibold">Status:</span>
+            <span>{{ data.data.status }}</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="font-semibold">Description:</span>
+            <span>{{ data.data.notes }}</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="font-semibold">Created By:</span>
+            <span>{{ data.data.createdBy }}</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="font-semibold">Date Scheduled:</span>
+            <span>{{ data.data.datescheduled | date: 'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </ng-template>
+    </dx-data-grid>
+  </div>
+</dx-popup>

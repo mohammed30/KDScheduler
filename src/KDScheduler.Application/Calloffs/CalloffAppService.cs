@@ -7,6 +7,7 @@ using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
+using Abp.Localization;
 using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
@@ -17,13 +18,13 @@ using KDScheduler.Staff_holidays;
 using KDScheduler.VCallOff;
 using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
 
 namespace KDScheduler.CallOffs;
 
 [AbpAuthorize(AppPermissions.Pages_Calloff)]
 public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 {
-    private readonly IRepository<Site> _siteRepository;
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
@@ -31,7 +32,6 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
 
     public CallOffAppService(
-        IRepository<Site> siteRepository,
         IRepository<CallOff> callOffRepository,
         IRepository<VCalloff> vCallOffRepository,
         IRepository<Staff_holiday> staff_holidayRepository,
@@ -39,7 +39,6 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         IRepository<Staff_bankholiday> staff_bankHolidayRepository
     )
     {
-        _siteRepository = siteRepository;
         _callOffRepository = callOffRepository;
         _VCallOffRepository = vCallOffRepository;
         _Staff_holidayRepository = staff_holidayRepository;
@@ -436,7 +435,6 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                 {
                     Id = callOff.Id,
                     AM = callOff.AM,
-                    Text = description,
                     EndDate = endDateTime,
                     notes = callOff.notes,
                     status = callOff.status,
@@ -446,11 +444,28 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                     siteid = callOff.siteid,
                     sitetext = callOff.sitetext,
                     note_count = callOff.note_count,
+                    plot_description = callOff.plot_description.Trim(),
+                    Text = GetDescriptionForTasks(callOff, description),
                 }
             );
         }
 
         return result;
+    }
+
+    private static string GetDescriptionForTasks(CallOff callOff, string description)
+    {
+        // type meeting with anther types of meeting
+        if (callOff.typeid == 5 && !string.IsNullOrEmpty(callOff.plot_description.Trim()))
+            return callOff.plot_description.Trim();
+        else if (
+            callOff.siteid == 0
+            && callOff.status == 6
+            && string.IsNullOrEmpty(callOff.plot_description.Trim())
+        )
+            return "In Office".ToUpper();
+        else
+            return description.Trim();
     }
 
     private static string GetHolidayText(
@@ -514,9 +529,21 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                 status = v.Status,
                 datescheduled = v.DateScheduled,
                 typeid = v.TypeId,
+                plot_description = v.PlotDescription,
             })
             .ToListAsync();
         return result;
+    }
+
+    public async Task<List<CallOff>> GetDeletedCalloffsAsync()
+    {
+        return await _callOffRepository
+            .GetAll()
+            .Where(co => co.typeid != 7 && co.deleted == 1 && co.typeid != 6)
+            .OrderByDescending(co => co.callref)
+            .ThenBy(co => co.Id)
+            .Take(150)
+            .ToListAsync();
     }
 
     public enum HolidayType

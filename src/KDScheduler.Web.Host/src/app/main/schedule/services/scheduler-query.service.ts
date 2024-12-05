@@ -7,6 +7,8 @@ import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { getDeletedTasksModel } from '../models/get-deleted-tasks-model';
 
 @Injectable()
 export class schedulerQueryService {
@@ -44,6 +46,7 @@ export class schedulerQueryService {
             ownerId: [task.staffid],
             note_count: task.note_count,
             endDate: new Date(task.endDate),
+            description: task.plot_description,
             startDate: new Date(task.startDate),
           }));
         }),
@@ -71,6 +74,7 @@ export class schedulerQueryService {
         return result.map((applicator) => ({
           id: applicator.id,
           text: applicator.fullname,
+          //color: applicator.colour,
         }));
       }),
     );
@@ -105,6 +109,8 @@ export class schedulerQueryService {
 
   getStatuses(stause: number): string {
     switch (stause) {
+      case 0:
+        return 'Deleted'.toUpperCase();
       case 10:
         return 'Completed';
       case 9:
@@ -129,5 +135,21 @@ export class schedulerQueryService {
       default:
         return typeId.toString();
     }
+  }
+
+  getDeletedCalloffs(): Observable<getDeletedTasksModel[]> {
+    return this.http.get<any[]>(`${this.apiUrl}Calloff/GetDeletedCalloffs`).pipe(
+      map((res: any) => {
+        const model = res.result as CalloffDto[];
+        return model.map((task) => ({
+          callref: task.callref,
+          typeid: this.getType(task.typeid),
+          status: this.getStatuses(task.status),
+          notes: task.notes,
+          createdBy: task.created_by,
+          datescheduled: task.datescheduled,
+        }));
+      }),
+    );
   }
 }

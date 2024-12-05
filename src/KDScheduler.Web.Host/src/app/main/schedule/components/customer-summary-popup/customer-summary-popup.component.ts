@@ -23,10 +23,10 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   @Input() isVisible = true;
 
   selectedCustomer: { text: string; id: number } | null = null;
-  customerData: CustomerDataModel[] = [];
   isLoading = false;
   popupWidth = '80%';
   popupHeight = 'auto';
+  customerData: CustomerDataModel[] = [];
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   pdfExportOptions = {
     icon: 'exportpdf',
@@ -139,7 +139,7 @@ export class CustomerSummaryPopupComponent implements OnChanges {
 
   exportToExcel(): void {
     const workbook = new Workbook();
-    const worksheet = workbook.addWorksheet('Main sheet');
+    const worksheet = workbook.addWorksheet(`${this.customerName}`);
 
     exportDataGrid({
       component: this.dataGrid.instance,

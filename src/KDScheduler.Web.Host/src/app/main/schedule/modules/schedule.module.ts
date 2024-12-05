@@ -9,12 +9,16 @@ import { ScheduleComponent } from "../schedule.component";
 import { schedulerCommandService } from "../services/scheduler-command.service";
 import { schedulerQueryService } from "../services/scheduler-query.service";
 import { ScheduleRoutingModule } from "./schedule-routing.module";
+import { ScheduleSearchInputsComponent } from "../components/schedule-search-inputs/schedule-search-inputs.component";
+import { DeletedCalloffsComponent } from "../components/deleted-calloffs/deleted-calloffs.component";
 
 @NgModule({
   providers: [schedulerQueryService, schedulerCommandService],
   declarations: [
     ScheduleComponent,
     InOfficePopupComponent,
+    DeletedCalloffsComponent,
+    ScheduleSearchInputsComponent,
     CustomerSummaryPopupComponent,
     OutstandingTaskPopupComponent,
   ],

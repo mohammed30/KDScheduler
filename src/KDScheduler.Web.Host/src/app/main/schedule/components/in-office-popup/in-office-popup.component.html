@@ -1,15 +1,37 @@
-<div class="p-6">
-  <h2 mat-dialog-title class="text-center text-lg font-semibold">{{ data.type }} Settings</h2>
-  <mat-dialog-content>
-    <mat-radio-group [(ngModel)]="selectedOption" class="mt-4">
-      <mat-radio-button value="available">Available</mat-radio-button>
-      <mat-radio-button value="allDay">All Day</mat-radio-button>
-      <mat-radio-button value="amOnly">AM Only</mat-radio-button>
-      <mat-radio-button value="pmOnly">PM Only</mat-radio-button>
-    </mat-radio-group>
-  </mat-dialog-content>
-  <mat-dialog-actions class="mt-4">
-    <button mat-button (click)="onCancel()" class="bg-gray-200 p-2 rounded">Cancel</button>
-    <button mat-button (click)="onSave()" class="bg-blue-500 text-white p-2 rounded">Save</button>
-  </mat-dialog-actions>
-</div>
+<dx-popup
+  [visible]="isVisible"
+  [showCloseButton]="true"
+  [width]="400"
+  [height]="'auto'"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+  [title]="popupData.type + ' Settings'"
+  (onHiding)="onCancel()"
+  class="p-4"
+>
+  <div>
+    <div class="text-center text-lg font-semibold mb-4">{{ popupData.type }} Settings</div>
+    <div class="flex flex-col space-y-2">
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="available" [(ngModel)]="selectedOption" class="mr-2" />
+        Available
+      </label>
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="allDay" [(ngModel)]="selectedOption" class="mr-2" />
+        All Day
+      </label>
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="amOnly" [(ngModel)]="selectedOption" class="mr-2" />
+        AM Only
+      </label>
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="pmOnly" [(ngModel)]="selectedOption" class="mr-2" />
+        PM Only
+      </label>
+    </div>
+    <div class="mt-4 flex justify-end space-x-2">
+      <button class="bg-gray-200 px-4 py-2 rounded" (click)="onCancel()">Cancel</button>
+      <button class="bg-blue-500 text-white px-4 py-2 rounded" (click)="onSave()">Save</button>
+    </div>
+  </div>
+</dx-popup>
