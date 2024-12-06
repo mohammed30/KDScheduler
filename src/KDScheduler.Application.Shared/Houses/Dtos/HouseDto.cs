@@ -5,7 +5,7 @@ namespace KDScheduler.Houses.Dtos
 {
     public class HouseDto : EntityDto
     {
-        public int id { get; set; }
+      //  public int id { get; set; }
 
         public string house_name { get; set; }
 

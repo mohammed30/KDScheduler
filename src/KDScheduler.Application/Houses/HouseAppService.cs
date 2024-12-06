@@ -91,7 +91,7 @@ namespace KDScheduler.Houses
                 {
                     House = new HouseDto
                     {
-                        id = o.Id,
+                       // id = o.Id,
                         house_name = o.house_name,
                         customerid = o.customerid,
                         siteid = o.siteid,
@@ -202,7 +202,7 @@ namespace KDScheduler.Houses
                 {
                     House = new HouseDto
                     {
-                        id = o.Id,
+                       // id = o.Id,
                         house_name = o.house_name,
                         customerid = o.customerid,
                         siteid = o.siteid,
