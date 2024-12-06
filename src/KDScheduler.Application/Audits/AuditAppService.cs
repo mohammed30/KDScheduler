@@ -110,7 +110,6 @@ public class AuditAppService : KDSchedulerAppServiceBase, IAuditAppService
             {
                 Audit = new AuditDto
                 {
-                    id = o.Id,
                     siteid = o.siteid,
                     plotid = o.plotid,
                     callref = o.callref,
@@ -171,10 +170,10 @@ public class AuditAppService : KDSchedulerAppServiceBase, IAuditAppService
     {
         var audit = ObjectMapper.Map<Audit>(input);
 
-        if (AbpSession.TenantId != null)
-        {
-            audit.TenantId = (int)AbpSession.TenantId;
-        }
+        //if (AbpSession.TenantId != null)
+        //{
+        //    audit.TenantId = (int)AbpSession.TenantId;
+        //}
 
         await _auditRepository.InsertAsync(audit);
     }
@@ -246,7 +245,6 @@ public class AuditAppService : KDSchedulerAppServiceBase, IAuditAppService
             {
                 Audit = new AuditDto
                 {
-                    id = o.Id,
                     siteid = o.siteid,
                     plotid = o.plotid,
                     callref = o.callref,
