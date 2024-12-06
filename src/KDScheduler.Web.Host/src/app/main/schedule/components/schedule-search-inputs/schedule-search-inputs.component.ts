@@ -23,6 +23,7 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   filteredCancellationTasks: Task[] = [];
   searchCustomers: string;
   searchCallOffs: string;
+  getDeletedCallOffs = false;
   isCustomerDialogVisible = false;
   isDeletedCalloffsVisible = false;
   filteredCustomerList: customerListModel[];
@@ -89,5 +90,19 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   showAllCustomers(autocomplete: DxAutocompleteComponent) {
     this.filteredCustomerList = this.customerList;
     autocomplete.instance.open();
+  }
+
+  openDeletedPopup(): void {
+    this.getDeletedCallOffs = true;
+    this.isDeletedCalloffsVisible = true;
+  }
+
+  openInOfficePopup(): void {
+    this.getDeletedCallOffs = false;
+    this.isDeletedCalloffsVisible = true;
+  }
+
+  closePopup(): void {
+    this.isDeletedCalloffsVisible = false;
   }
 }

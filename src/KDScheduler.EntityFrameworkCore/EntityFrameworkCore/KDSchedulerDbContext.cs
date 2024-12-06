@@ -142,47 +142,45 @@ public class KDSchedulerDbContext
         modelBuilder.Entity<Staff_holiday>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
 
         modelBuilder.Entity<Staff_bankholiday>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Staff>(s =>
         {
             s.HasIndex(e => e.TenantId);
             s.HasKey(x => x.Id);
-            s.HasOne(x => x.Users)
-             .WithOne(x => x.Staff)
-             .HasForeignKey<Staff>(x => x.UserId); 
+            s.HasOne(x => x.Users).WithOne(x => x.Staff).HasForeignKey<Staff>(x => x.UserId);
         });
 
         modelBuilder.Entity<Site_notes>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Site_Contact>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Site>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Serial>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Reminders>(r =>
         {
             r.HasIndex(e => new { e.TenantId });
-            r.HasKey(x=>x.Id);
+            r.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Plot_service_deleted>(p =>
         {
@@ -241,7 +239,7 @@ public class KDSchedulerDbContext
         });
         modelBuilder.Entity<Audit>(a =>
         {
-            a.HasIndex(e => new { e.TenantId });
+            //a.HasIndex(e => new { e.TenantId });
             a.HasKey(x => x.Id);
         });
         modelBuilder.Entity<CallOff>(c =>

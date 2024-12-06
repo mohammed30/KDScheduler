@@ -31,7 +31,6 @@ const modules = [
   MatExpansionModule,
   DragDropModule,
   MatRadioModule,
-  
 ];
 @NgModule({
   imports: [...modules],

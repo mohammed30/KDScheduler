@@ -1,96 +1,118 @@
 <dx-popup
   [(visible)]="isPopupVisible"
   [showTitle]="true"
-  title="Deleted Call-Offs"
+  [title]="getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'"
   [width]="1000"
   [height]="700"
   [closeOnOutsideClick]="true"
   class="rounded-lg shadow-lg"
   [showCloseButton]="true"
+  (onHiding)="onClosePopup()"
 >
-  <div class="p-4 space-y-4">
-    <!-- Popup Header -->
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="text-lg font-semibold text-gray-800">Deleted Call-Offs</h3>
-      <dx-select-box
-        [items]="orderOptions"
-        [(value)]="selectedOrder"
-        [placeholder]="'Order'"
-        [width]="150"
-        [valueExpr]="'id'"
-        [displayExpr]="'name'"
-        onchange="onOrderChange($event)"
-      ></dx-select-box>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <div class="flex space-x-4 mb-4">
+      <button
+        class="bg-green-500 text-white font-semibold py-2 px-4 rounded hover:bg-green-600"
+        (click)="exportToExcel()"
+      >
+        Export to Excel
+      </button>
+
+      <button class="bg-gray-500 text-white font-semibold py-2 px-4 rounded hover:bg-gray-600" (click)="exportToPDF()">
+        Export to PDF
+      </button>
     </div>
 
-    <!-- DataGrid -->
-    <dx-load-panel
-      width="100%"
-      height="100%"
-      [showPane]="true"
-      position="center"
-      [showIndicator]="true"
-      [visible]="isLoading"
-      message="Loading Deleted Call offs data..."
-    ></dx-load-panel>
-
     <dx-data-grid
-      [visible]="!isLoading"
+      width="100%"
       [dataSource]="calloffs"
-      [columns]="columns"
-      [rowAlternationEnabled]="true"
       [showBorders]="true"
       [columnAutoWidth]="true"
       [allowColumnResizing]="true"
+      [rowAlternationEnabled]="true"
       [keyExpr]="'callref'"
-      width="100%"
-      [masterDetail]="{ enabled: true, template: detailTemplate }"
     >
-      <!-- Search Panel -->
+      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-sorting mode="multiple"></dxo-sorting>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
       <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search deleted call-offs...'"></dxo-search-panel>
 
-      <!-- Paging and Group Panel -->
-      <dxo-paging [pageSize]="10"></dxo-paging>
-      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
-      <dxo-group-panel [visible]="true"></dxo-group-panel>
+      <dxi-column
+        dataField="callref"
+        caption="Call Ref"
+        class="text-center"
+        cellTemplate="callRefTemplate"
+      ></dxi-column>
+      <dxi-column dataField="typeid" caption="Type" class="text-center" cellTemplate="typeTemplate"></dxi-column>
+      <dxi-column dataField="deletedColumn" caption="Deleted" cellTemplate="deletedTemplate"></dxi-column>
+      <dxi-column dataField="siteText" caption="Site Text" class="truncate"></dxi-column>
 
-      <!-- Columns -->
-      <dxi-column dataField="callref" caption="Call Ref" [groupIndex]="0"></dxi-column>
-      <dxi-column dataField="typeid" caption="Type"></dxi-column>
-      <dxi-column dataField="status" caption="Status" [width]="100"></dxi-column>
-      <dxi-column dataField="createdBy" caption="Created By"></dxi-column>
-      <dxi-column dataField="datescheduled" caption="Target Date" dataType="date"></dxi-column>
-      <dxi-column dataField="notes" caption="Description"></dxi-column>
+      <div *dxTemplate="let data of 'callRefTemplate'">
+        <span class="text-blue-600 font-semibold">{{ data.value }}</span>
+      </div>
 
-      <!-- Detail Row Template -->
-      <ng-template #detailTemplate let-data>
-        <div class="flex flex-col p-4 bg-gray-50 rounded-lg">
-          <div class="flex justify-between mb-2">
-            <span class="font-semibold">Call Ref:</span>
-            <span>{{ data.data.callref }}</span>
+      <div *dxTemplate="let data of 'typeTemplate'">
+        <span class="text-gray-700 font-semibold">{{ data.value }}</span>
+      </div>
+
+      <div *dxTemplate="let data of 'deletedTemplate'">
+        <span class="text-red-500 font-semibold">{{ data.value }}</span>
+      </div>
+
+      <dxo-master-detail [enabled]="true" template="detail"></dxo-master-detail>
+      <div *dxTemplate="let data of 'detail'">
+        <div class="flex flex-col p-4 bg-gray-50 rounded-lg overflow-auto max-h-64 space-y-4">
+          <div class="flex space-x-10">
+            <div>
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="font-semibold">Call Ref:</span>
+                <span>{{ data.data.callref }}</span>
+              </div>
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="font-semibold">Type:</span>
+                <span>{{ data.data.typeid }}</span>
+              </div>
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="font-semibold">Created By:</span>
+                <span>{{ data.data.createdBy }}</span>
+              </div>
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="font-semibold">Date Scheduled:</span>
+                <span>{{ data.data.datescheduled | date: 'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+            <div class="flex flex-col space-y-2">
+              <button
+                (click)="openAuditLogPopup(data.data.callref)"
+                class="bg-blue-500 text-white font-semibold py-1 px-4 rounded hover:bg-blue-600 flex items-center gap-2"
+              >
+                <i class="bi bi-list-ul text-white"></i>
+                Audit Log
+              </button>
+
+              <button
+                (click)="onReinstate(data.data.callref)"
+                class="bg-green-500 text-white font-semibold py-1 px-4 rounded hover:bg-green-600 flex items-center gap-2"
+              >
+                <i class="bi bi-arrow-repeat text-white"></i>
+                Reinstate
+              </button>
+            </div>
           </div>
-          <div class="flex justify-between mb-2">
-            <span class="font-semibold">Type:</span>
-            <span>{{ data.data.typeid }}</span>
-          </div>
-          <div class="flex justify-between mb-2">
-            <span class="font-semibold">Status:</span>
-            <span>{{ data.data.status }}</span>
-          </div>
-          <div class="flex justify-between mb-2">
-            <span class="font-semibold">Description:</span>
-            <span>{{ data.data.notes }}</span>
-          </div>
-          <div class="flex justify-between mb-2">
-            <span class="font-semibold">Created By:</span>
-            <span>{{ data.data.createdBy }}</span>
-          </div>
-          <div class="flex justify-between mb-2">
-            <span class="font-semibold">Date Scheduled:</span>
-            <span>{{ data.data.datescheduled | date: 'dd/MM/yyyy' }}</span>
+
+          <div>
+            <span class="font-semibold text-blue-500">Description:</span>
+            <div class="whitespace-pre-wrap overflow-auto max-h-32">{{ data.data.notes }}</div>
           </div>
         </div>
-      </ng-template>
+      </div>
     </dx-data-grid>
+
+    <app-audit-log-popup
+      [showPopup]="showAuditLogPopup"
+      [callRef]="selectedCallRef"
+      (closePopup)="(!showAuditLogPopup)"
+    ></app-audit-log-popup>
   </div>
 </dx-popup>

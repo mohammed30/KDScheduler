@@ -24,19 +24,28 @@
     ></dx-autocomplete>
   </div>
 
-  <!-- Right Section: Buttons -->
-  <div class="flex space-x-2">
-    <dx-button
-      text="Show Deleted"
-      icon="trash"
-      type="normal"
-      stylingMode="contained"
-      (onClick)="isDeletedCalloffsVisible = true"
-    ></dx-button>
+  <div class="flex space-x-4 ml-2">
+    <button
+      class="flex items-center space-x-2 bg-red-500 text-white font-medium rounded-lg shadow-md px-2 py-2 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300 transition-all"
+      (click)="openDeletedPopup()"
+    >
+      <i class="dx-icon dx-icon-trash"></i>
+      <span>Show Deleted</span>
+    </button>
+
+    <button
+      class="flex items-center space-x-2 bg-blue-500 text-white font-medium rounded-lg shadow-md px-2 py-2 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
+      (click)="openInOfficePopup()"
+    >
+      <i class="dx-icon dx-icon-trash"></i>
+      <span>Show In Office Deleted</span>
+    </button>
 
     <app-deleted-calloffs
+      (closePopup)="closePopup()"
       *ngIf="isDeletedCalloffsVisible"
       [isPopupVisible]="isDeletedCalloffsVisible"
+      [getDeletedCallOffs]="getDeletedCallOffs"
     ></app-deleted-calloffs>
   </div>
 </div>
