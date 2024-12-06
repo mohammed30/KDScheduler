@@ -2,8 +2,7 @@ import { Component, EventEmitter, Injector, Output, ViewChild, ViewEncapsulation
 import { AppConsts } from '@shared/AppConsts';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
-    AdminStaff,
-    ApplicatorStaff,
+    
     CreateOrEditStaffDto,
     CreateOrUpdateUserInput,
     OrganizationUnitDto,
@@ -17,7 +16,7 @@ import {
     UserEditDto,
     UserRoleDto,
     UserServiceProxy,
-    WageType,
+    
     
 } from '@shared/service-proxies/service-proxies';
 import { ModalDirective } from 'ngx-bootstrap/modal';
@@ -29,6 +28,7 @@ import { map as _map, filter as _filter } from 'lodash-es';
 import { finalize, switchMap } from 'rxjs/operators';
 import { PasswordMeterComponent } from '@metronic/app/kt/components';
 import { DateTime } from 'luxon';
+import { AdminStaff, ApplicatorStaff, WageType } from './userModel';
 
 @Component({
     selector: 'createOrEditUserModal',
@@ -36,6 +36,7 @@ import { DateTime } from 'luxon';
     encapsulation: ViewEncapsulation.None,
     styleUrls: ['create-or-edit-user-modal.component.less'],
 })
+
 export class CreateOrEditUserModalComponent extends AppComponentBase {
     @ViewChild('createOrEditModal', { static: true }) modal: ModalDirective;
     @ViewChild('organizationUnitTree') organizationUnitTree: OrganizationUnitsTreeComponent;
@@ -119,7 +120,7 @@ wageTypes = WageType;
                
             });
         });
-               
+        this.staff= new CreateOrEditStaffDto;
         this.staff.admin= AdminStaff.NoAccess,      
         this.staff.applicator= ApplicatorStaff.No, 
         this.staff.wagetype= WageType.No,  
@@ -133,7 +134,7 @@ wageTypes = WageType;
         this.holidaysRemaining = 0; 
         this.staff.started=DateTime.now().toUTC();
         this.staff.ended= DateTime.now().toUTC();
-       
+       if(userId){
         this._staffService.getStaffForEditByUserId(userId).subscribe((staffResult) => {           
             if (staffResult.staff) {    
             this.staff = staffResult.staff;
@@ -144,7 +145,7 @@ wageTypes = WageType;
                this.holidaysRemaining = this.staff.holidays - this.staff.holidays_booked - this.staff.holidays_ill;
             } 
             });
-        
+       }
         this.modal.show();
     }
     get formattedStarted(): string {

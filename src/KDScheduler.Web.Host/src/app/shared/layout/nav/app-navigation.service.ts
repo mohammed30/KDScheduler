@@ -1,4 +1,4 @@
-import { AppMenu } from './app-menu';
+﻿import { AppMenu } from './app-menu';
 import { Injectable } from '@angular/core';
 import { AppMenuItem } from './app-menu-item';
 import { PermissionCheckerService } from 'abp-ng2-module';
@@ -23,11 +23,7 @@ export class AppNavigationService {
       new AppMenuItem('Main Page', null, 'flaticon-line-graph', '/app/main/mainPage'),
       new AppMenuItem('Schedule', 'Pages.Calloff', 'flaticon-book', '/app/main/schedule'),
       new AppMenuItem('Meeting', null, 'flaticon-users', '/app/main/meeting'),
-      new AppMenuItem('Customer', null, 'flaticon-user', '/app/main/customer'),
-      new AppMenuItem('Notifications', null, 'flaticon-bell-1', '/app/main/notifications'),
-      new AppMenuItem('Services', null, 'flaticon-tool-1', '/app/main/services'),
-      new AppMenuItem('Colours', null, 'flaticon-tool-1', '/app/main/colours'),
-
+      
       new AppMenuItem(
         'Saas',
         '',
@@ -39,6 +35,17 @@ export class AppNavigationService {
           new AppMenuItem('Editions', 'Pages.Editions', 'flaticon-app', '/app/admin/editions'),
         ],
       ),
+            new AppMenuItem('Customer', 'Pages.Customer', 'flaticon-more', '/app/main/customers/customer'),
+           
+            new AppMenuItem('Notifications', 'Pages.Reminders', 'flaticon-bell-1', '/app/main/reminder/reminders'),
+           
+            new AppMenuItem('Report', 'Pages.Site', 'flaticon-doc', '/app/main/sites/site'),
+           
+                    
+            new AppMenuItem('Colours', 'Pages.Colours', 'flaticon-more', '/app/main/colour/colours'),
+           
+            new AppMenuItem('Services', 'Pages.Maint_service', 'flaticon-support', '/app/main/maint_services/maint_service'),
+           
       new AppMenuItem(
         'Administration',
         '',

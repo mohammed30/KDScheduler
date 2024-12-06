@@ -46,56 +46,42 @@ export class ColoursPageComponent extends AppComponentBase implements OnInit, On
       console.log(this.customizeSelectedColor)
     }
   
-    defineCustomColors() {
-      // Logic for defining custom colors (e.g., open a color picker dialog)
-    }
+   
     openColorPicker() {
-      this.showColorPickerOverlay = true;
-      
+      this.showColorPickerOverlay = true;     
       
     }
-    openColorPickerCustomize() {
-      const colorPicker: HTMLInputElement = document.getElementById('color-picker') as HTMLInputElement;
-      colorPicker.click();
-      colorPicker.popover; // Open the color picker dialog
-    }
+   
     closeColorPicker() {
       this.showColorPickerOverlay = false;
     }
     UpdateCustomizeList() {
       this.customColors.push(this.customizeSelectedColor);
       this.showColorPickerOverlay = false;
-    }
-  
-    cancel() {
-      // Logic for canceling color selection
-      this.selectedColor = null;
-    }
+    } 
+    
     stopClick(event: MouseEvent): void {
-      event.stopPropagation();  // Prevents the click event from propagating to the parent
+      event.stopPropagation();  
   }
-    openColorPicker1(event: MouseEvent): void {
-        this.selectedCard = event.target as HTMLElement;  // Store the clicked card
-        this.selectedColor = this.selectedCard.style.background || '#000000'; // Set the current color or default
-        this.isColorPickerVisible = true;  // Show the color picker modal
+  openColorPickerCustomize(event: MouseEvent): void {
+        this.selectedCard = event.target as HTMLElement;  
+        this.selectedColor = this.selectedCard.style.background || '#000000'; 
+        this.isColorPickerVisible = true;  
       }
     
-      // Update the selected color when user changes it
       onColorChange(event: any): void {
-        this.selectedColor = event.target.value; // Update the selected color
+        this.selectedColor = event.target.value; 
       }
     
-      // Apply the color to the selected card and close the modal
       applyColor(): void {
         if (this.selectedCard) {
-          this.selectedCard.style.background = this.selectedColor; // Change the background color
+          this.selectedCard.style.background = this.selectedColor; 
         }
-        this.closeModal(); // Close the modal after applying the color
+        this.closeModal(); 
       }
     
-      // Close the color picker modal
-      closeModal(): void {
-        this.isColorPickerVisible = false; // Hide the color picker modal
+       closeModal(): void {
+        this.isColorPickerVisible = false; 
       }
       addCustomColor(color: string) {
         this.customizeSelectedColor= color;

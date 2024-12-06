@@ -193,9 +193,9 @@ textarea {
   resize: none;
 }
 .large-checkbox {
-  transform: scale(1); /* Adjust the scale value as needed */
-  width: 18px; /* Optional: Adjust width for compatibility */
-  height: 18px; /* Optional: Adjust height for compatibility */
+  transform: scale(1); 
+  width: 18px; 
+  height: 18px; 
 }
 .checkboxes {
   display: flex;

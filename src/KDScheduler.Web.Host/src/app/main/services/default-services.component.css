@@ -89,10 +89,7 @@ body {
 .d-flex {
   gap: 40px; 
 }
-.table-icon {
-  cursor: pointer;
-   padding-right:8px 
-}
+
 ::ng-deep .dx-theme-material #accordion .dx-accordion-item-title {
 display: flex;
 }

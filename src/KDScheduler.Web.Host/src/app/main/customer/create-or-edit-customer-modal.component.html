@@ -10,12 +10,12 @@
 >
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form   novalidate >                               
+            <form   #userForm="ngForm" novalidate (ngSubmit)="save()" >                               
                 <div class="modal-header">
                     <h1 class="text-center  w-100">
                       <i class="fas fa-user "
                       style="font-size: 2rem; color: black; padding: 6px; "></i> 
-                        {{ '  Add Customer' | localize }}</h1>
+                        {{ title | localize }}</h1>
                     <button
                         type="button"
                         class="btn-close"
@@ -28,89 +28,163 @@
                    
                         <div class="row mb-5">
                             <div class="col-md-6 custom-section ">
-                              <label class="form-label " for="Position">{{ 'Name' | localize }}</label>
+                              <label class="form-label " for="company">{{ 'Name' | localize }}</label>
                               <input
-                                id="Position"
+                                id="company"
                                 type="text"                                
-                                name="Position"
+                                name="company"
+                                #companyInput="ngModel"
+                                required
                                 class="form-control form-control-sm"
+                                [(ngModel)]="customer.company"
                               />
                             </div>
                             <div class="col-md-6 custom-section ">
-                              <label class="form-label" for="Customer">{{ 'Contact' | localize }}</label>
+                              <label class="form-label" for="Contact">{{ 'Contact' | localize }}</label>
                               <input
-                                id="Customer"
+                                id="Contact"
                                 type="text"                               
-                                name="Customer"
+                                name="Contact"
+                                #contactInput="ngModel"
+                                required
                                 class="form-control form-control-sm"
+                                [(ngModel)]="customer.contact"
                               />
                             </div>
                           </div>
                           <div class="row mb-5">
                             <div class="col-md-6 custom-section ">
-                              <label class="form-label " for="Position">{{ 'Email' | localize }}</label>
+                              <label class="form-label " for="Email">{{ 'Email' | localize }}</label>
                               <input
-                                id="Position"
+                                id="Email"
                                 type="text"                                
-                                name="Position"
+                                name="Email"
+                                #emailInput="ngModel"
+                                required
                                 class="form-control form-control-sm"
+                                [(ngModel)]="customer.email"
                               />
                             </div>
                             <div class="col-md-6 custom-section ">
-                              <label class="form-label" for="Customer">{{ 'Phone' | localize }}</label>
+                              <label class="form-label" for="Phone">{{ 'Phone' | localize }}</label>
                               <input
-                                id="Customer"
+                                id="Phone"
                                 type="text"                               
-                                name="Customer"
+                                name="Phone"
+                                #phoneInput="ngModel"
+                                required
                                 class="form-control form-control-sm"
+                                [(ngModel)]="customer.telephone"
+
                               />
                             </div>
                           </div><div class="row mb-5">
                             <div class="col-md-6 custom-section ">
-                              <label class="form-label " for="Position">{{ 'Mobile' | localize }}</label>
+                              <label class="form-label " for="Mobile">{{ 'Mobile' | localize }}</label>
                               <input
-                                id="Position"
+                                id="Mobile"
                                 type="text"                                
-                                name="Position"
+                                name="Mobile"
+                                #mobileInput="ngModel"
+                                required
                                 class="form-control form-control-sm"
+                                [(ngModel)]="customer.mobile"
+
                               />
                             </div>
                             <div class="col-md-6 custom-section ">
-                              <label class="form-label" for="Customer">{{ 'Fax' | localize }}</label>
+                              <label class="form-label" for="Fax">{{ 'Fax' | localize }}</label>
                               <input
-                                id="Customer"
+                                id="Fax"
                                 type="text"                               
-                                name="Customer"
+                                name="Fax"
+                                #faxInput="ngModel"
+                                required
                                 class="form-control form-control-sm"
+                                [(ngModel)]="customer.fax"
                               />
                             </div>
                           </div>
-                          <div class="mb-5  ">
-                            <label class="form-label" for="Address" style="width:100%">{{ 'Address' | localize }}</label>
-                            <input
-                              id="Address"
-                              type="text"
-                              name="Address"
-                              class="form-control form-control-sm"
-                            />
+                          <div class="mb-5">
+                            <label class="form-label" for="Address" style="width: 100%">{{ 'Address' | localize }}</label>
+                            <div class="row g-3"> <!-- g-3 adds some gap between the columns -->
+                              <!-- First input in the first column -->
+                              <div class="col-md-6">
+                                <input
+                                  id="Address1"
+                                  type="text"
+                                  name="Address1"
+                                  #address1Input="ngModel"
+                                  required
+                                  class="form-control form-control-sm"
+                                  [(ngModel)]="customer.address_1"                                 
+                                />
+                              </div>
+                              <!-- Second input in the second column -->
+                              <div class="col-md-6">
+                                <input
+                                  id="Address2"
+                                  type="text"
+                                  name="Address2"
+                                  #address2Input="ngModel"
+                                  required
+                                  class="form-control form-control-sm"
+                                  [(ngModel)]="customer.address_2"
+                                />
+                              </div>
+                              <!-- Third input in the third column -->
+                              <div class="col-md-6">
+                                <input
+                                  id="Address3"
+                                  type="text"
+                                  name="Address3"
+                                  #address3Input="ngModel"
+                                  required
+                                  class="form-control form-control-sm"
+                                  [(ngModel)]="customer.address_3"
+                                />
+                              </div>
+                              <!-- Fourth input in the fourth column -->
+                              <div class="col-md-6">
+                                <input
+                                  id="Address4"
+                                  type="text"
+                                  name="Address4"
+                                  #address4Input="ngModel"
+                                  required
+                                  class="form-control form-control-sm"
+                                  [(ngModel)]="customer.address_4"
+                                />
+                              </div>
+                            </div>
                           </div>
+                          
                           <div class="col-md-6 ">
-                            <label class="form-label" for="Address" style="width:50%">{{ 'Postcode' | localize }}</label>
+                            <label class="form-label" for="Postcode" style="width:50%">{{ 'Postcode' | localize }}</label>
                             <input
-                              id="Address"
+                              id="Postcode"
                               type="text"
-                              name="Address"
+                              name="Postcode"
+                              #postcodeInput="ngModel"
+                              required
                               class="form-control form-control-sm"
+                              [(ngModel)]="customer.address_5"
+
                             />
                           </div>
-                        <label class="form-label" for="Position">{{ 'Notes' | localize }}</label>
+                        <label class="form-label" for="Notes">{{ 'Notes' | localize }}</label>
                             
                         <div class="card">
                                 <textarea
                                     rows="4"
-                                    class="form-control"
-                                    placeholder="Enter details here..."
+                                   name="Notes"
+                                    class="form-control" 
+                                    #notesInput="ngModel"
+                                    required                                  
                                     style="border-radius: 0;"
+                                    [ngClass]="{ edited: customer.notes }"
+                                    [(ngModel)]="customer.notes"
+
                                 ></textarea>
                             
                         </div>
@@ -123,7 +197,7 @@
                         <button
                             type="submit"
                             class="btn btn-primary fw-bold"
-                            (click)="houseModal.show()"
+                            (click)="houseModal.show(customerId)"
                         >
                             <span>{{ 'Houses' | localize }}</span>
                         </button>
@@ -147,8 +221,9 @@
                         </button>
                         <button
                             type="submit"
+                            [disabled]="!userForm.form.valid"
                             class="btn btn-primary fw-bold"
-                            (click)="save()"
+                           
                         >
                             <i class="fa fa-save"></i>
                             <span>{{ 'Save' | localize }}</span>

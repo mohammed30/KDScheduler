@@ -1,13 +1,12 @@
 ﻿using System;
-using System.Text.Json.Serialization;
 using Abp.Application.Services.Dto;
 
 namespace KDScheduler.Sites.Dtos
 {
+
     public class SiteDto : EntityDto
     {
-        [JsonPropertyName("siteId")]
-        public int siteId { get; set; }
+       // public int id { get; set; }
 
         public int customerid { get; set; }
 
@@ -50,7 +49,6 @@ namespace KDScheduler.Sites.Dtos
         public string createdby { get; set; }
 
         public DateTime createddate { get; set; }
-        public string createdddateformated { get; set; }
 
         public bool disable_no { get; set; }
 

@@ -1,54 +1,40 @@
-<div appBsModal #houseModal="bs-modal" 
-class="modal fade create-or-edit-user-modal" 
-tabindex="-1" role="dialog"
-    aria-labelledby="houseModal"  
-    aria-hidden="true" 
-    [config]="{ backdrop: false, keyboard: !saving }"
-    >
+<div appBsModal #houseModal="bs-modal" class="modal fade create-or-edit-user-modal" tabindex="-1" role="dialog"
+    aria-labelledby="houseModal" aria-hidden="true" [config]="{ backdrop: false, keyboard: !saving }">
 
     <div class="modal-dialog " style="min-width: 1100px;">
         <div class="modal-content">
-        <div class="container">
-            
+            <div class="container">
+
                 <div class="modal-header">
                     <h1 class="text-center w-100">
-                        <i class="fas fa-home custom-icon" ></i> 
+                        <i class="fas fa-home custom-icon"></i>
                         {{ ' House Types (Stored Under Customer Account)' | localize }}
-                      </h1>
-                       <button type="button" class="btn-close" (click)="close()" [attr.aria-label]="l('Close')"
+                    </h1>
+                    <button type="button" class="btn-close" (click)="close()" [attr.aria-label]="l('Close')"
                         [disabled]="saving"></button>
                 </div>
                 <div class="d-flex">
                     <div class="left-section">
-                        
-                        <table class="reminder-table">
-                            <thead>
-                              <tr>
-                                <th>House Name</th>
-                                
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <tr>                                
-                                <td>Morris Homes </td>                                
-                              </tr>
-                              <tr>                                
-                                <td>Taylor Wimpey </td>                                
-                              </tr>
-                              
-                            </tbody>
-                          </table>
+                        <div class="header">
+                            <h3 style="color: white;">House Name</h3>
+                        </div>
+                        <dx-list [dataSource]="GetHouseForViewDto" displayExpr="house.house_name" selectionMode="single"
+                            [scrollByContent]="true" pageLoadMode="scrollBottom"
+                            (onSelectionChanged)="onHouseSelected($event)" [selectedItemKeys]="[GetHouseForViewDto[0]]">
+                        </dx-list>
                     </div>
                     <div class="right-section">
-                        <div class="d-flex custom-box" >
-<div class="d-flex">
-    <label for="house-name" class="bold-label">House Name:</label>
-    <dx-text-box     
-    placeholder="Morris Homes"    
-  ></dx-text-box>
-                        </div>
+                        <div class="d-flex custom-box">
+                            <div class="d-flex">
+                                <label for="house-name" class="bold-label">House Name:</label>
+                                <dx-text-box [(value)]="HouseDto.house_name"
+                                    (valueChange)="onValueChange($event)"></dx-text-box>
+                            </div>
                             <div class=" ml-auto">
-                                <button id="Services" class="btn btn-primary btn-sm ">
+                                <button id="houseService" class="btn btn-primary btn-sm " (click)="addNewRow()">
+                                    Add
+                                </button>
+                                <button id="Services" class="btn btn-primary btn-sm " (click)="onDefaultService()">
                                     Default Services
                                 </button>
                             </div>
@@ -64,47 +50,67 @@ tabindex="-1" role="dialog"
                                     <th>App Price</th>
                                     <th>Sell</th>
                                     <th>Measure</th>
+                                    <th>Delete</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>PP Formers</td>
-                                    <td>0</td>
-                                    <td>0.00</td>
-                                    <td>0.00</td>
-                                    <td>0.00</td>
-                                    <td>0.00</td>
-                                    <td><input type="checkbox"></td>
+                                <tr *ngFor="let row of GetHouse_serviceForViewDto; let i = index">
+
+                                    <td>
+                                        <select style="width: 150px;" [(ngModel)]="row.house_service.service_name"
+                                            (ngModelChange)="onEdit('service_name', row, $event)">
+                                            <option *ngFor="let item of Default_GetHouse_serviceForViewDto"
+                                                [value]="item.house_service.service_name">
+                                                {{ item.house_service.service_name }}
+                                            </option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" style="width: 70px;" [(ngModel)]="row.house_service.qty"
+                                            (ngModelChange)="onEdit('qty', row, $event)" />
+                                    </td>
+                                    <td>
+                                        <input type="text" style="width: 70px;"
+                                            [(ngModel)]="row.house_service.unit_cost"
+                                            (ngModelChange)="onEdit('unit_cost', row, $event)" />
+                                    </td>
+                                    <td>
+                                        <input type="text" style="width: 70px;"
+                                            [(ngModel)]="row.house_service.unit_sell"
+                                            (ngModelChange)="onEdit('unit_sell', row, $event)" />
+                                    </td>
+                                    <td>
+                                        <input type="text" style="width: 70px;" [(ngModel)]="row.house_service.price"
+                                            (ngModelChange)="onEdit('price', row, $event)" />
+                                    </td>
+                                    <td>
+                                        <input type="text" style="width: 70px;" [(ngModel)]="row.house_service.sell"
+                                            (ngModelChange)="onEdit('sell', row, $event)" />
+                                    </td>
+                                    <td>
+                                        <input type="checkbox" class="large-checkbox"
+                                            [(ngModel)]="row.house_service.permetre"
+                                            (ngModelChange)="onEdit('permetre', row, $event)">
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-trash-alt"
+                                            style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Delete"
+                                            (click)="delete(row)"></i>
+                                    </td>
                                 </tr>
-                                <tr>
-                                    <td>External Frames</td>
-                                    <td>1</td>
-                                    <td>0.20</td>
-                                    <td>0.00</td>
-                                    <td>0.20</td>
-                                    <td>0.00</td>
-                                    <td><input type="checkbox"></td>
-                                </tr> <!-- Add more service rows here -->
-                                <tr *ngFor="let row of [].constructor(5); let i = index" style="border: none;">
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td><input type="checkbox"></td>
-                                </tr>
+
                             </tbody>
                         </table>
+
                     </div>
                 </div>
                 <div class="modal-footer d-flex justify-content-between w-100">
                     <!-- Left side buttons -->
                     <div class="d-flex">
-                        <button type="submit" class="btn btn-primary fw-bold">
+                        <button type="submit" class="btn btn-primary fw-bold" (click)="deleteHouse()">
                             <span>{{ 'Delete' | localize }}</span>
                         </button>
-                        <button type="submit" class="btn btn-primary fw-bold">
+                        <button type="submit" class="btn btn-primary fw-bold" (click)="addHouse()" >
                             <span>{{ 'Add' | localize }}</span>
                         </button>
                     </div>
@@ -121,7 +127,7 @@ tabindex="-1" role="dialog"
                     </div>
                 </div>
 
-        </div>
+            </div>
         </div>
     </div>
 

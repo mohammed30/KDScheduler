@@ -6,15 +6,12 @@
   </h1>
 </div>
   <div class="card card-section ">       
-    <div class="d-flex justify-content-center mb-3"> 
+    <div class="d-flex  mb-3"> 
       <button type="button" class="btn btn-outline btn-outline-primary btn-lg " (click)="createOrEditCustomerModal.show()">
         <i class="fas fa-plus fa-3x"></i> 
         <span class="ms-2">Add New</span>
       </button>
-      <button type="button" class="btn btn-outline btn-outline-primary btn-lg " (click)="houseModal.show()">
-        <i class="fas fa-home fa-3x"></i> 
-        <span class="ms-2">Houses</span>
-      </button>
+      
     </div>       
         
         <div class="table-section">
@@ -24,78 +21,30 @@
                 <th>Company</th>
                 <th></th>
                 <th></th>
-                
+                <th></th>
               </tr>
             </thead>
             <tbody>
-              <tr>                
-                <td>Ashbrook Homes Midlands Ltd      </td>
+              <tr *ngFor="let row of GetCustomerForViewDto; let i = index">
+                <td>{{ row.customer.company }}</td>
                 <td>
-                  <i class="fas fa-edit" style="cursor: pointer; padding-right:8px" title="Edit" (click)="createOrEditCustomerModal.show()"></i> 
+                  <i class="fas fa-edit " style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Edit" (click)="createOrEditCustomerModal.show(row.customer.customer_id)"></i> 
                 </td>
                 <td>
-                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px" title="Delete"></i> 
-                </td>
-                
-              </tr>
-              <tr>                
-                <td>Ashwood Homes         </td>
-                <td>
-                  <i class="fas fa-edit" style="cursor: pointer; padding-right:8px" title="Edit" (click)="createOrEditCustomerModal.show()"></i> 
+                  <i class="fas fa-home" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Houses"  (click)="houseModal.show(row.customer.customer_id)"></i> 
                 </td>
                 <td>
-                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px" title="Delete"></i> 
+                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Delete" (click)="delete(row.customer)"></i> 
                 </td>
               </tr>
-              <tr>                
-                <td>Aspects Building Services Ltd      </td>
-                <td>
-                  <i class="fas fa-edit" style="cursor: pointer; padding-right:8px" title="Edit" (click)="createOrEditCustomerModal.show()"></i> 
-                </td>
-                <td>
-                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px" title="Delete"></i> 
-                </td>
-              </tr><tr>                
-                <td>B Mayer & Son            </td>
-                <td>
-                  <i class="fas fa-edit" style="cursor: pointer; padding-right:8px" title="Edit" (click)="createOrEditCustomerModal.show()"></i> 
-                </td>
-                <td>
-                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px" title="Delete"></i> 
-                </td>
-              </tr><tr>                
-                <td>Barratt Homes North Midlands  </td>
-                <td>
-                  <i class="fas fa-edit" style="cursor: pointer; padding-right:8px" title="Edit" (click)="createOrEditCustomerModal.show()"></i> 
-                </td>
-                <td>
-                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px" title="Delete"></i> 
-                </td>
-              </tr><tr>                
-                <td>Barratt Homes Northampton       </td>
-                <td>
-                  <i class="fas fa-edit" style="cursor: pointer; padding-right:8px" title="Edit" (click)="createOrEditCustomerModal.show()"></i> 
-                </td>
-                <td>
-                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px" title="Delete"></i> 
-                </td>
-              </tr><tr>                
-                <td>Barry Howard Homes LLP     </td>
-                <td>
-                  <i class="fas fa-edit" style="cursor: pointer; padding-right:8px" title="Edit" (click)="createOrEditCustomerModal.show()"></i> 
-                </td>
-                <td>
-                  <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px" title="Delete"></i> 
-                </td>
-              </tr>
-              <!-- Additional hardcoded rows -->
+
             </tbody>
           </table>
         </div>        
        
     </div>
     <houseModal #houseModal></houseModal>
-    <createOrEditCustomerModal #createOrEditCustomerModal></createOrEditCustomerModal>
+    <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="GetCustomersData()"></createOrEditCustomerModal>
     <servicesModal #servicesModal></servicesModal>
 </div>
   

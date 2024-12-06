@@ -46,9 +46,8 @@ body {
 }
 .container1 {
   display: grid;
-  grid-template-columns: repeat(6, 1fr); /* 5 cards per row */
-  gap: 20px;
-  max-width: 1000px;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 20px; 
   padding-bottom: 15px;
 }
 
@@ -232,7 +231,7 @@ button:hover {
 
 .color-grid {
   display: grid;
-  grid-template-columns: repeat(8, 23px);
+  grid-template-columns: repeat(8, 21px);
   gap: 5px;
 }
 

@@ -1,7 +1,7 @@
 /* tslint:disable:no-unused-variable */
 
 import { APP_BASE_HREF } from '@angular/common';
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { API_BASE_URL } from '@shared/service-proxies/service-proxies';
 import { RootModule } from '../root.module';
 import { AppComponent } from './app.component';
@@ -16,7 +16,7 @@ describe('App: KDScheduler', () => {
     (window as any).FreezeUI = function () {};
     (window as any).UnFreezeUI = function () {};
 
-    beforeEach(async(() => {
+    beforeEach((() => {
         TestBed.configureTestingModule({
             imports: [RootModule],
             providers: [
@@ -27,7 +27,7 @@ describe('App: KDScheduler', () => {
         }).compileComponents();
     }));
 
-    it('should create the app', async(() => {
+    it('should create the app', (() => {
         const fixture = TestBed.createComponent(AppComponent);
         const app = fixture.debugElement.componentInstance;
         expect(app).toBeTruthy();

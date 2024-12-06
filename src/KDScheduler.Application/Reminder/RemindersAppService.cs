@@ -104,7 +104,7 @@ public class RemindersAppService : KDSchedulerAppServiceBase, IRemindersAppServi
             {
                 Reminders = new RemindersDto
                 {
-                    id = o.Id,
+                   // id = o.Id,
                     reference = o.reference,
                     date = o.date,
                     description = o.description,

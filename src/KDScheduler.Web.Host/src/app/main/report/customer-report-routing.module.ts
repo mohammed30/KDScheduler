@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { NotificationsPageComponent } from './notifications.component';
+import { CustomerReportPageComponent } from './customer-report.component';
 
 const routes: Routes = [
     {
         path: '',
-        component: NotificationsPageComponent,
+        component: CustomerReportPageComponent,
         pathMatch: 'full',
     },
 ];
@@ -14,4 +14,4 @@ const routes: Routes = [
     imports: [RouterModule.forChild(routes)],
     exports: [RouterModule],
 })
-export class NotificationsPageRoutingModule {}
+export class CustomerReportPageRoutingModule {}

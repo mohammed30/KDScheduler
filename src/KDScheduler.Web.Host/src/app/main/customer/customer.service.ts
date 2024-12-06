@@ -3,6 +3,7 @@ import { map, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { environment } from 'environments/environment';
 import { API_BASE_URL } from '@shared/service-proxies/service-proxies';
+import { CreateOrEditCustomerDto, CustomerDto, GetCustomerForViewDto, PagedResultDtoOfGetCustomerForViewDto } from './models/customerModel';
 @Injectable()
 export class CustomerAppServiceProxy {
     private http: HttpClient;
@@ -17,26 +18,13 @@ export class CustomerAppServiceProxy {
      * @param tableName (optional) 
      * @return Success
      */
-  // GetAllCustomers(AllFilter: boolean, ActiveCustomersFilter: boolean, InactiveCustomersFilter: boolean, CompleteSiteFilter: boolean): Observable<any> {
-  //   const url = `${this.baseUrl}/api/services/app/Customer/GetAllCustomers`;
-  //   let params = new HttpParams();
-  //   params = params.set('AllFilter', AllFilter);
-  //   const options = {
-  //     observe: 'response' as const,
-  //     responseType: 'json' as const,
-  //     headers: new HttpHeaders({
-  //       'Accept': 'application/json',
-  //     }),
-  //   };
-
-  //   return this.http.get(url, options);
-  // }
+  
   GetAllCustomers(
     AllFilter: boolean,
     ActiveCustomersFilter: boolean,
     InactiveCustomersFilter: boolean,
     CompleteSiteFilter: boolean
-  ): Observable<any> {
+  ): Observable<PagedResultDtoOfGetCustomerForViewDto>{
     const url = `${this.baseUrl}/api/services/app/Customer/GetAllCustomers`;
     let params = new HttpParams()
       .set('AllFilter', AllFilter.toString())
@@ -52,8 +40,12 @@ export class CustomerAppServiceProxy {
       }),
       params: params, // Attach params to options
     };
-  
-    return this.http.get(url, options);
+    return this.http
+    .get<PagedResultDtoOfGetCustomerForViewDto>(url,options)
+    .pipe(
+        map((res: any) => res.body.result) // Access the body of the HTTP response
+    );
+    
   }
   SearchCustomers(
     companyName: string,
@@ -143,41 +135,34 @@ export class CustomerAppServiceProxy {
     };
 
     return this.http.get(url, options);
+  }  
+  getCustomerForView(customerid: number | undefined): Observable<GetCustomerForViewDto> {
+    let url = this.baseUrl + "/api/services/app/Customer/GetCustomerForView?";
+    let params = new HttpParams();
+    params = params.set('id', customerid);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params 
+    };
+    return this.http
+    .get<GetCustomerForViewDto>(url,options)
+    .pipe(
+        map((res: any) => res.body.result) // Access the body of the HTTP response
+    );
+   
   }
-  getPriorityEntities(): PriorityEntity[] {
-    return priorityEntities;
+
+  CreateOrEditCustomer(payload: CreateOrEditCustomerDto) {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.post(this.baseUrl + "/api/services/app/Customer/CreateOrEdit", payload, { headers });
   }
+  
 }
  
-const priorityEntities: PriorityEntity[] = [
-    { id: 0, text: 'All' },
-    { id: 1, text: 'Active Customers' },
-    { id: 2, text: 'Inactive Customers' },
-    { id: 3, text: 'Complete Site' },
-  ];
-export class PriorityEntity {
-    id: number;
-  
-    text: string;
-  }
-  export class Customer {
-    customer_id: number;
-  
-    company: string;
-  
-    address_1: string;
-  
-    address_2: string;
-  
-    contact: string;
-  
-    // Hotel_Class: string;
-  
-    // City: string;
-  
-    // Price: number;
-  
-    // Images: Array<any>;
-  }
+
   
   

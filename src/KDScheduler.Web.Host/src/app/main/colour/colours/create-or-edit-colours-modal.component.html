@@ -1,0 +1,130 @@
+﻿<div
+  bsModal
+  #createOrEditModal="bs-modal"
+  class="modal fade"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="createOrEditModal"
+  aria-hidden="true"
+  [config]="{ backdrop: 'static' }"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form *ngIf="active" #coloursForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+        <div class="modal-header">
+          <h4 class="modal-title">
+            <span *ngIf="colours.id">{{ l('EditColours') }}</span>
+            <span *ngIf="!colours.id">{{ l('CreateNewColours') }}</span>
+          </h4>
+
+          <button type="button" class="btn-close" (click)="close()" aria-label="Close" [disabled]="saving"></button>
+        </div>
+        <div class="modal-body">
+          <div class="my5">
+            <label class="form-label" for="Colours_id">{{ l('id') }}</label>
+            <input
+              type="number"
+              #Colours_id="ngModel"
+              id="Colours_id"
+              class="form-control"
+              [(ngModel)]="colours.id"
+              name="id"
+              required
+            />
+            <validation-messages [formCtrl]="Colours_id"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Colours_colour">{{ l('colour') }} *</label>
+            <input
+              type="text"
+              #Colours_colour="ngModel"
+              id="Colours_colour"
+              class="form-control"
+              [(ngModel)]="colours.colour"
+              name="colour"
+              minlength="0"
+              maxlength="20"
+              required
+            />
+            <validation-messages [formCtrl]="Colours_colour"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Colours_rgb">{{ l('rgb') }}</label>
+            <input
+              type="number"
+              #Colours_rgb="ngModel"
+              id="Colours_rgb"
+              class="form-control"
+              [(ngModel)]="colours.rgb"
+              name="rgb"
+              required
+            />
+            <validation-messages [formCtrl]="Colours_rgb"></validation-messages>
+          </div>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Colours_deleted"
+              #Colours_deleted="ngModel"
+              name="deleted"
+              [(ngModel)]="colours.deleted"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('deleted') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Colours_deleted"></validation-messages>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Colours_special"
+              #Colours_special="ngModel"
+              name="special"
+              [(ngModel)]="colours.special"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('special') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Colours_special"></validation-messages>
+
+          <div class="my-3">
+            <label class="form-label" for="Colours_last_update">{{ l('last_update') }}</label>
+            <input
+              type="text"
+              #Colours_last_update="ngModel"
+              id="Colours_last_update"
+              class="form-control"
+              [(ngModel)]="colours.last_update"
+              name="last_update"
+              minlength="0"
+              maxlength="8"
+            />
+            <validation-messages [formCtrl]="Colours_last_update"></validation-messages>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ l('Cancel') }}</button>
+          <button
+            type="submit"
+            class="btn btn-primary blue"
+            [disabled]="!coloursForm.form.valid"
+            [buttonBusy]="saving"
+            [busyText]="l('SavingWithThreeDot')"
+          >
+            <i class="fa fa-save"></i>
+            <span>{{ l('Save') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
