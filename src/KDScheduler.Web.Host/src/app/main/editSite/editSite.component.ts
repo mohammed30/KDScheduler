@@ -28,7 +28,12 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     currentCustomer: Customer;
     dataSource: DataSource;
     dataSource2: DataSource;
-    gridDataSource: any;
+    gridDataSource: any[] = [];
+    siteDataSource: any;
+    plotDataSource: any;
+    SiteContactDataSource: any;
+    plotServiceDataSource: any;
+    houseDataSource: any;
     AllFilter: boolean = true;
     ActiveCustomersFilter: boolean = false;
     InactiveCustomersFilter: boolean = false;
@@ -58,7 +63,11 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
 
     ngOnInit(): void {
         // this.GetCustomersData();
-        this.GetSiteData('2078');  
+        this.GetSiteData('2078');
+        this.GetSiteContact('2078');
+        this.GetPloteDetails('2078');
+        // this.GetPlotServiceeDetails('2078');
+        this.GetHouseDetails('2078');
         this._gridDataService.getGridData().subscribe((data) => {
             this.data = data;
         });
@@ -91,10 +100,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     tabs = [
       { label: 'Original', content: 'Content for the Original tab...' },
       { label: 'Pre Plaster', content: 'Content for the Pre Plaster tab...' },
-      { label: 'Ext Frames', content: 'Content for the Ext Frames tab...' },
+      {
+        label: 'Ext Frames',
+        content: this.gridDataSource[0]?.notes_ext_frames,
+      },
       { label: 'Int Frames', content: 'Content for the Int Frames tab...' },
       { label: 'Sanitary', content: 'Content for the Sanitary tab...' },
       { label: 'Part L Skirt', content: 'Content for the Part L Skirt tab...' },
+      // console.log(this.gridDataSource[0]?.notes_ext_frames.toString(), "this.gridDataSource[0]?.notes_ext_frames.toString()")
     ];
   
     activeTab = this.tabs[0];
@@ -185,9 +198,58 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
                 },
             });
     }
-
-    
-
+    GetSiteContact(siteid: string) {
+      this._EditSiteAppServiceProxy
+          .GetSiteContact(siteid)
+          .pipe()
+          .subscribe({
+              next: (response) => {
+                  const itemsArray = response.body.result.items;
+                  // console.log(itemsArray, "itemsArrayGetSiteContact");
+                  this.SiteContactDataSource = itemsArray.map((item) => item.site_Contact);
+                  console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
+              },
+          });
+  }
+  GetHouseDetails(siteid: string) {
+    this._EditSiteAppServiceProxy
+        .GetHouseDetails(siteid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                // console.log(itemsArray, "itemsArrayhouseDataSource");
+                this.houseDataSource = itemsArray.map((item) => item.house);
+                console.log(this.houseDataSource, "this.houseDataSource");
+            },
+        });
+}
+GetPloteDetails(siteid: string) {
+  this._EditSiteAppServiceProxy
+      .GetPloteDetails(siteid)
+      .pipe()
+      .subscribe({
+          next: (response) => {
+              const itemsArray = response.body.result.items;
+              // console.log(itemsArray, "plot");
+              this.plotDataSource = itemsArray.map((item) => item.plot);
+              console.log(this.plotDataSource, "this.plotDataSource");
+          },
+      });
+}
+GetPlotServiceeDetails(siteid: string) {
+  this._EditSiteAppServiceProxy
+      .GetPlotServiceeDetails(siteid)
+      .pipe()
+      .subscribe({
+          next: (response) => {
+              const itemsArray = response.body.result.items;
+              console.log(itemsArray, "plotServicarr");
+              this.plotServiceDataSource= itemsArray.map((item) => item.site);
+              console.log(this.plotServiceDataSource, "this.plotServiceDataSource");
+          },
+      });
+}
     format(ratio) {
         return `Loading: ${ratio}%`;
     }

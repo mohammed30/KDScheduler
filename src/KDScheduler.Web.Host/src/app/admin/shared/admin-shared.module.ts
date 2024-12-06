@@ -36,7 +36,8 @@ import {
     DxListModule,
     DxDrawerModule,
     DxChartComponent,
-    DxChartModule,DxSchedulerModule
+    DxChartModule,DxSchedulerModule,
+    DxTabsModule, DxMultiViewModule
   } from "devextreme-angular";
 import { ModalModule } from 'ngx-bootstrap/modal';
 @NgModule({
@@ -76,7 +77,9 @@ import { ModalModule } from 'ngx-bootstrap/modal';
         PrimeNgFileUploadModule,
         SubheaderModule,
         DxButtonModule,
-        DxSchedulerModule
+        DxSchedulerModule,
+        DxTabsModule,
+        DxMultiViewModule,
     ],
     exports: [
         RoleComboComponent,
@@ -112,7 +115,9 @@ import { ModalModule } from 'ngx-bootstrap/modal';
         PrimeNgFileUploadModule,
         SubheaderModule,
         DxButtonModule,
-        DxSchedulerModule
+        DxSchedulerModule,
+        DxTabsModule,
+        DxMultiViewModule,
     ],
 })
 export class AdminSharedModule {}

@@ -59,9 +59,12 @@
 
   <!-- Right Status Section -->
   <div class="toolbar-status">
-    <p>Status: <strong>ACTIVE</strong></p>
+    <!-- <p>Status: <strong>ACTIVE</strong></p> -->
+    <p>Status: <strong>{{ gridDataSource[0]?.company?.trim() || '' }}</strong></p>
     <p>(23% Complete)</p>
-    <p>Created By Toni Branson - 24/09/2019</p>
+    <!-- <p>({{ gridDataSource[0]?.complete?.trim() || ''  }}% Complete)</p> -->
+    <!-- <p>Created By Toni Branson - 24/09/2019</p> -->
+    <!-- <p>Created By {{ gridDataSource[0]?.createdby?.trim() || ''  }} - {{ gridDataSource[0]?.createddate?.trim() || ''  }}</p> -->
   </div>
 </div>
 
@@ -69,16 +72,35 @@
   <div class="child left-child"  style=" flex: 0 0 30%;">
   <div class="form-section">
     <label for="customer">Customer</label>
-    <input type="text" id="customer" placeholder="Customer Name" value="Avant Homes">
-
+    <!-- <input type="text" id="customer" placeholder="Customer Name" value={{ site.company }}> -->
+    <dx-text-box
+    [value]="gridDataSource[0]?.company?.trim() || ''">
+  </dx-text-box>
     <label for="site">Site</label>
-    <textarea id="site" rows="4">Mickleover Park - Plots 1-238, 259-298, 300-303, 307-311 (20)</textarea>
-
+    <!-- <textarea id="site" rows="4">Mickleover Park - Plots 1-238, 259-298, 300-303, 307-311 (20)</textarea> -->
+    <dx-text-box
+     
+    [value]="gridDataSource[0]?.site_name?.trim() || ''">
+  </dx-text-box>
     <label for="address">Address</label>
-    <textarea id="address" rows="4">Etwall Road
+    <!-- <textarea id="address" rows="4">Etwall Road
 Mickleover
-Derby</textarea>
-
+Derby</textarea> -->
+<dx-text-box
+    [value]="gridDataSource[0]?.site_address_1?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_2?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_3?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_4?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_5?.trim() || ''">
+  </dx-text-box>
     <!-- <button>Select All</button>
     <button>Deselect</button> -->
   </div>
@@ -91,7 +113,11 @@ Derby</textarea>
  
   <div class="form-section">
     <label for="po">PO#</label>
-    <input type="text" id="po" placeholder="PO Number" value="MS-3195/0036">
+    <!-- <input type="text" id="po" placeholder="PO Number" value="MS-3195/0036"> -->
+    <dx-text-box
+    placeholder="PO Number"
+    [value]="gridDataSource[0]?.purchase_order?.trim() || ''">
+  </dx-text-box>
     <div class="form-row">
       <div class="inline-field">
         <label for="calloff">Calloff Notice</label>
@@ -110,7 +136,7 @@ Derby</textarea>
       </div>
     </div>
 </div>
-  <table>
+  <!-- <table>
     <thead>
       <tr>
         <th>Contact</th>
@@ -150,9 +176,25 @@ Derby</textarea>
         <td></td>
       </tr>
     </tbody>
-  </table>
+  </table> -->
 
- 
+ <div name="grid">
+  <dx-data-grid
+  [height]="200"
+  [dataSource]="SiteContactDataSource"
+  [showBorders]="true"
+  [columnAutoWidth]="true"
+  [columnHidingEnabled]="true"
+  [allowColumnResizing]="true"
+  [showBorders]="true">
+  <dxi-column dataField="fullName" caption="Contact"></dxi-column>
+  <dxi-column dataField="position" caption="Position"></dxi-column>
+  <dxi-column dataField="telephone" caption="Phone"></dxi-column>
+  <dxi-column dataField="fax" caption="Fax"></dxi-column>
+  <dxi-column dataField="email" caption="Email"></dxi-column>
+  <dxi-column dataField="notes" ></dxi-column>
+</dx-data-grid>
+ </div>
 </div>
 </div>
 </div>
@@ -308,7 +350,7 @@ Derby</textarea>
   <!-- Site Notes Section -->
   <div class="site-notes">
     <h2>Site Notes</h2>
-    <textarea readonly>
+    <!-- <textarea readonly>
 LADS TO SEND - PHIL & SCOTT TAYLOR
 GREEN TEAM
 MUST NOT SEND LEWIS ALONZO 18/12/2020
@@ -316,13 +358,17 @@ MUST NOT SEND LEWIS ALONZO 18/12/2020
 DO NOT TOUCH INTERNAL ON PLOT 25 & 37 AS ANOTHER CONTRACTOR DID THE INTERNALS TO OUR EXTERNALS
 
 Face Masks MUST be worn around all offices / signing in & out & where unable to socially distance.
-    </textarea>
+    </textarea> -->
+    <dx-text-area
+    [value]="gridDataSource[0]?.notes_site?.trim() || ''"
+    [inputAttr]="{ 'aria-label': 'Notes' }">
+  </dx-text-area>
   </div>
 </div>
 <div class="child  right-child">
   <!-- Tabbed Section -->
   <div class="tabbed-section">
-    <div class="tabs">
+    <!-- <div class="tabs">
       <button
         class="tab"
         *ngFor="let tab of tabs"
@@ -331,11 +377,38 @@ Face Masks MUST be worn around all offices / signing in & out & where unable to 
       >
         {{ tab.label }}
       </button>
-    </div>
+    </div> -->
     
-    <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+    <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
       <p>{{ tab.content }}</p>
-    </div>
+    </div> -->
+    
+    <!-- <dx-tabs
+    #withText
+    [selectedIndex]="0"
+    [selectedItem]="gridDataSource[0]"
+
+    [dataSource]="gridDataSource"
+    orientation="horizontal"
+  ></dx-tabs> -->
+  <dx-tabs
+    [width]="300"
+>
+    <dxi-item 
+        badge="First"
+    >
+    </dxi-item>
+    <dxi-item 
+        text="Second"
+        [disabled]="true"
+    >
+    </dxi-item>
+    <dxi-item 
+        text="Third"
+        icon="favorites"
+    >
+    </dxi-item>
+</dx-tabs>
   </div>
 </div>
 </div>

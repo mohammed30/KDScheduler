@@ -6,6 +6,9 @@ using KDScheduler.Customers.Dtos;
 using KDScheduler.Dto;
 
 using System.Collections.Generic;
+using KDScheduler.Site_Contacts.Dtos;
+using KDScheduler.Houses.Dtos;
+using KDScheduler.Plots.Dtos;
 
 namespace KDScheduler.Customers
 {
@@ -17,6 +20,10 @@ namespace KDScheduler.Customers
            bool InactiveCustomersFilter,
            bool CompleteSiteFilter);
         Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(string siteId);
+        Task<PagedResultDto<GetSiteContactForViewDto>> GetSiteContact(string siteId);
+        Task<PagedResultDto<GetHouseForViewDto>> GetHouseDetails(string siteId);
+        Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId);
+        Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceeDetails(string siteId);
 
         //        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(
         //    string companyName = null,

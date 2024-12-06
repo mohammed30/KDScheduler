@@ -5,6 +5,9 @@
     <RootNamespace>KDScheduler</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="Customers\Dtos\GetHouseForViewDto.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Abp.Web.Common" Version="9.4.2" />
   </ItemGroup>
   <ItemGroup>

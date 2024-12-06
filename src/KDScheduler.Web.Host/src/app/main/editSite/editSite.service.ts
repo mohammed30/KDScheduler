@@ -131,9 +131,7 @@ export class EditSiteAppServiceProxy {
     return priorityEntities;
   }
 
-GetSiteDetails(
-  siteid: string,
-): Observable<any> {
+GetSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
   let params = new HttpParams()
     .set('siteid', siteid)
@@ -145,7 +143,62 @@ GetSiteDetails(
     }),
     params: params, 
   };
-
+  return this.http.get(url, options);
+}
+GetHouseDetails(siteid: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetHouseDetails`;
+  let params = new HttpParams()
+    .set('siteid', siteid)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
+  return this.http.get(url, options);
+}
+GetPloteDetails(siteid: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetPloteDetails`;
+  let params = new HttpParams()
+    .set('siteid', siteid)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
+  return this.http.get(url, options);
+}
+GetPlotServiceeDetails(siteid: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServiceeDetails`;
+  let params = new HttpParams()
+    .set('siteid', siteid)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
+  return this.http.get(url, options);
+}
+GetSiteContact(siteid: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetSiteContact`;
+  let params = new HttpParams()
+    .set('siteid', siteid)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
   return this.http.get(url, options);
 }
 }
