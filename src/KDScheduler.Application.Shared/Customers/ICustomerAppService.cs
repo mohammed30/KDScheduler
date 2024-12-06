@@ -16,6 +16,8 @@ namespace KDScheduler.Customers
            bool ActiveCustomersFilter,
            bool InactiveCustomersFilter,
            bool CompleteSiteFilter);
+        Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(string siteId);
+
         //        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(
         //    string companyName = null,
         //    string siteName = null,

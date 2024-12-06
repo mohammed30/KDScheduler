@@ -14,11 +14,17 @@ using KDScheduler.Customers.Dtos;
 using KDScheduler.Customers.Exporting;
 using KDScheduler.Dto;
 using KDScheduler.Exporting;
+using KDScheduler.Houses;
+using KDScheduler.Houses.Dtos;
+using KDScheduler.Plots;
+using KDScheduler.Site_Contacts.Dtos;
 using KDScheduler.Sites;
 using KDScheduler.Sites.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using GetHouseForViewDto = KDScheduler.Customers.Dtos.GetHouseForViewDto;
+//using GetSiteForViewDto = KDScheduler.Sites.Dtos.GetSiteForViewDto;
 
 namespace KDScheduler.Customers;
 
@@ -28,18 +34,30 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<Customer> _customerRepository;
     private readonly IRepository<Site> _siteRepository;
     private readonly IRepository<CallOff> _calloffRepository;
+    private readonly IRepository<House> _houseRepository;
+    private readonly IRepository<Plot> _plotRepository;
+    private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
+    private readonly IRepository<Site_Contacts.Site_Contact> _siteContactRepository;
     private readonly ICustomerExcelExporter _customerExcelExporter;
 
     public CustomerAppService(
         IRepository<Customer> customerRepository,
         IRepository<Site> siteRepository,
         IRepository<CallOff> calloffRepository,
-        ICustomerExcelExporter customerExcelExporter
+        IRepository<House> houseRepository,
+        IRepository<Plot> plotRepository,
+        IRepository<Plot_services.Plot_service> plotServiceRepository,
+        IRepository<Site_Contacts.Site_Contact> siteContactRepository,
+    ICustomerExcelExporter customerExcelExporter
     )
     {
         _customerRepository = customerRepository;
         _siteRepository = siteRepository;
         _calloffRepository = calloffRepository;
+        _houseRepository = houseRepository;
+        _siteContactRepository = siteContactRepository;
+        _plotRepository = plotRepository;
+        _plotServiceRepository = plotServiceRepository; 
         _customerExcelExporter = customerExcelExporter;
     }
 
@@ -251,6 +269,209 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
 
+    public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(string siteId)
+    {
+        siteId = "2078";
+       int  inSiteId= Convert.ToInt32(siteId);
+        //var filterdSite_Contact = _site_ContactRepository.GetAll().Where(s => s.siteID == inSiteId && s.deleted == false);
+        var filteredSite = _siteRepository
+        .GetAll().Where(x => x.deleted == false && x.Id == inSiteId).OrderBy(x => x.company); ;
+        var pagedAndFilteredSite = filteredSite;
+        var Site =
+            from o in pagedAndFilteredSite
+            select new
+            {
+                //o.Id,
+                o.company,
+                o.customerid,
+                o.site_name,
+                o.site_address_1,  
+                o.site_address_2,  
+                o.site_address_3,  
+                o.site_address_4,  
+                o.site_address_5, 
+                o.site_status, 
+                o.purchase_order,  
+                o.payment_terms, 
+                o.notes_site,  
+                o.notes_internal, 
+                o.calloff_notice,  
+                o.deleted,  
+                o.date_start,  
+                o.date_complete,  
+                o.status,  
+                o.complete,  
+                o.createdby,  
+                o.createddate, 
+                o.disable_no,  
+                o.validation1,
+                o.validation2,
+                o.validation3,
+                o.validation4,
+                o.notes_preplaster,
+                o.notes_ext_frames,
+                o.notes_int_frames,
+                o.notes_Sanitary,
+                o.notes_part_skiting, 
+                o.qslimit,  
+                o.Complete_Overide  
+            };
+
+        var totalCount = await filteredSite.CountAsync();
+        var dbList = await Site.ToListAsync();
+        var results = new List<Sites.Dtos.GetSiteForViewDto>();
+
+        foreach (var o in dbList)
+        {
+            var res = new Sites.Dtos.GetSiteForViewDto()
+            {
+                Site = new SiteDto
+                {
+                    //siteId= o.Id,
+                    company = o.company,
+                    customerid = o.customerid,
+                    site_name= o.site_name,
+                    site_address_1 = o.site_address_1,
+                    site_address_2 = o.site_address_2,
+                    site_address_3 = o.site_address_3,
+                    site_address_4 = o.site_address_4,
+                    site_address_5 = o.site_address_5,
+                    site_status = o.site_status,
+                    purchase_order = o.purchase_order,
+                    payment_terms = o.payment_terms,
+                    notes_site = o.notes_site,
+                    notes_internal = o.notes_internal,
+                    calloff_notice = o.calloff_notice,
+                    deleted = o.deleted,
+                    date_start = o.date_start,
+                    date_complete = o.date_complete,
+                    status = o.status,
+                    complete = o.complete,
+                    createdby = o.createdby,
+                    createddate =   o.createddate,
+                    disable_no = o.disable_no,
+                    validation1 = o.validation1,
+                    validation2 = o.validation2,
+                    validation3 = o.validation3,
+                    validation4 = o.validation4,
+                    notes_preplaster = o.notes_preplaster,
+                    notes_ext_frames = o.notes_ext_frames,
+                    notes_int_frames = o.notes_int_frames,
+                    notes_Sanitary = o.notes_Sanitary,
+                    notes_part_skiting = o.notes_part_skiting,
+                    qslimit = o.qslimit,
+                    Complete_Overide = o.Complete_Overide
+                },
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<Sites.Dtos.GetSiteForViewDto>(totalCount, results);
+    }
+
+    public virtual async Task<PagedResultDto<GetSiteContactForViewDto>> GetSiteContact(string siteId)
+    {
+        siteId = "2078";
+        int inSiteId = Convert.ToInt32(siteId);
+        var filteredSiteContact = _siteContactRepository
+        .GetAll().Where(x => x.siteID == inSiteId && x.deleted == false);
+        var pagedAndFilteredSiteContact = filteredSiteContact;
+        var siteContact =
+            from o in pagedAndFilteredSiteContact
+            select new
+            {
+                o.Id,
+                o.siteID,
+                o.FullName,
+                o.position,
+                o.telephone,
+                o.email,
+                o.notes,
+                o.fax,
+                o.deleted
+};
+
+        var totalCount = await filteredSiteContact.CountAsync();
+
+        var dbList = await siteContact.ToListAsync();
+        var results = new List<GetSiteContactForViewDto>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetSiteContactForViewDto()
+            {
+                Site_Contact = new Site_ContactDto
+                {
+                    //id = o.Id,
+                    siteID = o.siteID,
+                    FullName = o.FullName,
+                    position = o.position,
+                    telephone = o.telephone,
+                    email = o.email,
+                    notes = o.notes,
+                    fax = o.fax,
+                    deleted = o.deleted,
+                    //id = o.Id,
+                },
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<GetSiteContactForViewDto>(totalCount, results);
+    }
+    public virtual async Task<PagedResultDto<GetHouseForViewDto>> GetHouseDetails(string siteId)
+    {
+        siteId = "2078";
+        int inSiteId = Convert.ToInt32(siteId);
+        var filteredHouse = _houseRepository
+        .GetAll().Where(x => x.siteid == inSiteId && x.deleted == false);
+        var pagedAndFilteredHouse = filteredHouse;
+        var siteContact =
+            from o in pagedAndFilteredHouse
+            select new
+            {
+                o.Id,
+                o.siteID,
+                o.FullName,
+                o.position,
+                o.telephone,
+                o.email,
+                o.notes,
+                o.fax,
+                o.deleted
+            };
+
+        var totalCount = await filteredHouse.CountAsync();
+
+        var dbList = await siteContact.ToListAsync();
+        var results = new List<GetHouseForViewDto>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetHouseForViewDto()
+            {
+                Site_Contact = new HouseDto
+                {
+                    //id = o.Id,
+                    siteID = o.siteID,
+                    FullName = o.FullName,
+                    position = o.position,
+                    telephone = o.telephone,
+                    email = o.email,
+                    notes = o.notes,
+                    fax = o.fax,
+                    deleted = o.deleted,
+                    //id = o.Id,
+                },
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<GetHouseForViewDto>(totalCount, results);
+    }
     [HttpGet]
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersByCompanyName(string companyName)
     {

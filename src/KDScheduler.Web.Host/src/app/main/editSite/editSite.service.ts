@@ -4,7 +4,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { environment } from 'environments/environment';
 import { API_BASE_URL } from '@shared/service-proxies/service-proxies';
 @Injectable()
-export class CustomerAppServiceProxy {
+export class EditSiteAppServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -130,8 +130,25 @@ export class CustomerAppServiceProxy {
   getPriorityEntities(): PriorityEntity[] {
     return priorityEntities;
   }
+
+GetSiteDetails(
+  siteid: string,
+): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
+  let params = new HttpParams()
+    .set('siteid', siteid)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
+
+  return this.http.get(url, options);
 }
- 
+}
 const priorityEntities: PriorityEntity[] = [
     { id: 0, text: 'All' },
     { id: 1, text: 'Active Customers' },
