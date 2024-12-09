@@ -9,6 +9,7 @@ module.exports = {
         assigned: '#C8FFC8',
         unAvailable: '#FFDCDC',
         meeting: '#D0E1F2',
+        rowColorInUpdatePopup: '#C8C8FF',
         // -----------------------------------------------------------------------------------------------
         slotCompleted: '#E1E1FF',
         slotPartComplelte: '#FFC8FF',

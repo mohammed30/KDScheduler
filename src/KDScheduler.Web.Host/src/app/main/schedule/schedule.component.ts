@@ -6,14 +6,12 @@ import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerComponent, DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { AccordionDataUpdate, Task, tasksModel } from './models/tasks-model';
 import { DateTime } from 'luxon';
-import { Appointment } from 'devextreme/ui/scheduler';
 import { forkJoin, switchMap, take, tap } from 'rxjs';
 import { customerListModel, Resource } from './models/applicator-model';
 import { accordionModel } from './models/accordion-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
-import { CalloffModel } from './models/calloff-model';
-import { CreateOrEditCalloffModel } from './models/CreateOrEdit-calloff-model';
+import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
 
 const appointmentClassName = '.dx-scheduler-appointment';
 const cellClassName = '.dx-scheduler-date-table-cell';
@@ -59,9 +57,13 @@ export class ScheduleComponent extends AppComponentBase {
     private schedulerCommandService: schedulerCommandService,
   ) {
     super(injector);
+    this.onRefreshEvent();
+  }
+
+  onRefreshEvent() {
+    this.getTasks();
     this.getApplicators();
     this.onCurrentDateChange(this.currentDate);
-    this.getTasks();
   }
 
   getTasks() {
@@ -172,9 +174,6 @@ export class ScheduleComponent extends AppComponentBase {
 
   onAppointmentRendered(e: any) {
     const status = e.appointmentData.status;
-    if (status === 5) {
-      console.log('this  Appoinment statuse 5', e.appointmentData);
-    }
     const noteCount = e.appointmentData.note_count;
 
     e.appointmentElement.classList.remove(
@@ -338,6 +337,7 @@ export class ScheduleComponent extends AppComponentBase {
     this.target = this.appointmentClassName;
     this.disabled = false;
     const scheduler = this.scheduler.instance;
+    const appointmentElement = this.appointmentsData.find((x) => x.id === appointmentData.id);
 
     this.contextMenuItems = [
       {
@@ -346,7 +346,7 @@ export class ScheduleComponent extends AppComponentBase {
       },
       {
         text: 'Update',
-        onItemClick: () => this.updateAppointment(appointmentData),
+        onItemClick: () => this.updateAppointment(appointmentElement),
       },
       {
         text: 'Delete',
@@ -363,25 +363,21 @@ export class ScheduleComponent extends AppComponentBase {
     this.onCurrentDateChange(this.startDate);
   }
 
-  onPopupClose() {
-    this.popupForAddVisible = false;
-  }
-
-  updateAppointment(appointmentData: any) {
-    const updatedData = { ...appointmentData };
-    this.schedulerCommandService
-      .CreateOrEditCalloff(updatedData)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.scheduler.instance.updateAppointment(appointmentData, updatedData);
-          this.notify.success('Appointment updated successfully', 'Success');
-        },
-        error: (error) => {
-          this.notify.error('Failed to update appointment:', 'Error');
-          console.error('Failed to update appointment:', error);
-        },
-      });
+  isPopupUpdateVisible = false;
+  appointmentSelectedToUpdate = new appointmentUpdateModel();
+  updateAppointment(appointmentData: Appointment) {
+    const taskSelected = new appointmentUpdateModel();
+    taskSelected.date = appointmentData.startDate;
+    taskSelected.requestBy = appointmentData.requestedBy;
+    taskSelected.site = appointmentData.sitetext;
+    taskSelected.otherJobs = appointmentData.description;
+    taskSelected.jobNotes = appointmentData.notes;
+    taskSelected.fitToCancellation = false;
+    taskSelected.callRef = appointmentData.callref;
+    taskSelected.noOfStaff = appointmentData.ownerId.length;
+    taskSelected.percentageOfDay = appointmentData.duration;
+    this.appointmentSelectedToUpdate = taskSelected;
+    this.isPopupUpdateVisible = true;
   }
 
   deleteAppointment(appointmentData: any) {

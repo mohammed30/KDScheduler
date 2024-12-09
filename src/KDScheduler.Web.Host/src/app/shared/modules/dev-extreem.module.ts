@@ -33,6 +33,9 @@ import {
   DxContextMenuModule,
   DxProgressBarModule,
   DxLoadIndicatorModule,
+  DxTextAreaModule,
+  DxNumberBoxModule,
+  DxDateBoxModule,
 } from 'devextreme-angular';
 
 const modules = [
@@ -69,6 +72,9 @@ const modules = [
   DxProgressBarModule,
   DxContextMenuModule,
   DxLoadIndicatorModule,
+  DxTextAreaModule,
+  DxNumberBoxModule,
+  DxDateBoxModule,
 ];
 @NgModule({
   imports: [...modules],
