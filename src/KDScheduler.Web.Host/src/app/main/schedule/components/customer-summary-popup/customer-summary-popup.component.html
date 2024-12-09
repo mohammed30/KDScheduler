@@ -10,31 +10,32 @@
   [showTitle]="true"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
-    <dx-load-panel
-      [showPane]="true"
-      position="center"
-      [showIndicator]="true"
-      [visible]="isLoading"
-      message="Loading Customer data..."
-    ></dx-load-panel>
+    <div class="flex space-x-4 mb-4">
+      <button
+        class="bg-green-500 text-white font-semibold py-2 px-4 rounded hover:bg-green-600"
+        (click)="exportToExcel()"
+      >
+        Export to Excel
+      </button>
+
+      <button class="bg-gray-500 text-white font-semibold py-2 px-4 rounded hover:bg-gray-600" (click)="exportToPDF()">
+        Export to PDF
+      </button>
+    </div>
 
     <dx-data-grid
       class="w-full h-full"
       [showBorders]="true"
-      [visible]="!isLoading"
       [columnAutoWidth]="true"
       [dataSource]="customerData"
       [allowColumnResizing]="true"
       [columnResizingMode]="'widget'"
       (onRowPrepared)="onRowPrepared($event)"
-      [searchPanel]="{ visible: true, placeholder: 'Search...' }"
     >
       <dxo-paging [pageSize]="10"></dxo-paging>
       <dxo-pager [visible]="true"></dxo-pager>
-      <dxo-toolbar>
-        <dxi-item location="after" widget="dxButton" [options]="excelExportOptions"></dxi-item>
-        <dxi-item location="after" widget="dxButton" [options]="pdfExportOptions"></dxi-item>
-      </dxo-toolbar>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
+      <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search...'"></dxo-search-panel>
 
       <dxi-column dataField="callRef" caption="Calloff Ref" alignment="center"></dxi-column>
       <dxi-column dataField="siteName" caption="Site"></dxi-column>

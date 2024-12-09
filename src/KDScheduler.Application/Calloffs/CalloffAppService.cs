@@ -8,6 +8,9 @@ using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
 using Abp.Localization;
+using Abp.ObjectMapping;
+using KDScheduler.Audits;
+using KDScheduler.Audits.Dtos;
 using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
@@ -25,6 +28,8 @@ namespace KDScheduler.CallOffs;
 [AbpAuthorize(AppPermissions.Pages_Calloff)]
 public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 {
+    private readonly IObjectMapper _objectMapper;
+    private readonly IRepository<Audit> _auditRepository;
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
@@ -32,13 +37,17 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
 
     public CallOffAppService(
+        IObjectMapper objectMapper,
         IRepository<CallOff> callOffRepository,
         IRepository<VCalloff> vCallOffRepository,
         IRepository<Staff_holiday> staff_holidayRepository,
         IRepository<VscheduleCustomer> vScheduleCustomerRepository,
-        IRepository<Staff_bankholiday> staff_bankHolidayRepository
+        IRepository<Staff_bankholiday> staff_bankHolidayRepository,
+        IRepository<Audit> auditRepository
     )
     {
+        _objectMapper = objectMapper;
+        _auditRepository = auditRepository;
         _callOffRepository = callOffRepository;
         _VCallOffRepository = vCallOffRepository;
         _Staff_holidayRepository = staff_holidayRepository;
@@ -458,11 +467,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         // type meeting with anther types of meeting
         if (callOff.typeid == 5 && !string.IsNullOrEmpty(callOff.plot_description.Trim()))
             return callOff.plot_description.Trim();
-        else if (
-            callOff.siteid == 0
-            && callOff.status == 6
-            && string.IsNullOrEmpty(callOff.plot_description.Trim())
-        )
+        else if (callOff.typeid == 6)
             return "In Office".ToUpper();
         else
             return description.Trim();
@@ -535,15 +540,26 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         return result;
     }
 
-    public async Task<List<CallOff>> GetDeletedCalloffsAsync()
+    public async Task<List<CallOff>> GetDeletedCallOffs(bool getDeletedCallOffs)
     {
-        return await _callOffRepository
+        var query = _callOffRepository.GetAll().Where(co => co.deleted == 1);
+
+        query = getDeletedCallOffs
+            ? query.Where(co => co.typeid != 7 && co.typeid != 6)
+            : query.Where(co => co.typeid == 6);
+
+        return await query.OrderByDescending(co => co.callref).ThenBy(co => co.Id).ToListAsync();
+    }
+
+    public async Task<List<Audit>> GetAuditLogForCallRef(int callRef)
+    {
+        List<Audit> query = await _auditRepository
             .GetAll()
-            .Where(co => co.typeid != 7 && co.deleted == 1 && co.typeid != 6)
-            .OrderByDescending(co => co.callref)
-            .ThenBy(co => co.Id)
-            .Take(150)
+            .Where(x => x.callref == callRef && x.type != 15)
+            .OrderByDescending(x => x.Id)
             .ToListAsync();
+
+        return query;
     }
 
     public enum HolidayType

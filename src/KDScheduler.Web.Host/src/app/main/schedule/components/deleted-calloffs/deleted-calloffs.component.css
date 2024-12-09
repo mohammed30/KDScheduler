@@ -4,3 +4,8 @@
 .dx-data-grid {
   @apply border border-gray-300 rounded-lg;
 }
+
+.notes-display {
+  white-space: pre-wrap;
+  font-family: Arial, sans-serif; /* Optional for better readability */
+}

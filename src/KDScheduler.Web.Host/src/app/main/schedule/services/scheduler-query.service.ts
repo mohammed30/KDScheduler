@@ -7,7 +7,7 @@ import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { AuditDto, AuditLogListDto, CalloffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel } from '../models/get-deleted-tasks-model';
 
 @Injectable()
@@ -137,18 +137,30 @@ export class schedulerQueryService {
     }
   }
 
-  getDeletedCalloffs(): Observable<getDeletedTasksModel[]> {
-    return this.http.get<any[]>(`${this.apiUrl}Calloff/GetDeletedCalloffs`).pipe(
+  getDeletedCalloffs(getDeletedCallOffs: boolean): Observable<getDeletedTasksModel[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}Calloff/GetDeletedCallOffs?getDeletedCallOffs=${getDeletedCallOffs}`)
+      .pipe(
+        map((res: any) => {
+          const model = res.result as CalloffDto[];
+          return model.map((task) => ({
+            callref: task.callref,
+            typeid: this.getType(task.typeid),
+            status: this.getStatuses(task.status),
+            notes: task.notes,
+            createdBy: task.created_by,
+            datescheduled: task.datescheduled,
+            siteText: task.sitetext,
+            deletedColumn: 'Deleted'.toUpperCase(),
+          }));
+        }),
+      );
+  }
+
+  getAuditLogForCallRef(callRef: number): Observable<AuditDto[]> {
+    return this.http.get<AuditDto[]>(`${this.apiUrl}Calloff/GetAuditLogForCallRef?callRef=${callRef}`).pipe(
       map((res: any) => {
-        const model = res.result as CalloffDto[];
-        return model.map((task) => ({
-          callref: task.callref,
-          typeid: this.getType(task.typeid),
-          status: this.getStatuses(task.status),
-          notes: task.notes,
-          createdBy: task.created_by,
-          datescheduled: task.datescheduled,
-        }));
+        return res.result;
       }),
     );
   }

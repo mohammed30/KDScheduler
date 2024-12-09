@@ -1,22 +1,24 @@
-import { NgModule } from "@angular/core";
-import { AppSharedModule } from "@app/shared/app-shared.module";
-import { DevExtreemModule } from "@app/shared/modules/dev-extreem.module";
-import { MaterialModule } from "@app/shared/modules/material.module";
-import { CustomerSummaryPopupComponent } from "../components/customer-summary-popup/customer-summary-popup.component";
-import { InOfficePopupComponent } from "../components/in-office-popup/in-office-popup.component";
-import { OutstandingTaskPopupComponent } from "../components/outstanding-task-popup/outstanding-task-popup.component";
-import { ScheduleComponent } from "../schedule.component";
-import { schedulerCommandService } from "../services/scheduler-command.service";
-import { schedulerQueryService } from "../services/scheduler-query.service";
-import { ScheduleRoutingModule } from "./schedule-routing.module";
-import { ScheduleSearchInputsComponent } from "../components/schedule-search-inputs/schedule-search-inputs.component";
-import { DeletedCalloffsComponent } from "../components/deleted-calloffs/deleted-calloffs.component";
+import { NgModule } from '@angular/core';
+import { AppSharedModule } from '@app/shared/app-shared.module';
+import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
+import { MaterialModule } from '@app/shared/modules/material.module';
+import { CustomerSummaryPopupComponent } from '../components/customer-summary-popup/customer-summary-popup.component';
+import { InOfficePopupComponent } from '../components/in-office-popup/in-office-popup.component';
+import { OutstandingTaskPopupComponent } from '../components/outstanding-task-popup/outstanding-task-popup.component';
+import { ScheduleComponent } from '../schedule.component';
+import { schedulerCommandService } from '../services/scheduler-command.service';
+import { schedulerQueryService } from '../services/scheduler-query.service';
+import { ScheduleRoutingModule } from './schedule-routing.module';
+import { ScheduleSearchInputsComponent } from '../components/schedule-search-inputs/schedule-search-inputs.component';
+import { DeletedCalloffsComponent } from '../components/deleted-calloffs/deleted-calloffs.component';
+import { AuditLogPopupComponent } from '../components/audit-log-popup/audit-log-popup.component';
 
 @NgModule({
   providers: [schedulerQueryService, schedulerCommandService],
   declarations: [
     ScheduleComponent,
     InOfficePopupComponent,
+    AuditLogPopupComponent,
     DeletedCalloffsComponent,
     ScheduleSearchInputsComponent,
     CustomerSummaryPopupComponent,
