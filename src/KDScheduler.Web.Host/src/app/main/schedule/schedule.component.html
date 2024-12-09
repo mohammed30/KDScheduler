@@ -16,13 +16,14 @@
             [endDate]="endDate"
             [startDate]="startDate"
             [customerList]="customerList"
+            (onRefreshEvent)="onRefreshEvent()"
             [outStandingTasks]="outStandingTasks"
             [cancellationTasks]="cancellationTasks"
             (updateAccordionData)="updateAccordionData($event)"
           ></app-schedule-search-inputs>
 
+          <dx-load-panel [visible]="!isAppointmentFeched"></dx-load-panel>
           <div class="flex space-x-2">
-      
             <dx-scheduler
               width="80%"
               height="600px"
@@ -44,7 +45,6 @@
               (onAppointmentRendered)="onAppointmentRendered($event)"
               (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
             >
-            <dxo-loading-indicator [enabled]="true"></dxo-loading-indicator>
               <dxi-view
                 name="Week View"
                 type="timelineWeek"
@@ -115,8 +115,15 @@
               </div>
             </dx-context-menu>
 
+            <app-edit-call-off
+              *ngIf="isPopupUpdateVisible"
+              (onClose)="isPopupUpdateVisible = false"
+              [isPopupVisible]="isPopupUpdateVisible"
+              [callOffData]="appointmentSelectedToUpdate"
+            ></app-edit-call-off>
+
             <app-outstanding-task-popup
-              (onClose)="onPopupClose()"
+              (onClose)="popupForAddVisible = false"
               *ngIf="popupForAddVisible"
               [(isVisible)]="popupForAddVisible"
               [tasks]="outStandingTasksForPopup"
