@@ -47,6 +47,7 @@ namespace KDScheduler.Sites.Dtos
         public int complete { get; set; }
 
         public string createdby { get; set; }
+        public string createdddateformated { get; set; }
 
         public DateTime createddate { get; set; }
 
