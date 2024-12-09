@@ -22,14 +22,7 @@
           ></app-schedule-search-inputs>
 
           <div class="flex space-x-2">
-            <dx-load-panel
-              [showPane]="true"
-              position="center"
-              [showIndicator]="true"
-              [visible]="!isAppointmentFeched"
-              message="Loading Scheduler data..."
-            ></dx-load-panel>
-
+      
             <dx-scheduler
               width="80%"
               height="600px"
@@ -51,6 +44,7 @@
               (onAppointmentRendered)="onAppointmentRendered($event)"
               (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
             >
+            <dxo-loading-indicator [enabled]="true"></dxo-loading-indicator>
               <dxi-view
                 name="Week View"
                 type="timelineWeek"

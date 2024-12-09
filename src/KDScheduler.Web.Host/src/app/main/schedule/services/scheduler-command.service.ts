@@ -1,13 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, Optional } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'environments/environment';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '@shared/service-proxies/service-proxies';
 
 @Injectable()
 export class schedulerCommandService {
-  private apiUrl = environment.api.url;
-  constructor(private http: HttpClient) {}
+  private apiUrl: string;
+  private http: HttpClient;
+  constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+    this.http = http;
+    this.apiUrl = baseUrl ? `${baseUrl}/api/services/app/` : '';
+  }
 
   CreateOrEditCalloff(payload: CreateOrEditCalloffModel): Observable<any> {
     return this.http.post(`${this.apiUrl}Calloff/CreateOrEdit`, payload);
