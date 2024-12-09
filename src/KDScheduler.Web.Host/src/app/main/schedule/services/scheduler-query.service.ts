@@ -1,19 +1,23 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, Optional } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'environments/environment';
 import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
-import { AuditDto, AuditLogListDto, CalloffDto } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel } from '../models/get-deleted-tasks-model';
 
 @Injectable()
 export class schedulerQueryService {
-  private apiUrl = environment.api.url;
-  constructor(private http: HttpClient) {}
+  private apiUrl: string;
+  private http: HttpClient;
+  constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+    this.http = http;
+    this.apiUrl = baseUrl ? `${baseUrl}/api/services/app/` : '';
+    console.log('API URL:', this.apiUrl);
+  }
 
   getOutstandingCallOffs(): Observable<tasksModel[]> {
     return this.http
@@ -132,6 +136,8 @@ export class schedulerQueryService {
         return 'Site Visit';
       case 5:
         return 'Meeting';
+      case 6:
+        return 'In Office';
       default:
         return typeId.toString();
     }
