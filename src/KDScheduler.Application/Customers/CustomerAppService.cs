@@ -523,6 +523,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             select new
             {
                 //o.Id,
+                o.Id,
                 o.siteid,
                 o.plot_ref,
                 o.houseid,
@@ -543,7 +544,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             {
                 Plot = new PlotDto 
                 {
-                    //id = o.Id,
+                    id = o.Id,
                     siteid = o.siteid,
                     plot_ref = o.plot_ref,
                     houseid = o.houseid,

@@ -208,6 +208,7 @@ Derby</textarea> -->
   [showBorders]="true"
   [columnAutoWidth]="true"
   [columnHidingEnabled]="true"
+  (onCellPrepared)="onCellPrepared($event)"
   [allowColumnResizing]="true">
 
     <!-- [dataSource]="plotDataSource"

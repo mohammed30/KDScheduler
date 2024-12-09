@@ -107,10 +107,28 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         { plot_ref: '103', house_name: 'Terraced', 'External Frames': 'In Progress', 'Internal Frames': 'Pending', 'Sanitary': 'Done', 'Part-L Skirtings': 'Complete', 'Door Canopies': 'Pending' }
       ];
     }
-  
+   // Function to handle empty cell values
+   fillEmptyCell(columnName: string, rowData: any): string {
+    if (columnName === 'house_name' && !rowData[columnName]) {
+      return 'Unknown House'; // Default value for house_name
+    }
+
+    if (columnName === 'External Frames' && !rowData[columnName]) {
+      return 'Not Started'; // Default value for External Frames
+    }
+
+    if (columnName === 'Internal Frames' && !rowData[columnName]) {
+      return 'Pending'; // Default value for Internal Frames
+    }
+
+    // Return the original value if not empty
+    return rowData[columnName];
+  }
+
     combineColumns() {
       // Static columns for plot_ref and house_name
       this.staticColumns = [
+        { dataField: 'plot_id', caption: 'plotid' },
         { dataField: 'plot_ref', caption: 'Plot Number' },
         { dataField: 'house_name', caption: 'House Type' }
       ];
@@ -118,31 +136,44 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       // Combine static and dynamic columns
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
-    onCellPrepared(e: any): void {
-      // Only apply styles to data cells, not header or footer cells
-      
-      if (e.rowType === 'data' && e.column) {
-        const value = e.value;
-    
-        if (typeof value === 'string' && value.includes('/')) {
-          // Apply blue background for values containing '/'
-          e.cellElement.classList.add('blue-cell');
-        } else if (typeof value === 'string' && value.startsWith('£')) {
-          const numericValue = parseFloat(value.replace('£', ''));
-          if (numericValue > 50) {
-            // e.cellElement.classList.add('red-cell');
-            e.cellElement.style.cssText = 'background-color: #ffcccc';
-          } else if (numericValue > 20) {
-            // e.cellElement.add('blue-cell');
-            e.cellElement.style.cssText = 'background-color: #b3abfa';
-          }
-        } else {
-          // Default cell color
-          // e.cellElement.classList.add('default-cell');
-          e.cellElement.style.cssText = 'background-color: white;';
-        }
+      // Cell preparation logic
+  onCellPrepared(e: any): void {
+    if (e.rowType === 'data' && e.column) {
+      const columnName = e.column.dataField;
+      const cellValue = e.data[columnName];
+
+      // Check if the cell is empty
+      if (!cellValue) {
+        // Fill the cell with the result of fillEmptyCell
+        e.cellElement.textContent = this.fillEmptyCell(columnName, e.data);
       }
     }
+  }
+    // onCellPrepared(e: any): void {
+    //   // Only apply styles to data cells, not header or footer cells
+      
+    //   if (e.rowType === 'data' && e.column) {
+    //     const value = e.value;
+    
+    //     if (typeof value === 'string' && value.includes('/')) {
+    //       // Apply blue background for values containing '/'
+    //       e.cellElement.classList.add('blue-cell');
+    //     } else if (typeof value === 'string' && value.startsWith('£')) {
+    //       const numericValue = parseFloat(value.replace('£', ''));
+    //       if (numericValue > 50) {
+    //         // e.cellElement.classList.add('red-cell');
+    //         e.cellElement.style.cssText = 'background-color: #ffcccc';
+    //       } else if (numericValue > 20) {
+    //         // e.cellElement.add('blue-cell');
+    //         e.cellElement.style.cssText = 'background-color: #b3abfa';
+    //       }
+    //     } else {
+    //       // Default cell color
+    //       // e.cellElement.classList.add('default-cell');
+    //       e.cellElement.style.cssText = 'background-color: white;';
+    //     }
+    //   }
+    // }
     
     
   
