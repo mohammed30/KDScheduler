@@ -1,9 +1,6 @@
 ﻿<div [@routerTransition]>
-  <div class=" title-section ">
-    <h1 >
-      <span><i class="fas fa-user custom-icon"></i>{{ 'Customer List' | localize }}</span>
-    </h1>
-  </div>
+  <sub-header [title]="'Customer List' | localize" >  
+  </sub-header>
 
   <div [class]="containerClass">
     <div class="card card-custom gutter-b">

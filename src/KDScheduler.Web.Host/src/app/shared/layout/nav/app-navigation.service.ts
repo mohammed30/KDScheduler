@@ -35,7 +35,7 @@ export class AppNavigationService {
           new AppMenuItem('Editions', 'Pages.Editions', 'flaticon-app', '/app/admin/editions'),
         ],
       ),
-            new AppMenuItem('Customer', 'Pages.Customer', 'flaticon-more', '/app/main/customers/customer'),
+            new AppMenuItem('Customer', 'Pages.Customer', 'flaticon-user', '/app/main/customers/customer'),
            
             new AppMenuItem('Notifications', 'Pages.Reminders', 'flaticon-bell-1', '/app/main/reminder/reminders'),
            

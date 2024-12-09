@@ -4,9 +4,10 @@ import { take } from 'rxjs';
 import { CustomerDataModel } from './customer-data-model';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
-
+import { Workbook } from 'exceljs';
+import { saveAs } from 'file-saver';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
-
+import { jsPDF } from 'jspdf';
 import { Component, OnChanges, Input, ViewChild, SimpleChanges } from '@angular/core';
 
 @Component({
@@ -125,12 +126,36 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   }
 
   exportToPDF(): void {
-   
-   
+    const doc = new jsPDF();
+    exportDataGridToPdf({
+      jsPDFDocument: doc,
+      component: this.dataGrid.instance,
+    }).then(() => {
+      const pdfData = doc.output('blob');
+      const pdfURL = URL.createObjectURL(pdfData);
+      window.open(pdfURL);
+    });
   }
 
   exportToExcel(): void {
-   
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet(`${this.customerName}`);
+
+    exportDataGrid({
+      component: this.dataGrid.instance,
+      worksheet: worksheet,
+      customizeCell: (options) => {
+        options.excelCell.font = { name: 'Arial', size: 12 };
+        options.excelCell.alignment = { horizontal: 'left' };
+      },
+    }).then(() => {
+      workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
+        saveAs(
+          new Blob([buffer], { type: 'application/octet-stream' }),
+          `${this.customerName} - ${DateTime.now().toISODate()}.xlsx`,
+        );
+      });
+    });
   }
 
   onClose(): void {

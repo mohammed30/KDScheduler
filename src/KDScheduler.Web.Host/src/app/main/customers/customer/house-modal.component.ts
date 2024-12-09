@@ -14,6 +14,7 @@ import { GetMaint_serviceForViewDto, Maint_serviceDto, Maint_serviceServiceProxy
   selector: 'houseModal',
   templateUrl: './house-modal.component.html',
   styleUrls: ['./house-modal.component.css'],
+  providers: [ HouseAppService,HouseServicesAppService],
 })
 export class HouseModalComponent extends AppComponentBase {
   @ViewChild('houseModal', { static: true }) modal: ModalDirective;

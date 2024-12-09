@@ -63,16 +63,7 @@ import { RouterModule } from '@angular/router';
             loadChildren: () => import('./meeting/meeting.module').then((m) => m.MeetingPageModule),
             
         },
-        {
-          path: 'customer',
-          loadChildren: () => import('./customer/customer.module').then((m) => m.CustomerPageModule),
-          
-      },      
-        {
-         path: 'services',
-          loadChildren: () => import('./services/default-services.module').then((m) => m.DefaultServicesPageModule),
-          
-        },      
+            
          {
           path: 'report',
            loadChildren: () => import('./report/customer-report.module').then((m) => m.CustomerReportPageModule),

@@ -10,7 +10,7 @@ import { HouseModalComponent } from './house-modal.component';
 import { ServicesModalComponent } from './services-modal.component';
 @NgModule({
   declarations: [CustomerComponent, CreateOrEditCustomerModalComponent,HouseModalComponent,ServicesModalComponent],
-  imports: [AppSharedModule, CustomerRoutingModule, DevExtreemModule, MaterialModule,],
+  imports: [AppSharedModule, CustomerRoutingModule, DevExtreemModule, MaterialModule,AdminSharedModule],
 })
 
 export class CustomerModule {}

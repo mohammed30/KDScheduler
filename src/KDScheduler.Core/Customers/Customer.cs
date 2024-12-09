@@ -11,8 +11,7 @@ public class Customer : Entity, IMustHaveTenant
 {
     public int TenantId { get; set; }
 
-    [Required]
-    public virtual int id { get; set; }
+    
 
     [Required]
     [StringLength(CustomerConsts.MaxcompanyLength, MinimumLength = CustomerConsts.MincompanyLength)]

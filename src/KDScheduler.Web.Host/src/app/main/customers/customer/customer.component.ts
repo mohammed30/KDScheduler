@@ -7,12 +7,15 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NotifyService } from 'abp-ng2-module';
 import { DxTextBoxComponent } from 'devextreme-angular';
 import { CustomerAppServiceProxy } from './customer.service';
+import { HouseAppService } from './services/house.service';
+import { HouseServicesAppService } from './services/house-service.service';
 
 @Component({
   templateUrl: './customer.component.html',
   styleUrls: ['./customer.component.css'],
   encapsulation: ViewEncapsulation.None,
   animations: [appModuleAnimation()],
+  providers: [ CustomerAppServiceProxy,HouseAppService,HouseServicesAppService],
 })
 export class CustomerComponent extends AppComponentBase {
   @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
