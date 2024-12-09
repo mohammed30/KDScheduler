@@ -17,6 +17,11 @@ import { GridData, GridDataService2 } from './grid-data.service';
     animations: [appModuleAnimation()],
 })
 export class EditSiteComponent extends AppComponentBase implements OnInit, OnDestroy {
+  plotServiceDataSource: any[] = []; // Source for dynamic service names
+  plotDataSource: any[] = []; // Data for rows in the grid
+  staticColumns: any[] = []; // Static columns like plot_ref and house_name
+  dynamicColumns: any[] = []; // Dynamic columns from service_name
+  allColumns: any[] = []; // Combined columns for the grid
     data: GridData[] = [];
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
 
@@ -30,9 +35,9 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     dataSource2: DataSource;
     gridDataSource: any[] = [];
     siteDataSource: any;
-    plotDataSource: any;
+    // plotDataSource: any;
     SiteContactDataSource: any;
-    plotServiceDataSource: any;
+    // plotServiceDataSource: any;
     houseDataSource: any;
     AllFilter: boolean = true;
     ActiveCustomersFilter: boolean = false;
@@ -52,6 +57,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     
       isPopupVisible = false;
       popupData: any = null;
+  tabs: { label: string; content: string; }[];
+  activeTab: { label: string; content: string; };
     constructor(
         injector: Injector,
         private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
@@ -65,12 +72,51 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         // this.GetCustomersData();
         this.GetSiteData('2078');
         this.GetSiteContact('2078');
-        this.GetPloteDetails('2078');
-        // this.GetPlotServiceeDetails('2078');
+         this.GetPloteDetails('2078');
+        //  this.GetPlotServiceeDetails('2078');
         this.GetHouseDetails('2078');
+        this.loadPlotServiceData();
+        // this.loadPlotData();
+        this.combineColumns();
         this._gridDataService.getGridData().subscribe((data) => {
             this.data = data;
         });
+    }
+    loadPlotServiceData() {
+      // Example static data for plotServiceDataSource
+      this.plotServiceDataSource = [
+        { plotService_id: 0, serviceID: 0, price: 0, houseID: 0, service_name: 'External Frames' },
+        { plotService_id: 0, serviceID: 0, price: 0, houseID: 0, service_name: 'Internal Frames' },
+        { plotService_id: 0, serviceID: 0, price: 0, houseID: 0, service_name: 'Sanitary' },
+        { plotService_id: 0, serviceID: 0, price: 0, houseID: 0, service_name: 'Part-L Skirtings' },
+        { plotService_id: 0, serviceID: 0, price: 0, houseID: 0, service_name: 'Door Canopies' }
+      ];
+  
+      // Generate dynamic columns based on service_name
+      this.dynamicColumns = this.plotServiceDataSource.map(service => ({
+        dataField: service.service_name.trim(),
+        caption: service.service_name.trim()
+      }));
+    }
+  
+    loadPlotData() {
+      // Example data including plot_ref and house_name
+      this.plotDataSource = [
+        { plot_ref: '101', house_name: 'Detached', 'External Frames': 'Done', 'Internal Frames': 'Pending', 'Sanitary': 'Complete', 'Part-L Skirtings': 'Pending', 'Door Canopies': 'In Progress' },
+        { plot_ref: '102', house_name: 'Semi-Detached', 'External Frames': 'Pending', 'Internal Frames': 'Complete', 'Sanitary': 'In Progress', 'Part-L Skirtings': 'Pending', 'Door Canopies': 'Done' },
+        { plot_ref: '103', house_name: 'Terraced', 'External Frames': 'In Progress', 'Internal Frames': 'Pending', 'Sanitary': 'Done', 'Part-L Skirtings': 'Complete', 'Door Canopies': 'Pending' }
+      ];
+    }
+  
+    combineColumns() {
+      // Static columns for plot_ref and house_name
+      this.staticColumns = [
+        { dataField: 'plot_ref', caption: 'Plot Number' },
+        { dataField: 'house_name', caption: 'House Type' }
+      ];
+    
+      // Combine static and dynamic columns
+      this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
     onCellPrepared(e: any): void {
       // Only apply styles to data cells, not header or footer cells
@@ -97,20 +143,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         }
       }
     }
-    tabs = [
-      { label: 'Original', content: 'Content for the Original tab...' },
-      { label: 'Pre Plaster', content: 'Content for the Pre Plaster tab...' },
-      {
-        label: 'Ext Frames',
-        content: this.gridDataSource[0]?.notes_ext_frames,
-      },
-      { label: 'Int Frames', content: 'Content for the Int Frames tab...' },
-      { label: 'Sanitary', content: 'Content for the Sanitary tab...' },
-      { label: 'Part L Skirt', content: 'Content for the Part L Skirt tab...' },
-      // console.log(this.gridDataSource[0]?.notes_ext_frames.toString(), "this.gridDataSource[0]?.notes_ext_frames.toString()")
-    ];
-  
-    activeTab = this.tabs[0];
+    
+    
   
     selectTab(tab: { label: string; content: string }) {
       this.activeTab = tab;
@@ -189,6 +223,17 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
                     const itemsArray = response.body.result.items;
                     this.gridDataSource = itemsArray.map((item) => item.site);
                     console.log(this.gridDataSource, "this.gridDataSource55");
+                    this.tabs = [
+                    { label: 'Original',content: this.gridDataSource[0]?.notes_internal,},
+                    { label: 'Pre Plaster',content: this.gridDataSource[0]?.notes_preplaster,},
+                    {label: 'Ext Frames',content: this.gridDataSource[0]?.notes_ext_frames,},
+                    { label: 'Int Frames',content: this.gridDataSource[0]?.notes_int_frames,},
+                    { label: 'Sanitary',content: this.gridDataSource[0]?.notes_Sanitary,},
+                    { label: 'Part L Skirt',content: this.gridDataSource[0]?.notes_part_skiting,},
+                    // console.log(this.gridDataSource[0]?.notes_ext_frames.toString(), "this.gridDataSource[0]?.notes_ext_frames.toString()")
+                  ];
+                   this.activeTab = this.tabs[0];
+                
                     this.dataSource2 = new DataSource({
                         store: new ArrayStore({
                             data: this.gridDataSource,
@@ -218,12 +263,23 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         .subscribe({
             next: (response) => {
                 const itemsArray = response.body.result.items;
-                // console.log(itemsArray, "itemsArrayhouseDataSource");
                 this.houseDataSource = itemsArray.map((item) => item.house);
                 console.log(this.houseDataSource, "this.houseDataSource");
             },
         });
 }
+// GetPloteDetails(siteid: string) {
+//   this._EditSiteAppServiceProxy
+//       .GetPloteDetails(siteid)
+//       .pipe()
+//       .subscribe({
+//           next: (response) => {
+//               const itemsArray = response.body.result.items;
+//               this.plotDataSource = itemsArray.map((item) => item.plot);
+//               console.log(this.plotDataSource, "this.plotDataSource");
+//           },
+//       });
+// }
 GetPloteDetails(siteid: string) {
   this._EditSiteAppServiceProxy
       .GetPloteDetails(siteid)
@@ -231,12 +287,23 @@ GetPloteDetails(siteid: string) {
       .subscribe({
           next: (response) => {
               const itemsArray = response.body.result.items;
-              // console.log(itemsArray, "plot");
-              this.plotDataSource = itemsArray.map((item) => item.plot);
-              console.log(this.plotDataSource, "this.plotDataSource");
+
+              // Flatten `plot` object for the grid data source
+              this.plotDataSource = itemsArray.map((item) => ({
+                  plot_ref: item.plot.plot_ref.trim(),
+                  house_name: item.plot.house_name.trim(),
+                  ...item.plot // Add any additional fields if needed
+              }));
+
+              console.log(this.plotDataSource, "Updated plotDataSource");
+              this.combineColumns(); // Recombine columns if necessary
           },
+          error: (err) => {
+              console.error("Error loading plot details", err);
+          }
       });
 }
+
 GetPlotServiceeDetails(siteid: string) {
   this._EditSiteAppServiceProxy
       .GetPlotServiceeDetails(siteid)
@@ -244,8 +311,7 @@ GetPlotServiceeDetails(siteid: string) {
       .subscribe({
           next: (response) => {
               const itemsArray = response.body.result.items;
-              console.log(itemsArray, "plotServicarr");
-              this.plotServiceDataSource= itemsArray.map((item) => item.site);
+              this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
               console.log(this.plotServiceDataSource, "this.plotServiceDataSource");
           },
       });

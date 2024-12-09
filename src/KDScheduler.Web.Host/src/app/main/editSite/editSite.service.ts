@@ -174,7 +174,7 @@ GetPloteDetails(siteid: string): Observable<any> {
   return this.http.get(url, options);
 }
 GetPlotServiceeDetails(siteid: string): Observable<any> {
-  const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServiceeDetails`;
+  const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServiceDetails`;
   let params = new HttpParams()
     .set('siteid', siteid)
   const options = {

@@ -59,8 +59,8 @@
 
   <!-- Right Status Section -->
   <div class="toolbar-status">
-    <!-- <p>Status: <strong>ACTIVE</strong></p> -->
-    <p>Status: <strong>{{ gridDataSource[0]?.company?.trim() || '' }}</strong></p>
+    <p>Status: <strong>ACTIVE</strong></p>
+    <!-- <p>Status: <strong>{{ gridDataSource[0]?.company?.trim() || '' }}</strong></p> -->
     <p>(23% Complete)</p>
     <!-- <p>({{ gridDataSource[0]?.complete?.trim() || ''  }}% Complete)</p> -->
     <!-- <p>Created By Toni Branson - 24/09/2019</p> -->
@@ -201,107 +201,30 @@ Derby</textarea> -->
 <div >
  
   <div class="contacts-section">
-  
- 
   <div>
     <dx-data-grid
-    [dataSource]="data"
+    [dataSource]="plotDataSource"
+  [columns]="allColumns"
+  [showBorders]="true"
+  [columnAutoWidth]="true"
+  [columnHidingEnabled]="true"
+  [allowColumnResizing]="true">
+
+    <!-- [dataSource]="plotDataSource"
     [showBorders]="true"
     [columnAutoWidth]="true"
     [columnHidingEnabled]="true"
     [allowColumnResizing]="true"
     [showBorders]="true"
     (onCellClick)="handleCellClick($event)"
-    (onCellPrepared)="onCellPrepared($event)">
-    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
-    <dxo-paging [pageSize]="10"></dxo-paging>
+    (onCellPrepared)="onCellPrepared($event)"> -->
+   
+    <!-- <dxo-paging [pageSize]="10"></dxo-paging> -->
     <!-- Column Definitions with Custom Templates for Color Coding -->
-    <dxi-column dataField="plotNumber" caption="Plot Number"  [fixed]="true"></dxi-column>
-    <dxi-column dataField="houseType" caption="House Type"  [fixed]="true"></dxi-column>
+    <!-- <dxi-column dataField="plot_ref" caption="Plot Number"></dxi-column>
+    <dxi-column dataField="house_name" caption="House Type" ></dxi-column> -->
   
-    <dxi-column dataField="ppFrames" caption="PP Frames" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="ppFormers" caption="PP Formers">
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="externalFrames" caption="External Frames" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="internalFrames" caption="Internal Frames" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="sanitary" caption="Sanitary" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="partLSkirtings" caption="Part-L Skirtings" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="doorCanopies" caption="Door Canopies" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="fireline" caption="Fireline" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="garageDoorDet" caption="Garage Door Det" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="garageDoorInt" caption="Garage Door Int" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="lowLevelSoffits" caption="Low Level Soffits" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="roofLights" caption="Roof Lights" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="servicePenetrations" caption="Service Penetrations" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
-  
-    <dxi-column dataField="servicePenPPStage" caption="Service Pen PP Stage" >
-      <ng-template dxTemplate="cellTemplate" let-data>
-        <div [ngClass]="getCellClass(data.value)">{{ data.value }}</div>
-      </ng-template>
-    </dxi-column>
+
     <dxo-toolbar>
       <dxi-item location="before">
         <div *dxTemplate>
@@ -368,7 +291,7 @@ Face Masks MUST be worn around all offices / signing in & out & where unable to 
 <div class="child  right-child">
   <!-- Tabbed Section -->
   <div class="tabbed-section">
-    <!-- <div class="tabs">
+    <div class="tabs">
       <button
         class="tab"
         *ngFor="let tab of tabs"
@@ -377,38 +300,10 @@ Face Masks MUST be worn around all offices / signing in & out & where unable to 
       >
         {{ tab.label }}
       </button>
-    </div> -->
-    
-    <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+    </div>
+    <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
       <p>{{ tab.content }}</p>
-    </div> -->
-    
-    <!-- <dx-tabs
-    #withText
-    [selectedIndex]="0"
-    [selectedItem]="gridDataSource[0]"
-
-    [dataSource]="gridDataSource"
-    orientation="horizontal"
-  ></dx-tabs> -->
-  <dx-tabs
-    [width]="300"
->
-    <dxi-item 
-        badge="First"
-    >
-    </dxi-item>
-    <dxi-item 
-        text="Second"
-        [disabled]="true"
-    >
-    </dxi-item>
-    <dxi-item 
-        text="Third"
-        icon="favorites"
-    >
-    </dxi-item>
-</dx-tabs>
+    </div>
   </div>
 </div>
 </div>

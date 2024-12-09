@@ -23,7 +23,8 @@ namespace KDScheduler.Customers
         Task<PagedResultDto<GetSiteContactForViewDto>> GetSiteContact(string siteId);
         Task<PagedResultDto<GetHouseForViewDto>> GetHouseDetails(string siteId);
         Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId);
-        Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceeDetails(string siteId);
+        //Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceeDetails(string siteId);
+        Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(string siteId);
 
         //        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(
         //    string companyName = null,
