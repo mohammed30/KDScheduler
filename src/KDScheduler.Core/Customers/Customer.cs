@@ -1,58 +1,44 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Domain.Entities.Auditing;
 using Abp.Domain.Entities;
 
 namespace KDScheduler.Customers;
 
 [Table("customer")]
-public class Customer : Entity
+public class Customer : Entity, IMustHaveTenant
 {
     public int TenantId { get; set; }
+
+    
 
     [Required]
     [StringLength(CustomerConsts.MaxcompanyLength, MinimumLength = CustomerConsts.MincompanyLength)]
     public virtual string company { get; set; }
 
     [Required]
-    [StringLength(
-        CustomerConsts.Maxaddress_1Length,
-        MinimumLength = CustomerConsts.Minaddress_1Length
-    )]
+    [StringLength(CustomerConsts.Maxaddress_1Length, MinimumLength = CustomerConsts.Minaddress_1Length)]
     public virtual string address_1 { get; set; }
 
     [Required]
-    [StringLength(
-        CustomerConsts.Maxaddress_2Length,
-        MinimumLength = CustomerConsts.Minaddress_2Length
-    )]
+    [StringLength(CustomerConsts.Maxaddress_2Length, MinimumLength = CustomerConsts.Minaddress_2Length)]
     public virtual string address_2 { get; set; }
 
     [Required]
-    [StringLength(
-        CustomerConsts.Maxaddress_3Length,
-        MinimumLength = CustomerConsts.Minaddress_3Length
-    )]
+    [StringLength(CustomerConsts.Maxaddress_3Length, MinimumLength = CustomerConsts.Minaddress_3Length)]
     public virtual string address_3 { get; set; }
 
     [Required]
-    [StringLength(
-        CustomerConsts.Maxaddress_4Length,
-        MinimumLength = CustomerConsts.Minaddress_4Length
-    )]
+    [StringLength(CustomerConsts.Maxaddress_4Length, MinimumLength = CustomerConsts.Minaddress_4Length)]
     public virtual string address_4 { get; set; }
 
     [Required]
-    [StringLength(
-        CustomerConsts.Maxaddress_5Length,
-        MinimumLength = CustomerConsts.Minaddress_5Length
-    )]
+    [StringLength(CustomerConsts.Maxaddress_5Length, MinimumLength = CustomerConsts.Minaddress_5Length)]
     public virtual string address_5 { get; set; }
 
     [Required]
-    [StringLength(
-        CustomerConsts.MaxtelephoneLength,
-        MinimumLength = CustomerConsts.MintelephoneLength
-    )]
+    [StringLength(CustomerConsts.MaxtelephoneLength, MinimumLength = CustomerConsts.MintelephoneLength)]
     public virtual string telephone { get; set; }
 
     [Required]
@@ -80,4 +66,5 @@ public class Customer : Entity
 
     [Required]
     public virtual bool deleted { get; set; }
+
 }

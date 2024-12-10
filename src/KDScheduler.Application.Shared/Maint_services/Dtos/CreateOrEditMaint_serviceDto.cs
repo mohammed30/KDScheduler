@@ -7,8 +7,7 @@ namespace KDScheduler.Maint_services.Dtos
     public class CreateOrEditMaint_serviceDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
+       
 
         [Required]
         [StringLength(Maint_serviceConsts.Maxservice_nameLength, MinimumLength = Maint_serviceConsts.Minservice_nameLength)]

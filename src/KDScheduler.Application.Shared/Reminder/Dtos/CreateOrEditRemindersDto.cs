@@ -7,9 +7,7 @@ namespace KDScheduler.Reminder.Dtos
     public class CreateOrEditRemindersDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
-
+       
         [Required]
         public int reference { get; set; }
 

@@ -13,7 +13,7 @@ namespace KDScheduler.Maint_services
     {
         Task<PagedResultDto<GetMaint_serviceForViewDto>> GetAll(GetAllMaint_serviceInput input);
 
-        Task<GetMaint_serviceForViewDto> GetMaint_serviceForView(int id);
+       // Task<GetMaint_serviceForViewDto> GetMaint_serviceForView(int id);
 
         Task<GetMaint_serviceForEditOutput> GetMaint_serviceForEdit(EntityDto input);
 

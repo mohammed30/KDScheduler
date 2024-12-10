@@ -1,5 +1,6 @@
 ﻿namespace KDScheduler.Sites
 {
+
     public class SiteConsts
     {
 

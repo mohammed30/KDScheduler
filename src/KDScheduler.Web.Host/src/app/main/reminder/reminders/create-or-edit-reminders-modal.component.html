@@ -1,0 +1,193 @@
+﻿<div
+  bsModal
+  #createOrEditModal="bs-modal"
+  class="modal fade"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="createOrEditModal"
+  aria-hidden="true"
+  [config]="{ backdrop: 'static' }"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form *ngIf="active" #remindersForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+        <div class="modal-header">
+          <h4 class="modal-title">
+            <span *ngIf="reminders.id">{{ l('EditReminders') }}</span>
+            <span *ngIf="!reminders.id">{{ l('CreateNewReminders') }}</span>
+          </h4>
+
+          <button type="button" class="btn-close" (click)="close()" aria-label="Close" [disabled]="saving"></button>
+        </div>
+        <div class="modal-body">
+          <div class="my5">
+            <label class="form-label" for="Reminders_id">{{ l('id') }}</label>
+            <input
+              type="number"
+              #Reminders_id="ngModel"
+              id="Reminders_id"
+              class="form-control"
+              [(ngModel)]="reminders.id"
+              name="id"
+              required
+            />
+            <validation-messages [formCtrl]="Reminders_id"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Reminders_reference">{{ l('reference') }}</label>
+            <input
+              type="number"
+              #Reminders_reference="ngModel"
+              id="Reminders_reference"
+              class="form-control"
+              [(ngModel)]="reminders.reference"
+              name="reference"
+              required
+            />
+            <validation-messages [formCtrl]="Reminders_reference"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Reminders_date">{{ l('date') }}</label>
+
+            <abp-datetime-picker
+              #Reminders_date="ngModel"
+              [(ngModel)]="reminders.date"
+              id="Reminders_date"
+              name="Reminders_date"
+              [bsConfig]="{ adaptivePosition: true }"
+              required
+            ></abp-datetime-picker>
+
+            <validation-messages [formCtrl]="Reminders_date"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Reminders_description">{{ l('description') }} *</label>
+            <input
+              type="text"
+              #Reminders_description="ngModel"
+              id="Reminders_description"
+              class="form-control"
+              [(ngModel)]="reminders.description"
+              name="description"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Reminders_description"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Reminders_notes">{{ l('notes') }}</label>
+            <input
+              type="text"
+              #Reminders_notes="ngModel"
+              id="Reminders_notes"
+              class="form-control"
+              [(ngModel)]="reminders.notes"
+              name="notes"
+              minlength="0"
+              maxlength="1073741823"
+            />
+            <validation-messages [formCtrl]="Reminders_notes"></validation-messages>
+          </div>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Reminders_deleted"
+              #Reminders_deleted="ngModel"
+              name="deleted"
+              [(ngModel)]="reminders.deleted"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('deleted') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Reminders_deleted"></validation-messages>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Reminders_ignore"
+              #Reminders_ignore="ngModel"
+              name="ignore"
+              [(ngModel)]="reminders.ignore"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('ignore') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Reminders_ignore"></validation-messages>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Reminders_remove"
+              #Reminders_remove="ngModel"
+              name="remove"
+              [(ngModel)]="reminders.remove"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('remove') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Reminders_remove"></validation-messages>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Reminders_repeat"
+              #Reminders_repeat="ngModel"
+              name="repeat"
+              [(ngModel)]="reminders.repeat"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('repeat') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Reminders_repeat"></validation-messages>
+
+          <div class="my-3">
+            <label class="form-label" for="Reminders_type">{{ l('type') }} *</label>
+            <input
+              type="text"
+              #Reminders_type="ngModel"
+              id="Reminders_type"
+              class="form-control"
+              [(ngModel)]="reminders.type"
+              name="type"
+              minlength="0"
+              maxlength="15"
+              required
+            />
+            <validation-messages [formCtrl]="Reminders_type"></validation-messages>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ l('Cancel') }}</button>
+          <button
+            type="submit"
+            class="btn btn-primary blue"
+            [disabled]="!remindersForm.form.valid"
+            [buttonBusy]="saving"
+            [busyText]="l('SavingWithThreeDot')"
+          >
+            <i class="fa fa-save"></i>
+            <span>{{ l('Save') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,245 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f5f7;
+  }
+  
+  .main-container {    
+    align-items: center;   
+    width: 100%;
+    padding: 20px;
+  }
+  
+  .title-section {
+    width: 80%;
+    margin: 20px;
+    margin-left: 55px;
+    margin-top:0px;
+    padding-bottom: 0px;
+  }
+  
+  .card-section {
+    width: 89%;    
+    margin-left: 55px;
+    align-items: center; 
+  }
+  .custom-section {
+    width: 500px;
+    padding: 0px;
+    margin: 8px;   
+  }
+  .custom-textbox {   
+    padding: 0px;
+    margin: 8px;   
+  }
+  
+
+::ng-deep #accordion {
+  height: 700px;
+}
+
+::ng-deep #accordion .header {
+  font-size: 20px;
+}
+
+::ng-deep #accordion .header,
+::ng-deep #accordion p {
+  margin: 0;
+}
+
+::ng-deep #accordion-container {
+  margin-right: 400px;
+}
+
+::ng-deep .dx-theme-material #accordion .dx-accordion-item-title {
+  display: flex;
+}
+
+::ng-deep .dx-theme-material #accordion .header {
+  align-self: center;
+}
+
+
+::ng-deep .option > .dx-tagbox {
+  margin-top: 2px;
+}
+
+
+.bold-label {
+  font-weight: bold; /* Make the label text bold */
+}
+
+
+.reminder-container {
+ width:100%;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.header-btn-section {
+  display: flex;
+  width:100%;
+  justify-content: space-around;
+  
+}
+
+.header-section {
+  display: flex;
+  flex-direction: column; /* Stack the icon and text vertically */
+  align-items: center; /* Center the icon and text horizontally */
+  justify-content: center; /* Center content vertically */
+  width: 25%; /* Divide the header into 4 equal parts */
+  padding: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: white; /* Default text color */
+  transition: all 0.3s ease;
+  /* Rounded corners for better design */
+}
+
+.header-section i {
+  margin-right: 8px; /* Space between icon and text */
+  font-size: 20px; /* Icon size */
+  color: white;
+}
+
+.header-section span {
+  font-size: 14px;
+  font-weight: bold;
+}
+.cancellation {
+  background: linear-gradient(to right, #4caf50 0%, rgba(76, 175, 80, 0.5) 100%); /* Red fades to transparent */
+}
+.calloff {
+  background: linear-gradient(to right, #2196f3 0%, rgba(33, 150, 243, 0.5) 100%); /* Orange fades to transparent */
+}
+
+.all {
+  background: linear-gradient(to right, #4caf50 0%, rgba(76, 175, 80, 0.5) 100%); /* Green fades to transparent */
+}
+
+.removed {
+  background: linear-gradient(to right, #2196f3 0%, rgba(33, 150, 243, 0.5) 100%); /* Blue fades to transparent */
+}
+.exit {
+  background: #ff4d4d;
+  color: #ffffff;
+}
+
+.content {
+  display: flex;
+  padding: 20px;
+  gap: 20px;
+  width:50%;
+  flex-direction: column;
+}
+
+.details-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  width:50%
+}
+
+.details-section h3 {
+  font-size: 18px;
+  color: #333333;
+  margin-bottom: 10px;
+}
+.details-row {
+  display: flex;
+  gap: 1rem; /* Space between the two input sections */
+}
+
+.details-input {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  flex: 1; /* Make each input section take up equal width */
+}
+
+
+.details-input label {
+  font-size: 14px;
+  color: #333333;
+  margin-bottom: 5px;
+}
+
+.details-input input[type="date"],
+.details-input input[type="text"],
+.details-input textarea {
+  padding: 10px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f8f9fa;
+  transition: border-color 0.3s;
+}
+
+.details-input input:focus,
+.details-input textarea:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+textarea {
+  resize: none;
+}
+.large-checkbox {
+  transform: scale(1); 
+  width: 18px; 
+  height: 18px; 
+}
+.checkboxes {
+  display: flex;
+  gap: 15px;
+}
+
+.checkboxes label {
+  font-size: 14px;
+  color: #333333;
+}
+
+.table-section {
+  flex: 2;
+  overflow: auto;
+  max-height: 100%;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  padding: 10px;
+  background: #f8f9fa;
+}
+.custom-icon {
+  font-size: 2rem; 
+  color: black;
+  padding: 6px;
+}
+.reminder-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.reminder-table th,
+.reminder-table td {
+  padding: 10px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.reminder-table th {
+  background: #2196f3;
+  color: #ffffff;
+}
+
+.reminder-table tr:nth-child(even) {
+  background-color: #f2f2f2;
+}

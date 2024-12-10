@@ -139,7 +139,7 @@ namespace KDScheduler.House_services
                 {
                     House_service = new House_serviceDto
                     {
-                        id = o.Id,
+                       // id = o.Id,
                         serviceID = o.serviceID,
                         price = o.price,
                         houseID = o.houseID,
@@ -210,7 +210,7 @@ namespace KDScheduler.House_services
             {
                 house_service.TenantId = (int)AbpSession.TenantId;
             }
-
+           
             await _house_serviceRepository.InsertAsync(house_service);
         }
 
@@ -303,7 +303,7 @@ namespace KDScheduler.House_services
                 {
                     House_service = new House_serviceDto
                     {
-                        id = o.Id,
+                        //id = o.Id,
                         serviceID = o.serviceID,
                         price = o.price,
                         houseID = o.houseID,
