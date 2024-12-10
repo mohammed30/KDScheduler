@@ -562,7 +562,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
     }
 
-
     public virtual async Task<PagedResultDto<GetPlotExtForViewDto>> GetGridDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
@@ -604,16 +603,22 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 {
                     var serviceName = service.service_name;
 
-                    // Use GetScheduledDate to fetch the scheduled date for this service and plot
+                    // Fetch the scheduled date for the service and plot
                     var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
 
-                    // Format the date as "MMM dd" or "N/A" if null
+                    // Format the date as "MMM dd" or use "N/A" if null
                     var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
 
-                    // Combine priority and scheduled date
+                    // Combine priority and formatted date
                     var serviceValue = $"{service.priority} | {formattedDate}";
 
-                    // Dynamically assign the value to the appropriate property
+                    // Update InternalFrames specifically
+                    if (serviceName == "Internal Frames")
+                    {
+                        plotDto.InternalFrames = serviceValue;
+                    }
+
+                    // Dynamically set other properties in Plot
                     var property = plotDto.GetType().GetProperty(serviceName);
                     if (property != null)
                     {
@@ -621,6 +626,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     }
                     else
                     {
+                        // Log if the property is not found
                         Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
                     }
                 }
@@ -631,54 +637,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
             // Get the total count of plots
             var totalCount = plots.Count;
-
-            foreach (var item in results)
-            {
-                // Iterate through additional services
-                foreach (var service in additionalServices)
-                {
-                    var serviceName = service.service_name;
-
-                    // Check if the service name matches a column/property in the Plot
-                    if (serviceName == nameof(item.Plot.InternalFrames))
-                    {
-                        // Fetch the scheduled date for the service and plot
-                        var scheduledDate = await GetScDate(inSiteId, item.Plot.id, serviceName);
-
-                        // Format the date as "MMM dd" or use "N/A" if null
-                        var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
-
-                        // Combine priority and formatted date
-                        var serviceValue = $"{service.priority} | {formattedDate}";
-
-                        // Set the value for InternalFrames
-                        item.Plot.InternalFrames = serviceValue;
-                    }
-
-                    // Dynamically set the value for other service columns in Plot
-                    var property = item.Plot.GetType().GetProperty(serviceName);
-                    if (property != null)
-                    {
-                        // Fetch the scheduled date for the current service and plot
-                        var scheduledDate = await GetScDate(inSiteId, item.Plot.id, serviceName);
-
-                        // Format the date
-                        var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
-
-                        // Combine priority and formatted date
-                        var serviceValue = $"{service.priority} | {formattedDate}";
-
-                        // Set the property value dynamically
-                        property.SetValue(item.Plot, serviceValue);
-                    }
-                    else
-                    {
-                        // Log if the property is not found
-                        Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
-                    }
-                }
-            }
-
 
             return new PagedResultDto<GetPlotExtForViewDto>(totalCount, results);
         }
@@ -710,6 +668,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             return null;
         }
     }
+
+
+
 
     public async Task<DateTime?> GetscheduledDate(int siteId, int plotId, string serviceName)
     {
