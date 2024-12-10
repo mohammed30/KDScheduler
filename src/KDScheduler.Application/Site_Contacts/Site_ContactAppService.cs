@@ -28,7 +28,7 @@ namespace KDScheduler.Site_Contacts
             _site_ContactRepository = site_ContactRepository;
         }
 
-        public virtual async Task<PagedResultDto<GetSite_ContactForViewDto>> GetAll(
+        public virtual async Task<PagedResultDto<GetSiteContactForViewDto>> GetAll(
             GetAllSite_ContactInput input
         )
         {
@@ -102,11 +102,11 @@ namespace KDScheduler.Site_Contacts
             var totalCount = await filteredSite_Contact.CountAsync();
 
             var dbList = await site_Contact.ToListAsync();
-            var results = new List<GetSite_ContactForViewDto>();
+            var results = new List<GetSiteContactForViewDto>();
 
             foreach (var o in dbList)
             {
-                var res = new GetSite_ContactForViewDto()
+                var res = new GetSiteContactForViewDto()
                 {
                     Site_Contact = new Site_ContactDto
                     {
@@ -126,14 +126,14 @@ namespace KDScheduler.Site_Contacts
                 results.Add(res);
             }
 
-            return new PagedResultDto<GetSite_ContactForViewDto>(totalCount, results);
+            return new PagedResultDto<GetSiteContactForViewDto>(totalCount, results);
         }
 
-        public virtual async Task<GetSite_ContactForViewDto> GetSite_ContactForView(int id)
+        public virtual async Task<GetSiteContactForViewDto> GetSite_ContactForView(int id)
         {
             var site_Contact = await _site_ContactRepository.GetAsync(id);
 
-            var output = new GetSite_ContactForViewDto
+            var output = new GetSiteContactForViewDto
             {
                 Site_Contact = ObjectMapper.Map<Site_ContactDto>(site_Contact),
             };

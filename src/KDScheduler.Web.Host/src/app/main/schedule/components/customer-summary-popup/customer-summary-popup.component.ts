@@ -117,9 +117,11 @@ export class CustomerSummaryPopupComponent implements OnChanges {
           break;
         default:
           tailwindClass = '';
+          break;
       }
 
       if (tailwindClass) {
+        e.rowElement.classList.remove(tailwindClass);
         e.rowElement.classList.add(...tailwindClass.split(' '));
       }
     }

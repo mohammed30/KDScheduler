@@ -1,6 +1,6 @@
 <div class="flex justify-between items-center mb-4 w-full">
   <!-- Left Section: Inputs -->
-  <div class="flex space-x-4 w-3/4">
+  <div class="flex space-x-4 w-2/3">
     <dx-text-box
       [(value)]="searchCallOffs"
       placeholder="Search Call-Offs"
@@ -39,6 +39,13 @@
     >
       <i class="dx-icon dx-icon-trash"></i>
       <span>Show In Office Deleted</span>
+    </button>
+    <button
+      (click)="onRefresh()"
+      class="bg-gray-500 text-white font-semibold py-1 px-4 rounded hover:bg-gray-600 flex items-center gap-2"
+    >
+      <i class="dx-icon-refresh"></i>
+      Refresh
     </button>
 
     <app-deleted-calloffs

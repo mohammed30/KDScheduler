@@ -1,19 +1,23 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, Optional } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { environment } from 'environments/environment';
 import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
-import { AuditDto, AuditLogListDto, CalloffDto } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel } from '../models/get-deleted-tasks-model';
+import { VCalloffService } from '../models/vcall-off-service-model';
 
 @Injectable()
 export class schedulerQueryService {
-  private apiUrl = environment.api.url;
-  constructor(private http: HttpClient) {}
+  private apiUrl: string;
+  private http: HttpClient;
+  constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+    this.http = http;
+    this.apiUrl = baseUrl ? `${baseUrl}/api/services/app/` : '';
+  }
 
   getOutstandingCallOffs(): Observable<tasksModel[]> {
     return this.http
@@ -42,9 +46,13 @@ export class schedulerQueryService {
             notes: task.notes,
             status: task.status,
             siteid: task.siteid,
+            typeId: task.typeid,
+            callref: task.callref,
             sitetext: task.sitetext,
             ownerId: [task.staffid],
+            duration: task.duration,
             note_count: task.note_count,
+            requestedBy: task.requested_by,
             endDate: new Date(task.endDate),
             description: task.plot_description,
             startDate: new Date(task.startDate),
@@ -132,6 +140,8 @@ export class schedulerQueryService {
         return 'Site Visit';
       case 5:
         return 'Meeting';
+      case 6:
+        return 'In Office';
       default:
         return typeId.toString();
     }
@@ -159,6 +169,14 @@ export class schedulerQueryService {
 
   getAuditLogForCallRef(callRef: number): Observable<AuditDto[]> {
     return this.http.get<AuditDto[]>(`${this.apiUrl}Calloff/GetAuditLogForCallRef?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getVCallOffServices(callRef: number): Observable<VCalloffService[]> {
+    return this.http.get<VCalloffService[]>(`${this.apiUrl}Calloff/GetVCallOffServices?callRef=${callRef}`).pipe(
       map((res: any) => {
         return res.result;
       }),

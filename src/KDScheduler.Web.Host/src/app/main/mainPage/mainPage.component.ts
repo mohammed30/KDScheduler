@@ -1,4 +1,5 @@
-import { Component, Injector, OnDestroy, OnInit,ViewChild  } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit,ViewChild ,AfterViewInit  } from '@angular/core';
+import { Router } from '@angular/router';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject, takeUntil } from 'rxjs';
@@ -7,7 +8,10 @@ import { log } from 'console';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
-import { DxTextBoxComponent} from 'devextreme-angular';
+import { DxTextBoxComponent,DxPopupModule} from 'devextreme-angular';
+import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
+import { AddHouseUnderCustomerModalComponent } from '../add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
+
 
 @Component({
     templateUrl: './mainPage.component.html',
@@ -15,9 +19,10 @@ import { DxTextBoxComponent} from 'devextreme-angular';
     providers: [ CustomerAppServiceProxy ],
     animations: [appModuleAnimation()],
 })
-export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy{
+export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit{
   @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
-
+  @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
+  @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
     GetCustomersDataSource: any;
     trendValues: any;
     priorityEntities: PriorityEntity[];
@@ -28,6 +33,8 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     dataSource2 : DataSource
     gridDataSource: any;
     AllFilter:boolean = true;
+    popupVisible = false;
+    positionOf: string;
     ActiveCustomersFilter:boolean = false;
     InactiveCustomersFilter:boolean = false;
     CompleteSiteFilter:boolean = false;
@@ -37,7 +44,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         'Inactive Customers',
         'Complete Site',
       ];
-    constructor(injector: Injector,private _CustomerAppServiceProxy: CustomerAppServiceProxy
+    constructor(injector: Injector,private _CustomerAppServiceProxy: CustomerAppServiceProxy,private router: Router
     ) {
         super(injector);
         this.priorityEntities = _CustomerAppServiceProxy.getPriorityEntities();
@@ -46,6 +53,18 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     this.selectionPriorityId = this.priorityEntities[0].id;
 
     }
+    ngAfterViewInit() {
+      if (this.addHouseModal) {
+          console.log("Modal component initialized", this.addHouseModal);
+      } else {
+          console.error("Modal component not found.");
+      }
+      if (this.addHouseUnderCustomerModal) {
+        console.log("Modal add House component initialized", this.addHouseUnderCustomerModal);
+    } else {
+        console.error("Modal add House c component not found.");
+    }
+  }
     ngOnInit(): void {
         this.GetCustomersData() ;
         
@@ -145,6 +164,27 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
         else if (value == 'Complete Site') {
           this.GetCustomersData(false,false,false,true);
         }
+      }
+      onEditHouseButtonClick() {
+     
+        this.openAdHouseModal();
+      }
+      openAdHouseModal(): void {
+        this.addHouseModal.show();
+        // this.addHouseModal.show();
+      }
+      onEditHouseCustomerClick() {
+        this.openAdHouseUnderModal();
+      }
+      openAdHouseUnderModal(): void {
+        this.addHouseUnderCustomerModal.show();
+      }
+      onEditSiteButtonClick() {
+        this.router.navigate(['/app/main/editSite']);
+       }
+       showCustomersInfo() {
+        debugger
+        this.popupVisible = true;
       }
       format(ratio) {
         return `Loading: ${ratio}%`;

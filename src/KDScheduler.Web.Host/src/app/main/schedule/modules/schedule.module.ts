@@ -12,13 +12,15 @@ import { ScheduleRoutingModule } from './schedule-routing.module';
 import { ScheduleSearchInputsComponent } from '../components/schedule-search-inputs/schedule-search-inputs.component';
 import { DeletedCalloffsComponent } from '../components/deleted-calloffs/deleted-calloffs.component';
 import { AuditLogPopupComponent } from '../components/audit-log-popup/audit-log-popup.component';
+import { EditCallOffComponent } from '../components/edit-call-off/edit-call-off.component';
 
 @NgModule({
   providers: [schedulerQueryService, schedulerCommandService],
   declarations: [
     ScheduleComponent,
-    InOfficePopupComponent,
+    EditCallOffComponent,
     AuditLogPopupComponent,
+    InOfficePopupComponent,
     DeletedCalloffsComponent,
     ScheduleSearchInputsComponent,
     CustomerSummaryPopupComponent,

@@ -16,20 +16,14 @@
             [endDate]="endDate"
             [startDate]="startDate"
             [customerList]="customerList"
+            (onRefreshEvent)="onRefreshEvent()"
             [outStandingTasks]="outStandingTasks"
             [cancellationTasks]="cancellationTasks"
             (updateAccordionData)="updateAccordionData($event)"
           ></app-schedule-search-inputs>
 
+          <dx-load-panel [visible]="!isAppointmentFeched"></dx-load-panel>
           <div class="flex space-x-2">
-            <dx-load-panel
-              [showPane]="true"
-              position="center"
-              [showIndicator]="true"
-              [visible]="!isAppointmentFeched"
-              message="Loading Scheduler data..."
-            ></dx-load-panel>
-
             <dx-scheduler
               width="80%"
               height="600px"
@@ -121,8 +115,15 @@
               </div>
             </dx-context-menu>
 
+            <app-edit-call-off
+              *ngIf="isPopupUpdateVisible"
+              (onClose)="isPopupUpdateVisible = false"
+              [isPopupVisible]="isPopupUpdateVisible"
+              [callOffData]="appointmentSelectedToUpdate"
+            ></app-edit-call-off>
+
             <app-outstanding-task-popup
-              (onClose)="onPopupClose()"
+              (onClose)="popupForAddVisible = false"
               *ngIf="popupForAddVisible"
               [(isVisible)]="popupForAddVisible"
               [tasks]="outStandingTasksForPopup"

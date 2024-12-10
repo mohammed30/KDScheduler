@@ -17,6 +17,8 @@ export interface CalloffModel {
   siteName: string;
   staff: string;
   plot_description: string;
+  requested_by: string;
+  duration: number;
 }
 
 export class Appointment {
@@ -25,9 +27,27 @@ export class Appointment {
   notes: string;
   endDate: Date;
   status: number;
+  siteid: number;
+  typeId: number;
+  callref: number;
   startDate: Date;
+  duration: number;
+  sitetext: string;
   ownerId: number[];
   note_count: number;
-  siteid: number;
-  sitetext: string;
+  requestedBy: string;
+  description: string;
+}
+
+export class appointmentUpdateModel {
+  date: Date;
+  site: string;
+  callRef: number;
+  jobNotes: string;
+  otherJobs: string;
+  requestBy: string;
+  otherPrice: number = 0;
+  noOfStaff: number;
+  percentageOfDay: number;
+  fitToCancellation: boolean;
 }

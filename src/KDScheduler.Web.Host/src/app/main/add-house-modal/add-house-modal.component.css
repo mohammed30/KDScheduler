@@ -1,0 +1,144 @@
+.modal-container {
+    width: 750px;
+    padding: 20px;
+    background-color: #f1f1f1;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 10px;
+}
+
+.home-icon {
+    width: 30px;
+    height: 30px;
+}
+
+.modal-header h2 {
+    font-size: 20px;
+    margin: 0;
+    color: #333;
+}
+
+.modal-content {
+    display: flex;
+    gap: 20px;
+}
+
+.house-list {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.house-list label {
+    font-weight: bold;
+}
+
+.house-select {
+    width: 100%;
+    height: 250px;
+}
+
+.button-group {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.add-button,
+.delete-button {
+    width: 45%;
+    padding: 5px;
+}
+
+.house-details {
+    width: 65%;
+}
+
+.house-details-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.house-details-header label {
+    font-weight: bold;
+}
+
+.house-details-header input[type="text"] {
+    flex: 1;
+    padding: 5px;
+}
+
+.default-services-button {
+    padding: 5px 10px;
+}
+
+.services-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.services-table th,
+.services-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.services-table th {
+    background-color: #f2f2f2;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.cancel-button,
+.save-button {
+    padding: 8px 15px;
+    font-size: 14px;
+}
+
+.cancel-button {
+    background-color: #e0e0e0;
+    border: 1px solid #ccc;
+}
+
+.save-button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.housemodal-content{
+    gap: 20px;
+    position: relative;
+    display: flex;
+    /* flex-direction: column; */
+    /* width: 100%; */
+    color: var(--bs-modal-color);
+    pointer-events: auto;
+    /* background-color: var(--bs-modal-bg); */
+    background-clip: padding-box;
+    border: var(--bs-modal-border-width) solid var(--bs-modal-border-color);
+    border-radius: var(--bs-modal-border-radius);
+    /* box-shadow: var(--bs-modal-box-shadow); */
+    outline: 0;
+}

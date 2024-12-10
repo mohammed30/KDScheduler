@@ -38,6 +38,7 @@ using KDScheduler.Staff_holidays;
 using KDScheduler.Staffs;
 using KDScheduler.Storage;
 using KDScheduler.VCallOff;
+using KDScheduler.VCallOffService;
 using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
 
@@ -118,6 +119,7 @@ public class KDSchedulerDbContext
     public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
 
     public DbSet<VCalloff> VCalloff { get; set; }
+    public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
 
     public KDSchedulerDbContext(DbContextOptions<KDSchedulerDbContext> options)
@@ -131,6 +133,15 @@ public class KDSchedulerDbContext
         {
             entity.HasNoKey();
             entity.ToView("vcalloff");
+        });
+
+        modelBuilder.Entity<VCalloffService>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.LastUpdate).IsRowVersion();
+            entity.Property(x => x.UnitCost).HasColumnType("DECIMAL(18,2)");
+
+            entity.ToView("vcalloff_service");
         });
 
         modelBuilder.Entity<VscheduleCustomer>(entity =>

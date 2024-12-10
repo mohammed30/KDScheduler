@@ -48,11 +48,17 @@ import { RouterModule } from '@angular/router';
             path: 'dashboard',
             loadChildren: () => import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
             data: { permission: 'Pages.Tenant.Dashboard' },
-          },
-          {
-            path: 'mainPage',
-            loadChildren: () => import('./mainPage/mainPage.module').then((m) => m.MainPageModule),
-          },
+            },
+            {
+                path: 'mainPage',
+                loadChildren: () => import('./mainPage/mainPage.module').then((m) => m.MainPageModule),
+                
+            },
+            {
+                path: 'editSite',
+                loadChildren: () => import('./editSite/editSite.module').then((m) => m.EditSiteModule),
+
+            },
           {
             path: 'schedule',
             loadChildren: () => import('./schedule/modules/schedule.module').then((m) => m.ScheduleModule),

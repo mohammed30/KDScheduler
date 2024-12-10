@@ -7,50 +7,46 @@ using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
-using Abp.Localization;
-using Abp.ObjectMapping;
 using KDScheduler.Audits;
-using KDScheduler.Audits.Dtos;
 using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
-using KDScheduler.Sites;
 using KDScheduler.Staff_bankholidays;
 using KDScheduler.Staff_holidays;
 using KDScheduler.VCallOff;
+using KDScheduler.VCallOffService;
 using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
-using SkiaSharp;
 
 namespace KDScheduler.CallOffs;
 
 [AbpAuthorize(AppPermissions.Pages_Calloff)]
 public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 {
-    private readonly IObjectMapper _objectMapper;
     private readonly IRepository<Audit> _auditRepository;
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
+    private readonly IRepository<VCalloffService> _vCallOffServiceRepository;
     private readonly IRepository<Staff_bankholiday> _staff_bankHolidayRepository;
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
 
     public CallOffAppService(
-        IObjectMapper objectMapper,
+        IRepository<Audit> auditRepository,
         IRepository<CallOff> callOffRepository,
         IRepository<VCalloff> vCallOffRepository,
         IRepository<Staff_holiday> staff_holidayRepository,
+        IRepository<VCalloffService> vCallOffServiceRepository,
         IRepository<VscheduleCustomer> vScheduleCustomerRepository,
-        IRepository<Staff_bankholiday> staff_bankHolidayRepository,
-        IRepository<Audit> auditRepository
+        IRepository<Staff_bankholiday> staff_bankHolidayRepository
     )
     {
-        _objectMapper = objectMapper;
         _auditRepository = auditRepository;
         _callOffRepository = callOffRepository;
         _VCallOffRepository = vCallOffRepository;
         _Staff_holidayRepository = staff_holidayRepository;
+        _vCallOffServiceRepository = vCallOffServiceRepository;
         _VScheduleCustomerRepository = vScheduleCustomerRepository;
         _staff_bankHolidayRepository = staff_bankHolidayRepository;
     }
@@ -447,12 +443,16 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                     EndDate = endDateTime,
                     notes = callOff.notes,
                     status = callOff.status,
-                    StartDate = startDateTime,
-                    staffid = callOff.staffid,
-                    colours = callOff.colours,
+                    typeid = callOff.typeid,
                     siteid = callOff.siteid,
+                    StartDate = startDateTime,
+                    colours = callOff.colours,
+                    staffid = callOff.staffid,
+                    callref = callOff.callref,
                     sitetext = callOff.sitetext,
+                    duration = callOff.duration,
                     note_count = callOff.note_count,
+                    requested_by = callOff.requested_by,
                     plot_description = callOff.plot_description.Trim(),
                     Text = GetDescriptionForTasks(callOff, description),
                 }
@@ -560,6 +560,23 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             .ToListAsync();
 
         return query;
+    }
+
+    public async Task<List<VCalloffService>> GetVCallOffServices(int callRef)
+    {
+        try
+        {
+            var query = await _vCallOffServiceRepository
+                .GetAll()
+                .Where(x => x.CallRef == callRef)
+                .OrderBy(x => x.CallRef)
+                .ToListAsync();
+            return query;
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
     }
 
     public enum HolidayType
