@@ -561,6 +561,196 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
     }
+
+
+    public virtual async Task<PagedResultDto<GetPlotExtForViewDto>> GetGridDetails(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+
+        try
+        {
+            // Query plots with necessary filters
+            var filteredPlot = _plotRepository
+                .GetAll()
+                .Where(p => p.siteid == inSiteId && !p.deleted)
+                .OrderBy(o => o.plot_ref.Length)
+                .ThenBy(o => o.plot_ref);
+
+            // Get additional services dynamically
+            var additionalServices = await AddServices(siteId);
+
+            // Get plot IDs and initial data
+            var plots = await filteredPlot.Select(p => new
+            {
+                p.Id,
+                p.house_name,
+                p.plot_ref
+            }).ToListAsync();
+
+            // Prepare results dynamically
+            var results = new List<GetPlotExtForViewDto>();
+
+            foreach (var plot in plots)
+            {
+                // Create a DTO for each plot
+                var plotDto = new PlotExtDto
+                {
+                    id = plot.Id,
+                    house_name = plot.house_name
+                };
+
+                // Fill dynamic columns for services
+                foreach (var service in additionalServices)
+                {
+                    var serviceName = service.service_name;
+
+                    // Use GetScheduledDate to fetch the scheduled date for this service and plot
+                    var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
+
+                    // Format the date as "MMM dd" or "N/A" if null
+                    var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
+
+                    // Combine priority and scheduled date
+                    var serviceValue = $"{service.priority} | {formattedDate}";
+
+                    // Dynamically assign the value to the appropriate property
+                    var property = plotDto.GetType().GetProperty(serviceName);
+                    if (property != null)
+                    {
+                        property.SetValue(plotDto, serviceValue);
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
+                    }
+                }
+
+                // Add to results
+                results.Add(new GetPlotExtForViewDto { Plot = plotDto });
+            }
+
+            // Get the total count of plots
+            var totalCount = plots.Count;
+
+            foreach (var item in results)
+            {
+                // Iterate through additional services
+                foreach (var service in additionalServices)
+                {
+                    var serviceName = service.service_name;
+
+                    // Check if the service name matches a column/property in the Plot
+                    if (serviceName == nameof(item.Plot.InternalFrames))
+                    {
+                        // Fetch the scheduled date for the service and plot
+                        var scheduledDate = await GetScDate(inSiteId, item.Plot.id, serviceName);
+
+                        // Format the date as "MMM dd" or use "N/A" if null
+                        var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
+
+                        // Combine priority and formatted date
+                        var serviceValue = $"{service.priority} | {formattedDate}";
+
+                        // Set the value for InternalFrames
+                        item.Plot.InternalFrames = serviceValue;
+                    }
+
+                    // Dynamically set the value for other service columns in Plot
+                    var property = item.Plot.GetType().GetProperty(serviceName);
+                    if (property != null)
+                    {
+                        // Fetch the scheduled date for the current service and plot
+                        var scheduledDate = await GetScDate(inSiteId, item.Plot.id, serviceName);
+
+                        // Format the date
+                        var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
+
+                        // Combine priority and formatted date
+                        var serviceValue = $"{service.priority} | {formattedDate}";
+
+                        // Set the property value dynamically
+                        property.SetValue(item.Plot, serviceValue);
+                    }
+                    else
+                    {
+                        // Log if the property is not found
+                        Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
+                    }
+                }
+            }
+
+
+            return new PagedResultDto<GetPlotExtForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log or handle the exception meaningfully
+            throw new Exception($"An error occurred while fetching grid details: {e.Message}", e);
+        }
+    }
+
+    // Helper method to fetch scheduled date
+    public async Task<DateTime?> GetScDate(int siteId, int plotId, string serviceName)
+    {
+        try
+        {
+            // Query the plot_service table to find the matching scheduled date
+            var scheduledDate = await _plotServiceRepository
+                .GetAll()
+                .Where(ps => ps.siteid == siteId && ps.plotid == plotId && ps.service_name == serviceName)
+                .Select(ps => ps.scheduled)
+                .FirstOrDefaultAsync();
+
+            return scheduledDate; // Return the scheduled date or null if not found
+        }
+        catch (Exception e)
+        {
+            // Log or handle the exception
+            Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
+            return null;
+        }
+    }
+
+    public async Task<DateTime?> GetscheduledDate(int siteId, int plotId, string serviceName)
+    {
+        try
+        {
+            // Query the plot_service table to find the matching scheduled date
+            var scheduledDate = await _plotServiceRepository
+                .GetAll()
+                .Where(ps => ps.siteid == siteId && ps.plotid == plotId && ps.service_name == serviceName)
+                .Select(ps => ps.scheduled)
+                .FirstOrDefaultAsync();
+
+            return scheduledDate; // Return the scheduled date or null if not found
+        }
+        catch (Exception e)
+        {
+            // Log or handle the exception
+            Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
+            return null;
+        }
+    }
+
+    public async Task<List<Plot_serviceDto>> AddServices(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+        {
+            var result = await _plotServiceRepository
+                .GetAll()
+                .Where(ps => ps.siteid == inSiteId)
+                .GroupBy(ps => new { ps.service_name, ps.priority })
+                .Select(g => new Plot_serviceDto
+                {
+                    service_name = g.Key.service_name,
+                    priority = g.Key.priority
+                })
+                .OrderBy(sp => sp.priority)
+                .ToListAsync();
+            return result;
+        }
+    }
+
     //public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceeDetails(string siteId)
     //{
     //    int inSiteId = Convert.ToInt32(siteId);

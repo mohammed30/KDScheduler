@@ -34,6 +34,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     dataSource: DataSource;
     dataSource2: DataSource;
     gridDataSource: any[] = [];
+
+    MainGridDataSource: any[] = [];
     siteDataSource: any;
     // plotDataSource: any;
     SiteContactDataSource: any;
@@ -73,6 +75,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         this.GetSiteData('2078');
         this.GetSiteContact('2078');
          this.GetPloteDetails('2078');
+         this.GetGridDetails('2078');
         //  this.GetPlotServiceeDetails('2078');
         this.GetHouseDetails('2078');
         this.loadPlotServiceData();
@@ -287,6 +290,20 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
               },
           });
   }
+
+  GetGridDetails(siteid: string) {  
+    this._EditSiteAppServiceProxy
+    .GetGridDetails(siteid)
+    .pipe()
+    .subscribe({
+        next: (response) => {
+            const itemsArray = response.body.result.items;
+            console.log(itemsArray, "itemsArrayMainGridDataSource");
+            this.MainGridDataSource = itemsArray.map((item) => item.plot);
+            console.log(this.MainGridDataSource, "this.MainGridDataSource");
+        },
+    });
+}
   GetHouseDetails(siteid: string) {
     this._EditSiteAppServiceProxy
         .GetHouseDetails(siteid)

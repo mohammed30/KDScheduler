@@ -130,7 +130,20 @@ export class EditSiteAppServiceProxy {
   getPriorityEntities(): PriorityEntity[] {
     return priorityEntities;
   }
-
+  GetGridDetails(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetGridDetails`;
+    let params = new HttpParams()
+      .set('siteid', siteid)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
 GetSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
   let params = new HttpParams()

@@ -25,7 +25,8 @@ namespace KDScheduler.Customers
         Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId);
         //Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceeDetails(string siteId);
         Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(string siteId);
-
+        Task<PagedResultDto<GetPlotExtForViewDto>> GetGridDetails(string siteId);
+        Task<DateTime?> GetscheduledDate(int siteId, int plotId, string serviceName);
         //        Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(
         //    string companyName = null,
         //    string siteName = null,
