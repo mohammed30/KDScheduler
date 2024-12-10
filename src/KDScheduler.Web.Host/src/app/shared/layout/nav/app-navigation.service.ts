@@ -24,11 +24,7 @@ export class AppNavigationService {
         new AppMenuItem('Edit Site', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/editSite'),
         new AppMenuItem('Schedule', 'Pages.Tenant.Dashboard', 'flaticon-book', '/app/main/schedule'),
         new AppMenuItem('Meeting', 'Pages.Tenant.Dashboard', 'flaticon-users', '/app/main/meeting'),
-        new AppMenuItem('Customer', 'Pages.Tenant.Dashboard', 'flaticon-user', '/app/main/customer'),
-        new AppMenuItem('Notifications', 'Pages.Tenant.Dashboard', 'flaticon-bell-1', '/app/main/notifications'),
-        new AppMenuItem('Services', 'Pages.Tenant.Dashboard', 'flaticon-tool-1', '/app/main/services'),
-        new AppMenuItem('Colours', 'Pages.Tenant.Dashboard', 'flaticon-tool-1', '/app/main/colours'),
-
+        
       new AppMenuItem(
         'Saas',
         '',
