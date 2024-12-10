@@ -1,0 +1,100 @@
+<dx-popup
+  [width]="900"
+  [height]="700"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [showCloseButton]="true"
+  [title]="'Edit Call-Off'"
+  (onHidden)="onClose.emit()"
+  [(visible)]="isPopupVisible"
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <div class="grid grid-cols-6 gap-4 mb-4">
+      <div>
+        <label class="block font-semibold text-gray-700">Date</label>
+        <dx-date-box [(value)]="callOffData.date" displayFormat="dd/MM/yyyy"></dx-date-box>
+      </div>
+      <div>
+        <label class="block font-semibold text-gray-700">% of Day</label>
+        <dx-number-box [(value)]="callOffData.percentageOfDay" [showSpinButtons]="true"></dx-number-box>
+      </div>
+      <div>
+        <label class="block font-semibold text-gray-700">No. of Staff</label>
+        <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="true"></dx-number-box>
+      </div>
+      <div class="col-span-3">
+        <label class="block font-semibold text-gray-700">Request By</label>
+        <dx-text-box [(value)]="callOffData.requestBy"></dx-text-box>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-6 gap-4 mb-4">
+      <div class="col-span-6">
+        <label class="block font-semibold text-gray-700">Site</label>
+        <dx-text-box [disabled]="true" [(value)]="callOffData.site"></dx-text-box>
+      </div>
+    </div>
+
+    <dx-data-grid
+      [showBorders]="true"
+      [columns]="gridColumns"
+      [columnAutoWidth]="true"
+      [hoverStateEnabled]="true"
+      [allowColumnResizing]="true"
+      [dataSource]="callOffServices"
+      [columnResizingMode]="'widget'"
+      [rowAlternationEnabled]="false"
+      (onRowPrepared)="onRowPrepared($event)"
+      (onSelectionChanged)="onSelectionChanged($event)"
+    >
+      <dxo-paging [pageSize]="5"></dxo-paging>
+      <dxo-selection mode="multiple"></dxo-selection>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
+      <dxo-search-panel [visible]="true"></dxo-search-panel>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
+      <dxo-editing mode="Cell" [allowDeleting]="true" [allowAdding]="true"></dxo-editing>
+    </dx-data-grid>
+
+    <div class="justify-center flex gap-2 my-4">
+      <div class="flex-col w-3/4">
+        <div>
+          <label class="block font-semibold text-gray-700">Other Jobs</label>
+          <dx-text-area [readOnly]="true" [(value)]="callOffData.otherJobs" [height]="90"></dx-text-area>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700">Job Notes</label>
+          <dx-text-area [readOnly]="true" [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
+        </div>
+      </div>
+
+      <div class="w-3/12 p-2 border">
+        <label class="block font-semibold text-gray-700">Applicator Price</label>
+        <div>
+          <span class="text-red-600">Plots: {{ totalPrice | currency }}</span>
+          <br />
+          <span>
+            <dx-number-box [(value)]="callOffData.otherPrice" [showSpinButtons]="true"></dx-number-box>
+          </span>
+          <br />
+          <span class="text-red-600">Total: {{ updateTotal() | currency }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-between items-center mb-3">
+      <!-- Left Section: Inputs -->
+      <div class="flex items-center gap-4">
+        <dx-check-box [(value)]="callOffData.fitToCancellation"></dx-check-box>
+        <label>Fit into a cancellation</label>
+        <dx-date-box displayFormat="dd/MM/yyyy"></dx-date-box>
+      </div>
+
+      <!-- Right Section: Buttons -->
+      <div class="flex gap-4">
+        <dx-button text="Save" type="success" (onClick)="saveCallOff()"></dx-button>
+        <dx-button text="Cancel" type="danger" (onClick)="cancel()"></dx-button>
+      </div>
+    </div>
+  </div>
+</dx-popup>

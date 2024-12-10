@@ -2,7 +2,20 @@
 module.exports = {
   content: ['./src/**/*.html', './src/**/*.ts'],
   theme: {
-    extend: { colors: { primary: '#ff0000' } },
+    extend: {
+      colors: {
+        completed: '#C8C8FF',
+        partComplelte: '#FFCFFF',
+        assigned: '#C8FFC8',
+        unAvailable: '#FFDCDC',
+        meeting: '#D0E1F2',
+        rowColorInUpdatePopup: '#C8C8FF',
+        // -----------------------------------------------------------------------------------------------
+        slotCompleted: '#E1E1FF',
+        slotPartComplelte: '#FFC8FF',
+        slotUnAvailable: '#FFDCDC',
+      },
+    },
   },
   plugins: [],
 };

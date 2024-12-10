@@ -17,6 +17,7 @@ import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module'
 import { DxButtonModule, DxPopupModule, DxProgressBarModule, DxSchedulerModule ,DxTemplateModule} from 'devextreme-angular';
 import { BrowserModule } from '@angular/platform-browser';
 
+import { DxButtonModule, DxProgressBarModule, DxSchedulerModule } from 'devextreme-angular';
 NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
 
 @NgModule({

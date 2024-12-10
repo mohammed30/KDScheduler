@@ -15,5 +15,6 @@
         "*.sln": true,
         "*.csproj.user": true,
         "*.suo": true
-    }
+    },
+    "html.format.enable": false
 }

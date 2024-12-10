@@ -6,9 +6,9 @@ using Abp.Domain.Entities;
 namespace KDScheduler.Audits;
 
 [Table("audit")]
-public class Audit : Entity, IMustHaveTenant
+public class Audit : Entity //, IMustHaveTenant
 {
-    public int TenantId { get; set; }
+    //public int TenantId { get; set; }
 
     [Required]
     public virtual int siteid { get; set; }

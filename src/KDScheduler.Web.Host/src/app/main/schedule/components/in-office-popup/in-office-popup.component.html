@@ -1,0 +1,37 @@
+<dx-popup
+  class="p-4"
+  [width]="400"
+  [height]="'auto'"
+  [dragEnabled]="true"
+  [visible]="isVisible"
+  (onHiding)="onCancel()"
+  [showCloseButton]="true"
+  [closeOnOutsideClick]="true"
+  [title]="popupData.type + ' Settings'"
+>
+  <div>
+    <div class="text-center text-lg font-semibold mb-4">{{ popupData.type }} Settings</div>
+    <div class="flex flex-col space-y-2">
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="available" [(ngModel)]="selectedOption" class="mr-2" />
+        Available
+      </label>
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="allDay" [(ngModel)]="selectedOption" class="mr-2" />
+        All Day
+      </label>
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="amOnly" [(ngModel)]="selectedOption" class="mr-2" />
+        AM Only
+      </label>
+      <label class="flex items-center">
+        <input type="radio" name="availability" value="pmOnly" [(ngModel)]="selectedOption" class="mr-2" />
+        PM Only
+      </label>
+    </div>
+    <div class="mt-4 flex justify-end space-x-2">
+      <button class="bg-gray-200 px-4 py-2 rounded" (click)="onCancel()">Cancel</button>
+      <button class="bg-blue-500 text-white px-4 py-2 rounded" (click)="onSave()">Save</button>
+    </div>
+  </div>
+</dx-popup>

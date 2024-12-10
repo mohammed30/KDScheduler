@@ -5,8 +5,6 @@ namespace KDScheduler.Audits.Dtos
 {
     public class AuditDto : EntityDto
     {
-        public int id { get; set; }
-
         public int siteid { get; set; }
 
         public int plotid { get; set; }
@@ -28,6 +26,5 @@ namespace KDScheduler.Audits.Dtos
         public int type { get; set; }
 
         public string fulldescription { get; set; }
-
     }
 }
