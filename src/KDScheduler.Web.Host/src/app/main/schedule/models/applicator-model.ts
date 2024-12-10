@@ -24,8 +24,12 @@ export interface applicatorModel {
   holidays_booked: number;
 }
 
-
 export class Resource {
   text: string;
   id: number;
+}
+
+export class customerListModel {
+  id: number = 0;
+  text: string = '';
 }

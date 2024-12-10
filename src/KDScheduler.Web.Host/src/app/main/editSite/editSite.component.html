@@ -1,0 +1,313 @@
+<div class="toolbar">
+  <!-- Left Icons Section -->
+  <div class="toolbar-icons">
+    <button class="icon-container ">
+      <img src="../../../assets/common/images/icons8-screwdriver-48add.png" alt="Add Snag/Extras">
+      <span>Add Snag / Extras</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-screwdriver-48Edit.png" alt="Edit Snag/Extras">
+      <span>Edit Snag / Extras</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-screwdriver-48Delete.png" alt="Deleted Calloffs">
+      <span>Deleted Calloffs</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-worker-48.png" alt="Site Visit">
+      <span>Site Visit</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-meeting-48.png" alt="Meeting">
+      <span>Meeting</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-house-64.png" alt="House Types">
+      <span>House Types</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-notebook-48.png" alt="Admin Notes">
+      <span>Admin Notes</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-no-entry-48.png" alt="Disable NO ON">
+      <span>Disable NO ON</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-warning-48.png" alt="Variation Rules">
+      <span>Variation Rules</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-log-48.png" alt="Audit Log">
+      <span>Audit Log</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-cancel-48.png" alt="Cancel">
+      <span>Cancel</span>
+    </button>
+    <button class="icon-container">
+      <img src="../../../assets/common/images/icons8-save-48.png" alt="Save">
+      <span>Save</span>
+    </button>
+  </div>
+
+  <!-- Center Title Section -->
+  <!-- <div class="toolbar-title">
+    <img src="../../../assets/common/images/calloff_add.png" alt="Edit Site Icon">
+    <h1>EDIT SITE</h1>
+  </div> -->
+
+  <!-- Right Status Section -->
+  <div class="toolbar-status">
+    <p>Status: <strong>ACTIVE</strong></p>
+    <!-- <p>Status: <strong>{{ gridDataSource[0]?.company?.trim() || '' }}</strong></p> -->
+    <p>(23% Complete)</p>
+    <!-- <p>({{ gridDataSource[0]?.complete?.trim() || ''  }}% Complete)</p> -->
+    <!-- <p>Created By Toni Branson - 24/09/2019</p> -->
+    <!-- <p>Created By {{ gridDataSource[0]?.createdby?.trim() || ''  }} - {{ gridDataSource[0]?.createddate?.trim() || ''  }}</p> -->
+  </div>
+</div>
+
+<div style="display: flex;gap: 10px; padding: 10px;">
+  <div class="child left-child"  style=" flex: 0 0 30%;">
+  <div class="form-section">
+    <label for="customer">Customer</label>
+    <!-- <input type="text" id="customer" placeholder="Customer Name" value={{ site.company }}> -->
+    <dx-text-box
+    [value]="gridDataSource[0]?.company?.trim() || ''">
+  </dx-text-box>
+    <label for="site">Site</label>
+    <!-- <textarea id="site" rows="4">Mickleover Park - Plots 1-238, 259-298, 300-303, 307-311 (20)</textarea> -->
+    <dx-text-box
+     
+    [value]="gridDataSource[0]?.site_name?.trim() || ''">
+  </dx-text-box>
+    <label for="address">Address</label>
+    <!-- <textarea id="address" rows="4">Etwall Road
+Mickleover
+Derby</textarea> -->
+<dx-text-box
+    [value]="gridDataSource[0]?.site_address_1?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_2?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_3?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_4?.trim() || ''">
+  </dx-text-box>
+  <dx-text-box
+    [value]="gridDataSource[0]?.site_address_5?.trim() || ''">
+  </dx-text-box>
+    <!-- <button>Select All</button>
+    <button>Deselect</button> -->
+  </div>
+
+</div>
+
+<div class="child left-child" style=" flex: 0 0 70%;">
+
+<div >
+ 
+  <div class="form-section">
+    <label for="po">PO#</label>
+    <!-- <input type="text" id="po" placeholder="PO Number" value="MS-3195/0036"> -->
+    <dx-text-box
+    placeholder="PO Number"
+    [value]="gridDataSource[0]?.purchase_order?.trim() || ''">
+  </dx-text-box>
+    <div class="form-row">
+      <div class="inline-field">
+        <label for="calloff">Calloff Notice</label>
+        <input type="number" id="calloff" value="7">
+        <span class="subtext">(Days)</span>
+      </div>
+    
+      <div class="inline-field">
+        <label for="start-date">Start Date</label>
+        <input type="text" id="start-date" placeholder="Start Date">
+      </div>
+    
+      <div class="inline-field">
+        <label for="complete-by">Complete By</label>
+        <input type="text" id="complete-by" placeholder="Complete By">
+      </div>
+    </div>
+</div>
+  <!-- <table>
+    <thead>
+      <tr>
+        <th>Contact</th>
+        <th>Position</th>
+        <th>Phone</th>
+        <th>FAX</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Steve Spencer (SM)</td>
+        <td></td>
+        <td>07787 666 241</td>
+        <td></td>
+        <td>steve.spenceravant.co.uk</td>
+      </tr>
+      <tr>
+        <td>Kevin</td>
+        <td></td>
+        <td>07877 735 721</td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Mark</td>
+        <td></td>
+        <td>07741 168 837</td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Steve Alcock (ASM)</td>
+        <td></td>
+        <td>07826 944 811</td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table> -->
+
+ <div name="grid">
+  <dx-data-grid
+  [height]="200"
+  [dataSource]="SiteContactDataSource"
+  [showBorders]="true"
+  [columnAutoWidth]="true"
+  [columnHidingEnabled]="true"
+  [allowColumnResizing]="true"
+  [showBorders]="true">
+  <dxi-column dataField="fullName" caption="Contact"></dxi-column>
+  <dxi-column dataField="position" caption="Position"></dxi-column>
+  <dxi-column dataField="telephone" caption="Phone"></dxi-column>
+  <dxi-column dataField="fax" caption="Fax"></dxi-column>
+  <dxi-column dataField="email" caption="Email"></dxi-column>
+  <dxi-column dataField="notes" ></dxi-column>
+</dx-data-grid>
+ </div>
+</div>
+</div>
+</div>
+<div >
+ 
+  <div class="contacts-section">
+  <div>
+    <dx-data-grid
+    [dataSource]="plotDataSource"
+  [columns]="allColumns"
+  [showBorders]="true"
+  [columnAutoWidth]="true"
+  [columnHidingEnabled]="true"
+  (onCellPrepared)="onCellPrepared($event)"
+  [allowColumnResizing]="true">
+
+    <!-- [dataSource]="plotDataSource"
+    [showBorders]="true"
+    [columnAutoWidth]="true"
+    [columnHidingEnabled]="true"
+    [allowColumnResizing]="true"
+    [showBorders]="true"
+    (onCellClick)="handleCellClick($event)"
+    (onCellPrepared)="onCellPrepared($event)"> -->
+   
+    <!-- <dxo-paging [pageSize]="10"></dxo-paging> -->
+    <!-- Column Definitions with Custom Templates for Color Coding -->
+    <!-- <dxi-column dataField="plot_ref" caption="Plot Number"></dxi-column>
+    <dxi-column dataField="house_name" caption="House Type" ></dxi-column> -->
+  
+
+    <dxo-toolbar>
+      <dxi-item location="before">
+        <div *dxTemplate>
+          <dx-button
+            text="Select All"
+            width="130"
+          >
+          </dx-button>
+        </div>
+      </dxi-item>
+      <dxi-item location="before">
+        <div *dxTemplate>
+          <dx-button  text="Deselect"
+          width="130" > </dx-button>
+        </div>
+      </dxi-item>
+      <!-- <dxi-item location="before">
+        <div *dxTemplate>
+          <dx-button icon="refresh" > </dx-button>
+        </div>
+      </dxi-item> -->
+    </dxo-toolbar>
+  </dx-data-grid>
+  <dx-popup
+  [(visible)]="isPopupVisible"
+  [width]="500"
+  [height]="400"
+  [showTitle]="true"
+  title="Cell Details"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+>
+  <div *ngIf="popupData">
+    <p><strong>Column:</strong> {{ popupData.column }}</p>
+    <p><strong>Row:</strong> {{ popupData.row }}</p>
+    <p><strong>Value:</strong> {{ popupData.value }}</p>
+  </div>
+</dx-popup>
+  </div>
+</div>
+
+<div  class="contacts-section">
+  <div class=".notecontainer" style="display: flex;
+    gap: 10px;">
+  <div class="child left-child">
+  <!-- Site Notes Section -->
+  <div class="site-notes">
+    <h2>Site Notes</h2>
+    <!-- <textarea readonly>
+LADS TO SEND - PHIL & SCOTT TAYLOR
+GREEN TEAM
+MUST NOT SEND LEWIS ALONZO 18/12/2020
+
+DO NOT TOUCH INTERNAL ON PLOT 25 & 37 AS ANOTHER CONTRACTOR DID THE INTERNALS TO OUR EXTERNALS
+
+Face Masks MUST be worn around all offices / signing in & out & where unable to socially distance.
+    </textarea> -->
+    <dx-text-area
+    [value]="gridDataSource[0]?.notes_site?.trim() || ''"
+    [inputAttr]="{ 'aria-label': 'Notes' }">
+  </dx-text-area>
+  </div>
+</div>
+<div class="child  right-child">
+  <!-- Tabbed Section -->
+  <div class="tabbed-section">
+    <div class="tabs">
+      <button
+        class="tab"
+        *ngFor="let tab of tabs"
+        [class.active]="tab === activeTab"
+        (click)="selectTab(tab)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+    <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+      <p>{{ tab.content }}</p>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+</div>

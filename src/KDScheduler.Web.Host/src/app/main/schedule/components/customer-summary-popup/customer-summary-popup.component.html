@@ -1,0 +1,72 @@
+<dx-popup
+  [(visible)]="isVisible"
+  [width]="popupWidth"
+  [height]="popupHeight"
+  [closeOnOutsideClick]="true"
+  [showCloseButton]="true"
+  [title]="'Customer Summary List: ' + (selectedCustomer?.text || 'N/A')"
+  [dragEnabled]="true"
+  [resizeEnabled]="true"
+  [showTitle]="true"
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <div class="flex space-x-4 mb-4">
+      <button
+        class="bg-green-500 text-white font-semibold py-2 px-4 rounded hover:bg-green-600"
+        (click)="exportToExcel()"
+      >
+        Export to Excel
+      </button>
+
+      <button class="bg-gray-500 text-white font-semibold py-2 px-4 rounded hover:bg-gray-600" (click)="exportToPDF()">
+        Export to PDF
+      </button>
+    </div>
+
+    <dx-data-grid
+      class="w-full h-full"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [dataSource]="customerData"
+      [allowColumnResizing]="true"
+      [columnResizingMode]="'widget'"
+      (onRowPrepared)="onRowPrepared($event)"
+    >
+      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-pager [visible]="true"></dxo-pager>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
+      <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search...'"></dxo-search-panel>
+
+      <dxi-column dataField="callRef" caption="Calloff Ref" alignment="center"></dxi-column>
+      <dxi-column dataField="siteName" caption="Site"></dxi-column>
+      <dxi-column
+        dataField="totalPrice"
+        caption="Price"
+        alignment="center"
+        [format]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+      ></dxi-column>
+      <dxi-column dataField="dateScheduled" caption="Date" alignment="center" [dataType]="'date'"></dxi-column>
+      <dxi-column dataField="staff" caption="Applicator" alignment="center"></dxi-column>
+      <dxi-column dataField="status" caption="Status" alignment="center"></dxi-column>
+      <dxi-column dataField="typeid" caption="Type" alignment="center"></dxi-column>
+
+      <dxo-summary [calculateCustomSummary]="calculateSelectedRow">
+        <dxi-total-item
+          column="totalPrice"
+          summaryType="sum"
+          displayFormat="Total Price: {0}"
+          showInColumn="Site"
+          [valueFormat]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+        ></dxi-total-item>
+
+        <dxi-total-item
+          name="completedTotal"
+          summaryType="custom"
+          displayFormat="Total Completed Price: {0}"
+          showInColumn="Site"
+          [valueFormat]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+        ></dxi-total-item>
+      </dxo-summary>
+    </dx-data-grid>
+  </div>
+</dx-popup>

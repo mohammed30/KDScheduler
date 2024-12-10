@@ -35,7 +35,7 @@ public class Plot_serviceAppService : KDSchedulerAppServiceBase, IPlot_serviceAp
                     || e.service_name.Contains(input.Filter)
                     || e.assigned.Contains(input.Filter)
                     || e.inisitals.Contains(input.Filter)
-                    || e.last_update.Contains(input.Filter)
+            //|| e.last_update.Contains(input.Filter)
             )
             .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
             .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
@@ -122,11 +122,11 @@ public class Plot_serviceAppService : KDSchedulerAppServiceBase, IPlot_serviceAp
                 e =>
                     (input.duplicatedFilter == 1 && e.duplicated)
                     || (input.duplicatedFilter == 0 && !e.duplicated)
-            )
-            .WhereIf(
-                !string.IsNullOrWhiteSpace(input.last_updateFilter),
-                e => e.last_update.Contains(input.last_updateFilter)
             );
+            //.WhereIf(
+            //    !string.IsNullOrWhiteSpace(input.last_updateFilter),
+            //    e => e.last_update.Contains(input.last_updateFilter)
+            //);
 
         var pagedAndFilteredPlot_service = filteredPlot_service
             .OrderBy(input.Sorting ?? "id asc")
@@ -200,7 +200,7 @@ public class Plot_serviceAppService : KDSchedulerAppServiceBase, IPlot_serviceAp
                     unit_cost = o.unit_cost,
                     qty_complete = o.qty_complete,
                     duplicated = o.duplicated,
-                    last_update = o.last_update,
+                    //last_update = o.last_update,
                     Id = o.Id,
                 },
             };

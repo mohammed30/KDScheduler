@@ -38,6 +38,7 @@ using KDScheduler.Staff_holidays;
 using KDScheduler.Staffs;
 using KDScheduler.Storage;
 using KDScheduler.VCallOff;
+using KDScheduler.VCallOffService;
 using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
 
@@ -118,6 +119,7 @@ public class KDSchedulerDbContext
     public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
 
     public DbSet<VCalloff> VCalloff { get; set; }
+    public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
 
     public KDSchedulerDbContext(DbContextOptions<KDSchedulerDbContext> options)
@@ -133,6 +135,15 @@ public class KDSchedulerDbContext
             entity.ToView("vcalloff");
         });
 
+        modelBuilder.Entity<VCalloffService>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.LastUpdate).IsRowVersion();
+            entity.Property(x => x.UnitCost).HasColumnType("DECIMAL(18,2)");
+
+            entity.ToView("vcalloff_service");
+        });
+
         modelBuilder.Entity<VscheduleCustomer>(entity =>
         {
             entity.HasKey(vc => vc.CustomerId);
@@ -142,47 +153,45 @@ public class KDSchedulerDbContext
         modelBuilder.Entity<Staff_holiday>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
 
         modelBuilder.Entity<Staff_bankholiday>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Staff>(s =>
         {
             s.HasIndex(e => e.TenantId);
             s.HasKey(x => x.Id);
-            s.HasOne(x => x.Users)
-             .WithOne(x => x.Staff)
-             .HasForeignKey<Staff>(x => x.UserId); 
+            s.HasOne(x => x.Users).WithOne(x => x.Staff).HasForeignKey<Staff>(x => x.UserId);
         });
 
         modelBuilder.Entity<Site_notes>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Site_Contact>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Site>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Serial>(s =>
         {
             s.HasIndex(e => new { e.TenantId });
-            s.HasKey(x=>x.Id);
+            s.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Reminders>(r =>
         {
             r.HasIndex(e => new { e.TenantId });
-            r.HasKey(x=>x.Id);
+            r.HasKey(x => x.Id);
         });
         modelBuilder.Entity<Plot_service_deleted>(p =>
         {
@@ -241,7 +250,7 @@ public class KDSchedulerDbContext
         });
         modelBuilder.Entity<Audit>(a =>
         {
-            a.HasIndex(e => new { e.TenantId });
+            //a.HasIndex(e => new { e.TenantId });
             a.HasKey(x => x.Id);
         });
         modelBuilder.Entity<CallOff>(c =>

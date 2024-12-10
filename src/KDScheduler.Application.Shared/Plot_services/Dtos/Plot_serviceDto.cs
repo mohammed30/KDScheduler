@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 using Abp.Application.Services.Dto;
 
 namespace KDScheduler.Plot_services.Dtos
 {
     public class Plot_serviceDto : EntityDto
     {
+        [JsonPropertyName("plotService_id")]
         public int id { get; set; }
 
         public int serviceID { get; set; }

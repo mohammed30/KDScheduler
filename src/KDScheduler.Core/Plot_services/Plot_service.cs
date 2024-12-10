@@ -97,5 +97,5 @@ public class Plot_service : Entity, IMustHaveTenant
         Plot_serviceConsts.Maxlast_updateLength,
         MinimumLength = Plot_serviceConsts.Minlast_updateLength
     )]
-    public virtual string last_update { get; set; }
+    public virtual byte[] last_update { get; set; }
 }

@@ -39,6 +39,9 @@ import { Angular2CountoModule } from '@awaismirza/angular2-counto';
 import { ExcelColumnSelectionModalComponent } from './excel-column-selection/excel-column-selection-modal';
 import { AbpDateTimePickerComponent } from './timing/abp-datetime-picker/abp-datetime-picker.component';
 import { AbpDateRangePickerComponent } from './timing/abp-date-range-picker/abp-date-range-picker.component';
+import { add } from 'ngx-bootstrap/chronos';
+import { AddHouseModalComponent } from '@app/main/add-house-modal/add-house-modal.component';
+import { AddHouseUnderCustomerModalComponent } from '@app/main/add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
 
 @NgModule({
   imports: [
@@ -74,6 +77,8 @@ import { AbpDateRangePickerComponent } from './timing/abp-date-range-picker/abp-
     ExcelColumnSelectionModalComponent,
     AbpDateTimePickerComponent,
     AbpDateRangePickerComponent,
+    AddHouseModalComponent,
+    AddHouseUnderCustomerModalComponent,
   ],
   exports: [
     TimeZoneComboComponent,
@@ -87,6 +92,8 @@ import { AbpDateRangePickerComponent } from './timing/abp-date-range-picker/abp-
     ExcelColumnSelectionModalComponent,
     AbpDateTimePickerComponent,
     AbpDateRangePickerComponent,
+    AddHouseModalComponent,
+    AddHouseUnderCustomerModalComponent,
   ],
   providers: [
     DateTimeService,

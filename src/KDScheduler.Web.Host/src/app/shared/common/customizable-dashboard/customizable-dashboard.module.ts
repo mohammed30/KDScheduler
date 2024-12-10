@@ -91,6 +91,7 @@ import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
         WidgetTopStatsComponent,
         FilterDateRangePickerComponent,
         AddWidgetModalComponent,
+
     ],
 })
 export class CustomizableDashboardModule {}

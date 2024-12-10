@@ -26,6 +26,7 @@ using KDScheduler.Authorization.Users.Dto;
 using KDScheduler.Authorization.Users.Importing.Dto;
 using KDScheduler.Authorization.Users.Profile.Dto;
 using KDScheduler.CallOffs;
+using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
 using KDScheduler.Chat;
 using KDScheduler.Chat.Dto;
@@ -85,6 +86,7 @@ using KDScheduler.Staff_holidays;
 using KDScheduler.Staff_holidays.Dtos;
 using KDScheduler.Staffs;
 using KDScheduler.Staffs.Dtos;
+using KDScheduler.VCallOff;
 using KDScheduler.WebHooks.Dto;
 
 namespace KDScheduler;
@@ -292,5 +294,6 @@ internal static class CustomDtoMapper
         configuration.CreateMap<CreateUserDelegationDto, UserDelegation>();
 
         /* ADD YOUR OWN CUSTOM AUTOMAPPER MAPPINGS HERE */
+        configuration.CreateMap<VCalloffDto, VCalloff>().ReverseMap();
     }
 }

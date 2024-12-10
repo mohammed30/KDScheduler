@@ -1,0 +1,66 @@
+<dx-popup
+  [width]="900"
+  [height]="600"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [(visible)]="showPopup"
+  [showCloseButton]="true"
+  [closeOnOutsideClick]="true"
+  [title]="'Audit Log Event Viewer'"
+  (onHidden)="closeAuditLogPopup()"
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <dx-load-panel
+      [showPane]="true"
+      position="center"
+      [showIndicator]="true"
+      [visible]="isLoading"
+      message="Loading Customer data..."
+    ></dx-load-panel>
+
+    <dx-data-grid
+      width="100%"
+      [showBorders]="true"
+      [visible]="!isLoading"
+      [columnAutoWidth]="true"
+      [dataSource]="dataSource"
+      [allowColumnResizing]="true"
+      [rowAlternationEnabled]="true"
+    >
+      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
+
+      <dxi-column dataField="description" caption="Event Description"></dxi-column>
+      <dxi-column caption="" cellTemplate="cellTemplate"></dxi-column>
+      <div *dxTemplate="let data of 'cellTemplate'">
+        <dx-button
+          *ngIf="data.data.fulldescription"
+          icon="info"
+          stylingMode="text"
+          class="text-blue-500 hover:text-blue-700"
+          (onClick)="showFullDescription(data.data.fulldescription)"
+        ></dx-button>
+      </div>
+      <dxi-column dataField="fullname" caption="Actioned By"></dxi-column>
+      <dxi-column dataField="date" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
+    </dx-data-grid>
+
+    <dx-popup
+      [width]="900"
+      [height]="600"
+      [showTitle]="true"
+      [dragEnabled]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="true"
+      [(visible)]="isPopupVisible"
+      [title]="'Full Description'"
+    >
+      <div class="p-4">
+        <div class="whitespace-pre-wrap overflow-auto">
+          {{ fullDescription }}
+        </div>
+      </div>
+    </dx-popup>
+  </div>
+</dx-popup>

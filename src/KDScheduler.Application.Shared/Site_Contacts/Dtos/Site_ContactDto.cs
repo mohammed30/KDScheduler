@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 using Abp.Application.Services.Dto;
 
 namespace KDScheduler.Site_Contacts.Dtos
 {
     public class Site_ContactDto : EntityDto
     {
+        [JsonPropertyName("Site_Contact_id")]
         public int id { get; set; }
 
         public int siteID { get; set; }

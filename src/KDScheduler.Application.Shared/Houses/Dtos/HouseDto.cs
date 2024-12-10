@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 using Abp.Application.Services.Dto;
 
 namespace KDScheduler.Houses.Dtos
 {
     public class HouseDto : EntityDto
     {
+        [JsonPropertyName("house_id")]
         public int id { get; set; }
 
         public string house_name { get; set; }

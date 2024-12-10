@@ -14,15 +14,14 @@ import { BsDatepickerConfig, BsDaterangepickerConfig, BsLocaleService } from 'ng
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxBootstrapDatePickerConfigService } from 'assets/ngx-bootstrap/ngx-bootstrap-datepicker-config.service';
 import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module';
-import { DxButtonModule, DxProgressBarModule, DxSchedulerModule } from 'devextreme-angular';
-import dxProgressBar from 'devextreme/ui/progress_bar';
+import { DxButtonModule, DxPopupModule, DxProgressBarModule, DxSchedulerModule ,DxTemplateModule} from 'devextreme-angular';
+import { BrowserModule } from '@angular/platform-browser';
 NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
-    ModalModule,
     TabsModule,
     TooltipModule,
     AppCommonModule,
@@ -32,12 +31,14 @@ NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
     BsDatepickerModule.forRoot(),
     BsDropdownModule.forRoot(),
     PopoverModule.forRoot(),
+    ModalModule.forRoot(),
     SubheaderModule,
     DxButtonModule,
     DxSchedulerModule,
     DxProgressBarModule,
-    
-  ],
+    DxPopupModule,
+    DxTemplateModule,
+    ],
   declarations: [],
   providers: [
     { provide: BsDatepickerConfig, useFactory: NgxBootstrapDatePickerConfigService.getDatepickerConfig },

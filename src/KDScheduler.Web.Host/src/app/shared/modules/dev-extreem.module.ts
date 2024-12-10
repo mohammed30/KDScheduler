@@ -6,6 +6,8 @@ import {
   DxButtonGroupModule,
   DxTextBoxModule,
   DxSelectBoxModule,
+  DxTabsModule,
+  DxMultiViewModule,
   DxListModule,
   DxTemplateModule,
   DxCircularGaugeModule,
@@ -30,7 +32,12 @@ import {
   DxCheckBoxModule,
   DxRadioGroupModule,
   DxLoadPanelModule,
-DxProgressBarModule,
+  DxTextAreaModule,
+  DxProgressBarModule,
+  DxContextMenuModule,
+  DxLoadIndicatorModule,
+  DxNumberBoxModule,
+  DxDateBoxModule,
 } from 'devextreme-angular';
 
 const modules = [
@@ -41,6 +48,9 @@ const modules = [
   DxButtonGroupModule,
   DxTextBoxModule,
   DxSelectBoxModule,
+  DxTextAreaModule,
+  DxTabsModule,
+  DxMultiViewModule,
   DxListModule,
   DxTemplateModule,
   DxCircularGaugeModule,
@@ -64,7 +74,12 @@ const modules = [
   DxAutocompleteModule,
   DxLoadPanelModule,
   DxRadioGroupModule,
-   DxProgressBarModule ,
+  DxProgressBarModule,
+  DxContextMenuModule,
+  DxLoadIndicatorModule,
+  DxTextAreaModule,
+  DxNumberBoxModule,
+  DxDateBoxModule,
 ];
 @NgModule({
   imports: [...modules],
