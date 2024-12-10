@@ -8,6 +8,7 @@ import { CustomerDataModel } from '@app/main/schedule/components/customer-summar
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel } from '../models/get-deleted-tasks-model';
+import { VCalloffService } from '../models/vcall-off-service-model';
 
 @Injectable()
 export class schedulerQueryService {
@@ -16,7 +17,6 @@ export class schedulerQueryService {
   constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
     this.http = http;
     this.apiUrl = baseUrl ? `${baseUrl}/api/services/app/` : '';
-    console.log('API URL:', this.apiUrl);
   }
 
   getOutstandingCallOffs(): Observable<tasksModel[]> {
@@ -46,9 +46,13 @@ export class schedulerQueryService {
             notes: task.notes,
             status: task.status,
             siteid: task.siteid,
+            typeId: task.typeid,
+            callref: task.callref,
             sitetext: task.sitetext,
             ownerId: [task.staffid],
+            duration: task.duration,
             note_count: task.note_count,
+            requestedBy: task.requested_by,
             endDate: new Date(task.endDate),
             description: task.plot_description,
             startDate: new Date(task.startDate),
@@ -165,6 +169,14 @@ export class schedulerQueryService {
 
   getAuditLogForCallRef(callRef: number): Observable<AuditDto[]> {
     return this.http.get<AuditDto[]>(`${this.apiUrl}Calloff/GetAuditLogForCallRef?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getVCallOffServices(callRef: number): Observable<VCalloffService[]> {
+    return this.http.get<VCalloffService[]>(`${this.apiUrl}Calloff/GetVCallOffServices?callRef=${callRef}`).pipe(
       map((res: any) => {
         return res.result;
       }),

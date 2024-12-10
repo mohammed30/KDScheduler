@@ -1,13 +1,13 @@
 <dx-popup
-  [visible]="isVisible"
-  [showCloseButton]="true"
+  class="p-4"
   [width]="400"
   [height]="'auto'"
   [dragEnabled]="true"
+  [visible]="isVisible"
+  (onHiding)="onCancel()"
+  [showCloseButton]="true"
   [closeOnOutsideClick]="true"
   [title]="popupData.type + ' Settings'"
-  (onHiding)="onCancel()"
-  class="p-4"
 >
   <div>
     <div class="text-center text-lg font-semibold mb-4">{{ popupData.type }} Settings</div>

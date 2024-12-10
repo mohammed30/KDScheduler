@@ -17,6 +17,7 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   @Input() outStandingTasks: Task[] = [];
   @Input() cancellationTasks: Task[] = [];
   @Input() customerList: customerListModel[] = [];
+  @Output() onRefreshEvent = new EventEmitter();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
 
   filteredOutstandingTasks: Task[] = [];
@@ -104,5 +105,9 @@ export class ScheduleSearchInputsComponent implements OnChanges {
 
   closePopup(): void {
     this.isDeletedCalloffsVisible = false;
+  }
+
+  onRefresh(): void {
+    this.onRefreshEvent.emit();
   }
 }
