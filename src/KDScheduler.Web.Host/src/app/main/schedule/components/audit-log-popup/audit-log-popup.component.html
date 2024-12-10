@@ -10,14 +10,6 @@
   (onHidden)="closeAuditLogPopup()"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
-    <dx-load-panel
-      [showPane]="true"
-      position="center"
-      [showIndicator]="true"
-      [visible]="isLoading"
-      message="Loading Customer data..."
-    ></dx-load-panel>
-
     <dx-data-grid
       width="100%"
       [showBorders]="true"
@@ -28,6 +20,7 @@
       [rowAlternationEnabled]="true"
     >
       <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
       <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
       <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
 

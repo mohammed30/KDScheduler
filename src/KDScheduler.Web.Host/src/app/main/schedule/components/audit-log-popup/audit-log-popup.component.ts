@@ -42,7 +42,7 @@ export class AuditLogPopupComponent implements OnChanges {
   }
 
   closeAuditLogPopup(): void {
-    this.closePopup.emit();
     this.showPopup = false;
+    this.closePopup.emit();
   }
 }

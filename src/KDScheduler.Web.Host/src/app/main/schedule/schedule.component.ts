@@ -333,6 +333,8 @@ export class ScheduleComponent extends AppComponentBase {
   }
 
   //------------------------------ Context Appointment Menu ------------------------------
+  selectedCallref: number;
+  isPopupAuditLogVisible = false;
   onAppointmentContextMenu({ appointmentData }: DxSchedulerTypes.AppointmentContextMenuEvent) {
     this.target = this.appointmentClassName;
     this.disabled = false;
@@ -341,15 +343,26 @@ export class ScheduleComponent extends AppComponentBase {
 
     this.contextMenuItems = [
       {
-        text: 'Preview',
-        onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
-      },
-      {
-        text: 'Update',
+        text: 'Edit',
+        icon: 'dx-icon-edit',
         onItemClick: () => this.updateAppointment(appointmentElement),
       },
       {
+        text: 'Preview',
+        icon: 'dx-icon-find',
+        onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
+      },
+      {
+        text: 'View Audit Log',
+        icon: 'dx-icon-folder',
+        onItemClick: () => {
+          this.isPopupAuditLogVisible = true;
+          this.selectedCallref = appointmentElement.callref;
+        },
+      },
+      {
         text: 'Delete',
+        icon: 'dx-icon-trash',
         onItemClick: () => this.deleteAppointment(appointmentData),
       },
     ];
@@ -364,20 +377,31 @@ export class ScheduleComponent extends AppComponentBase {
   }
 
   isPopupUpdateVisible = false;
+  isPopupEditMeetingVisible = false;
   appointmentSelectedToUpdate = new appointmentUpdateModel();
-  updateAppointment(appointmentData: Appointment) {
-    const taskSelected = new appointmentUpdateModel();
-    taskSelected.date = appointmentData.startDate;
-    taskSelected.requestBy = appointmentData.requestedBy;
-    taskSelected.site = appointmentData.sitetext;
-    taskSelected.otherJobs = appointmentData.description;
-    taskSelected.jobNotes = appointmentData.notes;
-    taskSelected.fitToCancellation = false;
-    taskSelected.callRef = appointmentData.callref;
-    taskSelected.noOfStaff = appointmentData.ownerId.length;
-    taskSelected.percentageOfDay = appointmentData.duration;
-    this.appointmentSelectedToUpdate = taskSelected;
-    this.isPopupUpdateVisible = true;
+
+  updateAppointment(appointmentData: Appointment): void {
+    this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
+    if (appointmentData.typeId === 5) this.isPopupEditMeetingVisible = true;
+    else this.isPopupUpdateVisible = true;
+  }
+
+  private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
+    return {
+      otherPrice: 0,
+      fitToCancellation: false,
+      typeId: appointmentData.typeId,
+      date: appointmentData.startDate,
+      callRef: appointmentData.callref,
+      site: appointmentData.sitetext.trim(),
+      jobNotes: appointmentData.description.trim(),
+      percentageOfDay: appointmentData.duration,
+      otherJobs: appointmentData.notes.trim(),
+      requestBy: appointmentData.requestedBy.trim(),
+      noOfStaff: appointmentData.ownerId?.length || 0,
+      startDate: appointmentData.startDate,
+      endDate: appointmentData.endDate,
+    } as appointmentUpdateModel;
   }
 
   deleteAppointment(appointmentData: any) {

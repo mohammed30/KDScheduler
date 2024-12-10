@@ -112,7 +112,7 @@
     <app-audit-log-popup
       [showPopup]="showAuditLogPopup"
       [callRef]="selectedCallRef"
-      (closePopup)="(!showAuditLogPopup)"
+      (closePopup)="showAuditLogPopup = false"
     ></app-audit-log-popup>
   </div>
 </dx-popup>

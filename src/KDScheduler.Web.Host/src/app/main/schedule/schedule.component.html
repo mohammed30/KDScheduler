@@ -105,13 +105,12 @@
               [disabled]="disabled"
               [target]="target"
               (onItemClick)="onContextMenuItemClick($event)"
-              [width]="200"
             >
               <div *dxTemplate="let e of 'item'">
-                <div *ngIf="e.color">
-                  <div class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
+                <div class="flex items-center gap-2">
+                  <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
+                  <span class="flex-1">{{ e.text }}</span>
                 </div>
-                <div class="item-text">{{ e.text }}</div>
               </div>
             </dx-context-menu>
 
@@ -120,7 +119,14 @@
               (onClose)="isPopupUpdateVisible = false"
               [isPopupVisible]="isPopupUpdateVisible"
               [callOffData]="appointmentSelectedToUpdate"
-            ></app-edit-call-off>
+            />
+
+            <app-edit-meeting-call-off
+              *ngIf="isPopupEditMeetingVisible"
+              (onClose)="isPopupEditMeetingVisible = false"
+              [isPopupVisible]="isPopupEditMeetingVisible"
+              [callOffData]="appointmentSelectedToUpdate"
+            />
 
             <app-outstanding-task-popup
               (onClose)="popupForAddVisible = false"
@@ -136,6 +142,13 @@
               *ngIf="isPopupInOfficeVisible"
               [isVisible]="isPopupInOfficeVisible"
             ></app-in-office-popup>
+
+            <app-audit-log-popup
+              [callRef]="selectedCallref"
+              *ngIf="isPopupAuditLogVisible"
+              [showPopup]="isPopupAuditLogVisible"
+              (closePopup)="isPopupAuditLogVisible = false"
+            ></app-audit-log-popup>
 
             <!-- accordion -->
             <div id="accordion">
