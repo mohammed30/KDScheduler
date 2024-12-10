@@ -1,0 +1,158 @@
+﻿<div
+  bsModal
+  #createOrEditModal="bs-modal"
+  class="modal fade"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="createOrEditModal"
+  aria-hidden="true"
+  [config]="{ backdrop: 'static' }"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form *ngIf="active" #maint_serviceForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+        <div class="modal-header">
+          <h4 class="modal-title">
+            <span *ngIf="maint_service.id">{{ l('EditService') }}</span>
+            <span *ngIf="!maint_service.id">{{ l('CreateNewService') }}</span>
+          </h4>
+
+          <button type="button" class="btn-close" (click)="close()" aria-label="Close" [disabled]="saving"></button>
+        </div>
+        <div class="modal-body">
+          <div class="my5">
+            <label class="form-label" for="Maint_service_id">{{ l('Id') }}</label>
+            <input
+              type="number"
+              #Maint_service_id="ngModel"
+              id="Maint_service_id"
+              class="form-control"
+              [(ngModel)]="maint_service.id"
+              name="id"
+             readonly="true"
+            />
+           </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Maint_service_service_name">{{ l('Service name') }} *</label>
+            <input
+              type="text"
+              #Maint_service_service_name="ngModel"
+              id="Maint_service_service_name"
+              class="form-control"
+              [(ngModel)]="maint_service.service_name"
+              name="service_name"
+              minlength="0"
+              maxlength="20"
+              required
+            />
+            <validation-messages [formCtrl]="Maint_service_service_name"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Maint_service_priority">{{ l('Priority') }}</label>
+            <input
+              type="number"
+              #Maint_service_priority="ngModel"
+              id="Maint_service_priority"
+              class="form-control"
+              [(ngModel)]="maint_service.priority"
+              name="priority"
+              required
+            />
+            <validation-messages [formCtrl]="Maint_service_priority"></validation-messages>
+          </div>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Maint_service_include"
+              #Maint_service_include="ngModel"
+              name="include"
+              [(ngModel)]="maint_service.include"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('Default') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Maint_service_include"></validation-messages>
+         
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Maint_service_permetre"
+              #Maint_service_permetre="ngModel"
+              name="permetre"
+              [(ngModel)]="maint_service.permetre"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('Measured') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Maint_service_permetre"></validation-messages>
+
+          <div class="my5">
+            <label class="form-label" for="Maint_service_unit_cost">{{ l('Cost price/m') }}</label>
+            <input
+              type="number"
+              #Maint_service_unit_cost="ngModel"
+              id="Maint_service_unit_cost"
+              class="form-control"
+              [(ngModel)]="maint_service.unit_cost"
+              name="unit_cost"
+              required
+            />
+            <validation-messages [formCtrl]="Maint_service_unit_cost"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Maint_service_unit_sell">{{ l('Sell Price/m') }}</label>
+            <input
+              type="number"
+              #Maint_service_unit_sell="ngModel"
+              id="Maint_service_unit_sell"
+              class="form-control"
+              [(ngModel)]="maint_service.unit_sell"
+              name="unit_sell"
+              required
+            />
+            <validation-messages [formCtrl]="Maint_service_unit_sell"></validation-messages>
+          </div>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Maint_service_exclude_no"
+              #Maint_service_exclude_no="ngModel"
+              name="exclude_no"
+              [(ngModel)]="maint_service.exclude_no"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('Disable No') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Maint_service_exclude_no"></validation-messages>
+        </div>
+        <div class="modal-footer">
+          <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ l('Cancel') }}</button>
+          <button
+            type="submit"
+            class="btn btn-primary blue"
+            [disabled]="!maint_serviceForm.form.valid"
+            [buttonBusy]="saving"
+            [busyText]="l('SavingWithThreeDot')"
+          >
+            <i class="fa fa-save"></i>
+            <span>{{ l('Save') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

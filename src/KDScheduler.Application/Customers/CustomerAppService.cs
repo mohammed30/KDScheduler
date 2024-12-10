@@ -1013,7 +1013,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             },
             Site = new SiteDto
             {
-                siteId = item.Site.Id,
+                Id = item.Site.Id,
                 site_name = item.Site.site_name,
                 // other properties
             }
@@ -1043,7 +1043,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             },
             Site = new SiteDto
             {
-                siteId = item.Site.Id,
+                Id = item.Site.Id,
                 site_name = item.Site.site_name,
                 // other properties
             },
@@ -1131,7 +1131,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 },
                 Site = item.Site != null ? new SiteDto
                 {
-                    siteId = item.Site.Id,
+                    Id = item.Site.Id,
                     customerid = item.Site.customerid,
                     site_name = item.Site.site_name,
                     site_address_1 = item.Site.site_address_1,

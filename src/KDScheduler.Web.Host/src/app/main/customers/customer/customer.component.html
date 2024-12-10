@@ -1,0 +1,50 @@
+﻿<div [@routerTransition]>
+  <sub-header [title]="'Customer List' | localize" >  
+  </sub-header>
+
+  <div [class]="containerClass">
+    <div class="card card-custom gutter-b">
+      <div class="card-body">
+        <div class="d-flex  mb-3"> 
+          <button type="button" class="btn btn-outline btn-outline-primary btn-lg " (click)="createOrEditCustomerModal.show()">
+            <i class="fas fa-plus fa-3x"></i> 
+            <span class="ms-2">Add New</span>
+          </button>
+          
+        </div>       
+            
+            <div class="table-section">
+              <table class="customer-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th></th>
+                    <th></th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of GetCustomerForViewDto; let i = index">
+                    <td>{{ row.customer.company }}</td>
+                    <td>
+                      <i class="fas fa-edit " style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Edit" (click)="createOrEditCustomerModal.show(row.customer.customer_id)"></i> 
+                    </td>
+                    <td>
+                      <i class="fas fa-home" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Houses"  (click)="houseModal.show(row.customer.customer_id)"></i> 
+                    </td>
+                    <td>
+                      <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Delete" (click)="delete(row.customer)"></i> 
+                    </td>
+                  </tr>
+    
+                </tbody>
+              </table>
+            </div>        
+           
+      </div>
+    </div>
+  </div>
+  <houseModal #houseModal></houseModal>
+  <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="GetCustomersData()"></createOrEditCustomerModal>
+  <servicesModal #servicesModal></servicesModal>
+</div>
