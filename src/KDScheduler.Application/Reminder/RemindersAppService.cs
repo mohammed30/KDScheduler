@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KDScheduler.Reminder;
 
+[AbpAuthorize(AppPermissions.Pages_Reminders)]
 public class RemindersAppService : KDSchedulerAppServiceBase, IRemindersAppService
 {
     private readonly IRepository<Reminders> _remindersRepository;
@@ -28,8 +29,6 @@ public class RemindersAppService : KDSchedulerAppServiceBase, IRemindersAppServi
     {
         try
         {
-
-
             var filteredReminders = _remindersRepository
                 .GetAll()
                 .WhereIf(
@@ -76,8 +75,7 @@ public class RemindersAppService : KDSchedulerAppServiceBase, IRemindersAppServi
                     !string.IsNullOrWhiteSpace(input.typeFilter),
                     e => e.type.Contains(input.typeFilter)
                 );
-            filteredReminders = _remindersRepository.GetAll();
-            var pagedAndFilteredReminders = filteredReminders
+             var pagedAndFilteredReminders = filteredReminders
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
