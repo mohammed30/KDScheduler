@@ -75,7 +75,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         this.GetSiteData('2078');
         this.GetSiteContact('2078');
          this.GetPloteDetails('2078');
-         this.GetGridDetails('2078');
+        //  this.GetGridDetails('2078');
         //  this.GetPlotServiceeDetails('2078');
         this.GetHouseDetails('2078');
         this.loadPlotServiceData();
