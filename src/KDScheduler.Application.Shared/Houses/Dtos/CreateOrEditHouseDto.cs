@@ -7,8 +7,7 @@ namespace KDScheduler.Houses.Dtos
     public class CreateOrEditHouseDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
+       
 
         [Required]
         [StringLength(HouseConsts.Maxhouse_nameLength, MinimumLength = HouseConsts.Minhouse_nameLength)]

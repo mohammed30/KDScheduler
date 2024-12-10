@@ -62,14 +62,7 @@ import { RouterModule } from '@angular/router';
             path: 'meeting',
             loadChildren: () => import('./meeting/meeting.module').then((m) => m.MeetingPageModule),
             
-        },
-            
-         {
-          path: 'report',
-           loadChildren: () => import('./report/customer-report.module').then((m) => m.CustomerReportPageModule),
-           
-         },
-          
+        },         
           { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
           { path: '**', redirectTo: 'dashboard' },
         ],

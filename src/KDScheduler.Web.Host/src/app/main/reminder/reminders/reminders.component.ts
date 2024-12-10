@@ -61,7 +61,10 @@ export class RemindersComponent extends AppComponentBase {
   ) {
     super(injector);
   }
-
+  ngOnInit(): void {
+    //this.getReminders() ;
+    
+}
   getReminders(event?: LazyLoadEvent) {
     if (this.primengTableHelper.shouldResetPaging(event)) {
       this.paginator.changePage(0);
@@ -94,7 +97,7 @@ export class RemindersComponent extends AppComponentBase {
         this.typeFilter,
         this.primengTableHelper.getSorting(this.dataTable),
         this.primengTableHelper.getSkipCount(this.paginator, event),
-        this.primengTableHelper.getMaxResultCount(this.paginator, event),
+        1100,
       )
       .subscribe((result) => {
         this.primengTableHelper.totalRecordsCount = result.totalCount;

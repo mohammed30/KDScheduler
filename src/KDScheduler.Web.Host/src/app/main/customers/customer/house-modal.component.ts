@@ -18,7 +18,9 @@ import { GetMaint_serviceForViewDto, Maint_serviceDto, Maint_serviceServiceProxy
 })
 export class HouseModalComponent extends AppComponentBase {
   @ViewChild('houseModal', { static: true }) modal: ModalDirective;
-
+  isPopupOpen = false;
+  house_name: string = '';
+  isHouseAdded = false;
   saving = false;
   PagedResultDtoOfGetHouseForViewDto: PagedResultDtoOfGetHouseForViewDto;
   GetHouseForViewDto: GetHouseForViewDto[] = []
@@ -29,6 +31,7 @@ export class HouseModalComponent extends AppComponentBase {
 
   Copy_GetHouse_serviceForViewDto: GetHouse_serviceForViewDto[] = [];
   Default_GetHouse_serviceForViewDto: GetHouse_serviceForViewDto[] = [];
+  AllDefault_GetHouse_serviceForViewDto: GetHouse_serviceForViewDto[] = [];
 
   PagedResultDtoOfGetHouse_serviceForViewDto: PagedResultDtoOfGetHouse_serviceForViewDto;
   GetHouse_serviceForViewDto: GetHouse_serviceForViewDto[] = []
@@ -59,6 +62,7 @@ export class HouseModalComponent extends AppComponentBase {
   minunit_sellFilterEmpty: number;
   exclude_noFilter = -1;
 
+  selectedHouseKey:GetHouseForViewDto;
 
   PagedResultDtoOfGetMaint_serviceForViewDto: PagedResultDtoOfGetMaint_serviceForViewDto;
   GetMaint_serviceForViewDto: GetMaint_serviceForViewDto[] = []
@@ -80,7 +84,7 @@ export class HouseModalComponent extends AppComponentBase {
   GetAllHouses() {
     this._HouseAppService
       .getAll(undefined, undefined, undefined, undefined, this.customerId, this.customerId,
-        undefined, 0, undefined, undefined, undefined, 1100)
+        undefined, undefined, 0, undefined, undefined, 1100)
       .pipe(take(1))
       .subscribe({
         next: (result) => {
@@ -90,6 +94,12 @@ export class HouseModalComponent extends AppComponentBase {
 
           if (result.totalCount > 0) {
             this.HouseDto = this.GetHouseForViewDto[0].house
+            this.selectedHouseKey = this.GetHouseForViewDto[0];
+            if(this.isHouseAdded){
+            this.HouseDto = this.GetHouseForViewDto[result.totalCount-1].house
+            this.selectedHouseKey= this.GetHouseForViewDto[result.totalCount-1]
+this.isHouseAdded=false;
+            }
             this.GetAllHouseServices(this.HouseDto)
             this.GetAllDefaultServices();
           }
@@ -113,13 +123,12 @@ export class HouseModalComponent extends AppComponentBase {
       .subscribe({
         next: (result) => {
           this.PagedResultDtoOfGetHouse_serviceForViewDto = result;
-          console.log(result);
+         
           this.GetHouse_serviceForViewDto = result.items;
           this.Copy_GetHouse_serviceForViewDto = JSON.parse(JSON.stringify(result.items));
 
           if (result.totalCount > 0) {
             this.House_serviceDto = this.GetHouse_serviceForViewDto[0].house_service
-
           }
 
         },
@@ -130,6 +139,7 @@ export class HouseModalComponent extends AppComponentBase {
   }
   GetAllDefaultServices() {
     this.Default_GetHouse_serviceForViewDto = []
+    this.AllDefault_GetHouse_serviceForViewDto=[]
     this._maint_serviceServiceProxy
       .getAll(
         this.filterText,
@@ -152,13 +162,15 @@ export class HouseModalComponent extends AppComponentBase {
       .subscribe((result) => {
         this.PagedResultDtoOfGetMaint_serviceForViewDto = result
         this.GetMaint_serviceForViewDto = result.items
-        for (const row of this.GetMaint_serviceForViewDto) {
-          if (row.maint_service.include) {
+        for (let index = 0; index < this.GetMaint_serviceForViewDto.length; index++) {
+          const row = this.GetMaint_serviceForViewDto[index];
+         
             let item = new GetHouse_serviceForViewDto();
             item.house_service = new House_serviceDto;
             item.house_service.houseID = this.HouseDto.id,
               item.house_service.deleted = false,
               item.house_service.serviceID = 0,
+              item.house_service.priority = JSON.parse(JSON.stringify(index)),
               item.house_service.time = 0,
               item.house_service.permetre = row.maint_service.permetre,
               item.house_service.price = row.maint_service.unit_cost,
@@ -167,8 +179,11 @@ export class HouseModalComponent extends AppComponentBase {
               item.house_service.qty = 1,
               item.house_service.service_name = row.maint_service.service_name,
               item.house_service.sell = row.maint_service.unit_sell;
+              if (row.maint_service.include) {
             this.Default_GetHouse_serviceForViewDto.push(item)
           }
+          this.AllDefault_GetHouse_serviceForViewDto.push(JSON.parse(JSON.stringify(item)))
+          
         }
       });
 
@@ -193,7 +208,7 @@ export class HouseModalComponent extends AppComponentBase {
           item.deleted = row['deleted'];
           item.priority = row['priority'];
           item.time = row['time'];
-
+console.log(item)
 
           // Await the API call to complete
           const response: any = await this._HouseServicesAppService.CreateOrEditHouseService(item).toPromise();
@@ -212,11 +227,16 @@ export class HouseModalComponent extends AppComponentBase {
     this.update_GetHouse_serviceForViewDto = []
     this.modal.hide();
   }
-
+  onItemSelected(event: any, row: any): void {
+    row.house_service.service_name = event.itemData.house_service.service_name;
+  }
   onHouseSelected(event: any): void {
+    console.log(this.selectedHouseKey)
     if(event.addedItems[0] !== undefined){
+      this.selectedHouseKey = event.addedItems[0];
     this.HouseDto = event.addedItems[0];
     this.HouseDto.id = event.addedItems[0].house.id
+    this.HouseDto.customerid=event.addedItems[0].house.customerid
     this.HouseDto.house_name = event.addedItems[0].house.house_name
     this.GetAllHouseServices(this.HouseDto)
     this.GetAllDefaultServices();
@@ -233,31 +253,62 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
     this.modal.hide();
 
   }
-  deleteHouse(): void {
+  async deleteHouse() {
     this.update_GetHouse_serviceForViewDto = []
-    this.modal.hide();
+    let house = this.selectedHouseKey.house
+    house.deleted=true
+    const response: any = await this._HouseAppService.CreateOrEditHouse(house).toPromise();
+    if (response && response.success) {
+     // this.isHouseAdded=true;
+      console.log('House name deleted:', house.house_name);
+       this.HouseDto.house_name=''
+      this.GetAllHouses();
+     
+    } else {
+      console.error("An error occurred while saving house:", response.message || "Unknown error");
+
+    }
   }
   addHouse(): void {
-    const newRow = new GetHouseForViewDto;
-    const lastElement = this.GetHouse_serviceForViewDto.slice(-1)[0];
+   
+    this.isPopupOpen = true;
+   
+  }
+  openPopup() {
+    this.isPopupOpen = true;
+  }
 
-    newRow.house = new HouseDto;
+  async saveHouseName() {
+    console.log('House name saved:', this.house_name);
+    let house = new HouseDto;
+    house.house_name= this.house_name;
+    house.customerid= this.customerId;
+    house.siteid=0;
+    house.deleted=false;
+    const response: any = await this._HouseAppService.CreateOrEditHouse(house).toPromise();
+    if (response && response.success) {
+      this.isPopupOpen = false;
+      this.isHouseAdded=true;
+      this.GetAllHouses();
+      this.selectedHouseKey = this.GetHouseForViewDto[this.GetHouseForViewDto.length];
+    } else {
+      console.error("An error occurred while saving house:", response.message || "Unknown error");
 
-    newRow.house.house_name = '',
-      newRow.house.customerid = this.customerId,
-      newRow.house.siteid = 0,
-      newRow.house.deleted = false;
-     
-    let newData = JSON.parse(JSON.stringify(newRow));
-  
-    this.GetHouseForViewDto.push(newData);
+    }
+   
+  }
 
+  cancel() {
+    console.log('Popup cancelled');
+    this.isPopupOpen = false;
   }
   onDefaultService(): void {
     
     if (this.Copy_GetHouse_serviceForViewDto.length === 0) {
-      this.GetHouse_serviceForViewDto = JSON.parse(JSON.stringify(this.Default_GetHouse_serviceForViewDto))
-    } else {
+      this.GetHouse_serviceForViewDto = JSON.parse(JSON.stringify(this.Default_GetHouse_serviceForViewDto))   
+   this.update_GetHouse_serviceForViewDto= JSON.parse(JSON.stringify(this.Default_GetHouse_serviceForViewDto))
+   console.log(this.update_GetHouse_serviceForViewDto)
+   } else {
       this.GetHouse_serviceForViewDto = this.GetHouse_serviceForViewDto.filter(
         row => row.house_service.service_name !== ''
       );
@@ -277,9 +328,17 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
       }
     }
   }
-  onValueChange(newValue: string): void {
+ async onValueChange(newValue: string) {
     console.log('New value:', newValue);
-    
+    if(newValue !== undefined && newValue !==''){
+    this.HouseDto.house_name= newValue;
+    const response: any = await this._HouseAppService.CreateOrEditHouse( this.HouseDto).toPromise();
+    if (response && response.success) {
+          
+    } else {
+      console.error("An error occurred while saving house:", response.message || "Unknown error");
+    }
+    }
   }
   onEdit(field: string, row: any, newValue: any): void {
     console.log('row:', row, 'field', field, 'value', newValue);
@@ -307,7 +366,12 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
   addNewRow(): void {
     const newRow = this.newHouse_serviceForViewDto;
     const lastElement = this.GetHouse_serviceForViewDto.slice(-1)[0];
-
+let priority=0
+if(lastElement!==undefined){
+  priority=lastElement.house_service.priority + 1
+}else{
+  priority=1
+}
     newRow.house_service = new House_serviceDto;
 
     newRow.house_service.service_name = '',
@@ -316,7 +380,7 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
       newRow.house_service.unit_cost = 0,
       newRow.house_service.unit_sell = 0,
       newRow.house_service.qty = 0,
-      newRow.house_service.priority = lastElement.house_service.priority + 1,
+      newRow.house_service.priority = priority,
       newRow.house_service.sell = 0,
       newRow.house_service.serviceID = 0,
       newRow.house_service.houseID = this.HouseDto.id,
@@ -329,8 +393,7 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
   }
 
   delete(house_service: any) {
-    console.log('deleting', house_service)
-
+    
     let existingItem;
     if (house_service.house_service.id !== undefined) {
       existingItem = this.update_GetHouse_serviceForViewDto.find(item => item['id'] === house_service.house_service.id);
@@ -344,6 +407,7 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
       } else {
         existingItem['deleted'] = true;
       }
+      console.log('deleting', house_service)
     }
     if (existingItem === undefined) {
       existingItem = this.update_GetHouse_serviceForViewDto.find(item => item['priority'] === house_service.house_service.priority);
@@ -351,16 +415,22 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
 
         const index = this.update_GetHouse_serviceForViewDto.findIndex(item => item['priority'] === house_service.house_service.priority);
         if (index !== -1) {
+    console.log('index', index)
+
           this.update_GetHouse_serviceForViewDto.splice(index, 1); 
         }       
       }
+      console.log('deleting', house_service)
+      console.log('house_service.house_service.id', this.GetHouse_serviceForViewDto)
     }
 
     let index = this.GetHouse_serviceForViewDto.findIndex(item => item.house_service.id === house_service.house_service.id);
     if (house_service.house_service.id === undefined) {
       index = this.GetHouse_serviceForViewDto.findIndex(item => item.house_service.priority === house_service.house_service.priority);
     }   
+    console.log('index', index)
     if (index !== -1) {
+      
       this.GetHouse_serviceForViewDto.splice(index, 1);      
     }
 

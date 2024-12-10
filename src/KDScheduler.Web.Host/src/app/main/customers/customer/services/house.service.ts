@@ -3,7 +3,7 @@ import { map, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { environment } from 'environments/environment';
 import { API_BASE_URL } from '@shared/service-proxies/service-proxies';
-import { PagedResultDtoOfGetHouseForViewDto } from '../models/houseModel';
+import { CreateOrEditHouseDto, PagedResultDtoOfGetHouseForViewDto } from '../models/houseModel';
 @Injectable()
 
 export class HouseAppService {
@@ -100,4 +100,8 @@ export class HouseAppService {
           
     }
 
+    CreateOrEditHouse(payload: CreateOrEditHouseDto) {
+        const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+        return this.http.post(this.baseUrl + "/api/services/app/House/CreateOrEdit", payload, { headers });
+      }
 }

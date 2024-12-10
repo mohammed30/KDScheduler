@@ -3,7 +3,7 @@
 
     <div class="modal-dialog " style="min-width: 1100px;">
         <div class="modal-content">
-            <div class="container">
+            <div >
 
                 <div class="modal-header">
                     <h1 class="text-center w-100">
@@ -15,12 +15,12 @@
                 </div>
                 <div class="d-flex">
                     <div class="left-section">
-                        <div class="header">
+                        <div class="custom-header">
                             <h3 style="color: white;">House Name</h3>
                         </div>
                         <dx-list [dataSource]="GetHouseForViewDto" displayExpr="house.house_name" selectionMode="single"
                             [scrollByContent]="true" pageLoadMode="scrollBottom"
-                            (onSelectionChanged)="onHouseSelected($event)" [selectedItemKeys]="[GetHouseForViewDto[0]]">
+                            (onSelectionChanged)="onHouseSelected($event)"  [(ngModel)]="selectedHouseKey">
                         </dx-list>
                     </div>
                     <div class="right-section">
@@ -56,35 +56,50 @@
                             <tbody>
                                 <tr *ngFor="let row of GetHouse_serviceForViewDto; let i = index">
 
-                                    <td>
-                                        <select style="width: 150px;" [(ngModel)]="row.house_service.service_name"
-                                            (ngModelChange)="onEdit('service_name', row, $event)">
-                                            <option *ngFor="let item of Default_GetHouse_serviceForViewDto"
-                                                [value]="item.house_service.service_name">
-                                                {{ item.house_service.service_name }}
-                                            </option>
-                                        </select>
+                                    <td >
+                                        <dx-drop-down-box
+                                        style="width: 200px;"
+                                        [(value)]="row.house_service.service_name"
+                                        [dataSource]="AllDefault_GetHouse_serviceForViewDto"
+                                        displayExpr="house_service.service_name"
+                                        valueExpr="house_service.service_name"
+                                        [showClearButton]="false"
+                                        (valueChange)="onEdit('service_name', row, $event)"
+                                        [acceptCustomValue]="true"
+                                      >
+                                      <dx-list
+                                          [dataSource]="AllDefault_GetHouse_serviceForViewDto"
+                                          displayExpr="house_service.service_name"
+                                          (onItemClick)="onItemSelected($event, row)"
+                                        >
+                                        </dx-list>
+                                      </dx-drop-down-box>
+                                      
+                                      <ng-template #contentTemplate let-data="data">
+                                        
+                                      </ng-template>
+                                      
                                     </td>
                                     <td>
-                                        <input type="text" style="width: 70px;" [(ngModel)]="row.house_service.qty"
+                                        <input type="text" style="width: 60px;" [(ngModel)]="row.house_service.qty"
                                             (ngModelChange)="onEdit('qty', row, $event)" />
                                     </td>
                                     <td>
-                                        <input type="text" style="width: 70px;"
+                                        <input type="text" style="width: 60px;"
                                             [(ngModel)]="row.house_service.unit_cost"
                                             (ngModelChange)="onEdit('unit_cost', row, $event)" />
                                     </td>
                                     <td>
-                                        <input type="text" style="width: 70px;"
+                                        <input type="text" style="width: 60px;"
                                             [(ngModel)]="row.house_service.unit_sell"
                                             (ngModelChange)="onEdit('unit_sell', row, $event)" />
                                     </td>
                                     <td>
-                                        <input type="text" style="width: 70px;" [(ngModel)]="row.house_service.price"
+                                        <input type="text" style="width: 60px;" [(ngModel)]="row.house_service.price"
                                             (ngModelChange)="onEdit('price', row, $event)" />
                                     </td>
                                     <td>
-                                        <input type="text" style="width: 70px;" [(ngModel)]="row.house_service.sell"
+                                        <input type="text" style="width: 50px;" [(ngModel)]="row.house_service.sell"
                                             (ngModelChange)="onEdit('sell', row, $event)" />
                                     </td>
                                     <td>
@@ -110,7 +125,7 @@
                         <button type="submit" class="btn btn-primary fw-bold" (click)="deleteHouse()">
                             <span>{{ 'Delete' | localize }}</span>
                         </button>
-                        <button type="submit" class="btn btn-primary fw-bold" (click)="addHouse()" >
+                        <button type="submit" class="btn btn-primary fw-bold" (click)="openPopup()" >
                             <span>{{ 'Add' | localize }}</span>
                         </button>
                     </div>
@@ -128,7 +143,22 @@
                 </div>
 
             </div>
+            <div class="popup-overlay" *ngIf="isPopupOpen">
+                <div class="popup-content">
+                  <h3>Enter House Name</h3>
+                  <input
+                    type="text"
+                    [(ngModel)]="house_name"
+                    placeholder="Enter house name"
+                  />
+                  <div class="popup-buttons">
+                    <button (click)="saveHouseName()">Save</button>
+                    <button (click)="cancel()">Cancel</button>
+                  </div>
+                </div>
+              </div>
         </div>
+        
     </div>
 
 </div>

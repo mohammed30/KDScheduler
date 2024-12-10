@@ -31,7 +31,7 @@ export class CreateOrEditMaint_serviceModalComponent extends AppComponentBase im
   show(maint_serviceId?: number): void {
     if (!maint_serviceId) {
       this.maint_service = new CreateOrEditMaint_serviceDto();
-      this.maint_service.id = maint_serviceId;
+      this.maint_service.deleted = false;
 
       this.active = true;
       this.modal.show();

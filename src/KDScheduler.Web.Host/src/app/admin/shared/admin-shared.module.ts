@@ -34,6 +34,7 @@ import {
     DxSelectBoxModule,
     DxTextBoxModule,
     DxListModule,
+    DxDropDownBoxModule,
     DxDrawerModule,
     DxChartComponent,
     DxChartModule,DxSchedulerModule

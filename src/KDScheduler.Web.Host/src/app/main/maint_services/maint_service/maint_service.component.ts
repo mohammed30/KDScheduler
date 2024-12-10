@@ -41,7 +41,7 @@ export class Maint_serviceComponent extends AppComponentBase {
   minpriorityFilter: number;
   minpriorityFilterEmpty: number;
   includeFilter = -1;
-  deletedFilter = -1;
+  deletedFilter = 0;
   permetreFilter = -1;
   maxunit_costFilter: number;
   maxunit_costFilterEmpty: number;
@@ -74,7 +74,7 @@ export class Maint_serviceComponent extends AppComponentBase {
     }
 
     this.primengTableHelper.showLoadingIndicator();
-
+    this.dataTable.sortField='priority'
     this._maint_serviceServiceProxy
       .getAll(
         this.filterText,
@@ -113,10 +113,14 @@ export class Maint_serviceComponent extends AppComponentBase {
   deleteMaint_service(maint_service: Maint_serviceDto): void {
     this.message.confirm('', this.l('AreYouSure'), (isConfirmed) => {
       if (isConfirmed) {
-        this._maint_serviceServiceProxy.delete(maint_service.id).subscribe(() => {
+        maint_service.deleted=true;
+        this._maint_serviceServiceProxy
+        .createOrEdit(maint_service)        
+        .subscribe(() => {
           this.reloadPage();
           this.notify.success(this.l('SuccessfullyDeleted'));
         });
+       
       }
     });
   }

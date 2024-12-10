@@ -8,7 +8,7 @@
         class="btn btn-primary blue"
       >
         <i class="fa fa-plus"></i>
-        {{ l('CreateNewMaint_service') }}
+        {{ l('CreateNewService') }}
       </button>
     </div>
   </sub-header>
@@ -274,20 +274,20 @@
                   
                   <td style="width: 150px">
                     <span class="p-column-title">{{ l('include') }}</span>
-                    <div *ngIf="record.maint_service.include" class="text-center">
+                    <div *ngIf="record.maint_service.include">
                       <i class="fa fa-check-circle text-success" title="True"></i>
                     </div>
-                    <div *ngIf="!record.maint_service.include" class="text-center">
+                    <div *ngIf="!record.maint_service.include">
                       <i class="fa fa-times-circle" title="False"></i>
                     </div>
                   </td>
                   
                   <td style="width: 150px">
                     <span class="p-column-title">{{ l('permetre') }}</span>
-                    <div *ngIf="record.maint_service.permetre" class="text-center">
+                    <div *ngIf="record.maint_service.permetre">
                       <i class="fa fa-check-circle text-success" title="True"></i>
                     </div>
-                    <div *ngIf="!record.maint_service.permetre" class="text-center">
+                    <div *ngIf="!record.maint_service.permetre">
                       <i class="fa fa-times-circle" title="False"></i>
                     </div>
                   </td>
@@ -301,10 +301,10 @@
                   </td>
                   <td style="width: 150px">
                     <span class="p-column-title">{{ l('exclude_no') }}</span>
-                    <div *ngIf="record.maint_service.exclude_no" class="text-center">
+                    <div *ngIf="record.maint_service.exclude_no">
                       <i class="fa fa-check-circle text-success" title="True"></i>
                     </div>
-                    <div *ngIf="!record.maint_service.exclude_no" class="text-center">
+                    <div *ngIf="!record.maint_service.exclude_no">
                       <i class="fa fa-times-circle" title="False"></i>
                     </div>
                   </td>
