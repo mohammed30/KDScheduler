@@ -35,9 +35,7 @@ import {
   DxTextAreaModule,
   DxProgressBarModule,
   DxContextMenuModule,
-  DxProgressBarModule,
   DxLoadIndicatorModule,
-  DxTextAreaModule,
   DxNumberBoxModule,
   DxDateBoxModule,
 } from 'devextreme-angular';
