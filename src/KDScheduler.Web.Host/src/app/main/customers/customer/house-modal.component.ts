@@ -102,6 +102,8 @@ this.isHouseAdded=false;
             }
             this.GetAllHouseServices(this.HouseDto)
             this.GetAllDefaultServices();
+          }else{
+            this.GetHouse_serviceForViewDto=[]
           }
 
         },
@@ -208,7 +210,7 @@ this.isHouseAdded=false;
           item.deleted = row['deleted'];
           item.priority = row['priority'];
           item.time = row['time'];
-console.log(item)
+console.log(row)
 
           // Await the API call to complete
           const response: any = await this._HouseServicesAppService.CreateOrEditHouseService(item).toPromise();
@@ -306,9 +308,11 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
     
     if (this.Copy_GetHouse_serviceForViewDto.length === 0) {
       this.GetHouse_serviceForViewDto = JSON.parse(JSON.stringify(this.Default_GetHouse_serviceForViewDto))   
-   this.update_GetHouse_serviceForViewDto= JSON.parse(JSON.stringify(this.Default_GetHouse_serviceForViewDto))
-   console.log(this.update_GetHouse_serviceForViewDto)
-   } else {
+      for (const row of this.Default_GetHouse_serviceForViewDto) {
+        let updatedData: any = row;
+          this.update_GetHouse_serviceForViewDto.push({ ...updatedData.house_service });
+      }
+    } else {
       this.GetHouse_serviceForViewDto = this.GetHouse_serviceForViewDto.filter(
         row => row.house_service.service_name !== ''
       );
@@ -334,7 +338,7 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
     this.HouseDto.house_name= newValue;
     const response: any = await this._HouseAppService.CreateOrEditHouse( this.HouseDto).toPromise();
     if (response && response.success) {
-          
+      this.GetAllHouses()
     } else {
       console.error("An error occurred while saving house:", response.message || "Unknown error");
     }

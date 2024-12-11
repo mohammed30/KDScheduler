@@ -44,7 +44,7 @@ export class RemindersComponent extends AppComponentBase {
   mindateFilter: DateTime;
   descriptionFilter = '';
   notesFilter = '';
-  deletedFilter = -1;
+  deletedFilter = 0;
   ignoreFilter = -1;
   removeFilter = -1;
   repeatFilter = -1;

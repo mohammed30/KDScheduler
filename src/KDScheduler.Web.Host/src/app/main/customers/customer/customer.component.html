@@ -1,50 +1,358 @@
 ﻿<div [@routerTransition]>
-  <sub-header [title]="'Customer List' | localize" >  
+  <sub-header [title]="'Customer' | localize" >
+    <div role="actions">
+      <button
+        id="btn_create_customer"
+        *ngIf="isGranted('Pages.Customer.Create')"
+        (click)="createCustomer()"
+        class="btn btn-primary blue"
+      >
+        <i class="fa fa-plus"></i>
+        {{ l('CreateNewCustomer') }}
+      </button>
+    </div>
   </sub-header>
 
   <div [class]="containerClass">
     <div class="card card-custom gutter-b">
       <div class="card-body">
-        <div class="d-flex  mb-3"> 
-          <button type="button" class="btn btn-outline btn-outline-primary btn-lg " (click)="createOrEditCustomerModal.show()">
-            <i class="fas fa-plus fa-3x"></i> 
-            <span class="ms-2">Add New</span>
-          </button>
-          
-        </div>       
-            
-            <div class="table-section">
-              <table class="customer-table">
-                <thead>
-                  <tr>
-                    <th>Company</th>
+        <form class="form" autocomplete="off">
+          <div>
+            <div class="row align-items-center">
+              <div class="col-xl-12">
+                <div class="my-3">
+                  <div class="input-group mb-3">
+                    <input
+                      [(ngModel)]="filterText"
+                      (ngModelChange)="getCustomer()"
+                      name="filterText"
+                      autoFocus
+                      type="text"
+                      class="form-control"
+                      [placeholder]="l('SearchWithThreeDot')"
+                    />
+                    <button class="btn btn-primary" type="submit" (click)="getCustomer()">
+                      <i class="flaticon-search-1"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row" [hidden]="!advancedFiltersAreShown">
+              <div class="col-md-12"></div>
+
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="MinidFilter">{{ l('MinMax') }} {{ l('id') }}</label>
+                  <div class="input-group">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="MinidFilter"
+                      [(ngModel)]="minidFilter"
+                      placeholder="{{ l('MinValue') }}"
+                      name="minidFilter"
+                      (ngModelChange)="getCustomer()"
+                    />
+                    <input
+                      type="number"
+                      class="form-control"
+                      [(ngModel)]="maxidFilter"
+                      placeholder="{{ l('MaxValue') }}"
+                      name="maxidFilter"
+                      (ngModelChange)="getCustomer()"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="companyFilter">{{ l('company') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="companyFilter"
+                    name="companyFilter"
+                    [(ngModel)]="companyFilter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="address_1Filter">{{ l('address_1') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="address_1Filter"
+                    name="address_1Filter"
+                    [(ngModel)]="address_1Filter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="address_2Filter">{{ l('address_2') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="address_2Filter"
+                    name="address_2Filter"
+                    [(ngModel)]="address_2Filter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="address_3Filter">{{ l('address_3') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="address_3Filter"
+                    name="address_3Filter"
+                    [(ngModel)]="address_3Filter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="address_4Filter">{{ l('address_4') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="address_4Filter"
+                    name="address_4Filter"
+                    [(ngModel)]="address_4Filter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="address_5Filter">{{ l('address_5') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="address_5Filter"
+                    name="address_5Filter"
+                    [(ngModel)]="address_5Filter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="telephoneFilter">{{ l('telephone') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="telephoneFilter"
+                    name="telephoneFilter"
+                    [(ngModel)]="telephoneFilter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="mobileFilter">{{ l('mobile') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="mobileFilter"
+                    name="mobileFilter"
+                    [(ngModel)]="mobileFilter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="contactFilter">{{ l('contact') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="contactFilter"
+                    name="contactFilter"
+                    [(ngModel)]="contactFilter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="emailFilter">{{ l('email') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="emailFilter"
+                    name="emailFilter"
+                    [(ngModel)]="emailFilter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="notesFilter">{{ l('notes') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="notesFilter"
+                    name="notesFilter"
+                    [(ngModel)]="notesFilter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="MinstatusFilter">{{ l('MinMax') }} {{ l('status') }}</label>
+                  <div class="input-group">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="MinstatusFilter"
+                      [(ngModel)]="minstatusFilter"
+                      placeholder="{{ l('MinValue') }}"
+                      name="minstatusFilter"
+                      (ngModelChange)="getCustomer()"
+                    />
+                    <input
+                      type="number"
+                      class="form-control"
+                      [(ngModel)]="maxstatusFilter"
+                      placeholder="{{ l('MaxValue') }}"
+                      name="maxstatusFilter"
+                      (ngModelChange)="getCustomer()"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="faxFilter">{{ l('fax') }}</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="faxFilter"
+                    name="faxFilter"
+                    [(ngModel)]="faxFilter"
+                    (ngModelChange)="getCustomer()"
+                  />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="my-3">
+                  <label class="form-label" for="deletedFilterSelect">{{ l('deleted') }}</label>
+                  <select
+                    class="form-select"
+                    name="deletedFilter"
+                    id="deletedFilterSelect"
+                    [(ngModel)]="deletedFilter"
+                    (ngModelChange)="getCustomer()"
+                  >
+                    <option value="-1">{{ l('All') }}</option>
+                    <option value="0">{{ l('False') }}</option>
+                    <option value="1">{{ l('True') }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-12 mt-5">
+                <button (click)="resetFilters()" class="btn btn-secondary btn-sm" id="btn-reset-filters">Reset</button>
+              </div>
+            </div>
+            <div class="row my-4">
+              <div class="col-sm-12">
+                <span
+                  class="clickable-item text-muted"
+                  *ngIf="!advancedFiltersAreShown"
+                  (click)="advancedFiltersAreShown = !advancedFiltersAreShown"
+                >
+                  <i class="fa fa-angle-down"></i>
+                  {{ l('ShowAdvancedFilters') }}
+                </span>
+                <span
+                  class="clickable-item text-muted"
+                  *ngIf="advancedFiltersAreShown"
+                  (click)="advancedFiltersAreShown = !advancedFiltersAreShown"
+                >
+                  <i class="fa fa-angle-up"></i>
+                  {{ l('HideAdvancedFilters') }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="row align-items-center">
+          <!--<Primeng-Datatable-Start>-->
+          <div class="primeng-datatable-container col-12" [busyIf]="primengTableHelper.isLoading">
+            <p-table
+              #dataTable
+              class="customer-table"  
+              (onLazyLoad)="getCustomer($event)"
+              [value]="primengTableHelper.records"
+              rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+              [paginator]="false"
+              [lazy]="true"
+              [scrollable]="true"
+              ScrollWidth="100%"
+              [tableStyle]="{ 'min-width': '50rem' }"
+              [resizableColumns]="primengTableHelper.resizableColumns"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                   <th>Company</th>
                     <th></th>
                     <th></th>
                     <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let row of GetCustomerForViewDto; let i = index">
-                    <td>{{ row.customer.company }}</td>
-                    <td>
-                      <i class="fas fa-edit " style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Edit" (click)="createOrEditCustomerModal.show(row.customer.customer_id)"></i> 
-                    </td>
-                    <td>
-                      <i class="fas fa-home" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Houses"  (click)="houseModal.show(row.customer.customer_id)"></i> 
-                    </td>
-                    <td>
-                      <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Delete" (click)="delete(row.customer)"></i> 
-                    </td>
-                  </tr>
-    
-                </tbody>
-              </table>
-            </div>        
-           
+                  
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                <tr>                  
+                  
+                  <td >
+                    <span class="p-column-title">{{ l('Company') }}</span>
+                    {{ record.customer.company }}
+                  </td>
+                  <td>
+                    <i class="fas fa-edit " style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Edit" (click)="createOrEditCustomerModal.show(record.customer.id)"></i> 
+                  </td>
+                  <td>
+                    <i class="fas fa-home" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Houses"  (click)="houseModal.show(record.customer.id)"></i> 
+                  </td>
+                  <td>
+                    <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Delete" (click)="deleteCustomer(record.customer)"></i> 
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+            <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
+              {{ l('NoData') }}
+            </div>
+            <div class="primeng-paging-container">
+              <p-paginator
+                [rows]="primengTableHelper.defaultRecordsCountPerPage"
+                #paginator
+                (onPageChange)="getCustomer($event)"
+                [totalRecords]="primengTableHelper.totalRecordsCount"
+                [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+                [showCurrentPageReport]="true"
+                [currentPageReportTemplate]="'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount"
+              ></p-paginator>
+            </div>
+          </div>
+          <!--<Primeng-Datatable-End>-->
+        </div>
       </div>
     </div>
   </div>
   <houseModal #houseModal></houseModal>
-  <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="GetCustomersData()"></createOrEditCustomerModal>
-  <servicesModal #servicesModal></servicesModal>
+  <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 </div>

@@ -31,10 +31,10 @@
                                     (valueChange)="onValueChange($event)"></dx-text-box>
                             </div>
                             <div class=" ml-auto">
-                                <button id="houseService" class="btn btn-primary btn-sm " (click)="addNewRow()">
+                                <button id="houseService" class="btn btn-primary btn-sm " (click)="addNewRow()"  [disabled]="GetHouseForViewDto.length === 0">
                                     Add
                                 </button>
-                                <button id="Services" class="btn btn-primary btn-sm " (click)="onDefaultService()">
+                                <button id="Services" class="btn btn-primary btn-sm " (click)="onDefaultService()" [disabled]="GetHouseForViewDto.length === 0">
                                     Default Services
                                 </button>
                             </div>
