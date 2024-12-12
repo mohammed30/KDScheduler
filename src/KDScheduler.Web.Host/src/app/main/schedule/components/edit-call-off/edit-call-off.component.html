@@ -10,7 +10,7 @@
   [(visible)]="isPopupVisible"
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
-    <img src="../../../../../assets/icons/edit-task.svg " alt="Edit Call-Off Icon" class="h-16" />
+    <img src="../../../../../assets/icons/document-icon.svg" alt="Edit Call-Off Icon" class="h-16" />
     <h1>Edit Call-Off</h1>
   </div>
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
@@ -50,6 +50,7 @@
       [columnResizingMode]="'widget'"
       [rowAlternationEnabled]="false"
       (onRowPrepared)="onRowPrepared($event)"
+      (onSelectionChanged)="testOnchange($event)"
     >
       <dxo-paging [pageSize]="5"></dxo-paging>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>

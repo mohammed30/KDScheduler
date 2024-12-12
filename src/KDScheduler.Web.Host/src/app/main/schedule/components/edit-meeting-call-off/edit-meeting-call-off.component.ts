@@ -56,7 +56,7 @@ export class EditMeetingCallOffComponent {
   callOffTypes = [
     { id: 8, text: 'Task' },
     { id: 6, text: '"MEETING' },
-    { id: 7, text: 'Special Type' },
+    { id: 7, text: 'COSMETIC REPAIRS' },
   ];
   constructor() {}
 

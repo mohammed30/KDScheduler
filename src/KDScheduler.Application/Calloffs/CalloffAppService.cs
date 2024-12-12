@@ -27,6 +27,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<Audit> _auditRepository;
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
+    private readonly IRepository<VSiteNotes> _vsiteNotesRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
     private readonly IRepository<VCalloffService> _vCallOffServiceRepository;
     private readonly IRepository<Staff_bankholiday> _staff_bankHolidayRepository;
@@ -40,7 +41,8 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         IRepository<VCalloffService> vCallOffServiceRepository,
         IRepository<VscheduleCustomer> vScheduleCustomerRepository,
         IRepository<Staff_bankholiday> staff_bankHolidayRepository
-    )
+,
+        IRepository<VSiteNotes> vsiteNotesRepository)
     {
         _auditRepository = auditRepository;
         _callOffRepository = callOffRepository;
@@ -49,6 +51,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         _vCallOffServiceRepository = vCallOffServiceRepository;
         _VScheduleCustomerRepository = vScheduleCustomerRepository;
         _staff_bankHolidayRepository = staff_bankHolidayRepository;
+        _vsiteNotesRepository = vsiteNotesRepository;
     }
 
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetAll(GetAllCalloffInput input)
@@ -422,6 +425,10 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
         foreach (var callOff in callOffs)
         {
+            if(callOff.callref == 54457)
+            {
+
+            }
             int taskDurationMinutes = (int)(callOff.duration / 100.0 * totalWorkingMinutes);
 
             DateTime startDateTime =
@@ -464,11 +471,14 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     private static string GetDescriptionForTasks(CallOff callOff, string description)
     {
-        // type meeting with anther types of meeting
+
         if (callOff.typeid == 5 && !string.IsNullOrEmpty(callOff.plot_description.Trim()))
             return callOff.plot_description.Trim();
         else if (callOff.typeid == 6)
             return "In Office".ToUpper();
+        else if (callOff.typeid == 10)
+            return "Unavailable";
+
         else
             return description.Trim();
     }
@@ -526,14 +536,14 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             .OrderBy(v => v.CallRef)
             .Select(v => new CalloffDto
             {
-                callref = v.CallRef,
                 staff = v.Staff,
+                status = v.Status,
+                typeid = v.TypeId,
+                callref = v.CallRef,
                 sitetext = v.SiteText,
                 siteName = v.SiteName,
                 totalprice = v.TotalPrice,
-                status = v.Status,
                 datescheduled = v.DateScheduled,
-                typeid = v.TypeId,
                 plot_description = v.PlotDescription,
             })
             .ToListAsync();
@@ -577,6 +587,17 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         {
             throw;
         }
+    }
+
+    public async Task<List<VSiteNotes>> GetVSiteNotes(int callRef)
+    {
+        var query = await _vsiteNotesRepository
+            .GetAll()
+            .Where(x => x.CallRef == callRef)
+            .OrderByDescending(x => x.Important)
+            .ToListAsync();
+
+        return query;
     }
 
     public enum HolidayType

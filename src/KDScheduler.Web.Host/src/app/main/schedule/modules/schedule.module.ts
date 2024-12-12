@@ -14,6 +14,7 @@ import { DeletedCalloffsComponent } from '../components/deleted-calloffs/deleted
 import { AuditLogPopupComponent } from '../components/audit-log-popup/audit-log-popup.component';
 import { EditCallOffComponent } from '../components/edit-call-off/edit-call-off.component';
 import { EditMeetingCallOffComponent } from '../components/edit-meeting-call-off/edit-meeting-call-off.component';
+import { AdminCalloffNotesComponent } from '../components/admin-calloff-notes/admin-calloff-notes.component';
 
 @NgModule({
   providers: [schedulerQueryService, schedulerCommandService],
@@ -23,6 +24,7 @@ import { EditMeetingCallOffComponent } from '../components/edit-meeting-call-off
     InOfficePopupComponent,
     AuditLogPopupComponent,
     DeletedCalloffsComponent,
+    AdminCalloffNotesComponent,
     EditMeetingCallOffComponent,
     ScheduleSearchInputsComponent,
     CustomerSummaryPopupComponent,

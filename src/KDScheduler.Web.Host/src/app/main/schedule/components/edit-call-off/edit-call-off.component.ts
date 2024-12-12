@@ -141,6 +141,10 @@ export class EditCallOffComponent implements OnInit {
     }
   }
 
+  testOnchange(e: any): void {
+    console.log('testOnchange:', e);
+  }
+
   updateTotalPrice(selectedRow: VCalloffService): void {
     if (selectedRow.removed) {
       this.totalPrice -= selectedRow.price;

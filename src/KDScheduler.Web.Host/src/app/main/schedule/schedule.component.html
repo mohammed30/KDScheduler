@@ -16,142 +16,130 @@
             [endDate]="endDate"
             [startDate]="startDate"
             [customerList]="customerList"
+            [isFullScreenMode]="isFullScreen"
             (onRefreshEvent)="onRefreshEvent()"
             [outStandingTasks]="outStandingTasks"
             [cancellationTasks]="cancellationTasks"
             (updateAccordionData)="updateAccordionData($event)"
+            (isFullScreen)="this.isFullScreen = !this.isFullScreen"
           ></app-schedule-search-inputs>
 
           <dx-load-panel [visible]="!isAppointmentFeched"></dx-load-panel>
-          <div class="flex space-x-2">
-            <dx-scheduler
-              width="80%"
-              height="600px"
-              timeZone="UTC"
-              [groups]="['ownerId']"
-              currentView="Week View"
-              [showAllDayPanel]="false"
-              [currentDate]="currentDate"
-              [dataSource]="appointmentsData"
-              [crossScrollingEnabled]="true"
-              [showCurrentTimeIndicator]="false"
-              [views]="['Week View', 'Day View']"
-              dataCellTemplate="dataCellTemplate"
-              resourceCellTemplate="resourceCellTemplate"
-              (onCellContextMenu)="onCellContextMenu($event)"
-              (currentViewChange)="onCurrentViewChange($event)"
-              (currentDateChange)="onCurrentDateChange($event)"
-              (onAppointmentDeleting)="onAppointmentDeleting($event)"
-              (onAppointmentRendered)="onAppointmentRendered($event)"
-              (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
-            >
-              <dxi-view
-                name="Week View"
-                type="timelineWeek"
-                [startDayHour]="8"
-                [endDayHour]="18"
-                [intervalCount]="1"
-                [firstDayOfWeek]="1"
-                [cellDuration]="600"
-                groupOrientation="vertical"
-              ></dxi-view>
 
-              <dxi-view
-                name="Day View"
-                type="timelineDay"
-                [startDayHour]="8"
-                [endDayHour]="18"
-                [cellDuration]="60"
-                [intervalCount]="1"
-                [firstDayOfWeek]="1"
-                groupOrientation="vertical"
-              ></dxi-view>
-
-              <dxo-appointment-dragging
-                [onAdd]="onAppointmentAdd"
-                [group]="draggingGroupName"
-                [onRemove]="onAppointmentRemove"
-              ></dxo-appointment-dragging>
-
-              <dxi-resource
-                label="Owner"
-                title="Staff"
-                fieldExpr="ownerId"
-                [allowMultiple]="false"
-                [useColorAsDefault]="false"
-                [dataSource]="applicators"
-              ></dxi-resource>
-
-              <div *dxTemplate="let employee of 'resourceCellTemplate'">
-                <div class="resource-cell" [style.background]="employee.color">
-                  <h3>{{ employee.text }}</h3>
-                </div>
-              </div>
-
-              <div
-                *dxTemplate="let dataCell of 'dataCellTemplate'"
-                [ngClass]="{
-                  'disable-date': isWeekend(dataCell.startDate),
-                  dinner: !isWeekend(dataCell.startDate) && isDinner(dataCell.startDate),
-                  'dx-scheduler-date-table-cell-text': currentView === 'month',
-                }"
+          <div class="flex space-x-2" [class.overflow-hidden]="isFullScreen">
+            <div [ngClass]="{ 'w-full': isFullScreen, 'w-4/5': !isFullScreen }">
+              <dx-scheduler
+                width="100%"
+                id="scheduler"
+                timeZone="UTC"
+                [groups]="['ownerId']"
+                currentView="Week View"
+                [showAllDayPanel]="false"
+                [currentDate]="currentDate"
+                [dataSource]="appointmentsData"
+                [crossScrollingEnabled]="true"
+                [showCurrentTimeIndicator]="false"
+                dataCellTemplate="dataCellTemplate"
+                resourceCellTemplate="resourceCellTemplate"
+                [views]="['Week View', 'Day View', 'Month View']"
+                (onCellContextMenu)="onCellContextMenu($event)"
+                (currentViewChange)="onCurrentViewChange($event)"
+                (currentDateChange)="onCurrentDateChange($event)"
+                (onAppointmentDeleting)="onAppointmentDeleting($event)"
+                (onAppointmentRendered)="onAppointmentRendered($event)"
+                (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
               >
-                {{ currentView === 'month' ? (dataCell.startDate | date) : '' }}
-              </div>
-            </dx-scheduler>
+                <!-- Week View -->
+                <dxi-view
+                  name="Week View"
+                  type="timelineWeek"
+                  [startDayHour]="8"
+                  [endDayHour]="18"
+                  [intervalCount]="1"
+                  [firstDayOfWeek]="1"
+                  [cellDuration]="600"
+                  groupOrientation="vertical"
+                ></dxi-view>
 
-            <dx-context-menu
-              [items]="contextMenuItems"
-              [disabled]="disabled"
-              [target]="target"
-              (onItemClick)="onContextMenuItemClick($event)"
-            >
-              <div *dxTemplate="let e of 'item'">
-                <div class="flex items-center gap-2">
-                  <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
-                  <span class="flex-1">{{ e.text }}</span>
+                <!-- Day View -->
+                <dxi-view
+                  name="Day View"
+                  type="timelineDay"
+                  [startDayHour]="8"
+                  [endDayHour]="18"
+                  [cellDuration]="60"
+                  [intervalCount]="1"
+                  [firstDayOfWeek]="1"
+                  groupOrientation="vertical"
+                ></dxi-view>
+
+                <dxi-view
+                  name="Month View"
+                  type="timelineMonth"
+                  [startDayHour]="8"
+                  [endDayHour]="18"
+                  [cellDuration]="60"
+                  [intervalCount]="1"
+                  [firstDayOfWeek]="1"
+                  groupOrientation="vertical"
+                ></dxi-view>
+
+                <dxo-appointment-dragging
+                  [onAdd]="onAppointmentAdd"
+                  [group]="draggingGroupName"
+                  [onRemove]="onAppointmentRemove"
+                ></dxo-appointment-dragging>
+
+                <!-- Resources -->
+                <dxi-resource
+                  [label]="'Applicators'"
+                  fieldExpr="ownerId"
+                  [allowMultiple]="false"
+                  [useColorAsDefault]="true"
+                  [dataSource]="applicators"
+                ></dxi-resource>
+
+                <!-- Resource Cell Template -->
+                <div
+                  *dxTemplate="let employee of 'resourceCellTemplate'"
+                  [style.background]="employee.color"
+                  class="resource-row flex items-center align-middle"
+                >
+                  <img [src]="getApplicatorIcon(employee)" alt="{{ employee.text }}" class="h-16 mr-2 rounded-full" />
+                  <h3 class="font-semibold text-wrap">{{ employee.text }}</h3>
                 </div>
-              </div>
-            </dx-context-menu>
 
-            <app-edit-call-off
-              *ngIf="isPopupUpdateVisible"
-              (onClose)="isPopupUpdateVisible = false"
-              [isPopupVisible]="isPopupUpdateVisible"
-              [callOffData]="appointmentSelectedToUpdate"
-            />
+                <!-- Data Cell Template -->
+                <div
+                  *dxTemplate="let dataCell of 'dataCellTemplate'"
+                  class="resource-row"
+                  [style.background]="getResourceColor(dataCell.groupIndex)"
+                  [ngClass]="{
+                    'disable-date': isWeekend(dataCell.startDate),
+                    dinner: !isWeekend(dataCell.startDate) && isDinner(dataCell.startDate),
+                  }"
+                ></div>
+              </dx-scheduler>
 
-            <app-edit-meeting-call-off
-              *ngIf="isPopupEditMeetingVisible"
-              (onClose)="isPopupEditMeetingVisible = false"
-              [isPopupVisible]="isPopupEditMeetingVisible"
-              [callOffData]="appointmentSelectedToUpdate"
-            />
+              <dx-context-menu
+                [items]="contextMenuItems"
+                [disabled]="disabled"
+                [target]="target"
+                (onItemClick)="onContextMenuItemClick($event)"
+                [width]="200"
+              >
+                <div *dxTemplate="let e of 'item'">
+                  <div class="flex items-center gap-2">
+                    <div *ngIf="e.color" class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
+                    <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
+                    <span class="flex-1">{{ e.text }}</span>
+                  </div>
+                </div>
+              </dx-context-menu>
+            </div>
 
-            <app-outstanding-task-popup
-              (onClose)="popupForAddVisible = false"
-              *ngIf="popupForAddVisible"
-              [(isVisible)]="popupForAddVisible"
-              [tasks]="outStandingTasksForPopup"
-              (onTaskSelected)="handleTaskCreated()"
-            ></app-outstanding-task-popup>
-
-            <app-in-office-popup
-              [scheduler]="scheduler"
-              [popupData]="popupData"
-              *ngIf="isPopupInOfficeVisible"
-              [isVisible]="isPopupInOfficeVisible"
-            ></app-in-office-popup>
-
-            <app-audit-log-popup
-              [callRef]="selectedCallref"
-              *ngIf="isPopupAuditLogVisible"
-              [showPopup]="isPopupAuditLogVisible"
-              (closePopup)="isPopupAuditLogVisible = false"
-            ></app-audit-log-popup>
-
-            <!-- accordion -->
-            <div id="accordion">
+            <!-- Accordion -->
+            <div id="accordion" class="w-1/4 max-h-full bg-gray-100 p-2 overflow-y-auto" [class.hidden]="isFullScreen">
               <dx-accordion
                 [multiple]="false"
                 class="max-h-full"
@@ -201,3 +189,46 @@
     </div>
   </div>
 </div>
+
+<app-edit-call-off
+  *ngIf="isPopupUpdateVisible"
+  (onClose)="isPopupUpdateVisible = false"
+  [isPopupVisible]="isPopupUpdateVisible"
+  [callOffData]="appointmentSelectedToUpdate"
+></app-edit-call-off>
+
+<app-edit-meeting-call-off
+  *ngIf="isPopupEditMeetingVisible"
+  (onClose)="isPopupEditMeetingVisible = false"
+  [isPopupVisible]="isPopupEditMeetingVisible"
+  [callOffData]="appointmentSelectedToUpdate"
+></app-edit-meeting-call-off>
+
+<app-outstanding-task-popup
+  *ngIf="popupForAddVisible"
+  [(isVisible)]="popupForAddVisible"
+  [tasks]="outStandingTasksForPopup"
+  (onClose)="popupForAddVisible = false"
+  (onTaskSelected)="handleTaskCreated()"
+></app-outstanding-task-popup>
+
+<app-in-office-popup
+  [scheduler]="scheduler"
+  [popupData]="popupData"
+  *ngIf="isPopupInOfficeVisible"
+  [isVisible]="isPopupInOfficeVisible"
+></app-in-office-popup>
+
+<app-audit-log-popup
+  [callRef]="selectedCallref"
+  *ngIf="isPopupAuditLogVisible"
+  [showPopup]="isPopupAuditLogVisible"
+  (closePopup)="isPopupAuditLogVisible = false"
+></app-audit-log-popup>
+
+<app-admin-calloff-notes
+  [callRef]="selectedCallref"
+  *ngIf="isPopopNotesVisible"
+  (onClose)="isPopopNotesVisible = false"
+  [isMainPopupVisible]="isPopopNotesVisible"
+></app-admin-calloff-notes>
