@@ -1,19 +1,25 @@
 ﻿<div [@routerTransition]>
   <sub-header [title]="'Customer' | localize" >
-    <div role="actions">
-      <button
-        id="btn_create_customer"
-        *ngIf="isGranted('Pages.Customer.Create')"
-        (click)="createCustomer()"
-        class="btn btn-primary blue"
-      >
-        <i class="fa fa-plus"></i>
-        {{ l('CreateNewCustomer') }}
-      </button>
-    </div>
+    
   </sub-header>
 
   <div [class]="containerClass">
+    <div class="flex justify-between items-center mb-4">
+      <dx-text-box
+      [(value)]="filterText"
+      placeholder="Search Customers"
+      stylingMode="filled"
+      class="dx-field-value w-1/2" 
+      (onValueChanged)="getCustomer()"
+    ></dx-text-box>
+    <button
+      class="flex items-center space-x-2 bg-blue-500 text-white font-medium rounded-lg shadow-md px-2 py-2 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
+      (click)="createCustomer()"
+    >
+      <i class="dx-icon dx-icon-trash"></i>
+      <span>CreateNewCustomer</span>
+    </button>
+    </div>
     <div class="card card-custom gutter-b">
       <div class="card-body">
         <form class="form" autocomplete="off">

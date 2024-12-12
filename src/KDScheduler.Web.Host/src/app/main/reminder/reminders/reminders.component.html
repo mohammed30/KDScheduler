@@ -1,11 +1,11 @@
 ﻿<div [@routerTransition]>
   <sub-header [title]="'Reminders' | localize" >
-    
+   
   </sub-header>
 
   <div [class]="containerClass">
-    <div class="card card-custom gutter-b">
-      <div class="card-body">
+    <div >
+      <div >
         <div class="reminder-container d-flex">
                
           <!-- Details Section -->
@@ -13,100 +13,113 @@
           
            <div class="details-row">
              <div class="details-input">
-               <label for="reminder-date" class="bold-label">Date</label>
-               <input type="date" id="reminder-date" value="2024-10-20" />
+               <label for="reminder-date" class="bold-label">Date</label>               
+               <input type="date" id="reminder-date" [(ngModel)]="formattedDate" [disabled]="primengTableHelper.totalRecordsCount === 0"
+                (ngModelChange)="onEdit('date', reminders, $event)" />
              </div>
              <div class="details-input">
                <label for="reminder-type" class="bold-label">Type</label>
-               <input type="text" id="reminder-type" value="Pre-Calloff" />
+               <input type="text"  disabled="true" id="reminder-type" [(ngModel)]="reminders.type" />
              </div>
            </div>
            <div class="details-input">
              <label for="reminder-info" class="bold-label">Remainder Details</label>
-             <textarea id="reminder-info" rows="8">
-     Morris Homes Midlands Ltd: The Spires, Coventry - Plots 1-77 & 201-257 (26) New Century Park Brinley Avenue CV3 1JG
-     Services: Door Canopies, External Frames, Internal Frames, Part-L Skirtings, Sanitary, Service Penet
-     Plots: 203
+             <textarea disabled="true" id="reminder-info" rows="8"  [(ngModel)]="reminders.description">    
              </textarea>
            </div>
            <div class="checkboxes">
-             <label><input type="checkbox" class="large-checkbox"> Ignore Popup</label>
-             <label><input type="checkbox" class="large-checkbox"> Daily Popup</label>
-             <label><input type="checkbox" class="large-checkbox"> Removed</label>
+             <label><input type="checkbox" class="large-checkbox"               
+              [(ngModel)]="reminders.ignore" [disabled]="primengTableHelper.totalRecordsCount === 0"
+              (ngModelChange)="onEdit('ignore', reminders, $event)"> Ignore Popup</label>
+
+             <label><input type="checkbox" class="large-checkbox"                
+              [(ngModel)]="reminders.repeat"  [disabled]="primengTableHelper.totalRecordsCount === 0"
+              (ngModelChange)="onEdit('repeat', reminders, $event)"> Daily Popup</label>
+
+             <label><input type="checkbox" class="large-checkbox"               
+               [(ngModel)]="reminders.remove"  [disabled]="primengTableHelper.totalRecordsCount === 0"
+               (ngModelChange)="onEdit('remove', reminders, $event)"> Removed</label>
            </div>
            <div class="details-input">
              <label for="reminder-notes" class="bold-label"> Remainder Notes</label>
-             <textarea id="reminder-notes" rows="6">Additional notes here</textarea>
+             <textarea id="reminder-notes" rows="6"   [disabled]="primengTableHelper.totalRecordsCount === 0"             
+             [(ngModel)]="reminders.notes"
+             (ngModelChange)="onEdit('notes', reminders, $event)"></textarea>
            </div>
          </div>
            <div class="content">
             
              <div class="header-btn-section">
                <div class="d-flex gap-2 mb-4">
-                 <button type="button" class="btn btn-primary">Cancellations</button>
-                 <button type="button" class="btn btn-secondary">Calloff</button>
-                 <button type="button" class="btn btn-success">All</button>
-                 <button type="button" class="btn btn-danger">Removed</button>
+                 <button type="button" class="btn btn-primary" (click)="getCancelType()">Cancellations</button>
+                 <button type="button" class="btn btn-secondary" (click)="getCallOffType()">Calloff</button>
+                 <button type="button" class="btn btn-success" (click)="getAllTypes()" >All</button>
+                 <button type="button" class="btn btn-danger" (click)="getRemoved()">Removed</button>
              </div>
              </div>
              <!-- Table Section -->
              <div class="table-section">
-                <div class="primeng-datatable-container col-12" [busyIf]="primengTableHelper.isLoading">
+              <div class="primeng-datatable-container col-12" style="display: flex; flex-direction: column; height: 100%;" [busyIf]="primengTableHelper.isLoading">
                 <p-table
                   #dataTable
+                  class="reminder-table"
                   (onLazyLoad)="getReminders($event)"
                   [value]="primengTableHelper.records"
                   rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                   [paginator]="false"
-                  [lazy]="true"
+                  [lazy]="true"               
+                  selectionMode="single"
+                  [(selection)]="reminders"
+                  dataKey="reminders.id"
+                  (onRowSelect)="onRowSelect($event)"
+                  (onRowUnselect)="onRowUnselect($event)"
                   [scrollable]="true"
                   ScrollWidth="100%"
                   [tableStyle]="{ 'min-width': '50rem' }"
                   [resizableColumns]="primengTableHelper.resizableColumns"
                 >
                   <ng-template pTemplate="header">
-                   <tr>
-                     <th>Pop</th>
-                     <th>Date</th>
-                     <th>Type</th>
-                     <th>Site</th>
-                     <th>Reference</th>
-                   </tr>
-                 
-                </ng-template>
-                <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
-                
-                  <tr *ngFor="let row of primengTableHelper.records; let i = index">
-                    <td><input type="checkbox" class="large-checkbox"></td>
-                    <input type="checkbox" class="large-checkbox" 
-                     [(ngModel)]="row.reminders.ignore" 
-                      />
-                     <td>{{row.reminders.date}}</td>
-                     <td>{{row.reminders.type}}</td>
-                     <td>{{row.reminders.description}}</td>
-                     <td>{{row.reminders.reference}}</td>
-                  </tr>
-                  
-             
-              </ng-template>
-            </p-table>
-            <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
-              {{ l('NoData') }}
-            </div>
-            <div class="primeng-paging-container">
-              <p-paginator
-                [rows]="primengTableHelper.defaultRecordsCountPerPage"
-                #paginator
-                (onPageChange)="getReminders($event)"
-                [totalRecords]="primengTableHelper.totalRecordsCount"
-                [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
-                [showCurrentPageReport]="true"
-                [currentPageReportTemplate]="'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount"
-              ></p-paginator>
-            </div>
-             </div>
+                    <tr>
+                      <th>Pop</th>
+                      <th>Date</th>
+                      <th>Type</th>
+                      <th>Site</th>
+                      <th>Reference</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                    <tr  [pSelectableRow]="record" [pSelectableRowIndex]="i" [ngClass]="{'highlighted-row': reminders.id === record.reminders.id}">
+                      <td>
+                      <input type="checkbox" class="large-checkbox" 
+                       [(ngModel)]="record.reminders.ignore" 
+                        /></td>
+                       <td>{{record.reminders.date | date:'dd/MM/yyyy'}}</td>
+                       <td>{{record.reminders.type}}</td>
+                       <td>{{ record.reminders.description | slice:0:35 }}{{ record.reminders.description.length > 35 ? '...' : '' }}</td>
+
+                       <td>{{record.reminders.reference}}</td>
+                      
+                    </tr>
+                  </ng-template>
+                </p-table>
+                <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
+                  {{ l('NoData') }}
+                </div>
+                <div class="primeng-paging-container" >
+                  <p-paginator
+                    [rows]="primengTableHelper.defaultRecordsCountPerPage"
+                    #paginator
+                    (onPageChange)="getReminders($event)"
+                    [totalRecords]="primengTableHelper.totalRecordsCount"
+                    [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+                    [showCurrentPageReport]="primengTableHelper.totalRecordsCount >10"
+                    [currentPageReportTemplate]="'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount"
+                  ></p-paginator>
+                </div>
+              </div>
            </div>
          </div>
+      </div>        
       </div>
     </div>
   </div>
