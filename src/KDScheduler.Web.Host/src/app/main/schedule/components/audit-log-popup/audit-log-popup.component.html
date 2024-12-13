@@ -1,6 +1,6 @@
 <dx-popup
-  [width]="900"
-  [height]="600"
+  width="50%"
+  height="auto"
   [showTitle]="true"
   [dragEnabled]="true"
   [(visible)]="showPopup"
@@ -9,7 +9,7 @@
   [title]="'Audit Log Event Viewer'"
   (onHidden)="closeAuditLogPopup()"
 >
-  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg overflow-auto h-full">
     <dx-data-grid
       width="100%"
       [showBorders]="true"
@@ -19,10 +19,10 @@
       [allowColumnResizing]="true"
       [rowAlternationEnabled]="true"
     >
-      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-paging [pageSize]="8"></dxo-paging>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>
-      <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
       <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
+      <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
 
       <dxi-column dataField="description" caption="Event Description"></dxi-column>
       <dxi-column caption="" cellTemplate="cellTemplate"></dxi-column>
@@ -31,29 +31,29 @@
           *ngIf="data.data.fulldescription"
           icon="info"
           stylingMode="text"
-          class="text-blue-500 hover:text-blue-700"
+          [elementAttr]="{ class: '!text-blue-500 hover:!text-blue-700' }"
           (onClick)="showFullDescription(data.data.fulldescription)"
         ></dx-button>
       </div>
       <dxi-column dataField="fullname" caption="Actioned By"></dxi-column>
       <dxi-column dataField="date" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
     </dx-data-grid>
+  </div>
+</dx-popup>
 
-    <dx-popup
-      [width]="900"
-      [height]="600"
-      [showTitle]="true"
-      [dragEnabled]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="true"
-      [(visible)]="isPopupVisible"
-      [title]="'Full Description'"
-    >
-      <div class="p-4">
-        <div class="whitespace-pre-wrap overflow-auto">
-          {{ fullDescription }}
-        </div>
-      </div>
-    </dx-popup>
+<dx-popup
+  [width]="900"
+  [height]="600"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+  [showCloseButton]="true"
+  [(visible)]="isPopupVisible"
+  [title]="'Full Description'"
+>
+  <div class="p-4">
+    <div class="whitespace-pre-wrap overflow-auto">
+      {{ fullDescription }}
+    </div>
   </div>
 </dx-popup>

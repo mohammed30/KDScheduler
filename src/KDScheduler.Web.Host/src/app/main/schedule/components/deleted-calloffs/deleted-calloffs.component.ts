@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { take } from 'rxjs';
-import { getDeletedTasksModel } from '../../models/get-deleted-tasks-model';
+import { map } from 'rxjs';
+import { DataSourceforGrid } from '../../models/get-deleted-tasks-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import jsPDF from 'jspdf';
 import { Workbook } from 'exceljs';
@@ -19,9 +19,12 @@ export class DeletedCalloffsComponent implements OnInit {
   @Input() isPopupVisible: boolean = false;
   @Input() getDeletedCallOffs: boolean = false;
   @Output() closePopup = new EventEmitter();
-  calloffs: getDeletedTasksModel[] = [];
-  selectedOrder = 'callref';
+  calloffsDataSource: DataSourceforGrid;
+
+  pageIndex: number = 1;
+  pageSize: number = 10;
   isLoading: boolean = false;
+  selectedOrder = 'callref';
   showAuditLogPopup = false;
   selectedCallRef: number | null = null;
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
@@ -29,36 +32,36 @@ export class DeletedCalloffsComponent implements OnInit {
   constructor(private callOffService: schedulerQueryService) {}
 
   ngOnInit() {
-    this.loadCalloffs();
+    this.calloffsDataSource = new DataSourceforGrid();
+    this.calloffsDataSource.key = 'callref';
+    this.calloffsDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
   }
 
-  loadCalloffs() {
-    this.isLoading = true;
-    this.callOffService
-      .getDeletedCalloffs(this.getDeletedCallOffs)
-      .pipe(take(1))
-      .subscribe({
-        next: (data) => {
-          this.calloffs = data;
-        },
-        error: (error) => {
-          console.error('Error fetching call offs:', error);
-        },
-      });
-  }
-
-  onGridContentReady() {
-    if (this.calloffs.length > 0) this.isLoading = false;
-  }
-
-  onOrderChange(event: any) {
-    this.selectedOrder = event.target.value;
-    if (this.selectedOrder === 'callref') {
-      this.calloffs.sort((a, b) => a.callref - b.callref);
+  fetchData(loadOptions: any): Promise<any> {
+    if (loadOptions.isLoadingAll) {
+      return this.callOffService
+        .getDeletedCalloffs(this.getDeletedCallOffs, 1, 0) // Page 1, 0 means fetch all
+        .pipe(
+          map((response) => ({
+            data: response.data,
+            totalCount: response.totalCount,
+          })),
+        )
+        .toPromise();
     }
-    if (this.selectedOrder === 'status') {
-      this.calloffs.sort((a, b) => a.status.localeCompare(b.status));
-    }
+
+    const pageIndex = Math.floor(loadOptions.skip / this.pageSize) + 1;
+    const pageSize = loadOptions.take;
+
+    return this.callOffService
+      .getDeletedCalloffs(this.getDeletedCallOffs, pageIndex, pageSize)
+      .pipe(
+        map((response) => ({
+          data: response.data,
+          totalCount: response.totalCount,
+        })),
+      )
+      .toPromise();
   }
 
   onReinstate(callref: number) {
@@ -79,17 +82,98 @@ export class DeletedCalloffsComponent implements OnInit {
     this.closePopup.emit();
     this.isPopupVisible = false;
   }
+  loadingExcel = false;
+  loadingPDF = false;
 
-  exportToPDF(): void {
+  async exportToPDF(): Promise<void> {
+    this.loadingPDF = true;
     const doc = new jsPDF();
-    exportDataGridToPdf({
-      jsPDFDocument: doc,
-      component: this.dataGrid.instance,
-    }).then(() => {
+    const margin = 10;
+    const pageWidth = doc.internal.pageSize.width;
+    const pageHeight = doc.internal.pageSize.height;
+
+    const addPageBorder = () => {
+      doc.rect(margin, margin, pageWidth - margin * 2, pageHeight - margin * 2);
+    };
+
+    const addCenteredHeader = () => {
+      doc.setFontSize(18);
+      doc.setFont('helvetica', 'bold');
+      doc.text(
+        this.getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs',
+        pageWidth / 2,
+        margin + 5,
+        {
+          align: 'center',
+        },
+      );
+    };
+
+    const addFooter = (totalPages: number) => {
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(10);
+        doc.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - margin + 5, { align: 'center' });
+      }
+    };
+
+    const drawCalloffDetails = (calloff: any, yPosition: number): number => {
+      const details = [
+        `Type: ${calloff.typeid || 'N/A'}`,
+        `Created By: ${calloff.createdBy || 'N/A'}`,
+        `Date Scheduled: ${calloff.datescheduled || 'N/A'}`,
+        `Notes: ${calloff.notes || 'N/A'}`,
+      ];
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(12);
+
+      details.forEach((detail) => {
+        const textLines = doc.splitTextToSize(detail, pageWidth - margin * 2);
+        if (yPosition + textLines.length * 10 > pageHeight - 20) {
+          doc.addPage();
+          addCenteredHeader();
+          yPosition = 30;
+        }
+        doc.text(textLines, margin + 10, yPosition);
+        yPosition += textLines.length * 10;
+      });
+
+      return yPosition + 10;
+    };
+
+    try {
+      const response = await this.fetchData({ isLoadingAll: true, skip: 0, take: 0 });
+      const calloffsData = response.data;
+
+      let yPosition = 30;
+      calloffsData.forEach((calloff) => {
+        if (yPosition > pageHeight - 50) {
+          doc.addPage();
+          addCenteredHeader();
+          yPosition = 30;
+        }
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text(`Call Ref: ${calloff.callref}`, margin + 5, yPosition);
+        yPosition += 10;
+
+        yPosition = drawCalloffDetails(calloff, yPosition);
+      });
+
+      addPageBorder();
+      addCenteredHeader();
+      addFooter((doc as any).internal.getNumberOfPages());
+
       const pdfData = doc.output('blob');
       const pdfURL = URL.createObjectURL(pdfData);
       window.open(pdfURL);
-    });
+    } catch (error) {
+      console.error('Error exporting to PDF:', error);
+    } finally {
+      this.loadingPDF = false;
+    }
   }
 
   exportToExcel(): void {
@@ -97,19 +181,43 @@ export class DeletedCalloffsComponent implements OnInit {
     const fileName = `${this.getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'}`;
     const worksheet = workbook.addWorksheet(`${fileName}`);
 
+    const exportDetailData = (data: any, worksheet: any) => {
+      data.forEach((calloff, index) => {
+        const startRow = index * 6 + 1; // Leave space between records
+
+        worksheet.getCell(`A${startRow}`).value = `Call Ref: ${calloff.callref}`;
+        worksheet.getCell(`A${startRow}`).font = { bold: true };
+
+        const details = [
+          `Type: ${calloff.typeid || 'N/A'}`,
+          `Created By: ${calloff.createdBy || 'N/A'}`,
+          `Date Scheduled: ${calloff.datescheduled || 'N/A'}`,
+          `Notes: ${calloff.notes || 'N/A'}`,
+        ];
+
+        details.forEach((detail, idx) => {
+          worksheet.getCell(`A${startRow + idx + 1}`).value = detail;
+        });
+      });
+    };
+
     exportDataGrid({
       component: this.dataGrid.instance,
-      worksheet: worksheet,
+      worksheet,
       customizeCell: (options) => {
         options.excelCell.font = { name: 'Arial', size: 12 };
         options.excelCell.alignment = { horizontal: 'left' };
       },
     }).then(() => {
-      workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
-        saveAs(
-          new Blob([buffer], { type: 'application/octet-stream' }),
-          `${fileName} - ${DateTime.now().toISODate()}.xlsx`,
-        );
+      this.fetchData({ isLoadingAll: true, skip: 0, take: 0 }).then((response) => {
+        exportDetailData(response.data, worksheet);
+
+        workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
+          saveAs(
+            new Blob([buffer], { type: 'application/octet-stream' }),
+            `${fileName} - ${DateTime.now().toISODate()}.xlsx`,
+          );
+        });
       });
     });
   }

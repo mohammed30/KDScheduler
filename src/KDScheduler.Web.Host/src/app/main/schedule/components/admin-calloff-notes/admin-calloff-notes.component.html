@@ -12,7 +12,6 @@
     (onHidden)="onClose.emit()"
   >
     <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
-      <!-- Header -->
       <div class="flex justify-end items-center mb-4">
         <dx-check-box
           [(value)]="showDeleted"
@@ -22,9 +21,7 @@
         ></dx-check-box>
       </div>
 
-      <!-- Notes List -->
       <div *ngIf="isDataLoaded; else loadingTemplate">
-        <!-- Iterate through notes -->
         <div
           *ngFor="let note of filteredNotes"
           class="note-card border p-3 rounded-lg space-y-4"
@@ -37,14 +34,14 @@
           (mouseenter)="note.isHovered = true"
           (mouseleave)="note.isHovered = false"
         >
-          <!-- Note Content -->
           <div class="flex justify-between items-center">
-            <p class="font-bold text-gray-800">{{ note.notes }}</p>
-
-            <!-- Edit/Delete Icons (Shown on Hover) -->
+            <p class="font-bold text-gray-800" [ngClass]="{ 'line-through text-gray-500': note.deleted }">
+              {{ note.notes }}
+            </p>
             <div class="flex space-x-2" *ngIf="note.isHovered">
               <dx-button icon="edit" stylingMode="text" (onClick)="editNote(note)" hint="Edit"></dx-button>
               <dx-button
+                *ngIf="!note.deleted"
                 icon="trash"
                 stylingMode="text"
                 type="danger"
@@ -53,16 +50,10 @@
               ></dx-button>
             </div>
           </div>
-
-          <!-- Note Metadata -->
           <p class="text-sm text-gray-600 italic">{{ note.staff }} - {{ formatDate(note.date) }}</p>
         </div>
 
-        <!-- No Notes Found -->
-        <div *ngIf="filteredNotes.length === 0" class="p-4 bg-gray-50 text-center text-gray-500">
-          <p *ngIf="!showDeleted">No notes found. Try enabling "Show Deleted".</p>
-          <p *ngIf="showDeleted">No notes found.</p>
-        </div>
+        <div *ngIf="filteredNotes.length === 0" class="p-4 bg-gray-50 text-center text-gray-500">No notes found.</div>
       </div>
 
       <ng-template #loadingTemplate>
@@ -72,7 +63,6 @@
       </ng-template>
     </div>
 
-    <!-- Toolbar Items -->
     <dxi-toolbar-item
       widget="dxButton"
       toolbar="bottom"
@@ -83,7 +73,7 @@
       widget="dxButton"
       toolbar="bottom"
       location="after"
-      [options]="closeMainPopupButtonOptions"
+      [options]="closeButtonOptions"
     ></dxi-toolbar-item>
   </dx-popup>
 
@@ -104,7 +94,6 @@
         <dx-check-box [(value)]="flagAsImportant" text="Flag as Important"></dx-check-box>
       </div>
 
-      <!-- DevExtreme HTML Editor -->
       <dx-html-editor [value]="newNoteText" [height]="400" (valueChange)="onNoteTextChange($event)">
         <dxo-toolbar [multiline]="true">
           <dxi-item name="undo"></dxi-item>
@@ -173,7 +162,6 @@
       </dx-html-editor>
     </div>
 
-    <!-- Toolbar Items -->
     <dxi-toolbar-item
       widget="dxButton"
       toolbar="bottom"

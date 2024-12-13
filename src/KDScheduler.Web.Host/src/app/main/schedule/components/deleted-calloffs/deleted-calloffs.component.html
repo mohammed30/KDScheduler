@@ -1,41 +1,64 @@
 <dx-popup
-  [(visible)]="isPopupVisible"
-  [showTitle]="true"
-  [title]="getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'"
-  [width]="1000"
+  width="70%"
   [height]="700"
+  [showTitle]="true"
+  [showCloseButton]="true"
+  [(visible)]="isPopupVisible"
   [closeOnOutsideClick]="true"
   class="rounded-lg shadow-lg"
-  [showCloseButton]="true"
   (onHiding)="onClosePopup()"
+  [title]="getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
     <div class="flex space-x-4 mb-4">
-      <button
-        class="bg-green-500 text-white font-semibold py-2 px-4 rounded hover:bg-green-600"
-        (click)="exportToExcel()"
-      >
-        Export to Excel
-      </button>
-
-      <button class="bg-gray-500 text-white font-semibold py-2 px-4 rounded hover:bg-gray-600" (click)="exportToPDF()">
-        Export to PDF
-      </button>
+      <dx-button
+        icon="bi bi-file-earmark-excel"
+        stylingMode="contained"
+        hint="Export to Excel"
+        type="success"
+        text="Export to Excel"
+        [visible]="!loadingExcel"
+        (onClick)="exportToExcel()"
+      ></dx-button>
+      <dx-button
+        icon="bi bi-file-earmark-pdf"
+        stylingMode="outlined"
+        hint="Export to PDF"
+        type="close"
+        text="Export to PDF"
+        [visible]="!loadingPDF"
+        (onClick)="exportToPDF()"
+      ></dx-button>
+      <dx-load-indicator
+        id="small-indicator"
+        height="20"
+        width="20"
+        [visible]="loadingPDF || loadingExcel"
+      ></dx-load-indicator>
     </div>
 
     <dx-data-grid
       width="100%"
-      [dataSource]="calloffs"
+      [keyExpr]="'callref'"
+      [dataSource]="calloffsDataSource"
+      [paging]="{ enabled: true, pageSize: pageSize }"
       [showBorders]="true"
       [columnAutoWidth]="true"
-      [allowColumnResizing]="true"
+      [remoteOperations]="true"
       [rowAlternationEnabled]="true"
-      [keyExpr]="'callref'"
     >
-      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-paging [pageSize]="pageSize"></dxo-paging>
+      <dxo-pager
+        [showPageSizeSelector]="true"
+        [allowedPageSizes]="[10, 20, 50]"
+        [showInfo]="true"
+        [displayMode]="'full'"
+        [infoText]="'Page {0} of {1} ({2} items)'"
+        [showNavigationButtons]="true"
+        [visible]="true"
+      ></dxo-pager>
       <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>
-      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
       <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search deleted call-offs...'"></dxo-search-panel>
 
       <dxi-column
@@ -45,7 +68,7 @@
         cellTemplate="callRefTemplate"
       ></dxi-column>
       <dxi-column dataField="typeid" caption="Type" class="text-center" cellTemplate="typeTemplate"></dxi-column>
-      <dxi-column dataField="deletedColumn" caption="Deleted" cellTemplate="deletedTemplate"></dxi-column>
+      <dxi-column dataField="deleted" caption="Deleted" cellTemplate="deletedTemplate"></dxi-column>
       <dxi-column dataField="siteText" caption="Site Text" class="truncate"></dxi-column>
 
       <div *dxTemplate="let data of 'callRefTemplate'">

@@ -134,7 +134,6 @@ export class EditCallOffComponent implements OnInit {
         this.updateTotalPrice(existingRow);
       }
 
-      // Update state immutably to avoid unnecessary re-renders
       this.callOffServices = this.callOffServices.map((row) =>
         row.id === selectedRow.id ? { ...row, removed: existingRow.removed } : row,
       );
