@@ -9,7 +9,7 @@
   [closeOnOutsideClick]="true"
   [title]="popupData.type + ' Settings'"
 >
-  <div>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
     <div class="text-center text-lg font-semibold mb-4">{{ popupData.type }} Settings</div>
     <div class="flex flex-col space-y-2">
       <label class="flex items-center">

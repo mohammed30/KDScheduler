@@ -8,5 +8,15 @@ export interface getDeletedTasksModel {
   createdBy: string;
   datescheduled: DateTime;
   siteText: string;
-  deletedColumn: string;
+  deleted: string;
+}
+
+export interface PagedResult<T> {
+  totalCount: number;
+  data: T[];
+}
+
+export class DataSourceforGrid {
+  key: string;
+  load: (loadOptions: getDeletedTasksModel) => Promise<getDeletedTasksModel>;
 }

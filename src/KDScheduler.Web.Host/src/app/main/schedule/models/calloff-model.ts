@@ -42,12 +42,15 @@ export class Appointment {
 export class appointmentUpdateModel {
   date: Date;
   site: string;
+  typeId: number;
   callRef: number;
   jobNotes: string;
   otherJobs: string;
   requestBy: string;
-  otherPrice: number = 0;
   noOfStaff: number;
+  startDate: Date;
+  endDate: Date;
+  otherPrice: number = 0;
   percentageOfDay: number;
   fitToCancellation: boolean;
 }

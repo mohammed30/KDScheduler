@@ -13,8 +13,9 @@ import { schedulerCommandService } from './services/scheduler-command.service';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
 
-const appointmentClassName = '.dx-scheduler-appointment';
 const cellClassName = '.dx-scheduler-date-table-cell';
+const appointmentClassName = '.dx-scheduler-appointment';
+
 @Component({
   templateUrl: './schedule.component.html',
   styleUrls: ['./schedule.component.css'],
@@ -24,8 +25,7 @@ export class ScheduleComponent extends AppComponentBase {
   @Output() onTaskSelected = new EventEmitter<number>();
   endDate: Date;
   startDate: Date;
-  disabled = true;
-  contextMenuItems = [];
+  isFullScreen = false;
   popupForAddVisible = false;
   selectedTask: CalloffModel;
   isAppointmentFeched = false;
@@ -33,19 +33,15 @@ export class ScheduleComponent extends AppComponentBase {
   applicators: Resource[] = [];
   outStandingTasks: Task[] = [];
   cancellationTasks: Task[] = [];
-  crossScrollingEnabled = false;
   currentTasks: tasksModel[] = [];
   cancellTasks: tasksModel[] = [];
   customerList: customerListModel[];
   draggingGroupName = 'tasksGroup';
   appointmentsData: Appointment[] = [];
   accordionData: accordionModel[] = [];
-  target: string = appointmentClassName;
   isPopupInOfficeVisible: boolean = false;
   outStandingTasksForPopup: tasksModel[] = [];
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
-  cellClassName = '.dx-scheduler-date-table-cell';
-  appointmentClassName = '.dx-scheduler-appointment';
   currentDate: Date = new Date('2021-02-08T00:00:00.000Z');
   popupData: { startDate: Date; type: string } | null = null;
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
@@ -58,6 +54,22 @@ export class ScheduleComponent extends AppComponentBase {
   ) {
     super(injector);
     this.onRefreshEvent();
+  }
+
+  getApplicatorIcon(e: any): string {
+    const applicator = e.data as Resource;
+    switch (applicator.applicatorId) {
+      case 1:
+        return '../../../assets/icons/applicator-standerd.svg';
+      case 2:
+        return '../../../assets/icons/applicato-trainer.svg';
+      case 3:
+        return '../../../assets/icons/applicator-trainee.svg';
+      case 4:
+        return '../../../assets/icons/applicator-contracts-mgr.svg';
+      default:
+        return '../../../assets/icons/applicator-standerd.svg';
+    }
   }
 
   onRefreshEvent() {
@@ -123,16 +135,28 @@ export class ScheduleComponent extends AppComponentBase {
       });
   }
 
+  getResourceColor(groupIndex: number): string {
+    const resource = this.applicators[groupIndex];
+    return resource?.color || 'transparent';
+  }
+
   onCurrentDateChange(newDate: Date): void {
     this.isAppointmentFeched = false;
     this.currentDate = newDate;
 
-    if (this.currentView === 'Week View') {
-      this.startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
-      this.endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
-    } else {
-      this.startDate = newDate;
-      this.endDate = newDate;
+    switch (this.currentView) {
+      case 'Week View':
+        this.startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
+        this.endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
+        break;
+      case 'Month View':
+        this.startDate = DateTime.fromJSDate(newDate).startOf('month').toJSDate();
+        this.endDate = DateTime.fromJSDate(newDate).endOf('month').toJSDate();
+        break;
+      default:
+        this.startDate = newDate;
+        this.endDate = newDate;
+        break;
     }
 
     const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
@@ -174,34 +198,38 @@ export class ScheduleComponent extends AppComponentBase {
 
   onAppointmentRendered(e: any) {
     const status = e.appointmentData.status;
+    const typeId = e.appointmentData.typeId;
     const noteCount = e.appointmentData.note_count;
 
     e.appointmentElement.classList.remove(
-      'bg-completed',
-      'bg-partComplelte',
-      'bg-assigned',
-      'bg-purple-500',
-      'bg-meeting',
-      'text-white',
-      'text-black',
+      '!bg-completed',
+      '!bg-partComplelte',
+      '!bg-assigned',
+      '!bg-purple-500',
+      '!bg-meeting',
+      '!text-white',
+      '!text-black',
     );
 
     switch (status) {
       case 5:
-        e.appointmentElement.classList.add('bg-purple-200', 'text-white');
+        e.appointmentElement.classList.add('!bg-purple-200', '!text-white');
         break;
       case 6:
-        e.appointmentElement.classList.add('bg-meeting', 'text-black');
+        if (typeId === 10) e.appointmentElement.classList.add('!bg-unAvailable', '!text-black');
+        e.appointmentElement.classList.add('!bg-meeting', '!text-black');
         break;
       case 10:
-        e.appointmentElement.classList.add('bg-completed', 'text-black');
+        if (typeId === 5) e.appointmentElement.classList.add('!bg-meeting_COSMETIC', '!text-black');
+        if (typeId === 7) e.appointmentElement.classList.add('!bg-sickAndHoliday', '!text-black');
+        e.appointmentElement.classList.add('!bg-completed', '!text-black');
         break;
       case 9:
-        e.appointmentElement.classList.add('bg-partComplelte', 'text-black');
+        e.appointmentElement.classList.add('!bg-partComplelte', '!text-black');
         break;
       default:
         console.log('this  Appoinment statuse default', e.appointmentData);
-        e.appointmentElement.classList.add('bg-purple-500', 'text-white');
+        e.appointmentElement.classList.add('!bg-purple-500', '!text-white');
         break;
     }
 
@@ -330,29 +358,69 @@ export class ScheduleComponent extends AppComponentBase {
 
   onCurrentViewChange($event: any) {
     this.currentView = $event;
+    this.onCurrentDateChange(this.currentDate);
   }
 
   //------------------------------ Context Appointment Menu ------------------------------
+  disabled = true;
+  groups: string[];
+  contextMenuItems = [];
+  selectedCallref: number;
+  crossScrollingEnabled = false;
+  isPopupAuditLogVisible = false;
+  isPopopNotesVisible = false;
+  target: string = appointmentClassName;
   onAppointmentContextMenu({ appointmentData }: DxSchedulerTypes.AppointmentContextMenuEvent) {
-    this.target = this.appointmentClassName;
     this.disabled = false;
+    this.target = appointmentClassName;
     const scheduler = this.scheduler.instance;
     const appointmentElement = this.appointmentsData.find((x) => x.id === appointmentData.id);
+    const isUnavailable = appointmentElement.typeId === 10 && appointmentElement.status === 6;
+    const isSickAndHoliday = appointmentElement.typeId === 7 && appointmentElement.status === 10;
 
-    this.contextMenuItems = [
-      {
-        text: 'Preview',
-        onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
-      },
-      {
-        text: 'Update',
-        onItemClick: () => this.updateAppointment(appointmentElement),
-      },
-      {
-        text: 'Delete',
-        onItemClick: () => this.deleteAppointment(appointmentData),
-      },
-    ];
+    if (isUnavailable)
+      this.contextMenuItems = [
+        {
+          text: 'Delete',
+          icon: 'dx-icon-trash',
+          onItemClick: () => this.deleteAppointment(appointmentData),
+        },
+      ];
+    else if (isSickAndHoliday) this.contextMenuItems = [];
+    else
+      this.contextMenuItems = [
+        {
+          text: 'Edit',
+          icon: 'dx-icon-edit',
+          onItemClick: () => this.updateAppointment(appointmentElement),
+        },
+        {
+          text: 'Preview',
+          icon: 'dx-icon-find',
+          onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
+        },
+        {
+          text: 'View Audit Log',
+          icon: 'dx-icon-folder',
+          onItemClick: () => {
+            this.isPopupAuditLogVisible = true;
+            this.selectedCallref = appointmentElement.callref;
+          },
+        },
+        {
+          text: 'Delete',
+          icon: 'dx-icon-trash',
+          onItemClick: () => this.deleteAppointment(appointmentData),
+        },
+        {
+          text: appointmentElement.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
+          icon: appointmentElement.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
+          onItemClick: () => {
+            this.isPopopNotesVisible = true;
+            this.selectedCallref = appointmentElement.callref;
+          },
+        },
+      ];
   }
 
   showPopupForAddNewTask() {
@@ -364,20 +432,31 @@ export class ScheduleComponent extends AppComponentBase {
   }
 
   isPopupUpdateVisible = false;
+  isPopupEditMeetingVisible = false;
   appointmentSelectedToUpdate = new appointmentUpdateModel();
-  updateAppointment(appointmentData: Appointment) {
-    const taskSelected = new appointmentUpdateModel();
-    taskSelected.date = appointmentData.startDate;
-    taskSelected.requestBy = appointmentData.requestedBy;
-    taskSelected.site = appointmentData.sitetext;
-    taskSelected.otherJobs = appointmentData.description;
-    taskSelected.jobNotes = appointmentData.notes;
-    taskSelected.fitToCancellation = false;
-    taskSelected.callRef = appointmentData.callref;
-    taskSelected.noOfStaff = appointmentData.ownerId.length;
-    taskSelected.percentageOfDay = appointmentData.duration;
-    this.appointmentSelectedToUpdate = taskSelected;
-    this.isPopupUpdateVisible = true;
+
+  updateAppointment(appointmentData: Appointment): void {
+    this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
+    if (appointmentData.typeId === 5) this.isPopupEditMeetingVisible = true;
+    else this.isPopupUpdateVisible = true;
+  }
+
+  private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
+    return {
+      otherPrice: 0,
+      fitToCancellation: false,
+      typeId: appointmentData.typeId,
+      date: appointmentData.startDate,
+      callRef: appointmentData.callref,
+      site: appointmentData.sitetext.trim(),
+      jobNotes: appointmentData.description.trim(),
+      percentageOfDay: appointmentData.duration,
+      otherJobs: appointmentData.notes.trim(),
+      requestBy: appointmentData.requestedBy.trim(),
+      noOfStaff: appointmentData.ownerId?.length || 0,
+      startDate: appointmentData.startDate,
+      endDate: appointmentData.endDate,
+    } as appointmentUpdateModel;
   }
 
   deleteAppointment(appointmentData: any) {

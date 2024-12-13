@@ -119,6 +119,7 @@ public class KDSchedulerDbContext
     public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
 
     public DbSet<VCalloff> VCalloff { get; set; }
+    public DbSet<VSiteNotes> VSiteNotes { get; set; }
     public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
 
@@ -133,6 +134,12 @@ public class KDSchedulerDbContext
         {
             entity.HasNoKey();
             entity.ToView("vcalloff");
+        });
+
+        modelBuilder.Entity<VSiteNotes>(entity =>
+        {
+            entity.HasNoKey(); 
+            entity.ToView("vsite_notes"); 
         });
 
         modelBuilder.Entity<VCalloffService>(entity =>

@@ -1,6 +1,6 @@
 <div class="flex justify-between items-center mb-4 w-full">
   <!-- Left Section: Inputs -->
-  <div class="flex space-x-4 w-2/3">
+  <div class="flex space-x-4 w-3/5">
     <dx-text-box
       [(value)]="searchCallOffs"
       placeholder="Search Call-Offs"
@@ -25,39 +25,53 @@
   </div>
 
   <div class="flex space-x-4 ml-2">
-    <button
-      class="flex items-center space-x-2 bg-red-500 text-white font-medium rounded-lg shadow-md px-2 py-2 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300 transition-all"
-      (click)="openDeletedPopup()"
-    >
-      <i class="dx-icon dx-icon-trash"></i>
-      <span>Show Deleted</span>
-    </button>
+    <dx-button
+      text="Show Deleted"
+      icon="trash"
+      [stylingMode]="'contained'"
+      [type]="'danger'"
+      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      (onClick)="openDeletedPopup()"
+    ></dx-button>
 
-    <button
-      class="flex items-center space-x-2 bg-blue-500 text-white font-medium rounded-lg shadow-md px-2 py-2 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
-      (click)="openInOfficePopup()"
-    >
-      <i class="dx-icon dx-icon-trash"></i>
-      <span>Show In Office Deleted</span>
-    </button>
-    <button
-      (click)="onRefresh()"
-      class="bg-gray-500 text-white font-semibold py-1 px-4 rounded hover:bg-gray-600 flex items-center gap-2"
-    >
-      <i class="dx-icon-refresh"></i>
-      Refresh
-    </button>
+    <dx-button
+      text="Show In Office Deleted"
+      icon="trash"
+      [stylingMode]="'contained'"
+      [type]="'default'"
+      [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+      (onClick)="openInOfficePopup()"
+    ></dx-button>
 
-    <app-deleted-calloffs
-      (closePopup)="closePopup()"
-      *ngIf="isDeletedCalloffsVisible"
-      [isPopupVisible]="isDeletedCalloffsVisible"
-      [getDeletedCallOffs]="getDeletedCallOffs"
-    ></app-deleted-calloffs>
+    <dx-button
+      id="expandButton"
+      [stylingMode]="'contained'"
+      [type]="'default'"
+      [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
+      [elementAttr]="{ class: 'bg-blue-500 text-white px-4 py-2 rounded' }"
+      (onClick)="isFullScreen.emit()"
+      [icon]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"
+    ></dx-button>
+
+    <dx-button
+      id="refreshButton"
+      text=""
+      icon="refresh"
+      hint="Refresh"
+      [stylingMode]="'contained'"
+      [type]="'success'"
+      [elementAttr]="{ class: 'font-semibold py-2 px-4 rounded' }"
+      (onClick)="onRefresh()"
+    ></dx-button>
   </div>
 </div>
 
-<!-- Customer Summary -->
+<app-deleted-calloffs
+  (closePopup)="closePopup()"
+  *ngIf="isDeletedCalloffsVisible"
+  [isPopupVisible]="isDeletedCalloffsVisible"
+  [getDeletedCallOffs]="getDeletedCallOffs"
+></app-deleted-calloffs>
 <app-customer-summary
   [endDate]="endDate"
   [startDate]="startDate"

@@ -25,8 +25,11 @@ export interface applicatorModel {
 }
 
 export class Resource {
-  text: string;
   id: number;
+  text: string;
+  color: string;
+  wagetype: number;
+  applicatorId: number;
 }
 
 export class customerListModel {

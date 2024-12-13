@@ -14,10 +14,12 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   @Input() endDate!: Date;
   @Input() startDate!: Date;
   @Input() taskIndex!: number;
+  @Input() isFullScreenMode = false;
   @Input() outStandingTasks: Task[] = [];
   @Input() cancellationTasks: Task[] = [];
   @Input() customerList: customerListModel[] = [];
   @Output() onRefreshEvent = new EventEmitter();
+  @Output() isFullScreen = new EventEmitter();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
 
   filteredOutstandingTasks: Task[] = [];
