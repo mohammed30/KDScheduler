@@ -26,9 +26,8 @@ export class AuditLogPopupComponent implements OnChanges {
         .getAuditLogForCallRef(this.callRef)
         .pipe(take(1))
         .subscribe((data) => {
-          console.log('Audit log data:', data);
-          this.isLoading = false;
           this.dataSource = data;
+          this.isLoading = false;
         });
     }
   }

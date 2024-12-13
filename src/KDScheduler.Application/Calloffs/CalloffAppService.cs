@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
@@ -32,6 +33,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<VCalloffService> _vCallOffServiceRepository;
     private readonly IRepository<Staff_bankholiday> _staff_bankHolidayRepository;
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
+    private static ConcurrentDictionary<bool, List<CallOff>> _callOffCache = new();
 
     public CallOffAppService(
         IRepository<Audit> auditRepository,
@@ -425,10 +427,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
         foreach (var callOff in callOffs)
         {
-            if(callOff.callref == 54457)
-            {
-
-            }
+          
             int taskDurationMinutes = (int)(callOff.duration / 100.0 * totalWorkingMinutes);
 
             DateTime startDateTime =
@@ -550,15 +549,49 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         return result;
     }
 
-    public async Task<List<CallOff>> GetDeletedCallOffs(bool getDeletedCallOffs)
+    public async Task<PaginatedResult<CallOff>> GetDeletedCallOffsPaginated(int page, int pageSize, bool getDeletedCallOffs)
     {
-        var query = _callOffRepository.GetAll().Where(co => co.deleted == 1);
+        // Check if data is cached
+        if (!_callOffCache.TryGetValue(getDeletedCallOffs, out var cachedData))
+        {
+            var query = _callOffRepository.GetAll().Where(co => co.deleted == 1);
 
-        query = getDeletedCallOffs
-            ? query.Where(co => co.typeid != 7 && co.typeid != 6)
-            : query.Where(co => co.typeid == 6);
+            // Apply type filtering based on getDeletedCallOffs flag
+            query = getDeletedCallOffs
+                ? query.Where(co => co.typeid != 7 && co.typeid != 6)
+                : query.Where(co => co.typeid == 6);
 
-        return await query.OrderByDescending(co => co.callref).ThenBy(co => co.Id).ToListAsync();
+            // Cache the filtered data
+            cachedData = await query
+                .OrderByDescending(co => co.callref)
+                .ThenBy(co => co.Id)
+                .ToListAsync();
+
+            _callOffCache[getDeletedCallOffs] = cachedData;
+        }
+
+        // If pageSize is 0, return all data
+        if (pageSize == 0)
+        {
+            return new PaginatedResult<CallOff>
+            {
+                TotalCount = cachedData.Count,
+                Data = cachedData
+            };
+        }
+
+        // Apply pagination
+        var totalCount = cachedData.Count;
+        var data = cachedData
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+
+        return new PaginatedResult<CallOff>
+        {
+            TotalCount = totalCount,
+            Data = data
+        };
     }
 
     public async Task<List<Audit>> GetAuditLogForCallRef(int callRef)
@@ -574,19 +607,14 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public async Task<List<VCalloffService>> GetVCallOffServices(int callRef)
     {
-        try
-        {
+  
             var query = await _vCallOffServiceRepository
                 .GetAll()
                 .Where(x => x.CallRef == callRef)
                 .OrderBy(x => x.CallRef)
                 .ToListAsync();
             return query;
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        
     }
 
     public async Task<List<VSiteNotes>> GetVSiteNotes(int callRef)

@@ -25,58 +25,53 @@
   </div>
 
   <div class="flex space-x-4 ml-2">
-    <!-- Show Deleted Button -->
     <dx-button
       text="Show Deleted"
       icon="trash"
       [stylingMode]="'contained'"
       [type]="'danger'"
-      [elementAttr]="{ class: 'shadow-md  px-4 py-2 rounded-lg ' }"
+      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
       (onClick)="openDeletedPopup()"
     ></dx-button>
 
-    <!-- Show In Office Deleted Button -->
     <dx-button
       text="Show In Office Deleted"
       icon="trash"
       [stylingMode]="'contained'"
       [type]="'default'"
-      [elementAttr]="{ class: 'bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg' }"
+      [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
       (onClick)="openInOfficePopup()"
     ></dx-button>
 
-    <!-- Full Screen Toggle Button -->
     <dx-button
       id="expandButton"
       [stylingMode]="'contained'"
       [type]="'default'"
+      [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
       [elementAttr]="{ class: 'bg-blue-500 text-white px-4 py-2 rounded' }"
       (onClick)="isFullScreen.emit()"
       [icon]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"
     ></dx-button>
 
-    <!-- Refresh Button -->
     <dx-button
       id="refreshButton"
       text=""
       icon="refresh"
+      hint="Refresh"
       [stylingMode]="'contained'"
       [type]="'success'"
       [elementAttr]="{ class: 'font-semibold py-2 px-4 rounded' }"
       (onClick)="onRefresh()"
     ></dx-button>
-
-    <!-- Deleted Calloffs Popup -->
-    <app-deleted-calloffs
-      (closePopup)="closePopup()"
-      *ngIf="isDeletedCalloffsVisible"
-      [isPopupVisible]="isDeletedCalloffsVisible"
-      [getDeletedCallOffs]="getDeletedCallOffs"
-    ></app-deleted-calloffs>
   </div>
 </div>
 
-<!-- Customer Summary -->
+<app-deleted-calloffs
+  (closePopup)="closePopup()"
+  *ngIf="isDeletedCalloffsVisible"
+  [isPopupVisible]="isDeletedCalloffsVisible"
+  [getDeletedCallOffs]="getDeletedCallOffs"
+></app-deleted-calloffs>
 <app-customer-summary
   [endDate]="endDate"
   [startDate]="startDate"

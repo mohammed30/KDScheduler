@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
@@ -7,7 +7,7 @@ import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/service-proxies';
-import { getDeletedTasksModel } from '../models/get-deleted-tasks-model';
+import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
 import { VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
 
@@ -161,24 +161,47 @@ export class schedulerQueryService {
     }
   }
 
-  getDeletedCalloffs(getDeletedCallOffs: boolean): Observable<getDeletedTasksModel[]> {
+  getDeletedCalloffs(
+    getDeletedCallOffs: boolean,
+    pageIndex: number,
+    pageSize: number,
+  ): Observable<PagedResult<getDeletedTasksModel>> {
     return this.http
-      .get<any[]>(`${this.apiUrl}Calloff/GetDeletedCallOffs?getDeletedCallOffs=${getDeletedCallOffs}`)
+      .get<PagedResult<CalloffDto>>(`${this.apiUrl}Calloff/GetDeletedCallOffsPaginated`, {
+        params: {
+          page: pageIndex.toString(),
+          pageSize: pageSize.toString(),
+          getDeletedCallOffs: getDeletedCallOffs.toString(),
+        },
+      })
+
       .pipe(
-        map((res: any) => {
-          const model = res.result as CalloffDto[];
-          return model.map((task) => ({
-            callref: task.callref,
-            typeid: this.getType(task.typeid),
-            status: this.getStatuses(task.status),
-            notes: task.notes,
-            createdBy: task.created_by,
-            datescheduled: task.datescheduled,
-            siteText: task.sitetext,
-            deletedColumn: 'Deleted'.toUpperCase(),
-          }));
+        map((response: any) => this.transformPagedResult(response.result)),
+        catchError((error) => {
+          console.error('Error fetching deleted call offs:', error);
+          return of({ totalCount: 0, data: [] });
         }),
       );
+  }
+
+  private transformPagedResult(response: any): PagedResult<getDeletedTasksModel> {
+    return {
+      totalCount: response.totalCount,
+      data: response?.data?.map((task) => this.mapTaskToModel(task)) || [],
+    };
+  }
+
+  private mapTaskToModel(task: CalloffDto): getDeletedTasksModel {
+    return {
+      callref: task.callref,
+      typeid: this.getType(task.typeid),
+      status: this.getStatuses(task.status),
+      notes: task.notes,
+      createdBy: task.created_by,
+      datescheduled: task.datescheduled,
+      siteText: task.sitetext,
+      deleted: 'Deleted'.toUpperCase(),
+    };
   }
 
   getAuditLogForCallRef(callRef: number): Observable<AuditDto[]> {

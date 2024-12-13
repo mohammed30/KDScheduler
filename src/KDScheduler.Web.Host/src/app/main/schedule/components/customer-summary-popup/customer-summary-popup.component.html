@@ -1,13 +1,13 @@
 <dx-popup
-  [(visible)]="isVisible"
-  [width]="popupWidth"
-  [height]="popupHeight"
-  [closeOnOutsideClick]="true"
-  [showCloseButton]="true"
-  [title]="'Customer Summary List: ' + (selectedCustomer?.text || 'N/A')"
+  width="70%"
+  [height]="800"
+  [showTitle]="true"
   [dragEnabled]="true"
   [resizeEnabled]="true"
-  [showTitle]="true"
+  [(visible)]="isVisible"
+  [showCloseButton]="true"
+  [closeOnOutsideClick]="true"
+  [title]="'Customer Summary List: ' + (selectedCustomer?.text || 'N/A')"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
     <div class="flex space-x-4 mb-4">

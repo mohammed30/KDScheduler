@@ -24,8 +24,6 @@ export class CustomerSummaryPopupComponent implements OnChanges {
 
   selectedCustomer: { text: string; id: number } | null = null;
   isLoading = false;
-  popupWidth = '80%';
-  popupHeight = 'auto';
   customerData: CustomerDataModel[] = [];
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   pdfExportOptions = {

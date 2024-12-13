@@ -24,26 +24,31 @@ export class AdminCalloffNotesComponent implements OnInit {
   newNoteText: string = '';
 
   constructor(
-    private schedulerQueryService: schedulerQueryService,
     private notify: NotifyService,
     private cdr: ChangeDetectorRef,
+    private schedulerQueryService: schedulerQueryService,
   ) {}
 
-  // Button Options
   addButtonOptions = this.createButtonOptions('Add', 'success', 'plus', () => this.openTextEditor());
-  closeMainPopupButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup());
+  closeButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup(), 'outlined');
   saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.saveNewNote());
-  cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor());
+  cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
 
   ngOnInit() {
     this.loadNotes();
   }
 
-  private createButtonOptions(text: string, type: string, icon: string, onClick: () => void) {
+  private createButtonOptions(
+    text: string,
+    type: string,
+    icon: string,
+    onClick: () => void,
+    stylingMode = 'contained',
+  ) {
     return {
       text,
       type,
-      stylingMode: 'contained',
+      stylingMode: stylingMode,
       icon,
       onClick,
     };
@@ -118,6 +123,7 @@ export class AdminCalloffNotesComponent implements OnInit {
   }
 
   openTextEditor() {
+    this.newNoteText = '';
     this.isTextEditorPopupVisible = true;
   }
 

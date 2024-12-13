@@ -413,7 +413,7 @@ export class ScheduleComponent extends AppComponentBase {
           onItemClick: () => this.deleteAppointment(appointmentData),
         },
         {
-          text: appointmentElement.note_count > 0 ? 'Edit Notes' : 'Add Notes',
+          text: appointmentElement.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
           icon: appointmentElement.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
           onItemClick: () => {
             this.isPopopNotesVisible = true;
