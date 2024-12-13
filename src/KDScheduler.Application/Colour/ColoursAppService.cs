@@ -16,6 +16,8 @@ using KDScheduler.Dto;
 using KDScheduler.Exporting;
 using KDScheduler.Storage;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Utilities.Encoders;
+using PayPalCheckoutSdk.Core;
 
 namespace KDScheduler.Colour
 {
@@ -38,14 +40,14 @@ namespace KDScheduler.Colour
             GetAllColoursInput input
         )
         {
-            var filteredColours = _coloursRepository
+                var filteredColours = _coloursRepository
                 .GetAll()
                 .WhereIf(
                     !string.IsNullOrWhiteSpace(input.Filter),
                     e =>
                         false
                         || e.colour.Contains(input.Filter)
-                        || e.last_update.Contains(input.Filter)
+                        
                 )
                 .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
                 .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
@@ -67,55 +69,51 @@ namespace KDScheduler.Colour
                         (input.specialFilter == 1 && e.special)
                         || (input.specialFilter == 0 && !e.special)
                 )
-                .WhereIf(
-                    !string.IsNullOrWhiteSpace(input.last_updateFilter),
-                    e => e.last_update.Contains(input.last_updateFilter)
-                );
+                ;
 
-            var pagedAndFilteredColours = filteredColours
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
+                var pagedAndFilteredColours = filteredColours
+                    .OrderBy(input.Sorting ?? "id asc")
+                    .PageBy(input);
 
-            var colours =
-                from o in pagedAndFilteredColours
-                select new
-                {
-                    o.Id,
-                    o.colour,
-                    o.rgb,
-                    o.deleted,
-                    o.special,
-                    o.last_update,
-                };
-
-            var totalCount = await filteredColours.CountAsync();
-
-            var dbList = await colours.ToListAsync();
-            var results = new List<GetColoursForViewDto>();
-
-            foreach (var o in dbList)
-            {
-                var res = new GetColoursForViewDto()
-                {
-                    Colours = new ColoursDto
+                var colours =
+                    from o in pagedAndFilteredColours
+                    select new
                     {
-                        id = o.Id,
-                        colour = o.colour,
-                        rgb = o.rgb,
-                        deleted = o.deleted,
-                        special = o.special,
-                        last_update = o.last_update,
-                        Id = o.Id,
-                    },
-                };
+                        o.Id,
+                        o.colour,
+                        o.rgb,
+                        o.deleted,
+                        o.special,
+                        o.last_update,
+                    };
 
-                results.Add(res);
+                var totalCount = await filteredColours.CountAsync();
+
+                var dbList = await colours.ToListAsync();
+                var results = new List<GetColoursForViewDto>();
+
+                foreach (var o in dbList)
+                {
+                    var res = new GetColoursForViewDto()
+                    {
+                        Colours = new ColoursDto
+                        {
+                            // id = o.Id,
+                            colour = o.colour,
+                            rgb = o.rgb,
+                            deleted = o.deleted,
+                            special = o.special,
+                            last_update =  BitConverter.ToString(o.last_update),
+                            Id = o.Id,
+                        },
+                    };
+
+                    results.Add(res);
             }
-
             return new PagedResultDto<GetColoursForViewDto>(totalCount, results);
-        }
+}
 
-        public virtual async Task<GetColoursForViewDto> GetColoursForView(int id)
+    public virtual async Task<GetColoursForViewDto> GetColoursForView(int id)
         {
             var colours = await _coloursRepository.GetAsync(id);
 
@@ -155,7 +153,7 @@ namespace KDScheduler.Colour
         [AbpAuthorize(AppPermissions.Pages_Colours_Create)]
         protected virtual async Task Create(CreateOrEditColoursDto input)
         {
-            var colours = ObjectMapper.Map<Colours>(input);
+                var colours = ObjectMapper.Map<Colours>(input);
 
             if (AbpSession.TenantId != null)
             {
@@ -168,9 +166,9 @@ namespace KDScheduler.Colour
         [AbpAuthorize(AppPermissions.Pages_Colours_Edit)]
         protected virtual async Task Update(CreateOrEditColoursDto input)
         {
-            var colours = await _coloursRepository.FirstOrDefaultAsync((int)input.Id);
+                var colours = await _coloursRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, colours);
-        }
+            }
 
         [AbpAuthorize(AppPermissions.Pages_Colours_Delete)]
         public virtual async Task Delete(EntityDto input)
@@ -186,7 +184,7 @@ namespace KDScheduler.Colour
                     e =>
                         false
                         || e.colour.Contains(input.Filter)
-                        || e.last_update.Contains(input.Filter)
+                       
                 )
                 .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
                 .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
@@ -208,10 +206,7 @@ namespace KDScheduler.Colour
                         (input.specialFilter == 1 && e.special)
                         || (input.specialFilter == 0 && !e.special)
                 )
-                .WhereIf(
-                    !string.IsNullOrWhiteSpace(input.last_updateFilter),
-                    e => e.last_update.Contains(input.last_updateFilter)
-                );
+               ;
 
             var query = (
                 from o in filteredColours
@@ -219,12 +214,12 @@ namespace KDScheduler.Colour
                 {
                     Colours = new ColoursDto
                     {
-                        id = o.Id,
+                     //   id = o.Id,
                         colour = o.colour,
                         rgb = o.rgb,
                         deleted = o.deleted,
                         special = o.special,
-                        last_update = o.last_update,
+                        last_update = BitConverter.ToString(o.last_update),
                         Id = o.Id,
                     },
                 }

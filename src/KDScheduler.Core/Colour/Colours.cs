@@ -26,6 +26,6 @@ namespace KDScheduler.Colour
             ColoursConsts.Maxlast_updateLength,
             MinimumLength = ColoursConsts.Minlast_updateLength
         )]
-        public virtual string last_update { get; set; }
+        public virtual byte[] last_update { get; set; }
     }
 }

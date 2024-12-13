@@ -9,8 +9,7 @@ namespace KDScheduler.Reminder;
 public class Reminders : Entity, IMustHaveTenant
 {
     public int TenantId { get; set; }
-    [Required]
-    public virtual int id { get; set; }
+    
     [Required]
     public virtual int reference { get; set; }
 

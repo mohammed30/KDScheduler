@@ -5,7 +5,7 @@ namespace KDScheduler.Colour.Dtos
 {
     public class ColoursDto : EntityDto
     {
-        public int id { get; set; }
+      //  public int id { get; set; }
 
         public string colour { get; set; }
 
