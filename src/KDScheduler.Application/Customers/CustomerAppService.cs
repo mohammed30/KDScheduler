@@ -20,6 +20,7 @@ using KDScheduler.Plot_services.Dtos;
 using KDScheduler.Plots;
 using KDScheduler.Plots.Dtos;
 using KDScheduler.Site_Contacts.Dtos;
+using KDScheduler.Site_note;
 using KDScheduler.Sites;
 using KDScheduler.Sites.Dtos;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +36,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<Customer> _customerRepository;
     private readonly IRepository<Site> _siteRepository;
     private readonly IRepository<CallOff> _calloffRepository;
+    private readonly IRepository<Site_notes> _siteNoteRepository;
     private readonly IRepository<House> _houseRepository;
     private readonly IRepository<Plot> _plotRepository;
     private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
@@ -45,6 +47,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Customer> customerRepository,
         IRepository<Site> siteRepository,
         IRepository<CallOff> calloffRepository,
+        IRepository<Site_notes> siteNoteRepository,
         IRepository<House> houseRepository,
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
@@ -55,6 +58,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _customerRepository = customerRepository;
         _siteRepository = siteRepository;
         _calloffRepository = calloffRepository;
+        _siteNoteRepository = siteNoteRepository;
         _houseRepository = houseRepository;
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
@@ -574,11 +578,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 .Where(p => p.siteid == inSiteId && !p.deleted)
                 .OrderBy(o => o.plot_ref.Length)
                 .ThenBy(o => o.plot_ref);
-
-            // Get additional services dynamically
             var additionalServices = await AddServices(siteId);
-
-            // Get plot IDs and initial data
             var plots = await filteredPlot.Select(p => new
             {
                 p.Id,
@@ -586,39 +586,23 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 p.plot_ref
             }).ToListAsync();
 
-            // Prepare results dynamically
             var results = new List<GetPlotExtForViewDto>();
 
             foreach (var plot in plots)
             {
-                // Create a DTO for each plot
+                
                 var plotDto = new PlotExtDto
                 {
-                    id = plot.Id,
+                    Id = plot.Id,
+                    plot_ref=plot.plot_ref,
                     house_name = plot.house_name
                 };
-
-                // Fill dynamic columns for services
                 foreach (var service in additionalServices)
                 {
-                    var serviceName = service.service_name;
-
-                    // Fetch the scheduled date for the service and plot
+                    
+                    var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty); ;
                     var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
-
-                    // Format the date as "MMM dd" or use "N/A" if null
-                    var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
-
-                    // Combine priority and formatted date
-                    var serviceValue = $"{service.priority} | {formattedDate}";
-
-                    // Update InternalFrames specifically
-                    if (serviceName == "Internal Frames")
-                    {
-                        plotDto.InternalFrames = serviceValue;
-                    }
-
-                    // Dynamically set other properties in Plot
+                    var serviceValue = $"{scheduledDate}";
                     var property = plotDto.GetType().GetProperty(serviceName);
                     if (property != null)
                     {
@@ -647,27 +631,55 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
     }
 
-    // Helper method to fetch scheduled date
-    public async Task<DateTime?> GetScDate(int siteId, int plotId, string serviceName)
+    public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
     {
         try
         {
-            // Query the plot_service table to find the matching scheduled date
-            var scheduledDate = await _plotServiceRepository
+            // Normalize serviceName by removing spaces and hyphens for comparison
+            string normalizedServiceName = serviceName.Replace(" ", string.Empty).Replace("-", string.Empty);
+
+            // Query the repository
+            var result = await _plotServiceRepository
                 .GetAll()
-                .Where(ps => ps.siteid == siteId && ps.plotid == plotId && ps.service_name == serviceName)
-                .Select(ps => ps.scheduled)
+                .Where(ps => ps.siteid == siteId
+                             && ps.plotid == plotId
+                             && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty) == normalizedServiceName
+                             && ps.deleted == false)
+                .Select(ps => new DataItemDto
+                {
+                    Scheduled = ps.scheduled,
+                    CallRef = ps.callref,
+                    status=ps.status,
+                    price = ps.price  
+                })
                 .FirstOrDefaultAsync();
 
-            return scheduledDate; // Return the scheduled date or null if not found
+            // Handle the case where no matching record is found
+            if (result == null)
+            {
+                return "";
+            }
+
+            // Return CallRef and Scheduled date if CallRef is valid
+            if (result.CallRef != null && result.CallRef != 0)
+            {
+                var notesCount = await _siteNoteRepository.GetAll().Where(c=> c.callref == result.CallRef && c.deleted==false)
+                      .CountAsync();
+                string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
+                return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
+            }
+
+            // Return the Price if CallRef is invalid
+            return result.price.ToString("F2") ?? "N/A"; // Handle null Price
         }
         catch (Exception e)
         {
-            // Log or handle the exception
+            // Log the error (replace with a proper logging mechanism)
             Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
-            return null;
+            return "Error occurred while fetching data";
         }
     }
+
 
 
 

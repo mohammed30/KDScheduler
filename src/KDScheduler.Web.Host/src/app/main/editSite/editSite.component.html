@@ -203,12 +203,16 @@ Derby</textarea> -->
   <div class="contacts-section">
   <div>
     <dx-data-grid
-    [dataSource]="plotDataSource"
-  [columns]="allColumns"
+    id="MainGrid"
+
+    [dataSource]="MainGridDataSource"
+ 
   [showBorders]="true"
   [columnAutoWidth]="true"
   [columnHidingEnabled]="true"
   (onCellPrepared)="onCellPrepared($event)"
+  (onContentReady)="onContentReady($event)"
+  (onContextMenuPreparing)="onContextMenuPreparing($event)"
   [allowColumnResizing]="true">
 
     <!-- [dataSource]="plotDataSource"
@@ -249,6 +253,12 @@ Derby</textarea> -->
       </dxi-item> -->
     </dxo-toolbar>
   </dx-data-grid>
+  <dx-context-menu
+  [dataSource]="items"
+  target="#MainGrid"
+  [width]="200"
+  (onItemClick)="onContextMenuItemClick($event)">
+</dx-context-menu>
   <dx-popup
   [(visible)]="isPopupVisible"
   [width]="500"

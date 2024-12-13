@@ -34,7 +34,9 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     dataSource: DataSource;
     dataSource2: DataSource;
     gridDataSource: any[] = [];
-
+    contextMenuItems: any[] = [];
+    contextMenuTarget: string = '';
+    contextMenuVisible: boolean = false;
     MainGridDataSource: any[] = [];
     siteDataSource: any;
     // plotDataSource: any;
@@ -45,6 +47,18 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     ActiveCustomersFilter: boolean = false;
     InactiveCustomersFilter: boolean = false;
     CompleteSiteFilter: boolean = false;
+    items = [{
+      text: 'Add New Plot',
+      // items: [
+      //   { text: 'Facebook' },
+      //   { text: 'Twitter' }],
+    },
+    { text: 'Edit Plot' },
+    { text: 'Delete Plot' },
+    { text: 'Add Snag' },
+    { text: 'Edit Colors' },
+    { text: 'Audit Log' },
+    ];
     priorities = [
         'All',
         'Active Customers',
@@ -139,47 +153,137 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       // Combine static and dynamic columns
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
-      // Cell preparation logic
-  onCellPrepared(e: any): void {
-    if (e.rowType === 'data' && e.column) {
-      const columnName = e.column.dataField;
-      const cellValue = e.data[columnName];
-
-      // Check if the cell is empty
-      if (!cellValue) {
-        // Fill the cell with the result of fillEmptyCell
-        e.cellElement.textContent = this.fillEmptyCell(columnName, e.data);
+    onCellPrepared(e: any): void {
+      // Ensure the column and row type are valid
+      if (e.column && e.rowType === 'data') {
+        // Target specific columns by their dataField
+        if (['externalFrames', 'internalFrames', 'sanitary', 'partLSkirtings', 'doorCanopies', 'tiledVinylFloors', 'garageDoorDet'].includes(e.column.dataField)) {
+          const property = e.data[e.column.dataField]; 
+    
+          if (property && typeof property === 'string') {
+            if (property.includes(';')) {
+              debugger;
+              const [status, callRef, date, priority] = property.split(';'); 
+    
+              // Set the cell background color based on the status
+              if (status === '0') {
+                e.cellElement.style.backgroundColor = '#ffcfff';
+              } else if (status === '2') {
+                e.cellElement.style.backgroundColor = 'blue';
+              }
+              else if (status === '4') {
+                e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '6') {
+                e.cellElement.style.backgroundColor = 'blue';
+              }
+              else if (status === '8') {
+                e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '9') {
+                e.cellElement.style.backgroundColor = 'blue';
+              }
+              else if (status === '10') {
+                e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '11') {
+                e.cellElement.style.backgroundColor = 'blue';
+              }
+              else if (status === '7') {
+                e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '5') {
+                e.cellElement.style.backgroundColor = 'blue';
+              }
+              else{
+                // e.cellElement.style.backgroundColor = 'blue';
+              }
+    
+              e.cellElement.innerHTML = `${callRef}`;
+              
+              // Create a container to hold date and priority together
+              const datePriorityContainer = document.createElement('span');
+              datePriorityContainer.style.cssText = `
+                display: inline-flex;
+                align-items: center;
+                margin-left: 8px;
+              `;
+    
+              // Append the date with bold styling
+              const dateSpan = document.createElement('span');
+              dateSpan.textContent = `${date}`;
+              dateSpan.style.cssText = `
+                color: #808080;
+                font-weight: bold;
+                margin-right: 4px;
+              `;
+              datePriorityContainer.appendChild(dateSpan);
+    
+              const prioritySpan = document.createElement('span');
+              prioritySpan.textContent = priority;
+              prioritySpan.style.cssText = `
+                color: white;
+                background-color: red;
+                padding: 0;
+                border-radius: 50%;
+                width: 14px;
+                height: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                font-weight: bold;
+              `;
+              datePriorityContainer.appendChild(prioritySpan);
+    
+              // Append the container to the cell
+              e.cellElement.appendChild(datePriorityContainer);
+            } else {
+              // Handle the case where the string does not contain a semicolon
+            }
+          } else {
+            // Handle missing or invalid property
+          }
+        }
       }
     }
-  }
-    // onCellPrepared(e: any): void {
-    //   // Only apply styles to data cells, not header or footer cells
-      
-    //   if (e.rowType === 'data' && e.column) {
-    //     const value = e.value;
-    
-    //     if (typeof value === 'string' && value.includes('/')) {
-    //       // Apply blue background for values containing '/'
-    //       e.cellElement.classList.add('blue-cell');
-    //     } else if (typeof value === 'string' && value.startsWith('£')) {
-    //       const numericValue = parseFloat(value.replace('£', ''));
-    //       if (numericValue > 50) {
-    //         // e.cellElement.classList.add('red-cell');
-    //         e.cellElement.style.cssText = 'background-color: #ffcccc';
-    //       } else if (numericValue > 20) {
-    //         // e.cellElement.add('blue-cell');
-    //         e.cellElement.style.cssText = 'background-color: #b3abfa';
-    //       }
-    //     } else {
-    //       // Default cell color
-    //       // e.cellElement.classList.add('default-cell');
-    //       e.cellElement.style.cssText = 'background-color: white;';
-    //     }
-    //   }
-    // }
     
     
+    
+    
+    
+    onContextMenuItemClick(event: any): void {
+      const action = event.itemData.action;
   
+      // if (action === 'edit') {
+      //   this.editRow(this.selectedRowData);
+      // } else if (action === 'delete') {
+      //   this.deleteRow(this.selectedRowData);
+      // }
+  
+      // Hide the context menu
+      // this.contextMenuVisible = false;
+    }
+    onContextMenuPreparing(event: any): void {
+      if (event.row && event.row.rowType === 'data') {
+        // this.selectedRowData = event.row.data; // Save selected row data
+        this.contextMenuItems = [
+          { text: 'Edit', action: 'edit' },
+          { text: 'Delete', action: 'delete' }
+        ];
+  
+        // this.contextMenuTarget = `#${event.component.option('id')}`;
+        // this.contextMenuVisible = true;
+  
+        // Prevent the default context menu
+        event.items = []; // Clear the default context menu items
+      }
+    
+    }
+    onContentReady(e: any): void {
+      const grid = e.component;
+      const idColumn = grid.columnOption('id');
+      if (idColumn) {
+        grid.columnOption('id', 'visible', false); 
+      }
+    }
+    
     selectTab(tab: { label: string; content: string }) {
       this.activeTab = tab;
     }
