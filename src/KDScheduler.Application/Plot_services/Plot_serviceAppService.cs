@@ -8,6 +8,7 @@ using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
 using KDScheduler.Authorization;
 using KDScheduler.Plot_services.Dtos;
+using KDScheduler.Sites;
 using Microsoft.EntityFrameworkCore;
 
 namespace KDScheduler.Plot_services;
@@ -16,10 +17,13 @@ namespace KDScheduler.Plot_services;
 public class Plot_serviceAppService : KDSchedulerAppServiceBase, IPlot_serviceAppService
 {
     private readonly IRepository<Plot_service> _plot_serviceRepository;
+    private readonly IRepository<Site> _siteRepository;
 
-    public Plot_serviceAppService(IRepository<Plot_service> plot_serviceRepository)
+    public Plot_serviceAppService(IRepository<Plot_service> plot_serviceRepository, IRepository<Site> siteRepository)
     {
         _plot_serviceRepository = plot_serviceRepository;
+        _siteRepository = siteRepository;
+
     }
 
     public virtual async Task<PagedResultDto<GetPlot_serviceForViewDto>> GetAll(
@@ -235,7 +239,98 @@ public class Plot_serviceAppService : KDSchedulerAppServiceBase, IPlot_serviceAp
 
         return output;
     }
+    public virtual async Task<PagedResultDto<GetPlot_serviceForViewDto>> GetPlot_servicesForCustomer(
+      int customerId
+   )
+    {
+        var siteIds = await _siteRepository.GetAll()
+    .Where(s => s.customerid == customerId && s.deleted == false) 
+    .Select(s => s.Id)                   
+    .ToListAsync();
+      
+        var filteredPlot_service = _plot_serviceRepository.GetAll()
+            .Where(ps => siteIds.Contains(ps.siteid) && ps.deleted == false);
 
+
+        var pagedAndFilteredPlot_service = filteredPlot_service;
+
+        var plot_service =
+            from o in pagedAndFilteredPlot_service
+            select new
+            {
+                o.Id,
+                o.serviceID,
+                o.price,
+                o.houseID,
+                o.service_name,
+                o.priority,
+                o.plotid,
+                o.jobid,
+                o.status,
+                o.siteid,
+                o.deleted,
+                o.assignedid,
+                o.scheduled,
+                o.completed,
+                o.sell,
+                o.time,
+                o.calloffid_remove,
+                o.assigned,
+                o.callref,
+                o.inisitals,
+                o.permetre,
+                o.qty,
+                o.unit_cost,
+                o.qty_complete,
+                o.duplicated,
+                o.last_update,
+            };
+
+        var totalCount = await filteredPlot_service.CountAsync();
+
+        var dbList = await plot_service.ToListAsync();
+        var results = new List<GetPlot_serviceForViewDto>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetPlot_serviceForViewDto()
+            {
+                Plot_service = new Plot_serviceDto
+                {
+                    id = o.Id,
+                    serviceID = o.serviceID,
+                    price = o.price,
+                    houseID = o.houseID,
+                    service_name = o.service_name,
+                    priority = o.priority,
+                    plotid = o.plotid,
+                    jobid = o.jobid,
+                    status = o.status,
+                    siteid = o.siteid,
+                    deleted = o.deleted,
+                    assignedid = o.assignedid,
+                    scheduled = o.scheduled,
+                    completed = o.completed,
+                    sell = o.sell,
+                    time = o.time,
+                    calloffid_remove = o.calloffid_remove,
+                    assigned = o.assigned,
+                    callref = o.callref,
+                    inisitals = o.inisitals,
+                    permetre = o.permetre,
+                    qty = o.qty,
+                    unit_cost = o.unit_cost,
+                    qty_complete = o.qty_complete,
+                    duplicated = o.duplicated,
+                    //last_update = o.last_update,
+                    Id = o.Id,
+                },
+            };
+
+            results.Add(res);
+        }
+        return new PagedResultDto<GetPlot_serviceForViewDto>(totalCount, results);
+    }
     public virtual async Task CreateOrEdit(CreateOrEditPlot_serviceDto input)
     {
         if (input.Id == null)
