@@ -163,7 +163,7 @@
             </div>
           </div>
           <div class="headerrow" style="justify-content: flex-end">
-            <button  (click)="onEditSiteButtonClick(546)">Edit Customer</button>
+            <button >Edit Customer</button>
             <!-- <dx-button
             class="button-info"
             text="Edit Customer"
@@ -301,7 +301,7 @@
                       icon="edit"
                       text="Edit House"  
                     ></dxi-button> -->
-                    <dxi-column name="Edit" cellTemplate="SiteButtonCellTemplate" [width]="130"></dxi-column>
+                    <dxi-column name="Edit2" cellTemplate="SiteButtonCellTemplate" [width]="130"></dxi-column>
 
           <!-- <dxi-column type="buttons">
             <dxi-button
@@ -316,7 +316,7 @@
           </div>
           <div *dxTemplate="let data of 'SiteButtonCellTemplate'">
             <button
-              
+            (click)="onEditSiteButtonClick(data)"
             class="btn btn-primary"
               style="
                 background-color: #4b7bec;

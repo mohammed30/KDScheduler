@@ -49,6 +49,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     ActiveCustomersFilter: boolean = false;
     InactiveCustomersFilter: boolean = false;
     CompleteSiteFilter: boolean = false;
+    isLoading: boolean = true;
+
     items = [{
       text: 'Add New Plot',
       // items: [
@@ -89,12 +91,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
 
     ngOnInit(): void {
-      debugger; 
       this.route.queryParams.subscribe((params) => {
         const siteId = params['siteId'];
         if (siteId) {
           console.log('Site ID:', siteId);
           this.GetSiteData(siteId); // Your logic to handle the siteId
+          this.GetGridDetails(siteId);
+          this.GetHouseDetails(siteId);
+          this.GetSiteContact(siteId);
         } else {
           console.error('No siteId found in query parameters.');
         }
@@ -251,8 +255,10 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           } else {
             // Handle missing or invalid property
           }
+          
         }
       }
+      this.isLoading = false; 
     }
     
     
