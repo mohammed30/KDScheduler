@@ -62,7 +62,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _houseRepository = houseRepository;
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
-        _plotServiceRepository = plotServiceRepository; 
+        _plotServiceRepository = plotServiceRepository;
         _customerExcelExporter = customerExcelExporter;
     }
 
@@ -185,7 +185,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 Customer = new CustomerDto
                 {
                     //id = o.Id,
-                    CustomerId=o.Id,
+                    CustomerId = o.Id,
                     company = o.company,
                     address_1 = o.address_1,
                     address_2 = o.address_2,
@@ -212,7 +212,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(bool AllFilter,
     bool ActiveCustomersFilter,
     bool InactiveCustomersFilter,
-    bool CompleteSiteFilter )
+    bool CompleteSiteFilter)
     {
         var filteredCustomer = _customerRepository
         .GetAll().Where(x => x.deleted == false).OrderBy(x => x.company); ;
@@ -276,7 +276,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
     public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(string siteId)
     {
-       int  inSiteId= Convert.ToInt32(siteId);
+        int inSiteId = Convert.ToInt32(siteId);
         var filteredSite = _siteRepository
         .GetAll().Where(x => x.deleted == false && x.Id == inSiteId).OrderBy(x => x.company); ;
         var pagedAndFilteredSite = filteredSite;
@@ -288,25 +288,25 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.company,
                 o.customerid,
                 o.site_name,
-                o.site_address_1,  
-                o.site_address_2,  
-                o.site_address_3,  
-                o.site_address_4,  
-                o.site_address_5, 
-                o.site_status, 
-                o.purchase_order,  
-                o.payment_terms, 
-                o.notes_site,  
-                o.notes_internal, 
-                o.calloff_notice,  
-                o.deleted,  
-                o.date_start,  
-                o.date_complete,  
-                o.status,  
-                o.complete,  
-                o.createdby,  
-                o.createddate, 
-                o.disable_no,  
+                o.site_address_1,
+                o.site_address_2,
+                o.site_address_3,
+                o.site_address_4,
+                o.site_address_5,
+                o.site_status,
+                o.purchase_order,
+                o.payment_terms,
+                o.notes_site,
+                o.notes_internal,
+                o.calloff_notice,
+                o.deleted,
+                o.date_start,
+                o.date_complete,
+                o.status,
+                o.complete,
+                o.createdby,
+                o.createddate,
+                o.disable_no,
                 o.validation1,
                 o.validation2,
                 o.validation3,
@@ -315,9 +315,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.notes_ext_frames,
                 o.notes_int_frames,
                 o.notes_Sanitary,
-                o.notes_part_skiting, 
-                o.qslimit,  
-                o.Complete_Overide  
+                o.notes_part_skiting,
+                o.qslimit,
+                o.Complete_Overide
             };
 
         var totalCount = await filteredSite.CountAsync();
@@ -333,7 +333,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     //siteId= o.Id,
                     company = o.company,
                     customerid = o.customerid,
-                    site_name= o.site_name,
+                    site_name = o.site_name,
                     site_address_1 = o.site_address_1,
                     site_address_2 = o.site_address_2,
                     site_address_3 = o.site_address_3,
@@ -351,7 +351,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     status = o.status,
                     complete = o.complete,
                     createdby = o.createdby,
-                    createddate =   o.createddate,
+                    createddate = o.createddate,
                     disable_no = o.disable_no,
                     validation1 = o.validation1,
                     validation2 = o.validation2,
@@ -392,7 +392,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.notes,
                 o.fax,
                 o.deleted
-};
+            };
 
         var totalCount = await filteredSiteContact.CountAsync();
 
@@ -444,8 +444,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
         catch (Exception e)
         {
-           var  s =  e.Message;
-            
+            var s = e.Message;
+
         }
         var House =
             from o in pagedAndFilteredHouse
@@ -546,16 +546,16 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         {
             var res = new GetPlotForViewDto()
             {
-                Plot = new PlotDto 
+                Plot = new PlotDto
                 {
                     id = o.Id,
                     siteid = o.siteid,
                     plot_ref = o.plot_ref,
                     houseid = o.houseid,
-                    plot_status=o.plot_status,
-                    customerid=o.customerid,
+                    plot_status = o.plot_status,
+                    customerid = o.customerid,
                     deleted = o.deleted,
-                    house_name=o.house_name,
+                    house_name = o.house_name,
                     tmp = o.tmp
                 },
             };
@@ -572,7 +572,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         try
         {
-            // Query plots with necessary filters
             var filteredPlot = _plotRepository
                 .GetAll()
                 .Where(p => p.siteid == inSiteId && !p.deleted)
@@ -590,16 +589,15 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
             foreach (var plot in plots)
             {
-                
+
                 var plotDto = new PlotExtDto
                 {
                     Id = plot.Id,
-                    plot_ref=plot.plot_ref,
+                    plot_ref = plot.plot_ref,
                     house_name = plot.house_name
                 };
                 foreach (var service in additionalServices)
                 {
-                    
                     var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty); ;
                     var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
                     var serviceValue = $"{scheduledDate}";
@@ -610,23 +608,17 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     }
                     else
                     {
-                        // Log if the property is not found
                         Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
                     }
                 }
-
-                // Add to results
                 results.Add(new GetPlotExtForViewDto { Plot = plotDto });
             }
-
-            // Get the total count of plots
             var totalCount = plots.Count;
 
             return new PagedResultDto<GetPlotExtForViewDto>(totalCount, results);
         }
         catch (Exception e)
         {
-            // Log or handle the exception meaningfully
             throw new Exception($"An error occurred while fetching grid details: {e.Message}", e);
         }
     }
@@ -635,10 +627,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     {
         try
         {
-            // Normalize serviceName by removing spaces and hyphens for comparison
             string normalizedServiceName = serviceName.Replace(" ", string.Empty).Replace("-", string.Empty);
-
-            // Query the repository
             var result = await _plotServiceRepository
                 .GetAll()
                 .Where(ps => ps.siteid == siteId
@@ -649,27 +638,24 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 {
                     Scheduled = ps.scheduled,
                     CallRef = ps.callref,
-                    status=ps.status,
-                    price = ps.price  
+                    status = ps.status,
+                    price = ps.price
                 })
                 .FirstOrDefaultAsync();
-
-            // Handle the case where no matching record is found
             if (result == null)
             {
                 return "";
             }
 
-            // Return CallRef and Scheduled date if CallRef is valid
             if (result.CallRef != null && result.CallRef != 0)
             {
-                var notesCount = await _siteNoteRepository.GetAll().Where(c=> c.callref == result.CallRef && c.deleted==false)
+                var notesCount = await _siteNoteRepository.GetAll().Where(c => c.callref == result.CallRef && c.deleted == false)
                       .CountAsync();
                 string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
                 return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
             }
 
-            // Return the Price if CallRef is invalid
+         
             return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
         }
         catch (Exception e)
@@ -986,7 +972,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             },
             Site = new SiteDto
             {
-                Id = item.Site.Id,
+                siteId = item.Site.Id,
                 site_name = item.Site.site_name,
                 // other properties
             }
@@ -1016,7 +1002,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             },
             Site = new SiteDto
             {
-                Id = item.Site.Id,
+                siteId = item.Site.Id,
                 site_name = item.Site.site_name,
                 // other properties
             },
@@ -1104,7 +1090,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 },
                 Site = item.Site != null ? new SiteDto
                 {
-                    Id = item.Site.Id,
+                    siteId = item.Site.Id,
                     customerid = item.Site.customerid,
                     site_name = item.Site.site_name,
                     site_address_1 = item.Site.site_address_1,

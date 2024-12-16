@@ -5794,8 +5794,8 @@
 }
 .dx-list:not(.dx-list-select-decorator-enabled)
   .dx-list-item.dx-list-item-selected.dx-state-hover:not(.dx-state-focused) {
-  background-color: rgba(110, 110, 128, 0.35);
-  color: #fff;
+  /* background-color: rgba(110, 110, 128, 0.35); */
+  /* color: #fff; */
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused {
   background-color: rgba(255, 255, 255, 0.05);

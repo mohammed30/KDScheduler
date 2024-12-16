@@ -37,5 +37,18 @@ namespace KDScheduler.Plots.Dtos
         public string DoorCanopies { get; set; }
         public string TiledVinylFloors { get; set; }
         public string GarageDoorDet { get; set; }
+
+        public string PPFrames { get; set; }
+        public string PPFormerss { get; set; }
+        public string PPJoists { get; set; }
+        public string Fireline { get; set; }
+        public string ExpansionJoints { get; set; }
+        public string GarageDoorInt { get; set; }
+        public string GarageDoorAtt { get; set; }
+        public string PersonnelDoor { get; set; }
+
+        public string WindowBoards { get; set; }
+        public string PartLALLWALLS { get; set; }
+        public string ServicePenetrations { get; set; }
     }
 }

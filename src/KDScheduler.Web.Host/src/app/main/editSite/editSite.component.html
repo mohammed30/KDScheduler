@@ -202,9 +202,16 @@ Derby</textarea> -->
  
   <div class="contacts-section">
   <div>
+ 
+    <!-- <dx-load-indicator
+    visaible=loadIndicatorVisible
+    id="large-indicator"
+ 
+  > -->
     <dx-data-grid
     id="MainGrid"
 
+ 
     [dataSource]="MainGridDataSource"
      
   [showBorders]="true"
@@ -253,6 +260,16 @@ Derby</textarea> -->
       </dxi-item> -->
     </dxo-toolbar>
   </dx-data-grid>
+  <dx-load-panel
+  [visible]="loadIndicatorVisible"
+  [shading]="true"
+  [shadingColor]="'rgba(0, 0, 0, 0.4)'"
+  [position]="{ of: '#MainGrid' }"
+  [message]="'Loading...'"
+  [showPane]="true"
+  [showIndicator]="true"
+></dx-load-panel>
+<!-- </dx-load-indicator> -->
   <dx-context-menu
   [dataSource]="items"
   target="#MainGrid"

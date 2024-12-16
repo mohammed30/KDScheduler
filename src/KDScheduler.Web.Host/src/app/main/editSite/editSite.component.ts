@@ -11,6 +11,7 @@ import { DxTextBoxComponent } from 'devextreme-angular';
 import { GridData, GridDataService2 } from './grid-data.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EditSiteRoutingModule } from './editSite-routing.module'; // Correct name here
+import { truncateSync } from 'fs';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -41,6 +42,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     contextMenuVisible: boolean = false;
     MainGridDataSource: any[] = [];
     siteDataSource: any;
+    loadIndicatorVisible: boolean = false;
     // plotDataSource: any;
     SiteContactDataSource: any;
     // plotServiceDataSource: any;
@@ -79,6 +81,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       popupData: any = null;
   tabs: { label: string; content: string; }[];
   activeTab: { label: string; content: string; };
+  loadingVisible: boolean;
  
     constructor(
         injector: Injector,
@@ -172,23 +175,20 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
     onCellPrepared(e: any): void {
-      // Ensure the column and row type are valid
       if (e.column && e.rowType === 'data') {
-        // Target specific columns by their dataField
-        if (['externalFrames', 'internalFrames', 'sanitary', 'partLSkirtings', 'doorCanopies', 'tiledVinylFloors', 'garageDoorDet'].includes(e.column.dataField)) {
+        if (['externalFrames', 'internalFrames', 'sanitary', 'partLSkirtings', 'doorCanopies', 'tiledVinylFloors', 'garageDoorDet','pPFrames','pPFormerss','pPJoists','fireline','expansionJoints','garageDoorInt','garageDoorAtt','personnelDoor','windowBoards','partLALLWALLS','servicePenetrations'].includes(e.column.dataField)) {
           const property = e.data[e.column.dataField]; 
     
           if (property && typeof property === 'string') {
             if (property.includes(';')) {
               const [status, callRef, date, priority] = property.split(';'); 
     
-              // Set the cell background color based on the status
               if (status === '0') {
-                debugger;
+               
 
                 e.cellElement.style.backgroundColor = '#FECACA';
 
-                e.cellElement.innerHTML =`${callRef}` // Clear cell content
+                e.cellElement.innerHTML ='£'+`${callRef}` // Clear cell content
                 return; // Exit early, do not add callRef, date, or priority
               } else if (status === '2') {
                 e.cellElement.style.backgroundColor = '#c8c8ff';
@@ -258,7 +258,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           
         }
       }
-      this.isLoading = false; 
+      
     }
     
     
@@ -296,10 +296,26 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
     onContentReady(e: any): void {
       const grid = e.component;
-      const idColumn = grid.columnOption('id');
-      if (idColumn) {
-        grid.columnOption('id', 'visible', false); 
-      }
+      const dataSource = grid.option('dataSource');
+      const columns = grid.getVisibleColumns();
+    
+      // Explicitly hide the 'id' column
+      grid.columnOption('id', 'visible', false);
+    
+      // Iterate through all columns to hide empty ones
+      columns.forEach((column: any) => {
+        if (column.dataField && column.dataField !== 'id') { // Skip the 'id' column
+          const hasData = dataSource.some(
+            (row: any) =>
+              row[column.dataField] !== null &&
+              row[column.dataField] !== undefined &&
+              row[column.dataField] !== ''
+          );
+    
+          // Hide the column if it has no data
+          grid.columnOption(column.dataField, 'visible', hasData);
+        }
+      });
     }
     
     selectTab(tab: { label: string; content: string }) {
@@ -412,8 +428,22 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
               },
           });
   }
+  onShown() {
+    setTimeout(() => {
+      this.loadingVisible = false;
+    }, 3000);
+  }
 
+  onHidden() {
+     
+  }
+
+  showLoadPanel() {
+    
+    this.loadingVisible = true;
+  }
   GetGridDetails(siteid: string) {  
+    this.loadIndicatorVisible = true;
     this._EditSiteAppServiceProxy
     .GetGridDetails(siteid)
     .pipe()
@@ -424,7 +454,13 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
             this.MainGridDataSource = itemsArray.map((item) => item.plot);
             console.log(this.MainGridDataSource, "this.MainGridDataSource");
         },
-    });
+    error: (err) => {
+      console.error('Error loading grid data:', err);
+    },
+    complete: () => {
+      this.loadIndicatorVisible = false; 
+    },
+  });
 }
   GetHouseDetails(siteid: string) {
     this._EditSiteAppServiceProxy

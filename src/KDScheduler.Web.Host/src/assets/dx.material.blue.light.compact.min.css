@@ -5802,17 +5802,17 @@
   transform: scale(1);
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
-  background-color: rgba(0, 0, 0, 0.12);
-  color: #000;
+  /* background-color: rgba(0, 0, 0, 0.12);
+  color: #000; */
 }
 .dx-list:not(.dx-list-select-decorator-enabled)
   .dx-list-item.dx-list-item-selected.dx-state-hover:not(.dx-state-focused) {
-  background-color: rgba(0, 0, 0, 0.14);
-  color: #000;
+  /* background-color: rgba(0, 0, 0, 0.14);
+  color: #000; */
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused {
-  background-color: rgba(0, 0, 0, 0.04);
-  color: rgba(0, 0, 0, 0.87);
+  /* background-color: rgba(0, 0, 0, 0.04);
+  color: rgba(0, 0, 0, 0.87); */
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused.dx-list-item-selected {
   background-color: rgba(0, 0, 0, 0.18);

@@ -128,7 +128,7 @@ onEditHouseButtonClick(): void {
     }
 
     onEditSiteButtonClickGrid(e: any): void {
-        const siteId = e.row?.data?.siteId;
+        const siteId = e.row?.data?.id;
         if (siteId) {
           const siteIdString = String(siteId);
        this.router.navigate(['/app/main/editSite'], { queryParams: { siteIdString} });
@@ -138,7 +138,8 @@ onEditHouseButtonClick(): void {
 }
 
 onEditSiteButtonClick(e: any): void {
-  const siteId = e.row?.data?.siteId;
+    debugger;
+  const siteId = e.row?.data?.id;
   
   // const siteId = '546';
   if (siteId) {

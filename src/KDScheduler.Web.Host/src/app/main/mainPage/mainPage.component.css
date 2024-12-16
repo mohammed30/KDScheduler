@@ -42,10 +42,7 @@
     cursor: pointer;
   }
   
-  .customer-item.active {
-    background-color: #009ef7 ;
-    color: white;
-  }
+
   
   .customer-item img {
     border-radius: 50%;
@@ -231,8 +228,9 @@
   }
   
   .customer-item.active {
-    background-color:#9fd8f2;
+    background-color:#034efc;
     color: white;
+    /* rgba(51, 122, 183, .7) */
   }
   
   .customer-item img {

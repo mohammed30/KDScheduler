@@ -6,7 +6,9 @@ namespace KDScheduler.Sites.Dtos
 
     public class SiteDto : EntityDto
     {
-       // public int id { get; set; }
+        public int siteId;
+
+        // public int id { get; set; }
 
         public int customerid { get; set; }
 
