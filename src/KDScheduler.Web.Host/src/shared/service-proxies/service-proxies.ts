@@ -2287,7 +2287,7 @@ export class CachingServiceProxy {
 }
 
 @Injectable()
-export class CalloffServiceProxy {
+export class CallOffServiceProxy {
     private http: HttpClient;
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -2373,7 +2373,7 @@ export class CalloffServiceProxy {
      * @return OK
      */
     getAll(filter: string | undefined, maxidFilter: number | undefined, minidFilter: number | undefined, plot_descriptionFilter: string | undefined, staffFilter: string | undefined, maxstaffidFilter: number | undefined, minstaffidFilter: number | undefined, maxdatescheduledFilter: DateTime | undefined, mindatescheduledFilter: DateTime | undefined, maxdatecompleteFilter: DateTime | undefined, mindatecompleteFilter: DateTime | undefined, maxstatusFilter: number | undefined, minstatusFilter: number | undefined, maxsiteidFilter: number | undefined, minsiteidFilter: number | undefined, service_descriptionFilter: string | undefined, maxslotFilter: number | undefined, minslotFilter: number | undefined, maxdatescheduledendFilter: DateTime | undefined, mindatescheduledendFilter: DateTime | undefined, maxdurationFilter: number | undefined, mindurationFilter: number | undefined, maxstart_timeFilter: number | undefined, minstart_timeFilter: number | undefined, sitetextFilter: string | undefined, maxcallrefFilter: number | undefined, mincallrefFilter: number | undefined, maxdeletedFilter: number | undefined, mindeletedFilter: number | undefined, notesFilter: string | undefined, maxtypeidFilter: number | undefined, mintypeidFilter: number | undefined, maxindex_staff_qtyFilter: number | undefined, minindex_staff_qtyFilter: number | undefined, maxindex_staff_numberFilter: number | undefined, minindex_staff_numberFilter: number | undefined, maxindex_days_qtyFilter: number | undefined, minindex_days_qtyFilter: number | undefined, maxindex_days_numberFilter: number | undefined, minindex_days_numberFilter: number | undefined, maxnotespriceFilter: number | undefined, minnotespriceFilter: number | undefined, maxtotalpriceFilter: number | undefined, mintotalpriceFilter: number | undefined, next_availableFilter: number | undefined, hide_site_notesFilter: number | undefined, hide_spec_notesFilter: number | undefined, reminderFilter: number | undefined, reminder_NotesFilter: string | undefined, reminder_RepeatFilter: number | undefined, maxdate_createdFilter: DateTime | undefined, mindate_createdFilter: DateTime | undefined, requested_byFilter: string | undefined, created_byFilter: string | undefined, maxnote_countFilter: number | undefined, minnote_countFilter: number | undefined, coloursFilter: string | undefined, job_notesFilter: string | undefined, aMFilter: number | undefined, maxftc_staffidFilter: number | undefined, minftc_staffidFilter: number | undefined, maxftc_durationFilter: number | undefined, minftc_durationFilter: number | undefined, maxftc_start_timeFilter: number | undefined, minftc_start_timeFilter: number | undefined, maxftc_datescheduledFilter: DateTime | undefined, minftc_datescheduledFilter: DateTime | undefined, maxftc_statusFilter: number | undefined, minftc_statusFilter: number | undefined, sorting: string | undefined, skipCount: number | undefined, maxResultCount: number | undefined): Observable<PagedResultDtoOfGetCalloffForViewDto> {
-        let url_ = this.baseUrl + "/api/services/app/Calloff/GetAll?";
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetAll?";
         if (filter === null)
             throw new Error("The parameter 'filter' cannot be null.");
         else if (filter !== undefined)
@@ -2712,8 +2712,8 @@ export class CalloffServiceProxy {
      * @param id (optional) 
      * @return OK
      */
-    getCalloffForEdit(id: number | undefined): Observable<GetCalloffForEditOutput> {
-        let url_ = this.baseUrl + "/api/services/app/Calloff/GetCalloffForEdit?";
+    getCallOffForEdit(id: number | undefined): Observable<GetCalloffForEditOutput> {
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetCallOffForEdit?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -2729,11 +2729,11 @@ export class CalloffServiceProxy {
         };
 
         return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processGetCalloffForEdit(response_);
+            return this.processGetCallOffForEdit(response_);
         })).pipe(_observableCatch((response_: any) => {
             if (response_ instanceof HttpResponseBase) {
                 try {
-                    return this.processGetCalloffForEdit(response_ as any);
+                    return this.processGetCallOffForEdit(response_ as any);
                 } catch (e) {
                     return _observableThrow(e) as any as Observable<GetCalloffForEditOutput>;
                 }
@@ -2742,7 +2742,7 @@ export class CalloffServiceProxy {
         }));
     }
 
-    protected processGetCalloffForEdit(response: HttpResponseBase): Observable<GetCalloffForEditOutput> {
+    protected processGetCallOffForEdit(response: HttpResponseBase): Observable<GetCalloffForEditOutput> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -2769,7 +2769,7 @@ export class CalloffServiceProxy {
      * @return OK
      */
     createOrEdit(body: CreateOrEditCalloffDto | undefined): Observable<void> {
-        let url_ = this.baseUrl + "/api/services/app/Calloff/CreateOrEdit";
+        let url_ = this.baseUrl + "/api/services/app/CallOff/CreateOrEdit";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(body);
@@ -2821,7 +2821,7 @@ export class CalloffServiceProxy {
      * @return OK
      */
     delete(id: number | undefined): Observable<void> {
-        let url_ = this.baseUrl + "/api/services/app/Calloff/Delete?";
+        let url_ = this.baseUrl + "/api/services/app/CallOff/Delete?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -2859,6 +2859,394 @@ export class CalloffServiceProxy {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getOutstandingCallOffs(): Observable<VCalloffDto[]> {
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetOutstandingCallOffs";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetOutstandingCallOffs(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetOutstandingCallOffs(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<VCalloffDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<VCalloffDto[]>;
+        }));
+    }
+
+    protected processGetOutstandingCallOffs(response: HttpResponseBase): Observable<VCalloffDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(VCalloffDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getCancellationCallOffs(): Observable<VCalloffDto[]> {
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetCancellationCallOffs";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetCancellationCallOffs(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetCancellationCallOffs(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<VCalloffDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<VCalloffDto[]>;
+        }));
+    }
+
+    protected processGetCancellationCallOffs(response: HttpResponseBase): Observable<VCalloffDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(VCalloffDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param startDate (optional) 
+     * @param endDate (optional) 
+     * @return OK
+     */
+    getCustomersByDateRange(startDate: DateTime | undefined, endDate: DateTime | undefined): Observable<VscheduleCustomerDto[]> {
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetCustomersByDateRange?";
+        if (startDate === null)
+            throw new Error("The parameter 'startDate' cannot be null.");
+        else if (startDate !== undefined)
+            url_ += "startDate=" + encodeURIComponent(startDate ? "" + startDate.toString() : "") + "&";
+        if (endDate === null)
+            throw new Error("The parameter 'endDate' cannot be null.");
+        else if (endDate !== undefined)
+            url_ += "endDate=" + encodeURIComponent(endDate ? "" + endDate.toString() : "") + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetCustomersByDateRange(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetCustomersByDateRange(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<VscheduleCustomerDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<VscheduleCustomerDto[]>;
+        }));
+    }
+
+    protected processGetCustomersByDateRange(response: HttpResponseBase): Observable<VscheduleCustomerDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(VscheduleCustomerDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param startDate (optional) 
+     * @param endDate (optional) 
+     * @param currentView (optional) 
+     * @return OK
+     */
+    getAllCallOffsByDateRange(startDate: DateTime | undefined, endDate: DateTime | undefined, currentView: string | undefined): Observable<CalloffDto[]> {
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetAllCallOffsByDateRange?";
+        if (startDate === null)
+            throw new Error("The parameter 'startDate' cannot be null.");
+        else if (startDate !== undefined)
+            url_ += "startDate=" + encodeURIComponent(startDate ? "" + startDate.toString() : "") + "&";
+        if (endDate === null)
+            throw new Error("The parameter 'endDate' cannot be null.");
+        else if (endDate !== undefined)
+            url_ += "endDate=" + encodeURIComponent(endDate ? "" + endDate.toString() : "") + "&";
+        if (currentView === null)
+            throw new Error("The parameter 'currentView' cannot be null.");
+        else if (currentView !== undefined)
+            url_ += "currentView=" + encodeURIComponent("" + currentView) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAllCallOffsByDateRange(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAllCallOffsByDateRange(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CalloffDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CalloffDto[]>;
+        }));
+    }
+
+    protected processGetAllCallOffsByDateRange(response: HttpResponseBase): Observable<CalloffDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CalloffDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param startDate (optional) 
+     * @param endDate (optional) 
+     * @param customerId (optional) 
+     * @return OK
+     */
+    getCallOffsByDateRangeAndCustomer(startDate: DateTime | undefined, endDate: DateTime | undefined, customerId: number | undefined): Observable<CalloffDto[]> {
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetCallOffsByDateRangeAndCustomer?";
+        if (startDate === null)
+            throw new Error("The parameter 'startDate' cannot be null.");
+        else if (startDate !== undefined)
+            url_ += "startDate=" + encodeURIComponent(startDate ? "" + startDate.toString() : "") + "&";
+        if (endDate === null)
+            throw new Error("The parameter 'endDate' cannot be null.");
+        else if (endDate !== undefined)
+            url_ += "endDate=" + encodeURIComponent(endDate ? "" + endDate.toString() : "") + "&";
+        if (customerId === null)
+            throw new Error("The parameter 'customerId' cannot be null.");
+        else if (customerId !== undefined)
+            url_ += "customerId=" + encodeURIComponent("" + customerId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetCallOffsByDateRangeAndCustomer(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetCallOffsByDateRangeAndCustomer(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CalloffDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CalloffDto[]>;
+        }));
+    }
+
+    protected processGetCallOffsByDateRangeAndCustomer(response: HttpResponseBase): Observable<CalloffDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CalloffDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getDeletedCalloffs(): Observable<CallOff[]> {
+        let url_ = this.baseUrl + "/api/services/app/CallOff/GetDeletedCalloffs";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetDeletedCalloffs(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetDeletedCalloffs(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CallOff[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CallOff[]>;
+        }));
+    }
+
+    protected processGetDeletedCalloffs(response: HttpResponseBase): Observable<CallOff[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CallOff.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -3392,6 +3780,165 @@ export class ColoursServiceProxy {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @param filter (optional) 
+     * @param selectedColumns (optional) 
+     * @param maxidFilter (optional) 
+     * @param minidFilter (optional) 
+     * @param colourFilter (optional) 
+     * @param maxrgbFilter (optional) 
+     * @param minrgbFilter (optional) 
+     * @param deletedFilter (optional) 
+     * @param specialFilter (optional) 
+     * @param last_updateFilter (optional) 
+     * @return OK
+     */
+    getColoursToExcel(filter: string | undefined, selectedColumns: string[] | undefined, maxidFilter: number | undefined, minidFilter: number | undefined, colourFilter: string | undefined, maxrgbFilter: number | undefined, minrgbFilter: number | undefined, deletedFilter: number | undefined, specialFilter: number | undefined, last_updateFilter: string | undefined): Observable<FileDto> {
+        let url_ = this.baseUrl + "/api/services/app/Colours/GetColoursToExcel?";
+        if (filter === null)
+            throw new Error("The parameter 'filter' cannot be null.");
+        else if (filter !== undefined)
+            url_ += "Filter=" + encodeURIComponent("" + filter) + "&";
+        if (selectedColumns === null)
+            throw new Error("The parameter 'selectedColumns' cannot be null.");
+        else if (selectedColumns !== undefined)
+            selectedColumns && selectedColumns.forEach(item => { url_ += "SelectedColumns=" + encodeURIComponent("" + item) + "&"; });
+        if (maxidFilter === null)
+            throw new Error("The parameter 'maxidFilter' cannot be null.");
+        else if (maxidFilter !== undefined)
+            url_ += "MaxidFilter=" + encodeURIComponent("" + maxidFilter) + "&";
+        if (minidFilter === null)
+            throw new Error("The parameter 'minidFilter' cannot be null.");
+        else if (minidFilter !== undefined)
+            url_ += "MinidFilter=" + encodeURIComponent("" + minidFilter) + "&";
+        if (colourFilter === null)
+            throw new Error("The parameter 'colourFilter' cannot be null.");
+        else if (colourFilter !== undefined)
+            url_ += "colourFilter=" + encodeURIComponent("" + colourFilter) + "&";
+        if (maxrgbFilter === null)
+            throw new Error("The parameter 'maxrgbFilter' cannot be null.");
+        else if (maxrgbFilter !== undefined)
+            url_ += "MaxrgbFilter=" + encodeURIComponent("" + maxrgbFilter) + "&";
+        if (minrgbFilter === null)
+            throw new Error("The parameter 'minrgbFilter' cannot be null.");
+        else if (minrgbFilter !== undefined)
+            url_ += "MinrgbFilter=" + encodeURIComponent("" + minrgbFilter) + "&";
+        if (deletedFilter === null)
+            throw new Error("The parameter 'deletedFilter' cannot be null.");
+        else if (deletedFilter !== undefined)
+            url_ += "deletedFilter=" + encodeURIComponent("" + deletedFilter) + "&";
+        if (specialFilter === null)
+            throw new Error("The parameter 'specialFilter' cannot be null.");
+        else if (specialFilter !== undefined)
+            url_ += "specialFilter=" + encodeURIComponent("" + specialFilter) + "&";
+        if (last_updateFilter === null)
+            throw new Error("The parameter 'last_updateFilter' cannot be null.");
+        else if (last_updateFilter !== undefined)
+            url_ += "last_updateFilter=" + encodeURIComponent("" + last_updateFilter) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetColoursToExcel(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetColoursToExcel(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileDto>;
+        }));
+    }
+
+    protected processGetColoursToExcel(response: HttpResponseBase): Observable<FileDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = FileDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getColoursExcelColumnsToExcel(): Observable<string[]> {
+        let url_ = this.baseUrl + "/api/services/app/Colours/GetColoursExcelColumnsToExcel";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetColoursExcelColumnsToExcel(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetColoursExcelColumnsToExcel(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string[]>;
+        }));
+    }
+
+    protected processGetColoursExcelColumnsToExcel(response: HttpResponseBase): Observable<string[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(item);
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 @Injectable()
@@ -3715,6 +4262,362 @@ export class CustomerServiceProxy {
     }
 
     protected processGetAll(response: HttpResponseBase): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PagedResultDtoOfGetCustomerForViewDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param allFilter (optional) 
+     * @param activeCustomersFilter (optional) 
+     * @param inactiveCustomersFilter (optional) 
+     * @param completeSiteFilter (optional) 
+     * @return OK
+     */
+    getAllCustomers(allFilter: boolean | undefined, activeCustomersFilter: boolean | undefined, inactiveCustomersFilter: boolean | undefined, completeSiteFilter: boolean | undefined): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        let url_ = this.baseUrl + "/api/services/app/Customer/GetAllCustomers?";
+        if (allFilter === null)
+            throw new Error("The parameter 'allFilter' cannot be null.");
+        else if (allFilter !== undefined)
+            url_ += "AllFilter=" + encodeURIComponent("" + allFilter) + "&";
+        if (activeCustomersFilter === null)
+            throw new Error("The parameter 'activeCustomersFilter' cannot be null.");
+        else if (activeCustomersFilter !== undefined)
+            url_ += "ActiveCustomersFilter=" + encodeURIComponent("" + activeCustomersFilter) + "&";
+        if (inactiveCustomersFilter === null)
+            throw new Error("The parameter 'inactiveCustomersFilter' cannot be null.");
+        else if (inactiveCustomersFilter !== undefined)
+            url_ += "InactiveCustomersFilter=" + encodeURIComponent("" + inactiveCustomersFilter) + "&";
+        if (completeSiteFilter === null)
+            throw new Error("The parameter 'completeSiteFilter' cannot be null.");
+        else if (completeSiteFilter !== undefined)
+            url_ += "CompleteSiteFilter=" + encodeURIComponent("" + completeSiteFilter) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAllCustomers(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAllCustomers(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+        }));
+    }
+
+    protected processGetAllCustomers(response: HttpResponseBase): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PagedResultDtoOfGetCustomerForViewDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getAllCustomersSites(): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        let url_ = this.baseUrl + "/api/services/app/Customer/GetAllCustomersSites";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetAllCustomersSites(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetAllCustomersSites(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+        }));
+    }
+
+    protected processGetAllCustomersSites(response: HttpResponseBase): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PagedResultDtoOfGetCustomerForViewDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param companyName (optional) 
+     * @return OK
+     */
+    searchCustomersByCompanyName(companyName: string | undefined): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        let url_ = this.baseUrl + "/api/services/app/Customer/SearchCustomersByCompanyName?";
+        if (companyName === null)
+            throw new Error("The parameter 'companyName' cannot be null.");
+        else if (companyName !== undefined)
+            url_ += "companyName=" + encodeURIComponent("" + companyName) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSearchCustomersByCompanyName(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSearchCustomersByCompanyName(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+        }));
+    }
+
+    protected processSearchCustomersByCompanyName(response: HttpResponseBase): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PagedResultDtoOfGetCustomerForViewDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param siteName (optional) 
+     * @return OK
+     */
+    searchCustomersBySiteName(siteName: string | undefined): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        let url_ = this.baseUrl + "/api/services/app/Customer/SearchCustomersBySiteName?";
+        if (siteName === null)
+            throw new Error("The parameter 'siteName' cannot be null.");
+        else if (siteName !== undefined)
+            url_ += "siteName=" + encodeURIComponent("" + siteName) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSearchCustomersBySiteName(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSearchCustomersBySiteName(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+        }));
+    }
+
+    protected processSearchCustomersBySiteName(response: HttpResponseBase): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PagedResultDtoOfGetCustomerForViewDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param calloff (optional) 
+     * @return OK
+     */
+    searchCustomersByCalloff(calloff: string | undefined): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        let url_ = this.baseUrl + "/api/services/app/Customer/SearchCustomersByCalloff?";
+        if (calloff === null)
+            throw new Error("The parameter 'calloff' cannot be null.");
+        else if (calloff !== undefined)
+            url_ += "calloff=" + encodeURIComponent("" + calloff) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSearchCustomersByCalloff(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSearchCustomersByCalloff(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+        }));
+    }
+
+    protected processSearchCustomersByCalloff(response: HttpResponseBase): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = PagedResultDtoOfGetCustomerForViewDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param companyName (optional) 
+     * @param siteName (optional) 
+     * @param calloff (optional) 
+     * @return OK
+     */
+    searchCustomers(companyName: string | undefined, siteName: string | undefined, calloff: string | undefined): Observable<PagedResultDtoOfGetCustomerForViewDto> {
+        let url_ = this.baseUrl + "/api/services/app/Customer/SearchCustomers?";
+        if (companyName === null)
+            throw new Error("The parameter 'companyName' cannot be null.");
+        else if (companyName !== undefined)
+            url_ += "companyName=" + encodeURIComponent("" + companyName) + "&";
+        if (siteName === null)
+            throw new Error("The parameter 'siteName' cannot be null.");
+        else if (siteName !== undefined)
+            url_ += "siteName=" + encodeURIComponent("" + siteName) + "&";
+        if (calloff === null)
+            throw new Error("The parameter 'calloff' cannot be null.");
+        else if (calloff !== undefined)
+            url_ += "calloff=" + encodeURIComponent("" + calloff) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSearchCustomers(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSearchCustomers(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<PagedResultDtoOfGetCustomerForViewDto>;
+        }));
+    }
+
+    protected processSearchCustomers(response: HttpResponseBase): Observable<PagedResultDtoOfGetCustomerForViewDto> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -10581,62 +11484,6 @@ export class Maint_serviceServiceProxy {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = PagedResultDtoOfGetMaint_serviceForViewDto.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    /**
-     * @param id (optional) 
-     * @return OK
-     */
-    getMaint_serviceForView(id: number | undefined): Observable<GetMaint_serviceForViewDto> {
-        let url_ = this.baseUrl + "/api/services/app/Maint_service/GetMaint_serviceForView?";
-        if (id === null)
-            throw new Error("The parameter 'id' cannot be null.");
-        else if (id !== undefined)
-            url_ += "id=" + encodeURIComponent("" + id) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "text/plain"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processGetMaint_serviceForView(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processGetMaint_serviceForView(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<GetMaint_serviceForViewDto>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<GetMaint_serviceForViewDto>;
-        }));
-    }
-
-    protected processGetMaint_serviceForView(response: HttpResponseBase): Observable<GetMaint_serviceForViewDto> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = GetMaint_serviceForViewDto.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -17593,62 +18440,6 @@ export class SiteServiceProxy {
      * @param id (optional) 
      * @return OK
      */
-    getSiteForView(id: number | undefined): Observable<GetSiteForViewDto> {
-        let url_ = this.baseUrl + "/api/services/app/Site/GetSiteForView?";
-        if (id === null)
-            throw new Error("The parameter 'id' cannot be null.");
-        else if (id !== undefined)
-            url_ += "id=" + encodeURIComponent("" + id) + "&";
-        url_ = url_.replace(/[?&]$/, "");
-
-        let options_ : any = {
-            observe: "response",
-            responseType: "blob",
-            headers: new HttpHeaders({
-                "Accept": "text/plain"
-            })
-        };
-
-        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-            return this.processGetSiteForView(response_);
-        })).pipe(_observableCatch((response_: any) => {
-            if (response_ instanceof HttpResponseBase) {
-                try {
-                    return this.processGetSiteForView(response_ as any);
-                } catch (e) {
-                    return _observableThrow(e) as any as Observable<GetSiteForViewDto>;
-                }
-            } else
-                return _observableThrow(response_) as any as Observable<GetSiteForViewDto>;
-        }));
-    }
-
-    protected processGetSiteForView(response: HttpResponseBase): Observable<GetSiteForViewDto> {
-        const status = response.status;
-        const responseBlob =
-            response instanceof HttpResponse ? response.body :
-            (response as any).error instanceof Blob ? (response as any).error : undefined;
-
-        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            let result200: any = null;
-            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = GetSiteForViewDto.fromJS(resultData200);
-            return _observableOf(result200);
-            }));
-        } else if (status !== 200 && status !== 204) {
-            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            }));
-        }
-        return _observableOf(null as any);
-    }
-
-    /**
-     * @param id (optional) 
-     * @return OK
-     */
     getSiteForEdit(id: number | undefined): Observable<GetSiteForEditOutput> {
         let url_ = this.baseUrl + "/api/services/app/Site/GetSiteForEdit?";
         if (id === null)
@@ -17796,6 +18587,365 @@ export class SiteServiceProxy {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param filter (optional) 
+     * @param selectedColumns (optional) 
+     * @param maxidFilter (optional) 
+     * @param minidFilter (optional) 
+     * @param maxcustomeridFilter (optional) 
+     * @param mincustomeridFilter (optional) 
+     * @param companyFilter (optional) 
+     * @param site_nameFilter (optional) 
+     * @param site_address_1Filter (optional) 
+     * @param site_address_2Filter (optional) 
+     * @param site_address_3Filter (optional) 
+     * @param site_address_4Filter (optional) 
+     * @param site_address_5Filter (optional) 
+     * @param maxsite_statusFilter (optional) 
+     * @param minsite_statusFilter (optional) 
+     * @param purchase_orderFilter (optional) 
+     * @param payment_termsFilter (optional) 
+     * @param notes_siteFilter (optional) 
+     * @param notes_internalFilter (optional) 
+     * @param maxcalloff_noticeFilter (optional) 
+     * @param mincalloff_noticeFilter (optional) 
+     * @param deletedFilter (optional) 
+     * @param maxdate_startFilter (optional) 
+     * @param mindate_startFilter (optional) 
+     * @param maxdate_completeFilter (optional) 
+     * @param mindate_completeFilter (optional) 
+     * @param maxstatusFilter (optional) 
+     * @param minstatusFilter (optional) 
+     * @param maxcompleteFilter (optional) 
+     * @param mincompleteFilter (optional) 
+     * @param createdbyFilter (optional) 
+     * @param maxcreateddateFilter (optional) 
+     * @param mincreateddateFilter (optional) 
+     * @param disable_noFilter (optional) 
+     * @param maxvalidation1Filter (optional) 
+     * @param minvalidation1Filter (optional) 
+     * @param maxvalidation2Filter (optional) 
+     * @param minvalidation2Filter (optional) 
+     * @param maxvalidation3Filter (optional) 
+     * @param minvalidation3Filter (optional) 
+     * @param maxvalidation4Filter (optional) 
+     * @param minvalidation4Filter (optional) 
+     * @param notes_preplasterFilter (optional) 
+     * @param notes_ext_framesFilter (optional) 
+     * @param notes_int_framesFilter (optional) 
+     * @param notes_SanitaryFilter (optional) 
+     * @param notes_part_skitingFilter (optional) 
+     * @param maxqslimitFilter (optional) 
+     * @param minqslimitFilter (optional) 
+     * @param complete_OverideFilter (optional) 
+     * @return OK
+     */
+    getSiteToExcel(filter: string | undefined, selectedColumns: string[] | undefined, maxidFilter: number | undefined, minidFilter: number | undefined, maxcustomeridFilter: number | undefined, mincustomeridFilter: number | undefined, companyFilter: string | undefined, site_nameFilter: string | undefined, site_address_1Filter: string | undefined, site_address_2Filter: string | undefined, site_address_3Filter: string | undefined, site_address_4Filter: string | undefined, site_address_5Filter: string | undefined, maxsite_statusFilter: number | undefined, minsite_statusFilter: number | undefined, purchase_orderFilter: string | undefined, payment_termsFilter: string | undefined, notes_siteFilter: string | undefined, notes_internalFilter: string | undefined, maxcalloff_noticeFilter: number | undefined, mincalloff_noticeFilter: number | undefined, deletedFilter: number | undefined, maxdate_startFilter: DateTime | undefined, mindate_startFilter: DateTime | undefined, maxdate_completeFilter: DateTime | undefined, mindate_completeFilter: DateTime | undefined, maxstatusFilter: number | undefined, minstatusFilter: number | undefined, maxcompleteFilter: number | undefined, mincompleteFilter: number | undefined, createdbyFilter: string | undefined, maxcreateddateFilter: DateTime | undefined, mincreateddateFilter: DateTime | undefined, disable_noFilter: number | undefined, maxvalidation1Filter: number | undefined, minvalidation1Filter: number | undefined, maxvalidation2Filter: number | undefined, minvalidation2Filter: number | undefined, maxvalidation3Filter: number | undefined, minvalidation3Filter: number | undefined, maxvalidation4Filter: number | undefined, minvalidation4Filter: number | undefined, notes_preplasterFilter: string | undefined, notes_ext_framesFilter: string | undefined, notes_int_framesFilter: string | undefined, notes_SanitaryFilter: string | undefined, notes_part_skitingFilter: string | undefined, maxqslimitFilter: number | undefined, minqslimitFilter: number | undefined, complete_OverideFilter: number | undefined): Observable<FileDto> {
+        let url_ = this.baseUrl + "/api/services/app/Site/GetSiteToExcel?";
+        if (filter === null)
+            throw new Error("The parameter 'filter' cannot be null.");
+        else if (filter !== undefined)
+            url_ += "Filter=" + encodeURIComponent("" + filter) + "&";
+        if (selectedColumns === null)
+            throw new Error("The parameter 'selectedColumns' cannot be null.");
+        else if (selectedColumns !== undefined)
+            selectedColumns && selectedColumns.forEach(item => { url_ += "SelectedColumns=" + encodeURIComponent("" + item) + "&"; });
+        if (maxidFilter === null)
+            throw new Error("The parameter 'maxidFilter' cannot be null.");
+        else if (maxidFilter !== undefined)
+            url_ += "MaxidFilter=" + encodeURIComponent("" + maxidFilter) + "&";
+        if (minidFilter === null)
+            throw new Error("The parameter 'minidFilter' cannot be null.");
+        else if (minidFilter !== undefined)
+            url_ += "MinidFilter=" + encodeURIComponent("" + minidFilter) + "&";
+        if (maxcustomeridFilter === null)
+            throw new Error("The parameter 'maxcustomeridFilter' cannot be null.");
+        else if (maxcustomeridFilter !== undefined)
+            url_ += "MaxcustomeridFilter=" + encodeURIComponent("" + maxcustomeridFilter) + "&";
+        if (mincustomeridFilter === null)
+            throw new Error("The parameter 'mincustomeridFilter' cannot be null.");
+        else if (mincustomeridFilter !== undefined)
+            url_ += "MincustomeridFilter=" + encodeURIComponent("" + mincustomeridFilter) + "&";
+        if (companyFilter === null)
+            throw new Error("The parameter 'companyFilter' cannot be null.");
+        else if (companyFilter !== undefined)
+            url_ += "companyFilter=" + encodeURIComponent("" + companyFilter) + "&";
+        if (site_nameFilter === null)
+            throw new Error("The parameter 'site_nameFilter' cannot be null.");
+        else if (site_nameFilter !== undefined)
+            url_ += "site_nameFilter=" + encodeURIComponent("" + site_nameFilter) + "&";
+        if (site_address_1Filter === null)
+            throw new Error("The parameter 'site_address_1Filter' cannot be null.");
+        else if (site_address_1Filter !== undefined)
+            url_ += "site_address_1Filter=" + encodeURIComponent("" + site_address_1Filter) + "&";
+        if (site_address_2Filter === null)
+            throw new Error("The parameter 'site_address_2Filter' cannot be null.");
+        else if (site_address_2Filter !== undefined)
+            url_ += "site_address_2Filter=" + encodeURIComponent("" + site_address_2Filter) + "&";
+        if (site_address_3Filter === null)
+            throw new Error("The parameter 'site_address_3Filter' cannot be null.");
+        else if (site_address_3Filter !== undefined)
+            url_ += "site_address_3Filter=" + encodeURIComponent("" + site_address_3Filter) + "&";
+        if (site_address_4Filter === null)
+            throw new Error("The parameter 'site_address_4Filter' cannot be null.");
+        else if (site_address_4Filter !== undefined)
+            url_ += "site_address_4Filter=" + encodeURIComponent("" + site_address_4Filter) + "&";
+        if (site_address_5Filter === null)
+            throw new Error("The parameter 'site_address_5Filter' cannot be null.");
+        else if (site_address_5Filter !== undefined)
+            url_ += "site_address_5Filter=" + encodeURIComponent("" + site_address_5Filter) + "&";
+        if (maxsite_statusFilter === null)
+            throw new Error("The parameter 'maxsite_statusFilter' cannot be null.");
+        else if (maxsite_statusFilter !== undefined)
+            url_ += "Maxsite_statusFilter=" + encodeURIComponent("" + maxsite_statusFilter) + "&";
+        if (minsite_statusFilter === null)
+            throw new Error("The parameter 'minsite_statusFilter' cannot be null.");
+        else if (minsite_statusFilter !== undefined)
+            url_ += "Minsite_statusFilter=" + encodeURIComponent("" + minsite_statusFilter) + "&";
+        if (purchase_orderFilter === null)
+            throw new Error("The parameter 'purchase_orderFilter' cannot be null.");
+        else if (purchase_orderFilter !== undefined)
+            url_ += "purchase_orderFilter=" + encodeURIComponent("" + purchase_orderFilter) + "&";
+        if (payment_termsFilter === null)
+            throw new Error("The parameter 'payment_termsFilter' cannot be null.");
+        else if (payment_termsFilter !== undefined)
+            url_ += "payment_termsFilter=" + encodeURIComponent("" + payment_termsFilter) + "&";
+        if (notes_siteFilter === null)
+            throw new Error("The parameter 'notes_siteFilter' cannot be null.");
+        else if (notes_siteFilter !== undefined)
+            url_ += "notes_siteFilter=" + encodeURIComponent("" + notes_siteFilter) + "&";
+        if (notes_internalFilter === null)
+            throw new Error("The parameter 'notes_internalFilter' cannot be null.");
+        else if (notes_internalFilter !== undefined)
+            url_ += "notes_internalFilter=" + encodeURIComponent("" + notes_internalFilter) + "&";
+        if (maxcalloff_noticeFilter === null)
+            throw new Error("The parameter 'maxcalloff_noticeFilter' cannot be null.");
+        else if (maxcalloff_noticeFilter !== undefined)
+            url_ += "Maxcalloff_noticeFilter=" + encodeURIComponent("" + maxcalloff_noticeFilter) + "&";
+        if (mincalloff_noticeFilter === null)
+            throw new Error("The parameter 'mincalloff_noticeFilter' cannot be null.");
+        else if (mincalloff_noticeFilter !== undefined)
+            url_ += "Mincalloff_noticeFilter=" + encodeURIComponent("" + mincalloff_noticeFilter) + "&";
+        if (deletedFilter === null)
+            throw new Error("The parameter 'deletedFilter' cannot be null.");
+        else if (deletedFilter !== undefined)
+            url_ += "deletedFilter=" + encodeURIComponent("" + deletedFilter) + "&";
+        if (maxdate_startFilter === null)
+            throw new Error("The parameter 'maxdate_startFilter' cannot be null.");
+        else if (maxdate_startFilter !== undefined)
+            url_ += "Maxdate_startFilter=" + encodeURIComponent(maxdate_startFilter ? "" + maxdate_startFilter.toString() : "") + "&";
+        if (mindate_startFilter === null)
+            throw new Error("The parameter 'mindate_startFilter' cannot be null.");
+        else if (mindate_startFilter !== undefined)
+            url_ += "Mindate_startFilter=" + encodeURIComponent(mindate_startFilter ? "" + mindate_startFilter.toString() : "") + "&";
+        if (maxdate_completeFilter === null)
+            throw new Error("The parameter 'maxdate_completeFilter' cannot be null.");
+        else if (maxdate_completeFilter !== undefined)
+            url_ += "Maxdate_completeFilter=" + encodeURIComponent(maxdate_completeFilter ? "" + maxdate_completeFilter.toString() : "") + "&";
+        if (mindate_completeFilter === null)
+            throw new Error("The parameter 'mindate_completeFilter' cannot be null.");
+        else if (mindate_completeFilter !== undefined)
+            url_ += "Mindate_completeFilter=" + encodeURIComponent(mindate_completeFilter ? "" + mindate_completeFilter.toString() : "") + "&";
+        if (maxstatusFilter === null)
+            throw new Error("The parameter 'maxstatusFilter' cannot be null.");
+        else if (maxstatusFilter !== undefined)
+            url_ += "MaxstatusFilter=" + encodeURIComponent("" + maxstatusFilter) + "&";
+        if (minstatusFilter === null)
+            throw new Error("The parameter 'minstatusFilter' cannot be null.");
+        else if (minstatusFilter !== undefined)
+            url_ += "MinstatusFilter=" + encodeURIComponent("" + minstatusFilter) + "&";
+        if (maxcompleteFilter === null)
+            throw new Error("The parameter 'maxcompleteFilter' cannot be null.");
+        else if (maxcompleteFilter !== undefined)
+            url_ += "MaxcompleteFilter=" + encodeURIComponent("" + maxcompleteFilter) + "&";
+        if (mincompleteFilter === null)
+            throw new Error("The parameter 'mincompleteFilter' cannot be null.");
+        else if (mincompleteFilter !== undefined)
+            url_ += "MincompleteFilter=" + encodeURIComponent("" + mincompleteFilter) + "&";
+        if (createdbyFilter === null)
+            throw new Error("The parameter 'createdbyFilter' cannot be null.");
+        else if (createdbyFilter !== undefined)
+            url_ += "createdbyFilter=" + encodeURIComponent("" + createdbyFilter) + "&";
+        if (maxcreateddateFilter === null)
+            throw new Error("The parameter 'maxcreateddateFilter' cannot be null.");
+        else if (maxcreateddateFilter !== undefined)
+            url_ += "MaxcreateddateFilter=" + encodeURIComponent(maxcreateddateFilter ? "" + maxcreateddateFilter.toString() : "") + "&";
+        if (mincreateddateFilter === null)
+            throw new Error("The parameter 'mincreateddateFilter' cannot be null.");
+        else if (mincreateddateFilter !== undefined)
+            url_ += "MincreateddateFilter=" + encodeURIComponent(mincreateddateFilter ? "" + mincreateddateFilter.toString() : "") + "&";
+        if (disable_noFilter === null)
+            throw new Error("The parameter 'disable_noFilter' cannot be null.");
+        else if (disable_noFilter !== undefined)
+            url_ += "disable_noFilter=" + encodeURIComponent("" + disable_noFilter) + "&";
+        if (maxvalidation1Filter === null)
+            throw new Error("The parameter 'maxvalidation1Filter' cannot be null.");
+        else if (maxvalidation1Filter !== undefined)
+            url_ += "Maxvalidation1Filter=" + encodeURIComponent("" + maxvalidation1Filter) + "&";
+        if (minvalidation1Filter === null)
+            throw new Error("The parameter 'minvalidation1Filter' cannot be null.");
+        else if (minvalidation1Filter !== undefined)
+            url_ += "Minvalidation1Filter=" + encodeURIComponent("" + minvalidation1Filter) + "&";
+        if (maxvalidation2Filter === null)
+            throw new Error("The parameter 'maxvalidation2Filter' cannot be null.");
+        else if (maxvalidation2Filter !== undefined)
+            url_ += "Maxvalidation2Filter=" + encodeURIComponent("" + maxvalidation2Filter) + "&";
+        if (minvalidation2Filter === null)
+            throw new Error("The parameter 'minvalidation2Filter' cannot be null.");
+        else if (minvalidation2Filter !== undefined)
+            url_ += "Minvalidation2Filter=" + encodeURIComponent("" + minvalidation2Filter) + "&";
+        if (maxvalidation3Filter === null)
+            throw new Error("The parameter 'maxvalidation3Filter' cannot be null.");
+        else if (maxvalidation3Filter !== undefined)
+            url_ += "Maxvalidation3Filter=" + encodeURIComponent("" + maxvalidation3Filter) + "&";
+        if (minvalidation3Filter === null)
+            throw new Error("The parameter 'minvalidation3Filter' cannot be null.");
+        else if (minvalidation3Filter !== undefined)
+            url_ += "Minvalidation3Filter=" + encodeURIComponent("" + minvalidation3Filter) + "&";
+        if (maxvalidation4Filter === null)
+            throw new Error("The parameter 'maxvalidation4Filter' cannot be null.");
+        else if (maxvalidation4Filter !== undefined)
+            url_ += "Maxvalidation4Filter=" + encodeURIComponent("" + maxvalidation4Filter) + "&";
+        if (minvalidation4Filter === null)
+            throw new Error("The parameter 'minvalidation4Filter' cannot be null.");
+        else if (minvalidation4Filter !== undefined)
+            url_ += "Minvalidation4Filter=" + encodeURIComponent("" + minvalidation4Filter) + "&";
+        if (notes_preplasterFilter === null)
+            throw new Error("The parameter 'notes_preplasterFilter' cannot be null.");
+        else if (notes_preplasterFilter !== undefined)
+            url_ += "notes_preplasterFilter=" + encodeURIComponent("" + notes_preplasterFilter) + "&";
+        if (notes_ext_framesFilter === null)
+            throw new Error("The parameter 'notes_ext_framesFilter' cannot be null.");
+        else if (notes_ext_framesFilter !== undefined)
+            url_ += "notes_ext_framesFilter=" + encodeURIComponent("" + notes_ext_framesFilter) + "&";
+        if (notes_int_framesFilter === null)
+            throw new Error("The parameter 'notes_int_framesFilter' cannot be null.");
+        else if (notes_int_framesFilter !== undefined)
+            url_ += "notes_int_framesFilter=" + encodeURIComponent("" + notes_int_framesFilter) + "&";
+        if (notes_SanitaryFilter === null)
+            throw new Error("The parameter 'notes_SanitaryFilter' cannot be null.");
+        else if (notes_SanitaryFilter !== undefined)
+            url_ += "notes_SanitaryFilter=" + encodeURIComponent("" + notes_SanitaryFilter) + "&";
+        if (notes_part_skitingFilter === null)
+            throw new Error("The parameter 'notes_part_skitingFilter' cannot be null.");
+        else if (notes_part_skitingFilter !== undefined)
+            url_ += "notes_part_skitingFilter=" + encodeURIComponent("" + notes_part_skitingFilter) + "&";
+        if (maxqslimitFilter === null)
+            throw new Error("The parameter 'maxqslimitFilter' cannot be null.");
+        else if (maxqslimitFilter !== undefined)
+            url_ += "MaxqslimitFilter=" + encodeURIComponent("" + maxqslimitFilter) + "&";
+        if (minqslimitFilter === null)
+            throw new Error("The parameter 'minqslimitFilter' cannot be null.");
+        else if (minqslimitFilter !== undefined)
+            url_ += "MinqslimitFilter=" + encodeURIComponent("" + minqslimitFilter) + "&";
+        if (complete_OverideFilter === null)
+            throw new Error("The parameter 'complete_OverideFilter' cannot be null.");
+        else if (complete_OverideFilter !== undefined)
+            url_ += "Complete_OverideFilter=" + encodeURIComponent("" + complete_OverideFilter) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetSiteToExcel(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetSiteToExcel(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<FileDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<FileDto>;
+        }));
+    }
+
+    protected processGetSiteToExcel(response: HttpResponseBase): Observable<FileDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = FileDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getSiteExcelColumnsToExcel(): Observable<string[]> {
+        let url_ = this.baseUrl + "/api/services/app/Site/GetSiteExcelColumnsToExcel";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetSiteExcelColumnsToExcel(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetSiteExcelColumnsToExcel(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string[]>;
+        }));
+    }
+
+    protected processGetSiteExcelColumnsToExcel(response: HttpResponseBase): Observable<string[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(item);
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -18865,40 +20015,64 @@ export class StaffServiceProxy {
                 return _observableThrow(response_) as any as Observable<GetStaffForEditOutput>;
         }));
     }
-/**
+
+    protected processGetStaffForEdit(response: HttpResponseBase): Observable<GetStaffForEditOutput> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = GetStaffForEditOutput.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param id (optional) 
      * @return OK
      */
-getStaffForEditByUserId(id: number | undefined): Observable<GetStaffForEditOutput> {
-    let url_ = this.baseUrl + "/api/services/app/Staff/GetStaffForEditByUserId?";
-    if (id === null)
-        throw new Error("The parameter 'id' cannot be null.");
-    else if (id !== undefined)
-        url_ += "Id=" + encodeURIComponent("" + id) + "&";
-    url_ = url_.replace(/[?&]$/, "");
+    getStaffForEditByUserId(id: number | undefined): Observable<GetStaffForEditOutput> {
+        let url_ = this.baseUrl + "/api/services/app/Staff/GetStaffForEditByUserId?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
 
-    let options_ : any = {
-        observe: "response",
-        responseType: "blob",
-        headers: new HttpHeaders({
-            "Accept": "text/plain"
-        })
-    };
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
 
-    return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-        return this.processGetStaffForEdit(response_);
-    })).pipe(_observableCatch((response_: any) => {
-        if (response_ instanceof HttpResponseBase) {
-            try {
-                return this.processGetStaffForEdit(response_ as any);
-            } catch (e) {
-                return _observableThrow(e) as any as Observable<GetStaffForEditOutput>;
-            }
-        } else
-            return _observableThrow(response_) as any as Observable<GetStaffForEditOutput>;
-    }));
-}
-    protected processGetStaffForEdit(response: HttpResponseBase): Observable<GetStaffForEditOutput> {
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetStaffForEditByUserId(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetStaffForEditByUserId(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<GetStaffForEditOutput>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<GetStaffForEditOutput>;
+        }));
+    }
+
+    protected processGetStaffForEditByUserId(response: HttpResponseBase): Observable<GetStaffForEditOutput> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -19004,38 +20178,7 @@ getStaffForEditByUserId(id: number | undefined): Observable<GetStaffForEditOutpu
                 return _observableThrow(response_) as any as Observable<void>;
         }));
     }
- /**
-     * @param id (optional) 
-     * @return OK
-     */
- deleteByUserId(id: number | undefined): Observable<void> {
-    let url_ = this.baseUrl + "/api/services/app/Staff/DeleteByUserId?";
-    if (id === null)
-        throw new Error("The parameter 'id' cannot be null.");
-    else if (id !== undefined)
-        url_ += "Id=" + encodeURIComponent("" + id) + "&";
-    url_ = url_.replace(/[?&]$/, "");
 
-    let options_ : any = {
-        observe: "response",
-        responseType: "blob",
-        headers: new HttpHeaders({
-        })
-    };
-
-    return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
-        return this.processDelete(response_);
-    })).pipe(_observableCatch((response_: any) => {
-        if (response_ instanceof HttpResponseBase) {
-            try {
-                return this.processDelete(response_ as any);
-            } catch (e) {
-                return _observableThrow(e) as any as Observable<void>;
-            }
-        } else
-            return _observableThrow(response_) as any as Observable<void>;
-    }));
-}
     protected processDelete(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
@@ -19046,6 +20189,116 @@ getStaffForEditByUserId(id: number | undefined): Observable<GetStaffForEditOutpu
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param id (optional) 
+     * @return OK
+     */
+    deleteByUserId(id: number | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/Staff/DeleteByUserId?";
+        if (id === null)
+            throw new Error("The parameter 'id' cannot be null.");
+        else if (id !== undefined)
+            url_ += "Id=" + encodeURIComponent("" + id) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDeleteByUserId(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDeleteByUserId(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDeleteByUserId(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getApplicators(): Observable<StaffDto[]> {
+        let url_ = this.baseUrl + "/api/services/app/Staff/GetApplicators";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetApplicators(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetApplicators(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<StaffDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<StaffDto[]>;
+        }));
+    }
+
+    protected processGetApplicators(response: HttpResponseBase): Observable<StaffDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(StaffDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -26443,6 +27696,210 @@ export interface ICacheDto {
     name: string | undefined;
 }
 
+export class CallOff implements ICallOff {
+    id!: number;
+    plot_description!: string;
+    staff!: string;
+    staffid!: number;
+    datescheduled!: DateTime;
+    datecomplete!: DateTime;
+    status!: number;
+    siteid!: number;
+    service_description!: string;
+    slot!: number;
+    datescheduledend!: DateTime;
+    duration!: number;
+    start_time!: number;
+    sitetext!: string;
+    callref!: number;
+    deleted!: number;
+    notes!: string | undefined;
+    typeid!: number;
+    index_staff_qty!: number;
+    index_staff_number!: number;
+    index_days_qty!: number;
+    index_days_number!: number;
+    notesprice!: number;
+    totalprice!: number;
+    next_available!: boolean;
+    hide_site_notes!: boolean;
+    hide_spec_notes!: boolean;
+    reminder!: boolean;
+    reminder_Notes!: string | undefined;
+    reminder_Repeat!: boolean;
+    date_created!: DateTime;
+    requested_by!: string;
+    created_by!: string;
+    note_count!: number;
+    colours!: string | undefined;
+    job_notes!: string | undefined;
+    am!: boolean;
+    ftc_staffid!: number;
+    ftc_duration!: number;
+    ftc_start_time!: number;
+    ftc_datescheduled!: DateTime;
+    ftc_status!: number;
+    tenantId!: number;
+
+    constructor(data?: ICallOff) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.plot_description = _data["plot_description"];
+            this.staff = _data["staff"];
+            this.staffid = _data["staffid"];
+            this.datescheduled = _data["datescheduled"] ? DateTime.fromISO(_data["datescheduled"].toString()) : <any>undefined;
+            this.datecomplete = _data["datecomplete"] ? DateTime.fromISO(_data["datecomplete"].toString()) : <any>undefined;
+            this.status = _data["status"];
+            this.siteid = _data["siteid"];
+            this.service_description = _data["service_description"];
+            this.slot = _data["slot"];
+            this.datescheduledend = _data["datescheduledend"] ? DateTime.fromISO(_data["datescheduledend"].toString()) : <any>undefined;
+            this.duration = _data["duration"];
+            this.start_time = _data["start_time"];
+            this.sitetext = _data["sitetext"];
+            this.callref = _data["callref"];
+            this.deleted = _data["deleted"];
+            this.notes = _data["notes"];
+            this.typeid = _data["typeid"];
+            this.index_staff_qty = _data["index_staff_qty"];
+            this.index_staff_number = _data["index_staff_number"];
+            this.index_days_qty = _data["index_days_qty"];
+            this.index_days_number = _data["index_days_number"];
+            this.notesprice = _data["notesprice"];
+            this.totalprice = _data["totalprice"];
+            this.next_available = _data["next_available"];
+            this.hide_site_notes = _data["hide_site_notes"];
+            this.hide_spec_notes = _data["hide_spec_notes"];
+            this.reminder = _data["reminder"];
+            this.reminder_Notes = _data["reminder_Notes"];
+            this.reminder_Repeat = _data["reminder_Repeat"];
+            this.date_created = _data["date_created"] ? DateTime.fromISO(_data["date_created"].toString()) : <any>undefined;
+            this.requested_by = _data["requested_by"];
+            this.created_by = _data["created_by"];
+            this.note_count = _data["note_count"];
+            this.colours = _data["colours"];
+            this.job_notes = _data["job_notes"];
+            this.am = _data["am"];
+            this.ftc_staffid = _data["ftc_staffid"];
+            this.ftc_duration = _data["ftc_duration"];
+            this.ftc_start_time = _data["ftc_start_time"];
+            this.ftc_datescheduled = _data["ftc_datescheduled"] ? DateTime.fromISO(_data["ftc_datescheduled"].toString()) : <any>undefined;
+            this.ftc_status = _data["ftc_status"];
+            this.tenantId = _data["tenantId"];
+        }
+    }
+
+    static fromJS(data: any): CallOff {
+        data = typeof data === 'object' ? data : {};
+        let result = new CallOff();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["plot_description"] = this.plot_description;
+        data["staff"] = this.staff;
+        data["staffid"] = this.staffid;
+        data["datescheduled"] = this.datescheduled ? this.datescheduled.toString() : <any>undefined;
+        data["datecomplete"] = this.datecomplete ? this.datecomplete.toString() : <any>undefined;
+        data["status"] = this.status;
+        data["siteid"] = this.siteid;
+        data["service_description"] = this.service_description;
+        data["slot"] = this.slot;
+        data["datescheduledend"] = this.datescheduledend ? this.datescheduledend.toString() : <any>undefined;
+        data["duration"] = this.duration;
+        data["start_time"] = this.start_time;
+        data["sitetext"] = this.sitetext;
+        data["callref"] = this.callref;
+        data["deleted"] = this.deleted;
+        data["notes"] = this.notes;
+        data["typeid"] = this.typeid;
+        data["index_staff_qty"] = this.index_staff_qty;
+        data["index_staff_number"] = this.index_staff_number;
+        data["index_days_qty"] = this.index_days_qty;
+        data["index_days_number"] = this.index_days_number;
+        data["notesprice"] = this.notesprice;
+        data["totalprice"] = this.totalprice;
+        data["next_available"] = this.next_available;
+        data["hide_site_notes"] = this.hide_site_notes;
+        data["hide_spec_notes"] = this.hide_spec_notes;
+        data["reminder"] = this.reminder;
+        data["reminder_Notes"] = this.reminder_Notes;
+        data["reminder_Repeat"] = this.reminder_Repeat;
+        data["date_created"] = this.date_created ? this.date_created.toString() : <any>undefined;
+        data["requested_by"] = this.requested_by;
+        data["created_by"] = this.created_by;
+        data["note_count"] = this.note_count;
+        data["colours"] = this.colours;
+        data["job_notes"] = this.job_notes;
+        data["am"] = this.am;
+        data["ftc_staffid"] = this.ftc_staffid;
+        data["ftc_duration"] = this.ftc_duration;
+        data["ftc_start_time"] = this.ftc_start_time;
+        data["ftc_datescheduled"] = this.ftc_datescheduled ? this.ftc_datescheduled.toString() : <any>undefined;
+        data["ftc_status"] = this.ftc_status;
+        data["tenantId"] = this.tenantId;
+        return data;
+    }
+}
+
+export interface ICallOff {
+    id: number;
+    plot_description: string;
+    staff: string;
+    staffid: number;
+    datescheduled: DateTime;
+    datecomplete: DateTime;
+    status: number;
+    siteid: number;
+    service_description: string;
+    slot: number;
+    datescheduledend: DateTime;
+    duration: number;
+    start_time: number;
+    sitetext: string;
+    callref: number;
+    deleted: number;
+    notes: string | undefined;
+    typeid: number;
+    index_staff_qty: number;
+    index_staff_number: number;
+    index_days_qty: number;
+    index_days_number: number;
+    notesprice: number;
+    totalprice: number;
+    next_available: boolean;
+    hide_site_notes: boolean;
+    hide_spec_notes: boolean;
+    reminder: boolean;
+    reminder_Notes: string | undefined;
+    reminder_Repeat: boolean;
+    date_created: DateTime;
+    requested_by: string;
+    created_by: string;
+    note_count: number;
+    colours: string | undefined;
+    job_notes: string | undefined;
+    am: boolean;
+    ftc_staffid: number;
+    ftc_duration: number;
+    ftc_start_time: number;
+    ftc_datescheduled: DateTime;
+    ftc_status: number;
+    tenantId: number;
+}
+
 export enum CallingConventions {
     Standard = 1,
     VarArgs = 2,
@@ -26494,6 +27951,10 @@ export class CalloffDto implements ICalloffDto {
     ftc_start_time!: number;
     ftc_datescheduled!: DateTime;
     ftc_status!: number;
+    startDate!: DateTime;
+    endDate!: DateTime;
+    text!: string | undefined;
+    siteName!: string | undefined;
 
     constructor(data?: ICalloffDto) {
         if (data) {
@@ -26548,6 +28009,10 @@ export class CalloffDto implements ICalloffDto {
             this.ftc_start_time = _data["ftc_start_time"];
             this.ftc_datescheduled = _data["ftc_datescheduled"] ? DateTime.fromISO(_data["ftc_datescheduled"].toString()) : <any>undefined;
             this.ftc_status = _data["ftc_status"];
+            this.startDate = _data["startDate"] ? DateTime.fromISO(_data["startDate"].toString()) : <any>undefined;
+            this.endDate = _data["endDate"] ? DateTime.fromISO(_data["endDate"].toString()) : <any>undefined;
+            this.text = _data["text"];
+            this.siteName = _data["siteName"];
         }
     }
 
@@ -26602,6 +28067,10 @@ export class CalloffDto implements ICalloffDto {
         data["ftc_start_time"] = this.ftc_start_time;
         data["ftc_datescheduled"] = this.ftc_datescheduled ? this.ftc_datescheduled.toString() : <any>undefined;
         data["ftc_status"] = this.ftc_status;
+        data["startDate"] = this.startDate ? this.startDate.toString() : <any>undefined;
+        data["endDate"] = this.endDate ? this.endDate.toString() : <any>undefined;
+        data["text"] = this.text;
+        data["siteName"] = this.siteName;
         return data;
     }
 }
@@ -26649,6 +28118,10 @@ export interface ICalloffDto {
     ftc_start_time: number;
     ftc_datescheduled: DateTime;
     ftc_status: number;
+    startDate: DateTime;
+    endDate: DateTime;
+    text: string | undefined;
+    siteName: string | undefined;
 }
 
 export class CancelPaymentDto implements ICancelPaymentDto {
@@ -27648,7 +29121,7 @@ export interface ICreateOrEditAuditDto {
 }
 
 export class CreateOrEditCalloffDto implements ICreateOrEditCalloffDto {
-    id!: number;
+    id!: number | undefined;
     plot_description!: string;
     staff!: string;
     staffid!: number;
@@ -27803,7 +29276,7 @@ export class CreateOrEditCalloffDto implements ICreateOrEditCalloffDto {
 }
 
 export interface ICreateOrEditCalloffDto {
-    id: number;
+    id: number | undefined;
     plot_description: string;
     staff: string;
     staffid: number;
@@ -27904,7 +29377,7 @@ export interface ICreateOrEditColoursDto {
 }
 
 export class CreateOrEditCustomerDto implements ICreateOrEditCustomerDto {
-    id!: number;
+    id!: number | undefined;
     company!: string;
     address_1!: string;
     address_2!: string;
@@ -27978,7 +29451,7 @@ export class CreateOrEditCustomerDto implements ICreateOrEditCustomerDto {
 }
 
 export interface ICreateOrEditCustomerDto {
-    id: number;
+    id: number | undefined;
     company: string;
     address_1: string;
     address_2: string;
@@ -28048,7 +29521,7 @@ export interface ICreateOrEditHouseDto {
 }
 
 export class CreateOrEditHouse_serviceDto implements ICreateOrEditHouse_serviceDto {
-    id!: number;
+    id!: number | undefined;
     serviceID!: number;
     price!: number;
     houseID!: number;
@@ -28116,7 +29589,7 @@ export class CreateOrEditHouse_serviceDto implements ICreateOrEditHouse_serviceD
 }
 
 export interface ICreateOrEditHouse_serviceDto {
-    id: number;
+    id: number | undefined;
     serviceID: number;
     price: number;
     houseID: number;
@@ -28204,7 +29677,7 @@ export interface ICreateOrEditJobDto {
 }
 
 export class CreateOrEditMaint_serviceDto implements ICreateOrEditMaint_serviceDto {
-    id!: number;
+    id!: number | undefined;
     service_name!: string;
     priority!: number;
     include!: boolean;
@@ -28260,7 +29733,7 @@ export class CreateOrEditMaint_serviceDto implements ICreateOrEditMaint_serviceD
 }
 
 export interface ICreateOrEditMaint_serviceDto {
-    id: number;
+    id: number | undefined;
     service_name: string;
     priority: number;
     include: boolean;
@@ -28388,7 +29861,7 @@ export interface ICreateOrEditPlotDto {
 }
 
 export class CreateOrEditPlot_coloursDto implements ICreateOrEditPlot_coloursDto {
-    id!: number;
+    id!: number | undefined;
     service_name!: string;
     sub_Service_Name!: string;
     colour_ID!: number;
@@ -28432,7 +29905,7 @@ export class CreateOrEditPlot_coloursDto implements ICreateOrEditPlot_coloursDto
 }
 
 export interface ICreateOrEditPlot_coloursDto {
-    id: number;
+    id: number | undefined;
     service_name: string;
     sub_Service_Name: string;
     colour_ID: number;
@@ -29128,7 +30601,7 @@ export interface ICreateOrEditSite_notesDto {
 }
 
 export class CreateOrEditStaffDto implements ICreateOrEditStaffDto {
-    id!: number;
+    id!: number | undefined;
     firstname!: string;
     lastname!: string;
     fullname!: string;
@@ -29226,7 +30699,7 @@ export class CreateOrEditStaffDto implements ICreateOrEditStaffDto {
 }
 
 export interface ICreateOrEditStaffDto {
-    id: number;
+    id: number | undefined;
     firstname: string;
     lastname: string;
     fullname: string;
@@ -29252,7 +30725,7 @@ export interface ICreateOrEditStaffDto {
 }
 
 export class CreateOrEditStaff_bankholidayDto implements ICreateOrEditStaff_bankholidayDto {
-    id!: number;
+    id!: number | undefined;
     fromdate!: DateTime;
     todate!: DateTime;
     description!: string;
@@ -29296,7 +30769,7 @@ export class CreateOrEditStaff_bankholidayDto implements ICreateOrEditStaff_bank
 }
 
 export interface ICreateOrEditStaff_bankholidayDto {
-    id: number;
+    id: number | undefined;
     fromdate: DateTime;
     todate: DateTime;
     description: string;
@@ -29475,6 +30948,7 @@ export class CreateOrUpdateUserInput implements ICreateOrUpdateUserInput {
         }
         if (!data) {
             this.user = new UserEditDto();
+            this.staff = new CreateOrEditStaffDto();
             this.assignedRoleNames = [];
         }
     }
@@ -29527,7 +31001,7 @@ export class CreateOrUpdateUserInput implements ICreateOrUpdateUserInput {
 
 export interface ICreateOrUpdateUserInput {
     user: UserEditDto;
-    staff : CreateOrEditStaffDto;
+    staff: CreateOrEditStaffDto;
     assignedRoleNames: string[];
     sendActivationEmail: boolean;
     setRandomPassword: boolean;
@@ -30072,6 +31546,7 @@ export interface ICustomAttributeTypedArgument {
 
 export class CustomerDto implements ICustomerDto {
     id!: number;
+    customer_id!: number;
     company!: string | undefined;
     address_1!: string | undefined;
     address_2!: string | undefined;
@@ -30099,6 +31574,7 @@ export class CustomerDto implements ICustomerDto {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.customer_id = _data["customer_id"];
             this.company = _data["company"];
             this.address_1 = _data["address_1"];
             this.address_2 = _data["address_2"];
@@ -30126,6 +31602,7 @@ export class CustomerDto implements ICustomerDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["customer_id"] = this.customer_id;
         data["company"] = this.company;
         data["address_1"] = this.address_1;
         data["address_2"] = this.address_2;
@@ -30146,6 +31623,7 @@ export class CustomerDto implements ICustomerDto {
 
 export interface ICustomerDto {
     id: number;
+    customer_id: number;
     company: string | undefined;
     address_1: string | undefined;
     address_2: string | undefined;
@@ -33486,6 +34964,8 @@ export interface IGetCustomerForEditOutput {
 
 export class GetCustomerForViewDto implements IGetCustomerForViewDto {
     customer!: CustomerDto;
+    site!: SiteDto;
+    calloff!: CalloffDto;
 
     constructor(data?: IGetCustomerForViewDto) {
         if (data) {
@@ -33499,6 +34979,8 @@ export class GetCustomerForViewDto implements IGetCustomerForViewDto {
     init(_data?: any) {
         if (_data) {
             this.customer = _data["customer"] ? CustomerDto.fromJS(_data["customer"]) : <any>undefined;
+            this.site = _data["site"] ? SiteDto.fromJS(_data["site"]) : <any>undefined;
+            this.calloff = _data["calloff"] ? CalloffDto.fromJS(_data["calloff"]) : <any>undefined;
         }
     }
 
@@ -33512,12 +34994,16 @@ export class GetCustomerForViewDto implements IGetCustomerForViewDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["customer"] = this.customer ? this.customer.toJSON() : <any>undefined;
+        data["site"] = this.site ? this.site.toJSON() : <any>undefined;
+        data["calloff"] = this.calloff ? this.calloff.toJSON() : <any>undefined;
         return data;
     }
 }
 
 export interface IGetCustomerForViewDto {
     customer: CustomerDto;
+    site: SiteDto;
+    calloff: CalloffDto;
 }
 
 export class GetDailySalesOutput implements IGetDailySalesOutput {
@@ -35751,25 +37237,7 @@ export class GetSite_notesForViewDto implements IGetSite_notesForViewDto {
 export interface IGetSite_notesForViewDto {
     site_notes: Site_notesDto;
 }
-export enum AdminStaff {
-    NoAccess = 0,
-    Standard = 1,
-    Supervisor = 2,
-    Admin = 3,
-}
-export enum ApplicatorStaff {
-    No = 0,
-    Standard = 1,
-    Trainer = 2,
-    Traniee = 3,
-    ContractManager = 4,
 
-}
-export enum WageType {
-    No = 0,
-    Weekly = 1,
-    Salary = 2,
-}
 export class GetStaffForEditOutput implements IGetStaffForEditOutput {
     staff!: CreateOrEditStaffDto;
 
@@ -49343,6 +50811,222 @@ export interface IUsersToOrganizationUnitInput {
     organizationUnitId: number;
 }
 
+export class VCalloffDto implements IVCalloffDto {
+    id!: number;
+    plotDescription!: string | undefined;
+    staff!: string | undefined;
+    staffId!: number;
+    dateScheduled!: DateTime;
+    dateComplete!: DateTime;
+    status!: number;
+    siteId!: number;
+    serviceDescription!: string | undefined;
+    slot!: number;
+    company!: string | undefined;
+    siteName!: string | undefined;
+    duration!: number;
+    siteText!: string | undefined;
+    callRef!: number;
+    deleted!: number;
+    typeId!: number;
+    indexStaffQty!: number;
+    indexStaffNumber!: number;
+    siteAddress1!: string | undefined;
+    siteAddress2!: string | undefined;
+    siteAddress3!: string | undefined;
+    siteAddress4!: string | undefined;
+    siteAddress5!: string | undefined;
+    notesSite!: string | undefined;
+    notesInternal!: string | undefined;
+    notes!: string | undefined;
+    notesPrice!: number;
+    totalPrice!: number;
+    startTime!: number;
+    nextAvailable!: boolean;
+    hideSiteNotes!: boolean;
+    hideSpecNotes!: boolean;
+    disableNo!: boolean;
+    requestedBy!: string | undefined;
+    createdBy!: string | undefined;
+    jobNotes!: string | undefined;
+    notesPartSkiting!: string | undefined;
+    notesSanitary!: string | undefined;
+    notesIntFrames!: string | undefined;
+    notesExtFrames!: string | undefined;
+    notesPreplaster!: string | undefined;
+    customerId!: number;
+    am!: boolean;
+    callDesc!: string | undefined;
+    endDate!: DateTime;
+
+    constructor(data?: IVCalloffDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.plotDescription = _data["plotDescription"];
+            this.staff = _data["staff"];
+            this.staffId = _data["staffId"];
+            this.dateScheduled = _data["dateScheduled"] ? DateTime.fromISO(_data["dateScheduled"].toString()) : <any>undefined;
+            this.dateComplete = _data["dateComplete"] ? DateTime.fromISO(_data["dateComplete"].toString()) : <any>undefined;
+            this.status = _data["status"];
+            this.siteId = _data["siteId"];
+            this.serviceDescription = _data["serviceDescription"];
+            this.slot = _data["slot"];
+            this.company = _data["company"];
+            this.siteName = _data["siteName"];
+            this.duration = _data["duration"];
+            this.siteText = _data["siteText"];
+            this.callRef = _data["callRef"];
+            this.deleted = _data["deleted"];
+            this.typeId = _data["typeId"];
+            this.indexStaffQty = _data["indexStaffQty"];
+            this.indexStaffNumber = _data["indexStaffNumber"];
+            this.siteAddress1 = _data["siteAddress1"];
+            this.siteAddress2 = _data["siteAddress2"];
+            this.siteAddress3 = _data["siteAddress3"];
+            this.siteAddress4 = _data["siteAddress4"];
+            this.siteAddress5 = _data["siteAddress5"];
+            this.notesSite = _data["notesSite"];
+            this.notesInternal = _data["notesInternal"];
+            this.notes = _data["notes"];
+            this.notesPrice = _data["notesPrice"];
+            this.totalPrice = _data["totalPrice"];
+            this.startTime = _data["startTime"];
+            this.nextAvailable = _data["nextAvailable"];
+            this.hideSiteNotes = _data["hideSiteNotes"];
+            this.hideSpecNotes = _data["hideSpecNotes"];
+            this.disableNo = _data["disableNo"];
+            this.requestedBy = _data["requestedBy"];
+            this.createdBy = _data["createdBy"];
+            this.jobNotes = _data["jobNotes"];
+            this.notesPartSkiting = _data["notesPartSkiting"];
+            this.notesSanitary = _data["notesSanitary"];
+            this.notesIntFrames = _data["notesIntFrames"];
+            this.notesExtFrames = _data["notesExtFrames"];
+            this.notesPreplaster = _data["notesPreplaster"];
+            this.customerId = _data["customerId"];
+            this.am = _data["am"];
+            this.callDesc = _data["callDesc"];
+            this.endDate = _data["endDate"] ? DateTime.fromISO(_data["endDate"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): VCalloffDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new VCalloffDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["plotDescription"] = this.plotDescription;
+        data["staff"] = this.staff;
+        data["staffId"] = this.staffId;
+        data["dateScheduled"] = this.dateScheduled ? this.dateScheduled.toString() : <any>undefined;
+        data["dateComplete"] = this.dateComplete ? this.dateComplete.toString() : <any>undefined;
+        data["status"] = this.status;
+        data["siteId"] = this.siteId;
+        data["serviceDescription"] = this.serviceDescription;
+        data["slot"] = this.slot;
+        data["company"] = this.company;
+        data["siteName"] = this.siteName;
+        data["duration"] = this.duration;
+        data["siteText"] = this.siteText;
+        data["callRef"] = this.callRef;
+        data["deleted"] = this.deleted;
+        data["typeId"] = this.typeId;
+        data["indexStaffQty"] = this.indexStaffQty;
+        data["indexStaffNumber"] = this.indexStaffNumber;
+        data["siteAddress1"] = this.siteAddress1;
+        data["siteAddress2"] = this.siteAddress2;
+        data["siteAddress3"] = this.siteAddress3;
+        data["siteAddress4"] = this.siteAddress4;
+        data["siteAddress5"] = this.siteAddress5;
+        data["notesSite"] = this.notesSite;
+        data["notesInternal"] = this.notesInternal;
+        data["notes"] = this.notes;
+        data["notesPrice"] = this.notesPrice;
+        data["totalPrice"] = this.totalPrice;
+        data["startTime"] = this.startTime;
+        data["nextAvailable"] = this.nextAvailable;
+        data["hideSiteNotes"] = this.hideSiteNotes;
+        data["hideSpecNotes"] = this.hideSpecNotes;
+        data["disableNo"] = this.disableNo;
+        data["requestedBy"] = this.requestedBy;
+        data["createdBy"] = this.createdBy;
+        data["jobNotes"] = this.jobNotes;
+        data["notesPartSkiting"] = this.notesPartSkiting;
+        data["notesSanitary"] = this.notesSanitary;
+        data["notesIntFrames"] = this.notesIntFrames;
+        data["notesExtFrames"] = this.notesExtFrames;
+        data["notesPreplaster"] = this.notesPreplaster;
+        data["customerId"] = this.customerId;
+        data["am"] = this.am;
+        data["callDesc"] = this.callDesc;
+        data["endDate"] = this.endDate ? this.endDate.toString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IVCalloffDto {
+    id: number;
+    plotDescription: string | undefined;
+    staff: string | undefined;
+    staffId: number;
+    dateScheduled: DateTime;
+    dateComplete: DateTime;
+    status: number;
+    siteId: number;
+    serviceDescription: string | undefined;
+    slot: number;
+    company: string | undefined;
+    siteName: string | undefined;
+    duration: number;
+    siteText: string | undefined;
+    callRef: number;
+    deleted: number;
+    typeId: number;
+    indexStaffQty: number;
+    indexStaffNumber: number;
+    siteAddress1: string | undefined;
+    siteAddress2: string | undefined;
+    siteAddress3: string | undefined;
+    siteAddress4: string | undefined;
+    siteAddress5: string | undefined;
+    notesSite: string | undefined;
+    notesInternal: string | undefined;
+    notes: string | undefined;
+    notesPrice: number;
+    totalPrice: number;
+    startTime: number;
+    nextAvailable: boolean;
+    hideSiteNotes: boolean;
+    hideSpecNotes: boolean;
+    disableNo: boolean;
+    requestedBy: string | undefined;
+    createdBy: string | undefined;
+    jobNotes: string | undefined;
+    notesPartSkiting: string | undefined;
+    notesSanitary: string | undefined;
+    notesIntFrames: string | undefined;
+    notesExtFrames: string | undefined;
+    notesPreplaster: string | undefined;
+    customerId: number;
+    am: boolean;
+    callDesc: string | undefined;
+    endDate: DateTime;
+}
+
 export class VerifyAuthenticatorCodeInput implements IVerifyAuthenticatorCodeInput {
     code!: string | undefined;
     googleAuthenticatorKey!: string | undefined;
@@ -49461,6 +51145,58 @@ export class VerifySmsCodeInputDto implements IVerifySmsCodeInputDto {
 export interface IVerifySmsCodeInputDto {
     code: string | undefined;
     phoneNumber: string | undefined;
+}
+
+export class VscheduleCustomerDto implements IVscheduleCustomerDto {
+    dateScheduled!: DateTime | undefined;
+    startTime!: number;
+    duration!: number;
+    company!: string | undefined;
+    customerId!: number;
+
+    constructor(data?: IVscheduleCustomerDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.dateScheduled = _data["dateScheduled"] ? DateTime.fromISO(_data["dateScheduled"].toString()) : <any>undefined;
+            this.startTime = _data["startTime"];
+            this.duration = _data["duration"];
+            this.company = _data["company"];
+            this.customerId = _data["customerId"];
+        }
+    }
+
+    static fromJS(data: any): VscheduleCustomerDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new VscheduleCustomerDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["dateScheduled"] = this.dateScheduled ? this.dateScheduled.toString() : <any>undefined;
+        data["startTime"] = this.startTime;
+        data["duration"] = this.duration;
+        data["company"] = this.company;
+        data["customerId"] = this.customerId;
+        return data;
+    }
+}
+
+export interface IVscheduleCustomerDto {
+    dateScheduled: DateTime | undefined;
+    startTime: number;
+    duration: number;
+    company: string | undefined;
+    customerId: number;
 }
 
 export class WebhookEvent implements IWebhookEvent {

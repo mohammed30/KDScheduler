@@ -1,0 +1,558 @@
+﻿<div
+  bsModal
+  #createOrEditModal="bs-modal"
+  class="modal fade"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="createOrEditModal"
+  aria-hidden="true"
+  [config]="{ backdrop: 'static' }"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form *ngIf="active" #siteForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+        <div class="modal-header">
+          <h4 class="modal-title">
+            <span *ngIf="site.id">{{ l('EditSite') }}</span>
+            <span *ngIf="!site.id">{{ l('CreateNewSite') }}</span>
+          </h4>
+
+          <button type="button" class="btn-close" (click)="close()" aria-label="Close" [disabled]="saving"></button>
+        </div>
+        <div class="modal-body">
+          <div class="my5">
+            <label class="form-label" for="Site_id">{{ l('id') }}</label>
+            <input
+              type="number"
+              #Site_id="ngModel"
+              id="Site_id"
+              class="form-control"
+              [(ngModel)]="site.id"
+              name="id"
+              required
+            />
+            <validation-messages [formCtrl]="Site_id"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_customerid">{{ l('customerid') }}</label>
+            <input
+              type="number"
+              #Site_customerid="ngModel"
+              id="Site_customerid"
+              class="form-control"
+              [(ngModel)]="site.customerid"
+              name="customerid"
+              required
+            />
+            <validation-messages [formCtrl]="Site_customerid"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_company">{{ l('company') }} *</label>
+            <input
+              type="text"
+              #Site_company="ngModel"
+              id="Site_company"
+              class="form-control"
+              [(ngModel)]="site.company"
+              name="company"
+              minlength="0"
+              maxlength="60"
+              required
+            />
+            <validation-messages [formCtrl]="Site_company"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_site_name">{{ l('site_name') }} *</label>
+            <input
+              type="text"
+              #Site_site_name="ngModel"
+              id="Site_site_name"
+              class="form-control"
+              [(ngModel)]="site.site_name"
+              name="site_name"
+              minlength="0"
+              maxlength="60"
+              required
+            />
+            <validation-messages [formCtrl]="Site_site_name"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_site_address_1">{{ l('site_address_1') }} *</label>
+            <input
+              type="text"
+              #Site_site_address_1="ngModel"
+              id="Site_site_address_1"
+              class="form-control"
+              [(ngModel)]="site.site_address_1"
+              name="site_address_1"
+              minlength="0"
+              maxlength="60"
+              required
+            />
+            <validation-messages [formCtrl]="Site_site_address_1"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_site_address_2">{{ l('site_address_2') }} *</label>
+            <input
+              type="text"
+              #Site_site_address_2="ngModel"
+              id="Site_site_address_2"
+              class="form-control"
+              [(ngModel)]="site.site_address_2"
+              name="site_address_2"
+              minlength="0"
+              maxlength="60"
+              required
+            />
+            <validation-messages [formCtrl]="Site_site_address_2"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_site_address_3">{{ l('site_address_3') }} *</label>
+            <input
+              type="text"
+              #Site_site_address_3="ngModel"
+              id="Site_site_address_3"
+              class="form-control"
+              [(ngModel)]="site.site_address_3"
+              name="site_address_3"
+              minlength="0"
+              maxlength="60"
+              required
+            />
+            <validation-messages [formCtrl]="Site_site_address_3"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_site_address_4">{{ l('site_address_4') }} *</label>
+            <input
+              type="text"
+              #Site_site_address_4="ngModel"
+              id="Site_site_address_4"
+              class="form-control"
+              [(ngModel)]="site.site_address_4"
+              name="site_address_4"
+              minlength="0"
+              maxlength="60"
+              required
+            />
+            <validation-messages [formCtrl]="Site_site_address_4"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_site_address_5">{{ l('site_address_5') }} *</label>
+            <input
+              type="text"
+              #Site_site_address_5="ngModel"
+              id="Site_site_address_5"
+              class="form-control"
+              [(ngModel)]="site.site_address_5"
+              name="site_address_5"
+              minlength="0"
+              maxlength="60"
+              required
+            />
+            <validation-messages [formCtrl]="Site_site_address_5"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_site_status">{{ l('site_status') }}</label>
+            <input
+              type="number"
+              #Site_site_status="ngModel"
+              id="Site_site_status"
+              class="form-control"
+              [(ngModel)]="site.site_status"
+              name="site_status"
+              required
+            />
+            <validation-messages [formCtrl]="Site_site_status"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_purchase_order">{{ l('purchase_order') }} *</label>
+            <input
+              type="text"
+              #Site_purchase_order="ngModel"
+              id="Site_purchase_order"
+              class="form-control"
+              [(ngModel)]="site.purchase_order"
+              name="purchase_order"
+              minlength="0"
+              maxlength="30"
+              required
+            />
+            <validation-messages [formCtrl]="Site_purchase_order"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_payment_terms">{{ l('payment_terms') }} *</label>
+            <input
+              type="text"
+              #Site_payment_terms="ngModel"
+              id="Site_payment_terms"
+              class="form-control"
+              [(ngModel)]="site.payment_terms"
+              name="payment_terms"
+              minlength="0"
+              maxlength="100"
+              required
+            />
+            <validation-messages [formCtrl]="Site_payment_terms"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_notes_site">{{ l('notes_site') }} *</label>
+            <input
+              type="text"
+              #Site_notes_site="ngModel"
+              id="Site_notes_site"
+              class="form-control"
+              [(ngModel)]="site.notes_site"
+              name="notes_site"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Site_notes_site"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_notes_internal">{{ l('notes_internal') }} *</label>
+            <input
+              type="text"
+              #Site_notes_internal="ngModel"
+              id="Site_notes_internal"
+              class="form-control"
+              [(ngModel)]="site.notes_internal"
+              name="notes_internal"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Site_notes_internal"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_calloff_notice">{{ l('calloff_notice') }}</label>
+            <input
+              type="number"
+              #Site_calloff_notice="ngModel"
+              id="Site_calloff_notice"
+              class="form-control"
+              [(ngModel)]="site.calloff_notice"
+              name="calloff_notice"
+              required
+            />
+            <validation-messages [formCtrl]="Site_calloff_notice"></validation-messages>
+          </div>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Site_deleted"
+              #Site_deleted="ngModel"
+              name="deleted"
+              [(ngModel)]="site.deleted"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('deleted') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Site_deleted"></validation-messages>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_date_start">{{ l('date_start') }}</label>
+
+            <abp-datetime-picker
+              #Site_date_start="ngModel"
+              [(ngModel)]="site.date_start"
+              id="Site_date_start"
+              name="Site_date_start"
+              [bsConfig]="{ adaptivePosition: true }"
+              required
+            ></abp-datetime-picker>
+
+            <validation-messages [formCtrl]="Site_date_start"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_date_complete">{{ l('date_complete') }}</label>
+
+            <abp-datetime-picker
+              #Site_date_complete="ngModel"
+              [(ngModel)]="site.date_complete"
+              id="Site_date_complete"
+              name="Site_date_complete"
+              [bsConfig]="{ adaptivePosition: true }"
+              required
+            ></abp-datetime-picker>
+
+            <validation-messages [formCtrl]="Site_date_complete"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_status">{{ l('status') }}</label>
+            <input
+              type="number"
+              #Site_status="ngModel"
+              id="Site_status"
+              class="form-control"
+              [(ngModel)]="site.status"
+              name="status"
+              required
+            />
+            <validation-messages [formCtrl]="Site_status"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_complete">{{ l('complete') }}</label>
+            <input
+              type="number"
+              #Site_complete="ngModel"
+              id="Site_complete"
+              class="form-control"
+              [(ngModel)]="site.complete"
+              name="complete"
+              required
+            />
+            <validation-messages [formCtrl]="Site_complete"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_createdby">{{ l('createdby') }} *</label>
+            <input
+              type="text"
+              #Site_createdby="ngModel"
+              id="Site_createdby"
+              class="form-control"
+              [(ngModel)]="site.createdby"
+              name="createdby"
+              minlength="0"
+              maxlength="40"
+              required
+            />
+            <validation-messages [formCtrl]="Site_createdby"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_createddate">{{ l('createddate') }}</label>
+
+            <abp-datetime-picker
+              #Site_createddate="ngModel"
+              [(ngModel)]="site.createddate"
+              id="Site_createddate"
+              name="Site_createddate"
+              [bsConfig]="{ adaptivePosition: true }"
+              required
+            ></abp-datetime-picker>
+
+            <validation-messages [formCtrl]="Site_createddate"></validation-messages>
+          </div>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Site_disable_no"
+              #Site_disable_no="ngModel"
+              name="disable_no"
+              [(ngModel)]="site.disable_no"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('disable_no') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Site_disable_no"></validation-messages>
+
+          <div class="my5">
+            <label class="form-label" for="Site_validation1">{{ l('validation1') }}</label>
+            <input
+              type="number"
+              #Site_validation1="ngModel"
+              id="Site_validation1"
+              class="form-control"
+              [(ngModel)]="site.validation1"
+              name="validation1"
+              required
+            />
+            <validation-messages [formCtrl]="Site_validation1"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_validation2">{{ l('validation2') }}</label>
+            <input
+              type="number"
+              #Site_validation2="ngModel"
+              id="Site_validation2"
+              class="form-control"
+              [(ngModel)]="site.validation2"
+              name="validation2"
+              required
+            />
+            <validation-messages [formCtrl]="Site_validation2"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_validation3">{{ l('validation3') }}</label>
+            <input
+              type="number"
+              #Site_validation3="ngModel"
+              id="Site_validation3"
+              class="form-control"
+              [(ngModel)]="site.validation3"
+              name="validation3"
+              required
+            />
+            <validation-messages [formCtrl]="Site_validation3"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_validation4">{{ l('validation4') }}</label>
+            <input
+              type="number"
+              #Site_validation4="ngModel"
+              id="Site_validation4"
+              class="form-control"
+              [(ngModel)]="site.validation4"
+              name="validation4"
+              required
+            />
+            <validation-messages [formCtrl]="Site_validation4"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_notes_preplaster">{{ l('notes_preplaster') }} *</label>
+            <input
+              type="text"
+              #Site_notes_preplaster="ngModel"
+              id="Site_notes_preplaster"
+              class="form-control"
+              [(ngModel)]="site.notes_preplaster"
+              name="notes_preplaster"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Site_notes_preplaster"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_notes_ext_frames">{{ l('notes_ext_frames') }} *</label>
+            <input
+              type="text"
+              #Site_notes_ext_frames="ngModel"
+              id="Site_notes_ext_frames"
+              class="form-control"
+              [(ngModel)]="site.notes_ext_frames"
+              name="notes_ext_frames"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Site_notes_ext_frames"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_notes_int_frames">{{ l('notes_int_frames') }} *</label>
+            <input
+              type="text"
+              #Site_notes_int_frames="ngModel"
+              id="Site_notes_int_frames"
+              class="form-control"
+              [(ngModel)]="site.notes_int_frames"
+              name="notes_int_frames"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Site_notes_int_frames"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_notes_Sanitary">{{ l('notes_Sanitary') }} *</label>
+            <input
+              type="text"
+              #Site_notes_Sanitary="ngModel"
+              id="Site_notes_Sanitary"
+              class="form-control"
+              [(ngModel)]="site.notes_Sanitary"
+              name="notes_Sanitary"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Site_notes_Sanitary"></validation-messages>
+          </div>
+
+          <div class="my-3">
+            <label class="form-label" for="Site_notes_part_skiting">{{ l('notes_part_skiting') }} *</label>
+            <input
+              type="text"
+              #Site_notes_part_skiting="ngModel"
+              id="Site_notes_part_skiting"
+              class="form-control"
+              [(ngModel)]="site.notes_part_skiting"
+              name="notes_part_skiting"
+              minlength="0"
+              maxlength="1073741823"
+              required
+            />
+            <validation-messages [formCtrl]="Site_notes_part_skiting"></validation-messages>
+          </div>
+
+          <div class="my5">
+            <label class="form-label" for="Site_qslimit">{{ l('qslimit') }}</label>
+            <input
+              type="number"
+              #Site_qslimit="ngModel"
+              id="Site_qslimit"
+              class="form-control"
+              [(ngModel)]="site.qslimit"
+              name="qslimit"
+              required
+            />
+            <validation-messages [formCtrl]="Site_qslimit"></validation-messages>
+          </div>
+
+          <br />
+          <label class="form-check form-check-custom form-check-solid">
+            <input
+              id="Site_Complete_Overide"
+              #Site_Complete_Overide="ngModel"
+              name="Complete_Overide"
+              [(ngModel)]="site.complete_Overide"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">
+              {{ l('Complete_Overide') }}
+            </span>
+          </label>
+          <validation-messages [formCtrl]="Site_Complete_Overide"></validation-messages>
+        </div>
+        <div class="modal-footer">
+          <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ l('Cancel') }}</button>
+          <button
+            type="submit"
+            class="btn btn-primary blue"
+            [disabled]="!siteForm.form.valid"
+            [buttonBusy]="saving"
+            [busyText]="l('SavingWithThreeDot')"
+          >
+            <i class="fa fa-save"></i>
+            <span>{{ l('Save') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-import { AbpHttpInterceptor, RefreshTokenService, AbpHttpConfigurationService } from 'abp-ng2-module';
+﻿import { AbpHttpInterceptor, RefreshTokenService, AbpHttpConfigurationService } from 'abp-ng2-module';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import * as ApiServiceProxies from './service-proxies';
@@ -8,6 +8,9 @@ import { ZeroTemplateHttpInterceptor } from './zero-template-http-interceptor';
 
 @NgModule({
     providers: [
+        ApiServiceProxies.RemindersServiceProxy,        
+        ApiServiceProxies.ColoursServiceProxy,        
+        ApiServiceProxies.Maint_serviceServiceProxy,        
         ApiServiceProxies.AuditLogServiceProxy,
         ApiServiceProxies.CachingServiceProxy,
         ApiServiceProxies.ChatServiceProxy,
@@ -30,6 +33,8 @@ import { ZeroTemplateHttpInterceptor } from './zero-template-http-interceptor';
         ApiServiceProxies.UserServiceProxy,
         ApiServiceProxies.StaffServiceProxy,
         ApiServiceProxies.Staff_bankholidayServiceProxy,
+        ApiServiceProxies.SiteServiceProxy,
+        ApiServiceProxies.CustomerServiceProxy,
         ApiServiceProxies.UserLinkServiceProxy,
         ApiServiceProxies.UserLoginServiceProxy,
         ApiServiceProxies.WebLogServiceProxy,

@@ -31,7 +31,7 @@
                         <h2>{{ 'Columns' | localize }}</h2>
                         <button type="button" #btnToggleAll (click)="toggleClick()" class="btn btn-primary btn-sm mb-5">{{ toggleAllBtnText }}</button>
                     </div>
-                    <div formArrayName="selectedColumns">
+                    <div formArrayName="selectedColumns" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
                         <div class="form-check mb-3" *ngFor="let column of this.selectedColumnsList; index as i">
                             <input (change)="selectedColumnChange()" class="form-check-input" [formControlName]="i" [id]="'column' + i" type="checkbox"/>
                             <label class="form-check-label" for="column{{i}}">

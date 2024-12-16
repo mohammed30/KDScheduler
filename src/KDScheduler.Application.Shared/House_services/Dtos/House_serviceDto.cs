@@ -5,7 +5,7 @@ namespace KDScheduler.House_services.Dtos
 {
     public class House_serviceDto : EntityDto
     {
-        public int id { get; set; }
+      //  public int id { get; set; }
 
         public int serviceID { get; set; }
 

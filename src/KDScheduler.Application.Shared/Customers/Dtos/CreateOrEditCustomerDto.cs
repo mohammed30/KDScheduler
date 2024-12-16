@@ -7,8 +7,8 @@ namespace KDScheduler.Customers.Dtos
     public class CreateOrEditCustomerDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
+      
+       // public int id { get; set; }
 
         [Required]
         [StringLength(CustomerConsts.MaxcompanyLength, MinimumLength = CustomerConsts.MincompanyLength)]
