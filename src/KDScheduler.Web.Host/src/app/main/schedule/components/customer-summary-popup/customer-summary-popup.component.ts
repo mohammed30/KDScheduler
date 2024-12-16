@@ -2,7 +2,7 @@ import { schedulerQueryService } from '@app/main/schedule/services/scheduler-que
 import { DateTime } from 'luxon';
 import { take } from 'rxjs';
 import { CustomerDataModel } from './customer-data-model';
-import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver';
@@ -26,16 +26,6 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   isLoading = false;
   customerData: CustomerDataModel[] = [];
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
-  pdfExportOptions = {
-    icon: 'exportpdf',
-    hint: 'Export to PDF',
-    onClick: () => this.exportToPDF(),
-  };
-  excelExportOptions = {
-    icon: 'exportxlsx',
-    hint: 'Export to Excel',
-    onClick: () => this.exportToExcel(),
-  };
 
   get totalPrice(): number {
     return this.customerData.reduce((sum, item) => sum + (item.totalPrice || 0), 0);
@@ -125,40 +115,47 @@ export class CustomerSummaryPopupComponent implements OnChanges {
     }
   }
 
-  exportToPDF(): void {
-    const doc = new jsPDF();
+  onExporting(event: DxDataGridTypes.ExportingEvent): void {
+    event.cancel = true;
+    if (event.format === 'xlsx') this.exportToExcel();
+    else if (event.format === 'pdf') this.exportToPdfInNewTab();
+  }
+
+  private exportToExcel(): void {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet(this.customerName);
+
+    exportDataGrid({
+      component: this.dataGrid.instance,
+      worksheet,
+      autoFilterEnabled: true,
+    }).then(() => {
+      workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
+        const fileName = `${this.customerName} - ${DateTime.now().toISODate()}.xlsx`;
+        saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+      });
+    });
+  }
+
+  private exportToPdfInNewTab(): void {
+    const doc = new jsPDF({ orientation: 'landscape' });
+
     exportDataGridToPdf({
+      indent: 5,
       jsPDFDocument: doc,
       component: this.dataGrid.instance,
     }).then(() => {
       const pdfData = doc.output('blob');
       const pdfURL = URL.createObjectURL(pdfData);
-      window.open(pdfURL);
-    });
-  }
-
-  exportToExcel(): void {
-    const workbook = new Workbook();
-    const worksheet = workbook.addWorksheet(`${this.customerName}`);
-
-    exportDataGrid({
-      component: this.dataGrid.instance,
-      worksheet: worksheet,
-      customizeCell: (options) => {
-        options.excelCell.font = { name: 'Arial', size: 12 };
-        options.excelCell.alignment = { horizontal: 'left' };
-      },
-    }).then(() => {
-      workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
-        saveAs(
-          new Blob([buffer], { type: 'application/octet-stream' }),
-          `${this.customerName} - ${DateTime.now().toISODate()}.xlsx`,
-        );
-      });
+      const newTab = window.open(pdfURL, '_blank');
+      if (newTab) {
+        newTab.document.title = `${this.selectedCustomer?.text || 'Customer Summary'} (Selected).pdf`;
+      }
     });
   }
 
   onClose(): void {
     this.isVisible = false;
+    this.customerData = [];
   }
 }

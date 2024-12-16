@@ -20,6 +20,7 @@
             (onRefreshEvent)="onRefreshEvent()"
             [outStandingTasks]="outStandingTasks"
             [cancellationTasks]="cancellationTasks"
+            (onCallOffSearch)="onCallOffSearch($event)"
             (updateAccordionData)="updateAccordionData($event)"
             (isFullScreen)="this.isFullScreen = !this.isFullScreen"
           ></app-schedule-search-inputs>
@@ -42,13 +43,19 @@
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
                 [views]="['Week View', 'Day View', 'Month View']"
-                (onCellContextMenu)="onCellContextMenu($event)"
+                (onAppointmentRendered)="onAppointmentRendered($event)"
                 (currentViewChange)="onCurrentViewChange($event)"
                 (currentDateChange)="onCurrentDateChange($event)"
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
-                (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
               >
+                <dxo-scrolling mode="virtual"></dxo-scrolling>
+                <dxo-fullstackedbar
+                  barOffset="0"
+                  [barWidth]="20"
+                  dataField="ownerId"
+                  [label]="{ visible: true }"
+                ></dxo-fullstackedbar>
                 <!-- Week View -->
                 <dxi-view
                   name="Week View"

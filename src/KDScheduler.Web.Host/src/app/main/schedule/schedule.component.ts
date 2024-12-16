@@ -38,6 +38,7 @@ export class ScheduleComponent extends AppComponentBase {
   customerList: customerListModel[];
   draggingGroupName = 'tasksGroup';
   appointmentsData: Appointment[] = [];
+  highlightedCallOff: Appointment | null = null;
   accordionData: accordionModel[] = [];
   isPopupInOfficeVisible: boolean = false;
   outStandingTasksForPopup: tasksModel[] = [];
@@ -140,7 +141,7 @@ export class ScheduleComponent extends AppComponentBase {
     return resource?.color || 'transparent';
   }
 
-  onCurrentDateChange(newDate: Date): void {
+  onCurrentDateChange(newDate: Date, callRef: number = 0): void {
     this.isAppointmentFeched = false;
     this.currentDate = newDate;
 
@@ -162,14 +163,15 @@ export class ScheduleComponent extends AppComponentBase {
     const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
     const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
 
-    this.getTasksByDateRange(startDateISO, endDateISO);
+    this.getTasksByDateRange(startDateISO, endDateISO, callRef);
   }
 
-  getTasksByDateRange(startDate: string, endDate: string): void {
-    this.fetchTasksAndCustomers(startDate, endDate)
+  getTasksByDateRange(startDate: string, endDate: string, callRef: number = 0): void {
+    this.fetchTasksAndCustomers(startDate, endDate, callRef)
       .pipe(take(1))
       .subscribe({
         next: () => {
+          if (callRef > 0) this.updateSchedulerWithHighlight();
           this.cdr.detectChanges();
           this.isAppointmentFeched = true;
         },
@@ -181,10 +183,13 @@ export class ScheduleComponent extends AppComponentBase {
       });
   }
 
-  private fetchTasksAndCustomers(startDate: string, endDate: string) {
+  private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
+        console.log('Tasks:', tasks);
+
         this.appointmentsData = [...tasks];
+        this.highlightedCallOff = this.appointmentsData.find((task) => task.callref === callRef);
       }),
       switchMap(() =>
         this.schedulerQueryService.getCustomersByDateRange(startDate, endDate).pipe(
@@ -196,10 +201,68 @@ export class ScheduleComponent extends AppComponentBase {
     );
   }
 
+  onCallOffSearch(callRef: number): void {
+    this.isAppointmentFeched = false;
+    this.schedulerQueryService
+      .getCallOffByReference(callRef)
+      .pipe(take(1))
+      .subscribe({
+        next: (callOff) => {
+          if (!callOff) {
+            this.notify.warn('CallOff not found', 'Warning');
+            this.isAppointmentFeched = true;
+            return;
+          }
+          this.onCurrentDateChange(new Date(callOff.datescheduled), callRef);
+        },
+        error: (err) => console.error('Error fetching CallOff:', err),
+      });
+  }
+
+  private updateSchedulerWithHighlight(): void {
+    if (this.highlightedCallOff) {
+      // Wait for the appointments to render
+      setTimeout(() => {
+        const schedulerElement = document.getElementById('scheduler'); // The Scheduler container
+        if (!schedulerElement) {
+          console.warn('Scheduler element not found.');
+          return;
+        }
+
+        // Find the appointment element by its unique identifier (e.g., `data-callref`)
+        const appointmentElement = schedulerElement.querySelector(
+          `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
+        );
+
+        if (appointmentElement) {
+          // Highlight the appointment
+          (appointmentElement as HTMLElement).style.border = '2px solid red';
+          (appointmentElement as HTMLElement).style.borderRadius = '4px';
+
+          // Scroll into view
+          appointmentElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+          });
+        } else {
+          console.warn('Appointment element not found for callref:', this.highlightedCallOff.callref);
+        }
+      }, 100); // Adjust the timeout if necessary to ensure appointments are rendered
+    }
+  }
+
   onAppointmentRendered(e: any) {
-    const status = e.appointmentData.status;
-    const typeId = e.appointmentData.typeId;
-    const noteCount = e.appointmentData.note_count;
+    const { status, typeId, noteCount, callref } = e.appointmentData;
+
+    if (e.appointmentData && callref) {
+      e.appointmentElement.setAttribute('data-callref', callref);
+    }
+
+    // Optionally, apply a border for the highlighted appointment
+    if (this.highlightedCallOff && callref === this.highlightedCallOff.callref) {
+      e.appointmentElement.style.border = '2px solid red';
+      e.appointmentElement.style.borderRadius = '4px';
+    }
 
     e.appointmentElement.classList.remove(
       '!bg-completed',
@@ -217,6 +280,8 @@ export class ScheduleComponent extends AppComponentBase {
         break;
       case 6:
         if (typeId === 10) e.appointmentElement.classList.add('!bg-unAvailable', '!text-black');
+        if (typeId === 2) e.appointmentElement.classList.add('!bg-meeting_COSMETIC', '!text-black');
+        if (typeId === 0) e.appointmentElement.classList.add('bg-assigned', '!text-black');
         e.appointmentElement.classList.add('!bg-meeting', '!text-black');
         break;
       case 10:

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
+using Abp.Extensions;
 using Abp.Linq.Extensions;
 using KDScheduler.Audits;
 using KDScheduler.Authorization;
@@ -382,6 +383,21 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         return result;
     }
 
+    public async Task<CallOff> GetCallOffByReference(int callRef)
+    {
+        var callOff = await _callOffRepository
+            .GetAll()
+            .Where(c => c.callref == callRef)
+            .FirstOrDefaultAsync();
+
+        if (callOff == null)
+                    return null; 
+       
+
+        return callOff;
+    }
+
+
     public async Task<List<CalloffDto>> GetAllCallOffsByDateRange(
         DateTime startDate,
         DateTime endDate,
@@ -551,17 +567,14 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public async Task<PaginatedResult<CallOff>> GetDeletedCallOffsPaginated(int page, int pageSize, bool getDeletedCallOffs)
     {
-        // Check if data is cached
         if (!_callOffCache.TryGetValue(getDeletedCallOffs, out var cachedData))
         {
             var query = _callOffRepository.GetAll().Where(co => co.deleted == 1);
 
-            // Apply type filtering based on getDeletedCallOffs flag
             query = getDeletedCallOffs
                 ? query.Where(co => co.typeid != 7 && co.typeid != 6)
                 : query.Where(co => co.typeid == 6);
 
-            // Cache the filtered data
             cachedData = await query
                 .OrderByDescending(co => co.callref)
                 .ThenBy(co => co.Id)
@@ -570,7 +583,6 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             _callOffCache[getDeletedCallOffs] = cachedData;
         }
 
-        // If pageSize is 0, return all data
         if (pageSize == 0)
         {
             return new PaginatedResult<CallOff>
@@ -632,7 +644,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     {
         Holiday,
         Sick,
-        Meeting,
+        Maternity,
         Training,
         Other,
     }
