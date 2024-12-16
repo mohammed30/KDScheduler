@@ -17,6 +17,17 @@
               "object-path",
               "angular2-text-mask",
               "angular2-counto",
+              "core-js",
+              "exceljs",
+              "file-saver",
+              "quill",
+              "jszip",
+              "devextreme-quill",
+              "devexpress-diagram",
+              "devexpress-gantt",
+              "push.js",
+              "localforage",
+              "adal-angular",
               "rxjs/internal/observable/throwError"
             ],
             "outputPath": "wwwroot/dist",
@@ -69,7 +80,6 @@
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",
               "src/styles.css"
-             
             ],
             "scripts": [
               "node_modules/@microsoft/signalr/dist/browser/signalr.min.js",

@@ -13,7 +13,6 @@
     <dx-data-grid
       width="100%"
       [showBorders]="true"
-      [visible]="!isLoading"
       [columnAutoWidth]="true"
       [dataSource]="dataSource"
       [allowColumnResizing]="true"
@@ -27,14 +26,15 @@
       <dxi-column dataField="description" caption="Event Description"></dxi-column>
       <dxi-column caption="" cellTemplate="cellTemplate"></dxi-column>
       <div *dxTemplate="let data of 'cellTemplate'">
-        <dx-button
+        <button
           *ngIf="data.data.fulldescription"
-          icon="info"
-          stylingMode="text"
-          [elementAttr]="{ class: '!text-blue-500 hover:!text-blue-700' }"
-          (onClick)="showFullDescription(data.data.fulldescription)"
-        ></dx-button>
+          class="p-2 hover:text-primary d-flex align-items-center hover:cursor-pointer"
+          (click)="showFullDescription(data.data.fulldescription)"
+        >
+          <img src="../../../../../assets//icons//info-icon.svg" alt="info" class="w-4 h-4 mr-2" />
+        </button>
       </div>
+
       <dxi-column dataField="fullname" caption="Actioned By"></dxi-column>
       <dxi-column dataField="date" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
     </dx-data-grid>

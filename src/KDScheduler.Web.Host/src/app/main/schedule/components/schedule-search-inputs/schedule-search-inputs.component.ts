@@ -19,6 +19,7 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   @Input() cancellationTasks: Task[] = [];
   @Input() customerList: customerListModel[] = [];
   @Output() onRefreshEvent = new EventEmitter();
+  @Output() onCallOffSearch = new EventEmitter<number>();
   @Output() isFullScreen = new EventEmitter();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
 
@@ -47,26 +48,14 @@ export class ScheduleSearchInputsComponent implements OnChanges {
     }
   }
 
-  filterCallOffs() {
-    const searchTerm = this.searchCallOffs.toLowerCase();
-
-    this.filteredOutstandingTasks = this.outStandingTasks.filter((task) =>
-      task.text.toLowerCase().includes(searchTerm),
-    );
-
-    this.filteredCancellationTasks = this.cancellationTasks.filter((task) =>
-      task.text.toLowerCase().includes(searchTerm),
-    );
-
-    if (this.filteredOutstandingTasks.length === 0 && this.filteredCancellationTasks.length === 0) {
-      this.notify.warn('No tasks found for the given search term.');
-      return;
+  onSearchCallRef(event: any): void {
+    const searchValue = event.value.trim();
+    if (searchValue && !isNaN(+searchValue)) {
+      this.onCallOffSearch.emit(searchValue);
+    } else {
+      this.notify.error('Please enter a valid call reference.');
+      this.searchCallOffs = '';
     }
-
-    this.updateAccordionData.emit({
-      filterOutStandingTasks: this.filteredOutstandingTasks,
-      filterCancellationTasks: this.filteredCancellationTasks,
-    });
   }
 
   onCustomerSelected(event: any) {

@@ -1,9 +1,11 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { VSiteNotesModel } from '../../models/vsite-notes-model';
-import { finalize, take } from 'rxjs';
+import { take } from 'rxjs';
+import { confirm } from 'devextreme/ui/dialog';
 import { DateTime } from 'luxon';
 import { NotifyService } from '@node_modules/abp-ng2-module';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-admin-calloff-notes',
@@ -22,20 +24,31 @@ export class AdminCalloffNotesComponent implements OnInit {
   notes: VSiteNotesModel[] = [];
   filteredNotes: VSiteNotesModel[] = [];
   newNoteText: string = '';
+  currentEditedNote: VSiteNotesModel | null = null;
 
   constructor(
     private notify: NotifyService,
     private cdr: ChangeDetectorRef,
+    private sanitizer: DomSanitizer,
     private schedulerQueryService: schedulerQueryService,
   ) {}
 
-  addButtonOptions = this.createButtonOptions('Add', 'success', 'plus', () => this.openTextEditor());
+  addButtonOptions = this.createButtonOptions(
+    'Add',
+    'success',
+    'plus',
+    () => ((this.isTextEditorPopupVisible = true), this.clearTextBox()),
+  );
   closeButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup(), 'outlined');
   saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.saveNewNote());
   cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
 
   ngOnInit() {
     this.loadNotes();
+  }
+
+  sanitizeHtml(html: string): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
   private createButtonOptions(
@@ -95,23 +108,30 @@ export class AdminCalloffNotesComponent implements OnInit {
 
   saveNewNote() {
     if (!this.newNoteText.trim()) {
-      alert('Note text cannot be empty!');
+      this.notify.error('Note text cannot be empty!');
       return;
     }
 
-    const newNote: VSiteNotesModel = {
-      notes: this.newNoteText,
-      staff: 'Current User',
-      date: DateTime.now().toISO(),
-      important: this.flagAsImportant,
-      id: 0,
-      siteId: 0,
-      staffId: 0,
-      deleted: false,
-      callRef: this.callRef,
-    };
+    if (this.currentEditedNote) {
+      this.currentEditedNote.notes = this.newNoteText;
+      this.currentEditedNote.important = this.flagAsImportant;
+      this.notify.success('Note updated successfully!');
+    } else {
+      const newNote: VSiteNotesModel = {
+        notes: this.newNoteText,
+        staff: 'Current User',
+        date: DateTime.now().toISO(),
+        important: this.flagAsImportant,
+        id: 0,
+        siteId: 0,
+        staffId: 0,
+        deleted: false,
+        callRef: this.callRef,
+      };
+      this.notes.push(newNote);
+      this.notify.success('New note added successfully!');
+    }
 
-    this.notes.push(newNote);
     this.filterNotes();
     this.clearTextBox();
     this.closeTextEditor();
@@ -122,13 +142,10 @@ export class AdminCalloffNotesComponent implements OnInit {
     this.flagAsImportant = false;
   }
 
-  openTextEditor() {
-    this.newNoteText = '';
-    this.isTextEditorPopupVisible = true;
-  }
-
   closeTextEditor() {
     this.isTextEditorPopupVisible = false;
+    this.clearTextBox();
+    this.currentEditedNote = null;
   }
 
   closePopup() {
@@ -137,14 +154,20 @@ export class AdminCalloffNotesComponent implements OnInit {
   }
 
   deleteNote(note: VSiteNotesModel) {
-    note.deleted = true;
-    this.filterNotes();
+    const confirmDialog = confirm('Are you sure you want to delete this note?', 'Delete Note');
+    confirmDialog.then((dialogResult) => {
+      if (dialogResult) {
+        note.deleted = true;
+        this.filterNotes();
+      }
+    });
   }
 
   editNote(note: VSiteNotesModel) {
+    this.currentEditedNote = note;
     this.newNoteText = note.notes;
     this.flagAsImportant = note.important || false;
-    this.openTextEditor();
+    this.isTextEditorPopupVisible = true;
   }
 
   onNoteTextChange(newText: string) {

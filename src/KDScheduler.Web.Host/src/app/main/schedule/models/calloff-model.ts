@@ -37,6 +37,7 @@ export class Appointment {
   note_count: number;
   requestedBy: string;
   description: string;
+  borderColor: string;
 }
 
 export class appointmentUpdateModel {
