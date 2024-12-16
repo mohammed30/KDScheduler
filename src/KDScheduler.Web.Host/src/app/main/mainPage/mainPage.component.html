@@ -227,8 +227,12 @@
           [remoteOperations]="true"
           width="100%"
           height="100%"
+          class="centered-table"
           rowAlternationEnabled="true"
+   
+
         >
+      
           <dxo-selection mode="single"></dxo-selection>
           <dxo-sorting mode="single"></dxo-sorting>
 
@@ -278,7 +282,7 @@
             dataField="complete"
             alignment="center"
           ></dxi-column>
-          <dxi-column caption="Image" cellTemplate="ImageCellTemplate" [width]="100" alignment="left"></dxi-column>
+          <dxi-column caption="Image" class="table-image" cellTemplate="ImageCellTemplate" [width]="100" alignment="left"></dxi-column>
           <!-- <dxi-column name="ert" [width]="130" caption="Actions">
             <button
               hint="Edit Site"
@@ -288,7 +292,7 @@
               [onClick]="onEditSiteButtonClick"
             ></button>
           </dxi-column> -->
-          <dxi-column name="Edit" cellTemplate="HouseButtonCellTemplate" [width]="130">
+          <dxi-column name="Edit" cellTemplate="HouseButtonCellTemplate" [width]="130"></dxi-column>
             <!-- <dxi-button
                     stylingMode="contained"
                     width="120"
@@ -297,25 +301,27 @@
                       icon="edit"
                       text="Edit House"  
                     ></dxi-button> -->
-          </dxi-column>
-          <dxi-column type="buttons">
+                    <dxi-column name="Edit" cellTemplate="SiteButtonCellTemplate" [width]="130"></dxi-column>
+
+          <!-- <dxi-column type="buttons">
             <dxi-button
-              text="Edit Site"
+            text="Edit Site"
               icon="edit"
               stylingMode="contained"
-              [onClick]="onEditSiteButtonClick"
+              [onClick]="onEditSiteButtonClickGrid"
             ></dxi-button>
-          </dxi-column>
+          </dxi-column> -->
           <div *dxTemplate="let data of 'ImageCellTemplate'">
-            <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90" height="70" />
+            <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90" height="50" />
           </div>
           <div *dxTemplate="let data of 'SiteButtonCellTemplate'">
             <button
-             
+              
+            class="btn btn-primary"
               style="
                 background-color: #4b7bec;
                 color: white;
-                padding: 10px 15px;
+                padding: 5px 15px;
                 border: none;
                 border-radius: 5px;
                 cursor: pointer;
@@ -329,11 +335,12 @@
           </div>
           <div *dxTemplate="let data of 'HouseButtonCellTemplate'">
             <button
+            class="btn btn-primary"
             (click)="onEditHouseButtonClick()"
               style="
                 background-color: #4b7bec;
                 color: white;
-                padding: 10px 15px;
+                padding: 5px 15px;
                 border: none;
                 border-radius: 5px;
                 cursor: pointer;

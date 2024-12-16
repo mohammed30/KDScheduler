@@ -126,6 +126,18 @@ onEditHouseButtonClick(): void {
         const [all, active, inactive, complete] = filters;
         this.getCustomersData(all, active, inactive, complete);
     }
+
+    onEditSiteButtonClickGrid(e: any): void {
+      debugger;
+        const siteId = e.row?.data?.siteId;
+        if (siteId) {
+          const siteIdString = String(siteId);
+       this.router.navigate(['/app/main/editSite'], { queryParams: { siteIdString} });
+      } else {
+        console.error('No siteId available in the clicked row.');
+      }
+}
+
 onEditSiteButtonClick(e: any): void {
   // const siteId = e.row?.data?.siteId;
   debugger; 
