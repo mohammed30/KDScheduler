@@ -6,7 +6,7 @@ import { AppComponentBase } from '@shared/common/app-component-base';
 import { SessionServiceProxy, UpdateUserSignInTokenOutput } from '@shared/service-proxies/service-proxies';
 import { UrlHelper } from 'shared/helpers/UrlHelper';
 import { ExternalLoginProvider, LoginService } from './login.service';
-import { ReCaptchaV3WrapperService } from '@account/shared/recaptchav3-wrapper.service';
+// import { ReCaptchaV3WrapperService } from '@account/shared/recaptchav3-wrapper.service';
 import { PasswordMeterComponent } from '@metronic/app/kt/components';
 
 @Component({
@@ -24,7 +24,7 @@ export class LoginComponent extends AppComponentBase implements OnInit, AfterVie
         private _router: Router,
         private _sessionService: AbpSessionService,
         private _sessionAppService: SessionServiceProxy,
-        private _recaptchaWrapperService: ReCaptchaV3WrapperService
+        // private _recaptchaWrapperService: ReCaptchaV3WrapperService
     ) {
         super(injector);
     }
@@ -73,7 +73,7 @@ export class LoginComponent extends AppComponentBase implements OnInit, AfterVie
     }
 
     ngAfterViewInit(): void {
-        this._recaptchaWrapperService.setCaptchaVisibilityOnLogin();
+        // this._recaptchaWrapperService.setCaptchaVisibilityOnLogin();
     }
 
     handleExternalLoginCallbacks(): void {
@@ -95,29 +95,41 @@ export class LoginComponent extends AppComponentBase implements OnInit, AfterVie
             this.loginService.twitterLoginCallback(token, verifier);
         }
     }
-
     login(): void {
-        let recaptchaCallback = (token: string) => {
-            this.showMainSpinner();
-
-            this.submitting = true;
-            this.loginService.authenticate(
-                () => {
-                    this.submitting = false;
-                    this.hideMainSpinner();
-                },
-                null,
-                token
-            );
-        };
-
-        if (this._recaptchaWrapperService.useCaptchaOnLogin()) {
-            this._recaptchaWrapperService.getService().execute('login')
-                .subscribe((token) => recaptchaCallback(token));
-        } else {
-            recaptchaCallback(null);
-        }
+        this.showMainSpinner();
+    
+        this.submitting = true;
+        this.loginService.authenticate(
+            () => {
+                this.submitting = false;
+                this.hideMainSpinner();
+            },
+            null,
+            null // This token was for reCAPTCHA, so pass null or remove this parameter if not needed.
+        );
     }
+    // login(): void {
+    //     let recaptchaCallback = (token: string) => {
+    //         this.showMainSpinner();
+
+    //         this.submitting = true;
+    //         this.loginService.authenticate(
+    //             () => {
+    //                 this.submitting = false;
+    //                 this.hideMainSpinner();
+    //             },
+    //             null,
+    //             token
+    //         );
+    //     };
+
+    //     if (this._recaptchaWrapperService.useCaptchaOnLogin()) {
+    //         this._recaptchaWrapperService.getService().execute('login')
+    //             .subscribe((token) => recaptchaCallback(token));
+    //     } else {
+    //         recaptchaCallback(null);
+    //     }
+    // }
 
     externalLogin(provider: ExternalLoginProvider) {
         this.loginService.externalAuthenticate(provider);

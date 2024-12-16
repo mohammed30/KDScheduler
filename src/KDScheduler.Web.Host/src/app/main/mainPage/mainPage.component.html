@@ -163,7 +163,7 @@
             </div>
           </div>
           <div class="headerrow" style="justify-content: flex-end">
-            <button>Edit Customer</button>
+            <button  (click)="onEditSiteButtonClick(546)">Edit Customer</button>
             <!-- <dx-button
             class="button-info"
             text="Edit Customer"
@@ -218,7 +218,7 @@
           #grid
           id="gridContainer"
           [dataSource]="gridDataSource"
-          keyExpr="id"
+          keyExpr="customer_id"
           [showRowLines]="true"
           [showColumnLines]="false"
           [showBorders]="true"
@@ -238,8 +238,8 @@
             caption="siteId"
             name="siteId"
             dataField="siteId"
-            [width]="20"
-            [visible]="false"
+            [width]="90"
+            [visible]="true"
             [allowSearch]="false"
             [allowSorting]="false"
             alignment="center"
@@ -279,13 +279,15 @@
             alignment="center"
           ></dxi-column>
           <dxi-column caption="Image" cellTemplate="ImageCellTemplate" [width]="100" alignment="left"></dxi-column>
-          <dxi-column name="ert" cellTemplate="SiteButtonCellTemplate" [width]="130">
-            <!-- <dxi-button
-                      hint="Edit Site"
-                      icon="edit"
-                      text="Edit Site"  
-                    ></dxi-button> -->
-          </dxi-column>
+          <!-- <dxi-column name="ert" [width]="130" caption="Actions">
+            <button
+              hint="Edit Site"
+     
+              text="Edit Site"
+            
+              [onClick]="onEditSiteButtonClick"
+            ></button>
+          </dxi-column> -->
           <dxi-column name="Edit" cellTemplate="HouseButtonCellTemplate" [width]="130">
             <!-- <dxi-button
                     stylingMode="contained"
@@ -296,13 +298,20 @@
                       text="Edit House"  
                     ></dxi-button> -->
           </dxi-column>
-
+          <dxi-column type="buttons">
+            <dxi-button
+              text="Edit Site"
+              icon="edit"
+              stylingMode="contained"
+              [onClick]="onEditSiteButtonClick"
+            ></dxi-button>
+          </dxi-column>
           <div *dxTemplate="let data of 'ImageCellTemplate'">
             <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90" height="70" />
           </div>
           <div *dxTemplate="let data of 'SiteButtonCellTemplate'">
             <button
-            (click)="onEditSiteButtonClick()"
+             
               style="
                 background-color: #4b7bec;
                 color: white;

@@ -670,7 +670,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             }
 
             // Return the Price if CallRef is invalid
-            return result.price.ToString("F2") ?? "N/A"; // Handle null Price
+            return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
         }
         catch (Exception e)
         {

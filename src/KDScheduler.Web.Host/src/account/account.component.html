@@ -7,8 +7,12 @@
             position-x-center
             bgi-no-repeat bgi-size-contain bgi-attachment-fixed
         "
-        style="background-image: url(/assets/metronic/assets/media/svg/illustrations/{{ backgroundImageName }}.png)"
+        style="background-repeat: no-repeat; background-size: 100%; background-image: url(/assets/metronic/assets/media/svg/illustrations/login.png)" 
+
     >
+    <!-- style="background-image: url(/assets/metronic/assets/media/svg/illustrations/{{ backgroundImageName }}.png)" -->
+    <!-- style="background-repeat: no-repeat; background-position: right; background-size: 40%; background-image: url(/assets/metronic/assets/media/svg/illustrations/login.png)"  -->
+
         <div
             class="d-flex flex-center flex-column flex-column-fluid p-10"
             [class.pb-lg-20]="!isSelectEditionPage()"
@@ -59,9 +63,9 @@
         <!--begin::Footer-->
         <div class="d-flex flex-center flex-column-auto p-10" [class.pt-0]="isSelectEditionPage()">
             <!--begin::Links-->
-            <div class="d-flex align-items-center fw-bold fs-6">
+            <!-- <div class="d-flex align-items-center fw-bold fs-6">
                 <language-switch class="mx-auto"></language-switch>
-            </div>
+            </div> -->
             <!--end::Links-->
         </div>
         <!--end::Footer-->

@@ -1,4 +1,4 @@
-import { Component, Injector, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit, ViewChild  } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject, takeUntil } from 'rxjs';
@@ -9,6 +9,8 @@ import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 import { DxTextBoxComponent } from 'devextreme-angular';
 import { GridData, GridDataService2 } from './grid-data.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { EditSiteRoutingModule } from './editSite-routing.module'; // Correct name here
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -75,23 +77,35 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       popupData: any = null;
   tabs: { label: string; content: string; }[];
   activeTab: { label: string; content: string; };
+ 
     constructor(
         injector: Injector,
         private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
-        private _gridDataService: GridDataService2 // Ensure the private access modifier is here
+        private _gridDataService: GridDataService2 ,
+        private route: ActivatedRoute
     ) {
         super(injector);
       
     }
 
     ngOnInit(): void {
-        // this.GetCustomersData();
-        this.GetSiteData('2078');
-        this.GetSiteContact('2078');
-         this.GetPloteDetails('2078');
-         this.GetGridDetails('2078');
-        //  this.GetPlotServiceeDetails('2078');
-        this.GetHouseDetails('2078');
+      debugger; 
+      this.route.queryParams.subscribe((params) => {
+        const siteId = params['siteId'];
+        if (siteId) {
+          console.log('Site ID:', siteId);
+          this.GetSiteData(siteId); // Your logic to handle the siteId
+        } else {
+          console.error('No siteId found in query parameters.');
+        }
+      });
+        
+        // this.GetSiteData('2078');
+        // this.GetSiteContact('2078');
+        //  this.GetPloteDetails('2078');
+        //  this.GetGridDetails('2078');
+        // //  this.GetPlotServiceeDetails('2078');
+        // this.GetHouseDetails('2078');
         this.loadPlotServiceData();
         // this.loadPlotData();
         this.combineColumns();
@@ -162,37 +176,34 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     
           if (property && typeof property === 'string') {
             if (property.includes(';')) {
-              debugger;
               const [status, callRef, date, priority] = property.split(';'); 
     
               // Set the cell background color based on the status
               if (status === '0') {
-                e.cellElement.style.backgroundColor = '#ffcfff';
+                debugger;
+
+                e.cellElement.style.backgroundColor = '#FECACA';
+
+                e.cellElement.innerHTML =`${callRef}` // Clear cell content
+                return; // Exit early, do not add callRef, date, or priority
               } else if (status === '2') {
-                e.cellElement.style.backgroundColor = 'blue';
-              }
-              else if (status === '4') {
                 e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '4') {
+                e.cellElement.style.backgroundColor = 'green';
               } else if (status === '6') {
-                e.cellElement.style.backgroundColor = 'blue';
-              }
-              else if (status === '8') {
-                e.cellElement.style.backgroundColor = '#c8c8ff';
+                e.cellElement.style.backgroundColor = '#C8FFC8';
+              } else if (status === '8') {
+                e.cellElement.style.backgroundColor = '#64C864';
               } else if (status === '9') {
-                e.cellElement.style.backgroundColor = 'blue';
-              }
-              else if (status === '10') {
+                e.cellElement.style.backgroundColor = '#FFC8FF';
+              } else if (status === '10') {
                 e.cellElement.style.backgroundColor = '#c8c8ff';
               } else if (status === '11') {
-                e.cellElement.style.backgroundColor = 'blue';
-              }
-              else if (status === '7') {
+                e.cellElement.style.backgroundColor = '#85B7F2';
+              } else if (status === '7') {
                 e.cellElement.style.backgroundColor = '#c8c8ff';
               } else if (status === '5') {
                 e.cellElement.style.backgroundColor = 'blue';
-              }
-              else{
-                // e.cellElement.style.backgroundColor = 'blue';
               }
     
               e.cellElement.innerHTML = `${callRef}`;
@@ -243,6 +254,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         }
       }
     }
+    
     
     
     
