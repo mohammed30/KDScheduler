@@ -7,8 +7,7 @@ namespace KDScheduler.Plot_services.Dtos
     public class CreateOrEditPlot_serviceDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
+       
 
         [Required]
         public int serviceID { get; set; }

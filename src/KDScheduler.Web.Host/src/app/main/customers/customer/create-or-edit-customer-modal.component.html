@@ -120,7 +120,7 @@
         type="button"
         [disabled]="saving"
             class="btn btn-primary fw-bold"
-            (click)="servicesModal.show()"
+            (click)="servicesModal.show(customer.id)"
         >
             <span>{{ 'Services' | localize }}</span>
         </button>

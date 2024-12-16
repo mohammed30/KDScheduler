@@ -22,10 +22,9 @@
                         [disabled]="saving"
                     ></button>
                 </div>
-                              
-                
+                                              
                 <div class="modal-body">
-                    <div class="modal-body">
+                    <div style="max-height:500px; overflow-y: scroll;">
                         <table class="table" style="width: auto; margin: 0 auto;">
                             <thead style="background-color: #007bff; color: white;">
                                 <tr class="text-center">                                
@@ -35,24 +34,27 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr *ngFor="let row of [].constructor(10); let i = index" style="border: none;">
-                                   
+                                <tr *ngFor="let row of GetPlot_serviceForViewDto; let i = index">   
                                     <td style="padding: 0;">
                                         <input
-                                            id="FromDate{{ i }}"
                                             type="text"
-                                            name="FromDate{{ i }}"
+                                            [ngModel]="row.plot_service.service_name" 
+                                            [readonly]="true"  
+                                            [ngModelOptions]="{standalone: true}"
                                             class="form-control form-control-sm mb-0"
                                             style="border-radius: 0;"
+                                           
                                         />
                                     </td>
                                     <td style="padding: 0;">
                                         <input
-                                            id="ToDate{{ i }}"
-                                            type="text"
-                                            name="ToDate{{ i }}"
+                                           
+                                        type="number" 
+                                            [(ngModel)]="row.plot_service.unit_cost"
+                                            [ngModelOptions]="{standalone: true}"
                                             class="form-control form-control-sm mb-0"
                                             style="border-radius: 0;"
+                                            (ngModelChange)="onEdit(row.plot_service)"
                                         />
                                     </td>
                                     
