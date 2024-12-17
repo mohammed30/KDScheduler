@@ -26,12 +26,12 @@
 
   <div class="flex space-x-4 ml-2">
     <dx-button
-      text="Show Deleted"
       icon="trash"
-      [stylingMode]="'contained'"
       [type]="'danger'"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      text="Show Deleted"
+      [stylingMode]="'contained'"
       (onClick)="openDeletedPopup()"
+      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
     ></dx-button>
 
     <dx-button
@@ -79,5 +79,5 @@
   [customerId]="selectedCustomer.id"
   [isVisible]="isCustomerDialogVisible"
   [customerName]="selectedCustomer.text"
-  (onClose)="isCustomerDialogVisible = false"
+  (onClosePopup)="closeCustomerDialog()"
 ></app-customer-summary>
