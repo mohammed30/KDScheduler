@@ -8,7 +8,7 @@ import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { jsPDF } from 'jspdf';
-import { Component, OnChanges, Input, ViewChild, SimpleChanges } from '@angular/core';
+import { Component, OnChanges, Input, ViewChild, SimpleChanges, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-customer-summary',
@@ -16,11 +16,12 @@ import { Component, OnChanges, Input, ViewChild, SimpleChanges } from '@angular/
   styleUrls: ['./customer-summary-popup.component.css'],
 })
 export class CustomerSummaryPopupComponent implements OnChanges {
+  @Input() endDate!: Date;
+  @Input() startDate!: Date;
+  @Input() isVisible = false;
   @Input() customerId!: number;
   @Input() customerName!: string;
-  @Input() startDate!: Date;
-  @Input() endDate!: Date;
-  @Input() isVisible = false;
+  @Output() onClosePopup = new EventEmitter();
 
   selectedCustomer: { text: string; id: number } | null = null;
   isLoading = false;
@@ -157,5 +158,6 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   onClose(): void {
     this.isVisible = false;
     this.customerData = [];
+    this.onClosePopup.emit();
   }
 }

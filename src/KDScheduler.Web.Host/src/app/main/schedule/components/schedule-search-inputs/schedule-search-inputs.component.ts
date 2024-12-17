@@ -80,8 +80,8 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   }
 
   showAllCustomers(autocomplete: DxAutocompleteComponent) {
-    this.filteredCustomerList = this.customerList;
     autocomplete.instance.open();
+    this.filteredCustomerList = this.customerList;
   }
 
   openDeletedPopup(): void {
@@ -103,6 +103,7 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   }
 
   closeCustomerDialog(): void {
+    this.searchCustomers = '';
     this.isCustomerDialogVisible = false;
     this.selectedCustomer = new customerListModel();
   }
