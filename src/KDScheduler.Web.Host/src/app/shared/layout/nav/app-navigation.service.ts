@@ -21,7 +21,7 @@ export class AppNavigationService {
       ),
         //new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/dashboard'),
         new AppMenuItem('Home Page', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/mainPage'),
-        new AppMenuItem('Edit Site', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/editSite'),
+        //new AppMenuItem('Edit Site', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/editSite'),
         new AppMenuItem('Schedule', 'Pages.Tenant.Dashboard', 'flaticon-book', '/app/main/schedule'),
         new AppMenuItem('Meeting', 'Pages.Tenant.Dashboard', 'flaticon-users', '/app/main/meeting'),
         

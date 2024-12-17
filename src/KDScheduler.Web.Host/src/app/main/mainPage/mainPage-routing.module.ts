@@ -5,8 +5,7 @@ import { MainPageComponent } from './mainPage.component';
 const routes: Routes = [
     {
         path: '',
-        component: MainPageComponent,
-        pathMatch: 'full',
+        component: MainPageComponent, // Use a unique path
     },
 ];
 

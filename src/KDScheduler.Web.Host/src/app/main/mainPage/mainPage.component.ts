@@ -1,210 +1,229 @@
-import { Component, Injector, OnDestroy, OnInit,ViewChild ,AfterViewInit  } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { Subject, takeUntil } from 'rxjs';
-import { Customer, CustomerAppServiceProxy ,PriorityEntity} from './mainPage.service';
-import { log } from 'console';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { Customer, CustomerAppServiceProxy, PriorityEntity } from './mainPage.service';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
-import { DxTextBoxComponent,DxPopupModule} from 'devextreme-angular';
+import { DxTextBoxComponent } from 'devextreme-angular';
 import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
 import { AddHouseUnderCustomerModalComponent } from '../add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
-
+import { DeferBlockBehavior } from '@node_modules/@angular/core/testing';
 
 @Component({
     templateUrl: './mainPage.component.html',
     styleUrls: ['./mainPage.component.css'],
-    providers: [ CustomerAppServiceProxy ],
+    providers: [CustomerAppServiceProxy],
     animations: [appModuleAnimation()],
 })
-export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit{
-  @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
-  @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
-  @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
-    GetCustomersDataSource: any;
-    trendValues: any;
-    priorityEntities: PriorityEntity[];
-    selectionPriorityId: number;
-    colorPriority: string;
-    currentCustomer: Customer;
-    dataSource : DataSource
-    dataSource2 : DataSource
-    gridDataSource: any;
-    AllFilter:boolean = true;
+export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy, AfterViewInit {
+    @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
+    @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
+    @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
+
+    currentCustomer: Customer | null = null;
+    dataSource: DataSource;
+    gridDataSource: DataSource;
     popupVisible = false;
-    positionOf: string;
-    ActiveCustomersFilter:boolean = false;
-    InactiveCustomersFilter:boolean = false;
-    CompleteSiteFilter:boolean = false;
-    priorities = [
-        'All',
-        'Active Customers',
-        'Inactive Customers',
-        'Complete Site',
-      ];
-    constructor(injector: Injector,private _CustomerAppServiceProxy: CustomerAppServiceProxy,private router: Router
+    isLoading = false;
+    private destroy$ = new Subject<void>();
+    colorPriority: string = 'All';  
+    priorities = ['All', 'Active Customers', 'Inactive Customers', 'Complete Site'];
+    priorityEntities: PriorityEntity[] = [];
+  siteId: number;
+     
+    constructor(
+        injector: Injector,
+        private _customerService: CustomerAppServiceProxy,
+        private router: Router
     ) {
         super(injector);
-        this.priorityEntities = _CustomerAppServiceProxy.getPriorityEntities();
-        console.log(this.priorityEntities,"this.priorityEntities"); 
-    this.colorPriority = this.priorities[0];
-    this.selectionPriorityId = this.priorityEntities[0].id;
-
     }
-    ngAfterViewInit() {
-      if (this.addHouseModal) {
-          console.log("Modal component initialized", this.addHouseModal);
-      } else {
-          console.error("Modal component not found.");
-      }
-      if (this.addHouseUnderCustomerModal) {
-        console.log("Modal add House component initialized", this.addHouseUnderCustomerModal);
-    } else {
-        console.error("Modal add House c component not found.");
-    }
+    navigateToEditSite(siteId: string): void {
+      this.router.navigate(['/app/main/editSite'], { queryParams: { siteId: siteId } });
   }
     ngOnInit(): void {
-        this.GetCustomersData() ;
-        
+        this.getCustomersData(true, false, false, false);
     }
 
-    listSelectionChanged = (e) => {
-        this.currentCustomer = e.addedItems[0];
-        console.log(this.currentCustomer,"this.currentCustomer");
-        this.GetSiteData(this.currentCustomer.customer_id.toString());
-      };
-    GetCustomersData(AllFilter:boolean = true,ActiveCustomersFilter:boolean = false,InactiveCustomersFilter:boolean = false,CompleteSiteFilter:boolean = false) {
-        this._CustomerAppServiceProxy
-          .GetAllCustomers(AllFilter,ActiveCustomersFilter,InactiveCustomersFilter,CompleteSiteFilter)
-          .pipe()
-          .subscribe({
-            next: (response) => {
-              const itemsArray = response.body.result.items;
-              this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
-            //   console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
-               this.dataSource = new DataSource({
-                store: new ArrayStore({
-                    data: this.GetCustomersDataSource, // Correct way to assign data
-                  key: "customer_id",
-                }),
-               
-              });
-            },
-          });
-      }
-      SearchCustomers(companyName:string,siteName:string,calloff:string)  {
-        this._CustomerAppServiceProxy
-          .SearchCustomers(companyName,siteName,calloff)
-          .pipe()
-          .subscribe({
-            next: (response) => {
-              const itemsArray = response.body.result.items;
-              this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
-              console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
-               this.dataSource = new DataSource({
-                store: new ArrayStore({
-                    data: this.GetCustomersDataSource, // Correct way to assign data
-                  key: "customer_id",
-                }),
-               
-              });
-            },
-          });
-      }
-      SearchCustomersBycompanyName(companyName:string ) {
-        this._CustomerAppServiceProxy
-          .SearchCustomersByCompanyName(companyName,)
-          .pipe()
-          .subscribe({
-            next: (response) => {
-              const itemsArray = response.body.result.items;
-              this.GetCustomersDataSource = itemsArray.map((item) => item.customer);
-              console.log(this.GetCustomersDataSource,"GetCustomersDataSource");
-               this.dataSource = new DataSource({
-                store: new ArrayStore({
-                    data: this.GetCustomersDataSource, // Correct way to assign data
-                  key: "customer_id",
-                }),
-               
-              });
-            },
-          });
-      }
+    ngAfterViewInit(): void {
+        console.log(this.addHouseModal ? 'AddHouseModal initialized' : 'AddHouseModal not found');
+    }
 
-      GetSiteData(customerid: string) {
-        this._CustomerAppServiceProxy
-          .GetSiteData(customerid)
-          .pipe()
-          .subscribe({
-            next: (response) => {
-                console.log(response.body.result.items,"response.body.result.items");
-              const itemsArray = response.body.result.items;
-              this.gridDataSource = itemsArray.map((item) => item.site);
-              console.log(this.gridDataSource,"gridDataSource");
-               this.dataSource2 = new DataSource({
-                store: new ArrayStore({
-                    data: this.gridDataSource, // Correct way to assign data
-                  key: "siteid",
-                }),
-               
-              });
-            },
-          });
-      }
-      onValueChanged({ value }: DxRadioGroupTypes.ValueChangedEvent) {
-        if (value == 'All') {
-          this.GetCustomersData(true,false,false,false);
-        } else if (value == 'Active Customers') { 
-          this.GetCustomersData(false,true,false,false);
-        } else if (value == 'Inactive Customers') {
-          this.GetCustomersData(false,false,true,false);
-        }
-        else if (value == 'Complete Site') {
-          this.GetCustomersData(false,false,false,true);
-        }
-      }
-      onEditHouseButtonClick() {
-     
-        this.openAdHouseModal();
-      }
-      openAdHouseModal(): void {
-        this.addHouseModal.show();
-        // this.addHouseModal.show();
-      }
-      onEditHouseCustomerClick() {
-        this.openAdHouseUnderModal();
-      }
-      openAdHouseUnderModal(): void {
+    ngOnDestroy(): void {
+        this.destroy$.next();
+        this.destroy$.complete();
+    }
+    customizeTooltip = (info: { value: number }): { text: string } => {
+      return { text: `${info.value}%` };
+  };
+  onEditHouseCustomerClick(): void {
+    if (this.addHouseUnderCustomerModal) {
         this.addHouseUnderCustomerModal.show();
-      }
-      onEditSiteButtonClick() {
-        this.router.navigate(['/app/main/editSite']);
-       }
-       showCustomersInfo() {
-        debugger
-        this.popupVisible = true;
-      }
-      format(ratio) {
-        return `Loading: ${ratio}%`;
-      }
-      customizeTooltip = ({ originalValue }: Record<string, string>) => ({ text: `${parseInt(originalValue)}%` });
-
-      onGoButtonClick(): void {
-        // console.log("Go button clicked!");
-debugger;
-          if (this.txtSearchBoxCompany.value!== '') {
-            var SearchBoxCompany = this.txtSearchBoxCompany.value
-            // this.SearchCustomersBycompanyName(SearchBoxCompany);
-            this.SearchCustomers(SearchBoxCompany,'','');
-            // "Allison"
-          }
-          
-      }
-      
+    } else {
+        console.error('Add House Under Customer Modal component not found.');
+    }
+}
+onEditHouseButtonClick(): void {
+  if (this.addHouseModal) {
+      this.addHouseModal.show();
+  } else {
+      console.error('Add House Modal component not found.');
+  }
+}
+    getCustomersData(allFilter: boolean, activeFilter: boolean, inactiveFilter: boolean, completeFilter: boolean): void {
+      this.isLoading = true;
+      this._customerService
+          .GetAllCustomers(allFilter, activeFilter, inactiveFilter, completeFilter)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+              next: (response) => {
+                  this.dataSource = this.createDataSource(response.body.result.items, 'customer');
+              },
+              error: (err) => {
+                  console.error('Error fetching customers:', err);
+                  this.notify.error('Failed to load customer data.');
+              },
+              complete: () => {
+                  this.isLoading = false;
+              },
+          });
+  }
+  
+  private createDataSourceCu(itemsArray: any[], key: string): DataSource {
+      return new DataSource({
         
+          store: new ArrayStore({
+              data: itemsArray.map((item) => item[key]),
+              // key: `${key}_id`,
+              key: `customerid`,
+          }),
+      });
+  }
+
+    private createDataSource(itemsArray: any[], key: string): DataSource {
+        return new DataSource({
+          
+            store: new ArrayStore({
+                data: itemsArray.map((item) => item[key]),
+                key: `${key}_id`,
+                // key: `customerid`,
+            }),
+        });
+    }
+
+    onValueChanged({ value }: DxRadioGroupTypes.ValueChangedEvent): void {
+        const filtersMap: Record<string, boolean[]> = {
+            'All': [true, false, false, false],
+            'Active Customers': [false, true, false, false],
+            'Inactive Customers': [false, false, true, false],
+            'Complete Site': [false, false, false, true], 
+        };
+        const filters = filtersMap[value] || [true, false, false, false];
+        const [all, active, inactive, complete] = filters;
+        this.getCustomersData(all, active, inactive, complete);
+    }
+
+    onEditSiteButtonClickGrid(e: any): void {
+        const siteId = e.row?.data?.id;
+        if (siteId) {
+          const siteIdString = String(siteId);
+       this.router.navigate(['/app/main/editSite'], { queryParams: { siteIdString} });
+      } else {
+        console.error('No siteId available in the clicked row.');
+      }
 }
 
+onEditSiteButtonClick(e: any): void {
+    debugger;
+  const siteId = e.row?.data?.id;
+  
+  // const siteId = '546';
+  if (siteId) {
+    // this.router.navigate([`/app/main/editSite/${siteId}`]);
 
+    this.router.navigate(['/app/main/editSite'], { queryParams: { siteId } });
+  } else {
+    console.error('No siteId available in the clicked row.');
+  }
+}
 
+onGoButtonClick(): void {
+  if (this.txtSearchBoxCompany.value) {
+      const searchBoxValue = this.txtSearchBoxCompany.value;
+      this.searchCustomers(searchBoxValue, '', '');
+  } else {
+      this.notify.warn('Search box is empty. Please enter a value.');
+  }
+}
+    searchCustomers(companyName: string, siteName: string, calloff: string): void {
+        this.isLoading = true;
+        this._customerService
+            .SearchCustomers(companyName, siteName, calloff)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: (response) => {
+                    this.dataSource = this.createDataSource(response.body.result.items, 'customer');
+                },
+                error: (err) => {
+                    console.error('Error searching customers:', err);
+                    this.notify.error('Failed to search customers.');
+                },
+                complete: () => {
+                    this.isLoading = false;
+                },
+            });
+    }
+
+    listSelectionChanged(e: any): void {
+        if (e.addedItems && e.addedItems.length > 0) {
+            this.currentCustomer = e.addedItems[0];
+            this.getSiteData(this.currentCustomer.customer_id.toString());
+        } else {
+            console.error('No customer selected.');
+        }
+    }
+
+    getSiteData(customerId: string): void {
+        this.isLoading = true;
+        this._customerService
+            .GetSiteData(customerId)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: (response) => {
+                    this.gridDataSource = this.createDataSourceCu(response.body.result.items, 'site');
+                    console.log('Site data:', response.body.result.items);
+                },
+                error: (err) => {
+                    console.error('Error fetching site data:', err);
+                    this.notify.error('Failed to load site data.');
+                },
+                complete: () => {
+                    this.isLoading = false;
+                },
+            });
+    }
+
+    openAddHouseModal(): void {
+        if (this.addHouseModal) {
+            this.addHouseModal.show();
+        } else {
+            console.error('Add House Modal component not found.');
+        }
+    }
+
+    openAddHouseUnderModal(): void {
+        if (this.addHouseUnderCustomerModal) {
+            this.addHouseUnderCustomerModal.show();
+        } else {
+            console.error('Add House Under Customer Modal component not found.');
+        }
+    }
+
+    showCustomersInfo(): void {
+        this.popupVisible = true;
+    }
+}

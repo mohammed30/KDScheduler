@@ -20,6 +20,7 @@ using KDScheduler.Plot_services.Dtos;
 using KDScheduler.Plots;
 using KDScheduler.Plots.Dtos;
 using KDScheduler.Site_Contacts.Dtos;
+using KDScheduler.Site_note;
 using KDScheduler.Sites;
 using KDScheduler.Sites.Dtos;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +36,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<Customer> _customerRepository;
     private readonly IRepository<Site> _siteRepository;
     private readonly IRepository<CallOff> _calloffRepository;
+    private readonly IRepository<Site_notes> _siteNoteRepository;
     private readonly IRepository<House> _houseRepository;
     private readonly IRepository<Plot> _plotRepository;
     private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
@@ -45,6 +47,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Customer> customerRepository,
         IRepository<Site> siteRepository,
         IRepository<CallOff> calloffRepository,
+        IRepository<Site_notes> siteNoteRepository,
         IRepository<House> houseRepository,
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
@@ -55,10 +58,11 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _customerRepository = customerRepository;
         _siteRepository = siteRepository;
         _calloffRepository = calloffRepository;
+        _siteNoteRepository = siteNoteRepository;
         _houseRepository = houseRepository;
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
-        _plotServiceRepository = plotServiceRepository; 
+        _plotServiceRepository = plotServiceRepository;
         _customerExcelExporter = customerExcelExporter;
     }
 
@@ -181,7 +185,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 Customer = new CustomerDto
                 {
                     //id = o.Id,
-                    CustomerId=o.Id,
+                    CustomerId = o.Id,
                     company = o.company,
                     address_1 = o.address_1,
                     address_2 = o.address_2,
@@ -208,7 +212,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(bool AllFilter,
     bool ActiveCustomersFilter,
     bool InactiveCustomersFilter,
-    bool CompleteSiteFilter )
+    bool CompleteSiteFilter)
     {
         var filteredCustomer = _customerRepository
         .GetAll().Where(x => x.deleted == false).OrderBy(x => x.company); ;
@@ -272,7 +276,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
     public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(string siteId)
     {
-       int  inSiteId= Convert.ToInt32(siteId);
+        int inSiteId = Convert.ToInt32(siteId);
         var filteredSite = _siteRepository
         .GetAll().Where(x => x.deleted == false && x.Id == inSiteId).OrderBy(x => x.company); ;
         var pagedAndFilteredSite = filteredSite;
@@ -284,25 +288,25 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.company,
                 o.customerid,
                 o.site_name,
-                o.site_address_1,  
-                o.site_address_2,  
-                o.site_address_3,  
-                o.site_address_4,  
-                o.site_address_5, 
-                o.site_status, 
-                o.purchase_order,  
-                o.payment_terms, 
-                o.notes_site,  
-                o.notes_internal, 
-                o.calloff_notice,  
-                o.deleted,  
-                o.date_start,  
-                o.date_complete,  
-                o.status,  
-                o.complete,  
-                o.createdby,  
-                o.createddate, 
-                o.disable_no,  
+                o.site_address_1,
+                o.site_address_2,
+                o.site_address_3,
+                o.site_address_4,
+                o.site_address_5,
+                o.site_status,
+                o.purchase_order,
+                o.payment_terms,
+                o.notes_site,
+                o.notes_internal,
+                o.calloff_notice,
+                o.deleted,
+                o.date_start,
+                o.date_complete,
+                o.status,
+                o.complete,
+                o.createdby,
+                o.createddate,
+                o.disable_no,
                 o.validation1,
                 o.validation2,
                 o.validation3,
@@ -311,9 +315,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.notes_ext_frames,
                 o.notes_int_frames,
                 o.notes_Sanitary,
-                o.notes_part_skiting, 
-                o.qslimit,  
-                o.Complete_Overide  
+                o.notes_part_skiting,
+                o.qslimit,
+                o.Complete_Overide
             };
 
         var totalCount = await filteredSite.CountAsync();
@@ -329,7 +333,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     //siteId= o.Id,
                     company = o.company,
                     customerid = o.customerid,
-                    site_name= o.site_name,
+                    site_name = o.site_name,
                     site_address_1 = o.site_address_1,
                     site_address_2 = o.site_address_2,
                     site_address_3 = o.site_address_3,
@@ -347,7 +351,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     status = o.status,
                     complete = o.complete,
                     createdby = o.createdby,
-                    createddate =   o.createddate,
+                    createddate = o.createddate,
                     disable_no = o.disable_no,
                     validation1 = o.validation1,
                     validation2 = o.validation2,
@@ -388,7 +392,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.notes,
                 o.fax,
                 o.deleted
-};
+            };
 
         var totalCount = await filteredSiteContact.CountAsync();
 
@@ -440,8 +444,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
         catch (Exception e)
         {
-           var  s =  e.Message;
-            
+            var s = e.Message;
+
         }
         var House =
             from o in pagedAndFilteredHouse
@@ -542,16 +546,16 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         {
             var res = new GetPlotForViewDto()
             {
-                Plot = new PlotDto 
+                Plot = new PlotDto
                 {
                     id = o.Id,
                     siteid = o.siteid,
                     plot_ref = o.plot_ref,
                     houseid = o.houseid,
-                    plot_status=o.plot_status,
-                    customerid=o.customerid,
+                    plot_status = o.plot_status,
+                    customerid = o.customerid,
                     deleted = o.deleted,
-                    house_name=o.house_name,
+                    house_name = o.house_name,
                     tmp = o.tmp
                 },
             };
@@ -562,24 +566,18 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
     }
 
-
     public virtual async Task<PagedResultDto<GetPlotExtForViewDto>> GetGridDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
 
         try
         {
-            // Query plots with necessary filters
             var filteredPlot = _plotRepository
                 .GetAll()
                 .Where(p => p.siteid == inSiteId && !p.deleted)
                 .OrderBy(o => o.plot_ref.Length)
                 .ThenBy(o => o.plot_ref);
-
-            // Get additional services dynamically
             var additionalServices = await AddServices(siteId);
-
-            // Get plot IDs and initial data
             var plots = await filteredPlot.Select(p => new
             {
                 p.Id,
@@ -587,33 +585,22 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 p.plot_ref
             }).ToListAsync();
 
-            // Prepare results dynamically
             var results = new List<GetPlotExtForViewDto>();
 
             foreach (var plot in plots)
             {
-                // Create a DTO for each plot
+
                 var plotDto = new PlotExtDto
                 {
-                    id = plot.Id,
+                    Id = plot.Id,
+                    plot_ref = plot.plot_ref,
                     house_name = plot.house_name
                 };
-
-                // Fill dynamic columns for services
                 foreach (var service in additionalServices)
                 {
-                    var serviceName = service.service_name;
-
-                    // Use GetScheduledDate to fetch the scheduled date for this service and plot
+                    var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty); ;
                     var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
-
-                    // Format the date as "MMM dd" or "N/A" if null
-                    var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
-
-                    // Combine priority and scheduled date
-                    var serviceValue = $"{service.priority} | {formattedDate}";
-
-                    // Dynamically assign the value to the appropriate property
+                    var serviceValue = $"{scheduledDate}";
                     var property = plotDto.GetType().GetProperty(serviceName);
                     if (property != null)
                     {
@@ -624,92 +611,64 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                         Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
                     }
                 }
-
-                // Add to results
                 results.Add(new GetPlotExtForViewDto { Plot = plotDto });
             }
-
-            // Get the total count of plots
             var totalCount = plots.Count;
-
-            foreach (var item in results)
-            {
-                // Iterate through additional services
-                foreach (var service in additionalServices)
-                {
-                    var serviceName = service.service_name;
-
-                    // Check if the service name matches a column/property in the Plot
-                    if (serviceName == nameof(item.Plot.InternalFrames))
-                    {
-                        // Fetch the scheduled date for the service and plot
-                        var scheduledDate = await GetScDate(inSiteId, item.Plot.id, serviceName);
-
-                        // Format the date as "MMM dd" or use "N/A" if null
-                        var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
-
-                        // Combine priority and formatted date
-                        var serviceValue = $"{service.priority} | {formattedDate}";
-
-                        // Set the value for InternalFrames
-                        item.Plot.InternalFrames = serviceValue;
-                    }
-
-                    // Dynamically set the value for other service columns in Plot
-                    var property = item.Plot.GetType().GetProperty(serviceName);
-                    if (property != null)
-                    {
-                        // Fetch the scheduled date for the current service and plot
-                        var scheduledDate = await GetScDate(inSiteId, item.Plot.id, serviceName);
-
-                        // Format the date
-                        var formattedDate = scheduledDate.HasValue ? scheduledDate.Value.ToString("MMM dd") : "N/A";
-
-                        // Combine priority and formatted date
-                        var serviceValue = $"{service.priority} | {formattedDate}";
-
-                        // Set the property value dynamically
-                        property.SetValue(item.Plot, serviceValue);
-                    }
-                    else
-                    {
-                        // Log if the property is not found
-                        Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
-                    }
-                }
-            }
-
 
             return new PagedResultDto<GetPlotExtForViewDto>(totalCount, results);
         }
         catch (Exception e)
         {
-            // Log or handle the exception meaningfully
             throw new Exception($"An error occurred while fetching grid details: {e.Message}", e);
         }
     }
 
-    // Helper method to fetch scheduled date
-    public async Task<DateTime?> GetScDate(int siteId, int plotId, string serviceName)
+    public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
     {
         try
         {
-            // Query the plot_service table to find the matching scheduled date
-            var scheduledDate = await _plotServiceRepository
+            string normalizedServiceName = serviceName.Replace(" ", string.Empty).Replace("-", string.Empty);
+            var result = await _plotServiceRepository
                 .GetAll()
-                .Where(ps => ps.siteid == siteId && ps.plotid == plotId && ps.service_name == serviceName)
-                .Select(ps => ps.scheduled)
+                .Where(ps => ps.siteid == siteId
+                             && ps.plotid == plotId
+                             && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty) == normalizedServiceName
+                             && ps.deleted == false)
+                .Select(ps => new DataItemDto
+                {
+                    Scheduled = ps.scheduled,
+                    CallRef = ps.callref,
+                    status = ps.status,
+                    price = ps.price
+                })
                 .FirstOrDefaultAsync();
+            if (result == null)
+            {
+                return "";
+            }
 
-            return scheduledDate; // Return the scheduled date or null if not found
+            if (result.CallRef != null && result.CallRef != 0)
+            {
+                var notesCount = await _siteNoteRepository.GetAll().Where(c => c.callref == result.CallRef && c.deleted == false)
+                      .CountAsync();
+                string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
+                return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
+            }
+
+         
+            return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
         }
         catch (Exception e)
         {
-            // Log or handle the exception
+            // Log the error (replace with a proper logging mechanism)
             Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
-            return null;
+            return "Error occurred while fetching data";
         }
     }
+
+
+
+
 
     public async Task<DateTime?> GetscheduledDate(int siteId, int plotId, string serviceName)
     {
@@ -1013,7 +972,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             },
             Site = new SiteDto
             {
-                Id = item.Site.Id,
+                siteId = item.Site.Id,
                 site_name = item.Site.site_name,
                 // other properties
             }
@@ -1043,7 +1002,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             },
             Site = new SiteDto
             {
-                Id = item.Site.Id,
+                siteId = item.Site.Id,
                 site_name = item.Site.site_name,
                 // other properties
             },
@@ -1131,7 +1090,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 },
                 Site = item.Site != null ? new SiteDto
                 {
-                    Id = item.Site.Id,
+                    siteId = item.Site.Id,
                     customerid = item.Site.customerid,
                     site_name = item.Site.site_name,
                     site_address_1 = item.Site.site_address_1,

@@ -65,47 +65,124 @@ export class RemindersComponent extends AppComponentBase {
     //this.getReminders() ;
     
 }
+  // getReminders(event?: LazyLoadEvent) {
+  //   if (this.primengTableHelper.shouldResetPaging(event)) {
+  //     this.paginator.changePage(0);
+  //     if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
+  //       return;
+  //     }
+  //   }
+
+  //   this.primengTableHelper.showLoadingIndicator();
+
+  //   this._remindersServiceProxy
+  //     .getAll(
+  //       this.filterText,
+  //       this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter,
+  //       this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter,
+  //       this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter,
+  //       this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter,
+  //       this.maxdateFilter === undefined || this.maxdateFilter === null
+  //         ? undefined
+  //         : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter),
+  //       this.mindateFilter === undefined || this.mindateFilter === null
+  //         ? undefined
+  //         : this._dateTimeService.getStartOfDayForDate(this.mindateFilter),
+  //       this.descriptionFilter,
+  //       this.notesFilter,
+  //       this.deletedFilter,
+  //       this.ignoreFilter,
+  //       this.removeFilter,
+  //       this.repeatFilter,
+  //       this.typeFilter,
+  //       this.primengTableHelper.getSorting(this.dataTable),
+  //       this.primengTableHelper.getSkipCount(this.paginator, event),
+  //       1100,
+  //     )
+  //     .subscribe((result) => {
+  //       this.primengTableHelper.totalRecordsCount = result.totalCount;
+  //       this.primengTableHelper.records = result.items;
+  //       this.primengTableHelper.hideLoadingIndicator();
+  //     });
+  // }
   getReminders(event?: LazyLoadEvent) {
-    if (this.primengTableHelper.shouldResetPaging(event)) {
-      this.paginator.changePage(0);
-      if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
-        return;
-      }
-    }
+  this.primengTableHelper.showLoadingIndicator();
 
-    this.primengTableHelper.showLoadingIndicator();
-
-    this._remindersServiceProxy
-      .getAll(
-        this.filterText,
-        this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter,
-        this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter,
-        this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter,
-        this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter,
-        this.maxdateFilter === undefined || this.maxdateFilter === null
-          ? undefined
-          : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter),
-        this.mindateFilter === undefined || this.mindateFilter === null
-          ? undefined
-          : this._dateTimeService.getStartOfDayForDate(this.mindateFilter),
-        this.descriptionFilter,
-        this.notesFilter,
-        this.deletedFilter,
-        this.ignoreFilter,
-        this.removeFilter,
-        this.repeatFilter,
-        this.typeFilter,
-        this.primengTableHelper.getSorting(this.dataTable),
-        this.primengTableHelper.getSkipCount(this.paginator, event),
-        1100,
-      )
-      .subscribe((result) => {
+  // Log the parameters passed to the API
+  console.log('Filter Text:', this.filterText);
+  console.log('Max ID Filter:', this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter);
+  console.log('Min ID Filter:', this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter);
+  console.log(
+    'Max Reference Filter:',
+    this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter
+  );
+  console.log(
+    'Min Reference Filter:',
+    this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter
+  );
+  console.log(
+    'Max Date Filter:',
+    this.maxdateFilter === undefined || this.maxdateFilter === null
+      ? undefined
+      : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter)
+  );
+  console.log(
+    'Min Date Filter:',
+    this.mindateFilter === undefined || this.mindateFilter === null
+      ? undefined
+      : this._dateTimeService.getStartOfDayForDate(this.mindateFilter)
+  );
+  console.log('Description Filter:', this.descriptionFilter);
+  console.log('Notes Filter:', this.notesFilter);
+  console.log('Deleted Filter:', this.deletedFilter);
+  console.log('Ignore Filter:', this.ignoreFilter);
+  console.log('Remove Filter:', this.removeFilter);
+  console.log('Repeat Filter:', this.repeatFilter);
+  console.log('Type Filter:', this.typeFilter);
+  console.log('Sorting:', this.primengTableHelper.getSorting(this.dataTable));
+  console.log('Skip Count:', this.primengTableHelper.getSkipCount(this.paginator, event));
+  console.log('Max Result Count:', 1100);
+  
+  this._remindersServiceProxy
+    .getAll(
+      this.filterText,
+      this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter,
+      this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter,
+      this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter,
+      this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter,
+      this.maxdateFilter === undefined || this.maxdateFilter === null
+        ? undefined
+        : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter),
+      this.mindateFilter === undefined || this.mindateFilter === null
+        ? undefined
+        : this._dateTimeService.getStartOfDayForDate(this.mindateFilter),
+      this.descriptionFilter,
+      this.notesFilter,
+      this.deletedFilter,
+      this.ignoreFilter,
+      this.removeFilter,
+      this.repeatFilter,
+      this.typeFilter,
+      this.primengTableHelper.getSorting(this.dataTable),
+      this.primengTableHelper.getSkipCount(this.paginator, event),
+      1100
+    )
+    .subscribe({
+      next: (result) => {
+        console.log('API Result:', result); // Log the result from the API
         this.primengTableHelper.totalRecordsCount = result.totalCount;
         this.primengTableHelper.records = result.items;
         this.primengTableHelper.hideLoadingIndicator();
-      });
+      },
+      error: (error) => {
+        console.error('Error fetching reminders:', error); // Log any errors
+        this.primengTableHelper.hideLoadingIndicator();
+      },
+      complete: () => {
+        console.log('API call completed'); // Log when the call completes
+      },
+    });
   }
-
   reloadPage(): void {
     this.paginator.changePage(this.paginator.getPage());
   }
