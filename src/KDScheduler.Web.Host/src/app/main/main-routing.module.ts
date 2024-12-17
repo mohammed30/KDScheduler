@@ -6,36 +6,39 @@ import { RouterModule } from '@angular/router';
     
     RouterModule.forChild([
       {
-        path: '',
-        children: [
-          {
-            path: 'mainPage',
-            loadChildren: () => import('./mainPage/mainPage.module').then((m) => m.MainPageModule),
-          },
-          {
-            path: 'editSite',
-            loadChildren: () => import('./editSite/editSite.module').then((m) => m.EditSiteModule),
-          },
-                    
+                  path: '',
+                  children: [
                     {
-                        path: 'customers/customer',
-                        loadChildren: () => import('./customers/customer/customer.module').then(m => m.CustomerModule),
-                        data: { permission: 'Pages.Customer' }
+                      path: 'mainPage',
+                      loadChildren: () => import('./mainPage/mainPage.module').then((m) => m.MainPageModule),
                     },
-                
-                    
                     {
-                        path: 'reminder/reminders',
-                        loadChildren: () => import('./reminder/reminders/reminders.module').then(m => m.RemindersModule),
-                        data: { permission: 'Pages.Reminders' }
+                      path: 'editSite',
+                      loadChildren: () => import('./editSite/editSite.module').then((m) => m.EditSiteModule),
                     },
-                
-                    
                     {
-                        path: 'sites/site',
-                        loadChildren: () => import('./sites/site/site.module').then(m => m.SiteModule),
-                        data: { permission: 'Pages.Site' }
+                      path: 'schedule',
+                      loadChildren: () => import('./schedule/modules/schedule.module').then((m) => m.ScheduleModule),
                     },
+                      {
+                          path: 'customers/customer',
+                          loadChildren: () => import('./customers/customer/customer.module').then(m => m.CustomerModule),
+                          data: { permission: 'Pages.Customer' }
+                      },
+                  
+                      
+                      {
+                          path: 'reminder/reminders',
+                          loadChildren: () => import('./reminder/reminders/reminders.module').then(m => m.RemindersModule),
+                          data: { permission: 'Pages.Reminders' }
+                      },
+                  
+                      
+                      {
+                          path: 'sites/site',
+                          loadChildren: () => import('./sites/site/site.module').then(m => m.SiteModule),
+                          data: { permission: 'Pages.Site' }
+                      },
                 
                     
                     {
