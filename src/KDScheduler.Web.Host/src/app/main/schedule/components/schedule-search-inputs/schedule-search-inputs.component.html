@@ -10,28 +10,28 @@
     ></dx-text-box>
 
     <dx-autocomplete
+      valueExpr="text"
+      displayExpr="text"
+      stylingMode="filled"
       #customerAutocomplete
       [(value)]="searchCustomers"
-      [dataSource]="filteredCustomerList"
-      displayExpr="text"
-      valueExpr="text"
-      placeholder="Search Customers"
-      stylingMode="filled"
       class="dx-field-value w-1/2"
+      placeholder="Search Customers"
+      [dataSource]="filteredCustomerList"
       (onValueChanged)="filterCustomerList()"
-      (onFocusIn)="showAllCustomers(customerAutocomplete)"
       (onSelectionChanged)="onCustomerSelected($event)"
+      (onFocusIn)="showAllCustomers(customerAutocomplete)"
     ></dx-autocomplete>
   </div>
 
   <div class="flex space-x-4 ml-2">
     <dx-button
-      text="Show Deleted"
       icon="trash"
-      [stylingMode]="'contained'"
       [type]="'danger'"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      text="Show Deleted"
+      [stylingMode]="'contained'"
       (onClick)="openDeletedPopup()"
+      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
     ></dx-button>
 
     <dx-button
@@ -79,4 +79,5 @@
   [customerId]="selectedCustomer.id"
   [isVisible]="isCustomerDialogVisible"
   [customerName]="selectedCustomer.text"
+  (onClosePopup)="closeCustomerDialog()"
 ></app-customer-summary>

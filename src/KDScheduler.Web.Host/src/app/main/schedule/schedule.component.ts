@@ -254,7 +254,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   onAppointmentRendered(e: any) {
     if (!e.appointmentData) return;
 
-    const { status, typeId, noteCount, callref } = e.appointmentData;
+    const { status, typeId, callref } = e.appointmentData;
+    const noteCount = e.appointmentData.note_count;
 
     if (callref) {
       e.appointmentElement.setAttribute('data-callref', callref);
@@ -318,28 +319,24 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
 
     if (noteCount != null && noteCount > 0) {
-      let badge = e.appointmentElement.querySelector('.badge-note-count');
-      if (!badge) {
-        badge = document.createElement('div');
-        badge.classList.add(
-          'badge-note-count',
-          'absolute',
-          'top-1',
-          'right-1',
-          'w-5',
-          'h-5',
-          'flex',
-          'items-center',
-          'justify-center',
-          'rounded-full',
-          'bg-red-500',
-          'text-white',
-          'text-xs',
-          'font-bold',
-        );
-        e.appointmentElement.appendChild(badge);
-      }
+      const badge = document.createElement('div');
+      badge.classList.add(
+        'absolute',
+        'top-1',
+        'right-1',
+        'w-5',
+        'h-5',
+        'flex',
+        'items-center',
+        'justify-center',
+        'rounded-full',
+        'bg-red-500',
+        'text-white',
+        'text-xs',
+        'font-bold',
+      );
       badge.textContent = noteCount.toString();
+      e.appointmentElement.appendChild(badge);
     }
   }
 
@@ -581,15 +578,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       {
         text: 'Schedule Unavailable',
         onItemClick: () => this.openUnavailableDialog(cellData.startDate),
-      },
-      {
-        text: 'New Appointment',
-        onItemClick: () => scheduler.showAppointmentPopup({ startDate: cellData.startDate }, true),
-      },
-      {
-        text: 'New Recurring Appointment',
-        onItemClick: () =>
-          scheduler.showAppointmentPopup({ startDate: cellData.startDate, recurrenceRule: 'FREQ=DAILY' }, true),
       },
       {
         text: 'Go to Today',
