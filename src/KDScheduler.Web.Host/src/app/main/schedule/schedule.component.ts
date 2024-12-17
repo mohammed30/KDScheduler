@@ -222,29 +222,24 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         error: (err) => console.error('Error fetching CallOff:', err),
       });
   }
-  private isSchedulerRendered = false;
 
   private updateSchedulerWithHighlight(): void {
     if (this.highlightedCallOff) {
-      // Use a timeout to ensure rendering completion
       setTimeout(() => {
-        const schedulerElement = document.getElementById('scheduler'); // The Scheduler container
+        const schedulerElement = document.getElementById('scheduler');
         if (!schedulerElement) {
           console.warn('Scheduler element not found.');
           return;
         }
 
-        // Query the appointment element
         const appointmentElement = schedulerElement.querySelector(
           `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
         );
 
         if (appointmentElement) {
-          // Highlight the appointment
           (appointmentElement as HTMLElement).style.border = '2px solid red';
           (appointmentElement as HTMLElement).style.borderRadius = '4px';
 
-          // Scroll into view
           appointmentElement.scrollIntoView({
             behavior: 'smooth',
             block: 'center',
@@ -252,29 +247,23 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         } else {
           this.notify.error('Appointment element not found for callref:', `${this.highlightedCallOff.callref}`);
         }
-      }, 500); // Adjust timeout as necessary
+      }, 500);
     }
   }
 
   onAppointmentRendered(e: any) {
     if (!e.appointmentData) return;
-    if (e.appointmentData && e.appointmentData.callref === this.highlightedCallOff?.callref) {
-      this.isSchedulerRendered = true; // Mark as rendered
-    }
 
     const { status, typeId, noteCount, callref } = e.appointmentData;
 
-    // Add data attribute for identification
     if (callref) {
       e.appointmentElement.setAttribute('data-callref', callref);
     }
 
-    // Highlight the targeted call-off
     if (this.highlightedCallOff?.callref === callref) {
       e.appointmentElement.classList.add('highlighted-appointment');
     }
 
-    // Clear previous styling
     e.appointmentElement.classList.remove(
       '!bg-completed',
       '!bg-partComplelte',
@@ -285,7 +274,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       '!text-black',
     );
 
-    // Apply dynamic styles based on status/typeId
     switch (status) {
       case 5:
         console.log('this dont know what color:', e.appointmentData);
@@ -329,7 +317,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         e.appointmentElement.classList.add('!bg-purple-500', '!text-white');
     }
 
-    // Add a badge for notes
     if (noteCount != null && noteCount > 0) {
       let badge = e.appointmentElement.querySelector('.badge-note-count');
       if (!badge) {

@@ -43,9 +43,10 @@
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
                 [views]="['Week View', 'Day View', 'Month View']"
-                (onAppointmentRendered)="onAppointmentRendered($event)"
+                (onCellContextMenu)="onCellContextMenu($event)"
                 (currentViewChange)="onCurrentViewChange($event)"
                 (currentDateChange)="onCurrentDateChange($event)"
+                (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
               >
