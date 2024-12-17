@@ -20,7 +20,7 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   @Input() customerName!: string;
   @Input() startDate!: Date;
   @Input() endDate!: Date;
-  @Input() isVisible = true;
+  @Input() isVisible = false;
 
   selectedCustomer: { text: string; id: number } | null = null;
   isLoading = false;

@@ -10,17 +10,17 @@
     ></dx-text-box>
 
     <dx-autocomplete
+      valueExpr="text"
+      displayExpr="text"
+      stylingMode="filled"
       #customerAutocomplete
       [(value)]="searchCustomers"
-      [dataSource]="filteredCustomerList"
-      displayExpr="text"
-      valueExpr="text"
-      placeholder="Search Customers"
-      stylingMode="filled"
       class="dx-field-value w-1/2"
+      placeholder="Search Customers"
+      [dataSource]="filteredCustomerList"
       (onValueChanged)="filterCustomerList()"
-      (onFocusIn)="showAllCustomers(customerAutocomplete)"
       (onSelectionChanged)="onCustomerSelected($event)"
+      (onFocusIn)="showAllCustomers(customerAutocomplete)"
     ></dx-autocomplete>
   </div>
 
@@ -79,4 +79,5 @@
   [customerId]="selectedCustomer.id"
   [isVisible]="isCustomerDialogVisible"
   [customerName]="selectedCustomer.text"
+  (onClose)="closeCustomerDialog()"
 ></app-customer-summary>

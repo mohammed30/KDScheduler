@@ -101,4 +101,9 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   onRefresh(): void {
     this.onRefreshEvent.emit();
   }
+
+  closeCustomerDialog(): void {
+    this.isCustomerDialogVisible = false;
+    this.selectedCustomer = new customerListModel();
+  }
 }
