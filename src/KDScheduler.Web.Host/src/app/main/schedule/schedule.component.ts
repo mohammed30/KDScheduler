@@ -319,28 +319,24 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
 
     if (noteCount != null && noteCount > 0) {
-      let badge = e.appointmentElement.querySelector('.badge-note-count');
-      if (!badge) {
-        badge = document.createElement('div');
-        badge.classList.add(
-          'badge-note-count',
-          'absolute',
-          'top-1',
-          'right-1',
-          'w-5',
-          'h-5',
-          'flex',
-          'items-center',
-          'justify-center',
-          'rounded-full',
-          'bg-red-500',
-          'text-white',
-          'text-xs',
-          'font-bold',
-        );
-        e.appointmentElement.appendChild(badge);
-      }
+      const badge = document.createElement('div');
+      badge.classList.add(
+        'absolute',
+        'top-1',
+        'right-1',
+        'w-5',
+        'h-5',
+        'flex',
+        'items-center',
+        'justify-center',
+        'rounded-full',
+        'bg-red-500',
+        'text-white',
+        'text-xs',
+        'font-bold',
+      );
       badge.textContent = noteCount.toString();
+      e.appointmentElement.appendChild(badge);
     }
   }
 
