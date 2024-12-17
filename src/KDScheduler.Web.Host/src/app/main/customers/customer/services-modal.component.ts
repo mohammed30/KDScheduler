@@ -63,6 +63,7 @@ GetAllServices() {
             row.inisitals='test'
             const response: any = await this._DefaultCustomerService.CreateOrEdit(row).toPromise();
             if (response && response.success) {
+              this.notify.info(this.l('SavedSuccessfully'));
   this.close()
   
             } else {

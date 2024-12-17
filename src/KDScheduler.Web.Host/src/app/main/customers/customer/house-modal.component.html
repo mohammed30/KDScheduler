@@ -30,13 +30,24 @@
                                 <dx-text-box [(value)]="HouseDto.house_name"
                                 (onFocusOut)="onValueChange(HouseDto.house_name)"></dx-text-box>
                             </div> 
-                            <div class=" ml-auto">
-                                <button id="houseService" class="btn btn-primary btn-sm " (click)="addNewRow()"  [disabled]="GetHouseForViewDto.length === 0">
-                                    Add
-                                </button>
-                                <button id="Services" class="btn btn-primary btn-sm " (click)="onDefaultService()" [disabled]="GetHouseForViewDto.length === 0">
-                                    Default Services
-                                </button>
+                            <div class="ml-auto flex space-x-4">
+                                <dx-button
+                                [disabled]="GetHouseForViewDto.length === 0"
+                                text="Add"
+                               [stylingMode]="'contained'"
+                                [type]="'default'"
+                                [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+                                (onClick)="addNewRow()"
+                              ></dx-button>
+                              <dx-button
+                              text="Default Services"
+                              [disabled]="GetHouseForViewDto.length === 0"
+                             [stylingMode]="'contained'"
+                              [type]="'default'"
+                              [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+                              (onClick)="onDefaultService()"
+                            ></dx-button>
+                               
                             </div>
                         </div>
 
@@ -122,23 +133,44 @@
                 <div class="modal-footer d-flex justify-content-between w-100">
                     <!-- Left side buttons -->
                     <div class="d-flex">
-                        <button type="submit" class="btn btn-primary fw-bold" (click)="deleteHouse()">
-                            <span>{{ 'Delete' | localize }}</span>
-                        </button>
-                        <button type="submit" class="btn btn-primary fw-bold" (click)="openPopup()" >
-                            <span>{{ 'Add' | localize }}</span>
-                        </button>
+                        <dx-button
+                        text="Delete"
+                        icon="trash"
+                       [stylingMode]="'contained'"
+                        [type]="'danger'"
+                        [elementAttr]="{ class: ' !shadow-md  !text-white !px-4 !py-2 !rounded' }"
+                        (onClick)="deleteHouse()"
+                      ></dx-button>
+                      <dx-button
+                      text="Add"
+                      icon="add"
+                     [stylingMode]="'contained'"
+                      [type]="'default'"
+                      [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+                      (onClick)="openPopup()"
+                    ></dx-button>
+                        
                     </div>
 
                     <!-- Right side buttons -->
                     <div class="d-flex">
-                        <button type="button" class="btn btn-light-primary fw-bold" (click)="close()">
-                            {{ 'Close' | localize }}
-                        </button>
-                        <button type="submit" class="btn btn-primary fw-bold" (click)="save()">
-                            <i class="fa fa-save"></i>
-                            <span>{{ 'Save' | localize }}</span>
-                        </button>
+                        <dx-button
+                        text="Close"
+                        icon="close"
+                       [stylingMode]="'outlined'"
+                        [type]="'danger'"
+                        [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+                        (onClick)="close()"
+                      ></dx-button>
+                    <dx-button
+                          text="Save"
+                          icon="check"
+                         [stylingMode]="'contained'"
+                          [type]="'success'"
+                          [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+                          (onClick)="save()"
+                        ></dx-button>
+                        
                     </div>
                 </div>
 
@@ -154,12 +186,23 @@
                   />
               
                   <div class="popup-buttons">
-                    <button class="btn btn-primary fw-bold popup-save" (click)="saveHouseName()">
-                      Save
-                    </button>
-                    <button class="btn btn-light fw-bold popup-cancel" (click)="cancel()">
-                      Cancel
-                    </button>
+                    <dx-button
+                    text="cancel"
+                    icon="close"
+                   [stylingMode]="'outlined'"
+                    [type]="'danger'"
+                    [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+                    (onClick)="cancel()"
+                  ></dx-button>
+                <dx-button
+                      text="Save"
+                      icon="check"
+                     [stylingMode]="'contained'"
+                      [type]="'success'"
+                      [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+                      (onClick)="saveHouseName()"
+                    ></dx-button>
+                    
                   </div>
                 </div>
               </div>

@@ -108,30 +108,43 @@
     </div>
     <div class="modal-footer d-flex justify-content-between w-100">
       <div class="d-flex">
-        <button
-        type="button"
-        [disabled]="saving"
-            class="btn btn-primary fw-bold"
-            (click)="houseModal.show(customer.id)"
-        >
-            <span>{{ 'Houses' | localize }}</span>
-        </button>
-        <button
-        type="button"
-        [disabled]="saving"
-            class="btn btn-primary fw-bold"
-            (click)="servicesModal.show(customer.id)"
-        >
-            <span>{{ 'Services' | localize }}</span>
-        </button>
+        <dx-button
+        *ngIf="customer.id !== undefined"
+              text="Houses"
+             [stylingMode]="'contained'"            
+              [type]="'default'"
+              [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+              (onClick)="houseModal.show(customer.id)"
+            ></dx-button>
+            <dx-button
+            *ngIf="customer.id !== undefined"
+              text="Services"
+             [stylingMode]="'contained'"            
+              [type]="'default'"
+              [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+              (onClick)="servicesModal.show(customer.id)"
+            ></dx-button>
+      
     </div>
     <div class="d-flex">
-      <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ l('Cancel') }}</button>
-      <button type="submit" class="btn btn-primary blue" [disabled]="!customerForm.form.valid" [buttonBusy]="saving"
-        [busyText]="l('SavingWithThreeDot')">
-        <i class="fa fa-save"></i>
-        <span>{{ l('Save') }}</span>
-      </button>
+      <dx-button
+                      text="Close"
+                      icon="close"
+                     [stylingMode]="'outlined'"
+                      [type]="'danger'"
+                      [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+                      (onClick)="close()"
+                    ></dx-button>
+                  <dx-button
+                        text="Save"
+                        icon="check"
+                        [disabled]="!customerForm.form.valid"
+                       [stylingMode]="'contained'"
+                        [type]="'success'"
+                        [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+                        (onClick)="save()"
+                      ></dx-button>
+      
       </div>
 
     </div>
