@@ -19,6 +19,7 @@ import { RouterModule } from '@angular/router';
                     {
                       path: 'schedule',
                       loadChildren: () => import('./schedule/modules/schedule.module').then((m) => m.ScheduleModule),
+                      data: { permission: 'Pages.Calloff' },
                     },
                       {
                           path: 'customers/customer',
@@ -45,15 +46,7 @@ import { RouterModule } from '@angular/router';
                       path: 'meeting',
                       loadChildren: () => import('./meeting/meeting.module').then((m) => m.MeetingPageModule),
                     },
-                    // {
-                    //   path: 'customer',
-                    //   loadChildren: () => import('./customer/customer.module').then((m) => m.CustomerPageModule),
-                    // },
-                    // {
-                    //   path: 'notifications',
-                    //   loadChildren: () => import('./notifications/notifications.module').then((m) => m.NotificationsPageModule),
-                    // },
-                    
+
                     {
                         path: 'colour/colours',
                         loadChildren: () => import('./colour/colours/colours.module').then(m => m.ColoursModule),

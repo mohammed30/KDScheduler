@@ -64,24 +64,24 @@ export class RemindersComponent extends AppComponentBase {
     super(injector);
   }
 
-  getReminders(event?: LazyLoadEvent) {
-  this.primengTableHelper.showLoadingIndicator();
-
+  getReminders(event?: LazyLoadEvent): void {
+    // Show loading indicator
     this.primengTableHelper.showLoadingIndicator();
-
+  
+    // Call the reminders API
     this._remindersServiceProxy
       .getAll(
         this.filterText,
-        this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter,
-        this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter,
-        this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter,
-        this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter,
-        this.maxdateFilter === undefined || this.maxdateFilter === null
-          ? undefined
-          : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter),
-        this.mindateFilter === undefined || this.mindateFilter === null
-          ? undefined
-          : this._dateTimeService.getStartOfDayForDate(this.mindateFilter),
+        this.maxidFilter ?? this.maxidFilterEmpty,
+        this.minidFilter ?? this.minidFilterEmpty,
+        this.maxreferenceFilter ?? this.maxreferenceFilterEmpty,
+        this.minreferenceFilter ?? this.minreferenceFilterEmpty,
+        this.maxdateFilter
+          ? this._dateTimeService.getEndOfDayForDate(this.maxdateFilter)
+          : undefined,
+        this.mindateFilter
+          ? this._dateTimeService.getStartOfDayForDate(this.mindateFilter)
+          : undefined,
         this.descriptionFilter,
         this.notesFilter,
         this.deletedFilter,
@@ -91,28 +91,39 @@ export class RemindersComponent extends AppComponentBase {
         this.typeFilter,
         this.primengTableHelper.getSorting(this.dataTable),
         this.primengTableHelper.getSkipCount(this.paginator, event),
-        this.primengTableHelper.getMaxResultCount(this.paginator, event),
+        this.primengTableHelper.getMaxResultCount(this.paginator, event)
       )
-      .subscribe((result) => {
-        this.primengTableHelper.totalRecordsCount = result.totalCount;
-        this.primengTableHelper.records = result.items;
-if(result.totalCount>0){
-        this.reminders= result.items[0].reminders;
-}else{
-  this.reminders= new RemindersDto
-}
-        console.log(this.reminders)
-        this.primengTableHelper.hideLoadingIndicator();
-      },
-      error: (error) => {
-        console.error('Error fetching reminders:', error); // Log any errors
-        this.primengTableHelper.hideLoadingIndicator();
-      },
-      complete: () => {
-        console.log('API call completed'); // Log when the call completes
-      },
-    });
+      .subscribe({
+        next: (result) => {
+          // Update table data and total record count
+          this.primengTableHelper.totalRecordsCount = result.totalCount;
+          this.primengTableHelper.records = result.items;
+  
+          // Assign reminders or fallback to an empty DTO
+          if (result.totalCount > 0) {
+            this.reminders = result.items[0].reminders;
+          } else {
+            this.reminders = new RemindersDto();
+          }
+  
+          console.log('Fetched reminders:', this.reminders);
+  
+          // Hide the loading indicator
+          this.primengTableHelper.hideLoadingIndicator();
+        },
+        error: (error) => {
+          // Log the error and hide the loading indicator
+          console.error('Error fetching reminders:', error);
+          this.primengTableHelper.hideLoadingIndicator();
+        },
+        complete: () => {
+          // Log completion of API call
+          console.log('API call completed');
+        },
+      });
   }
+  
+  
   get formattedDate(): string {
     return this.reminders.date
     ? this.reminders.date.toString().split('T')[0]
