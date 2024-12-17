@@ -50,13 +50,6 @@
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
               >
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
-                <dxo-fullstackedbar
-                  barOffset="0"
-                  [barWidth]="20"
-                  dataField="ownerId"
-                  [label]="{ visible: true }"
-                ></dxo-fullstackedbar>
                 <!-- Week View -->
                 <dxi-view
                   name="Week View"
@@ -83,11 +76,11 @@
 
                 <dxi-view
                   name="Month View"
-                  type="timelineMonth"
-                  [startDayHour]="8"
                   [endDayHour]="18"
+                  [startDayHour]="8"
                   [cellDuration]="60"
                   [intervalCount]="1"
+                  type="timelineMonth"
                   [firstDayOfWeek]="1"
                   groupOrientation="vertical"
                 ></dxi-view>
@@ -100,8 +93,8 @@
 
                 <!-- Resources -->
                 <dxi-resource
-                  [label]="'Applicators'"
                   fieldExpr="ownerId"
+                  [label]="'Applicators'"
                   [allowMultiple]="false"
                   [useColorAsDefault]="true"
                   [dataSource]="applicators"
@@ -130,11 +123,11 @@
               </dx-scheduler>
 
               <dx-context-menu
-                [items]="contextMenuItems"
-                [disabled]="disabled"
-                [target]="target"
-                (onItemClick)="onContextMenuItemClick($event)"
                 [width]="200"
+                [target]="target"
+                [disabled]="disabled"
+                [items]="contextMenuItems"
+                (onItemClick)="onContextMenuItemClick($event)"
               >
                 <div *dxTemplate="let e of 'item'">
                   <div class="flex items-center gap-2">
@@ -200,16 +193,16 @@
 
 <app-edit-call-off
   *ngIf="isPopupUpdateVisible"
-  (onClose)="isPopupUpdateVisible = false"
   [isPopupVisible]="isPopupUpdateVisible"
+  (onClose)="isPopupUpdateVisible = false"
   [callOffData]="appointmentSelectedToUpdate"
 ></app-edit-call-off>
 
 <app-edit-meeting-call-off
   *ngIf="isPopupEditMeetingVisible"
-  (onClose)="isPopupEditMeetingVisible = false"
-  [isPopupVisible]="isPopupEditMeetingVisible"
   [callOffData]="appointmentSelectedToUpdate"
+  [isPopupVisible]="isPopupEditMeetingVisible"
+  (onClose)="isPopupEditMeetingVisible = false"
 ></app-edit-meeting-call-off>
 
 <app-outstanding-task-popup
@@ -225,6 +218,7 @@
   [popupData]="popupData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
+  (onPopupClose)="isPopupInOfficeVisible = false"
 ></app-in-office-popup>
 
 <app-audit-log-popup

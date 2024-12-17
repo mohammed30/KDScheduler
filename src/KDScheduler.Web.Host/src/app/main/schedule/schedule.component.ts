@@ -583,15 +583,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         onItemClick: () => this.openUnavailableDialog(cellData.startDate),
       },
       {
-        text: 'New Appointment',
-        onItemClick: () => scheduler.showAppointmentPopup({ startDate: cellData.startDate }, true),
-      },
-      {
-        text: 'New Recurring Appointment',
-        onItemClick: () =>
-          scheduler.showAppointmentPopup({ startDate: cellData.startDate, recurrenceRule: 'FREQ=DAILY' }, true),
-      },
-      {
         text: 'Go to Today',
         onItemClick: () => {
           this.currentDate = new Date();
