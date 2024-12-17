@@ -42,10 +42,7 @@
     cursor: pointer;
   }
   
-  .customer-item.active {
-    background-color: #009ef7 ;
-    color: white;
-  }
+
   
   .customer-item img {
     border-radius: 50%;
@@ -231,8 +228,9 @@
   }
   
   .customer-item.active {
-    background-color:#9fd8f2;
+    background-color:#034efc;
     color: white;
+    /* rgba(51, 122, 183, .7) */
   }
   
   .customer-item img {
@@ -468,4 +466,35 @@
 ::ng-deep .dx-datagrid .dx-data-row > td.bullet {
   padding-top: 0;
   padding-bottom: 0;
+}
+
+
+/* Center align the text in the table */
+.centered-table .dx-data-row > td {
+  text-align: center; /* Centers text in all cells */
+  vertical-align: middle; /* Vertically aligns content */
+}
+
+/* Center align images */
+.table-image {
+  display: block;
+  margin: auto; /* Centers the image horizontally */
+  max-width: 100px; /* Optional: Set max width for images */
+  height: auto; /* Maintain aspect ratio */
+}
+
+/* Center align buttons */
+.centered-table .btn {
+  display: flex;
+  justify-content: center;
+  margin: 5px auto; /* Centers the button within the cell */
+  text-align: center;
+}
+
+/* Style for the Complete Indicator */
+.complete-indicator {
+  width: 50px;
+  height: 20px;
+  margin: auto; /* Centers the div */
+  border-radius: 5px;
 }

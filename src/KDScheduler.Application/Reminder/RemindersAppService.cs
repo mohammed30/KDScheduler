@@ -9,6 +9,7 @@ using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
 using KDScheduler.Authorization;
 using KDScheduler.Reminder.Dtos;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace KDScheduler.Reminder;
@@ -116,7 +117,7 @@ public class RemindersAppService : KDSchedulerAppServiceBase, IRemindersAppServi
                         remove = o.remove,
                         repeat = o.repeat,
                         type = o.type,
-                        Id = o.Id,
+                        //Id = o.Id,
                     },
                 };
 
@@ -125,8 +126,10 @@ public class RemindersAppService : KDSchedulerAppServiceBase, IRemindersAppServi
 
             return new PagedResultDto<GetRemindersForViewDto>(totalCount, results);
         }
-        catch (Exception e)
+        catch (Exception ex)
         {
+            Logger.Error("An error occurred: ", ex);
+            
             return null;
         }
     }

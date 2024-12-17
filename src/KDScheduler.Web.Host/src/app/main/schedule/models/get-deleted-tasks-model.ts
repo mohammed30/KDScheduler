@@ -9,6 +9,8 @@ export interface getDeletedTasksModel {
   datescheduled: DateTime;
   siteText: string;
   deleted: string;
+  datecomplete: DateTime;
+  date_created: DateTime;
 }
 
 export interface PagedResult<T> {

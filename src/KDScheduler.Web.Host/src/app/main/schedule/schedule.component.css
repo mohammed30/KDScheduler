@@ -183,3 +183,8 @@
   border-radius: 18px;
   margin-top: 2px;
 }
+
+.highlighted-appointment {
+  border: 2px solid red;
+  border-radius: 4px;
+}

@@ -1,4 +1,4 @@
-import { Component, Injector, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit, ViewChild  } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject, takeUntil } from 'rxjs';
@@ -9,6 +9,9 @@ import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 import { DxTextBoxComponent } from 'devextreme-angular';
 import { GridData, GridDataService2 } from './grid-data.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { EditSiteRoutingModule } from './editSite-routing.module'; // Correct name here
+import { truncateSync } from 'fs';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -34,9 +37,12 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     dataSource: DataSource;
     dataSource2: DataSource;
     gridDataSource: any[] = [];
-
+    contextMenuItems: any[] = [];
+    contextMenuTarget: string = '';
+    contextMenuVisible: boolean = false;
     MainGridDataSource: any[] = [];
     siteDataSource: any;
+    loadIndicatorVisible: boolean = false;
     // plotDataSource: any;
     SiteContactDataSource: any;
     // plotServiceDataSource: any;
@@ -45,6 +51,20 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     ActiveCustomersFilter: boolean = false;
     InactiveCustomersFilter: boolean = false;
     CompleteSiteFilter: boolean = false;
+    isLoading: boolean = true;
+
+    items = [{
+      text: 'Add New Plot',
+      // items: [
+      //   { text: 'Facebook' },
+      //   { text: 'Twitter' }],
+    },
+    { text: 'Edit Plot' },
+    { text: 'Delete Plot' },
+    { text: 'Add Snag' },
+    { text: 'Edit Colors' },
+    { text: 'Audit Log' },
+    ];
     priorities = [
         'All',
         'Active Customers',
@@ -61,23 +81,38 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       popupData: any = null;
   tabs: { label: string; content: string; }[];
   activeTab: { label: string; content: string; };
+  loadingVisible: boolean;
+ 
     constructor(
         injector: Injector,
         private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
-        private _gridDataService: GridDataService2 // Ensure the private access modifier is here
+        private _gridDataService: GridDataService2 ,
+        private route: ActivatedRoute
     ) {
         super(injector);
       
     }
 
     ngOnInit(): void {
-        // this.GetCustomersData();
-        this.GetSiteData('2078');
-        this.GetSiteContact('2078');
-         this.GetPloteDetails('2078');
+      this.route.queryParams.subscribe((params) => {
+        const siteId = params['siteId'];
+        if (siteId) {
+          console.log('Site ID:', siteId);
+          this.GetSiteData(siteId); // Your logic to handle the siteId
+          this.GetGridDetails(siteId);
+          this.GetHouseDetails(siteId);
+          this.GetSiteContact(siteId);
+        } else {
+          console.error('No siteId found in query parameters.');
+        }
+      });
+        
+        // this.GetSiteData('2078');
+        // this.GetSiteContact('2078');
+        //  this.GetPloteDetails('2078');
         //  this.GetGridDetails('2078');
-        //  this.GetPlotServiceeDetails('2078');
-        this.GetHouseDetails('2078');
+        // //  this.GetPlotServiceeDetails('2078');
+        // this.GetHouseDetails('2078');
         this.loadPlotServiceData();
         // this.loadPlotData();
         this.combineColumns();
@@ -139,47 +174,150 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       // Combine static and dynamic columns
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
-      // Cell preparation logic
-  onCellPrepared(e: any): void {
-    if (e.rowType === 'data' && e.column) {
-      const columnName = e.column.dataField;
-      const cellValue = e.data[columnName];
+    onCellPrepared(e: any): void {
+      if (e.column && e.rowType === 'data') {
+        if (['externalFrames', 'internalFrames', 'sanitary', 'partLSkirtings', 'doorCanopies', 'tiledVinylFloors', 'garageDoorDet','pPFrames','pPFormerss','pPJoists','fireline','expansionJoints','garageDoorInt','garageDoorAtt','personnelDoor','windowBoards','partLALLWALLS','servicePenetrations'].includes(e.column.dataField)) {
+          const property = e.data[e.column.dataField]; 
+    
+          if (property && typeof property === 'string') {
+            if (property.includes(';')) {
+              const [status, callRef, date, priority] = property.split(';'); 
+    
+              if (status === '0') {
+               
 
-      // Check if the cell is empty
-      if (!cellValue) {
-        // Fill the cell with the result of fillEmptyCell
-        e.cellElement.textContent = this.fillEmptyCell(columnName, e.data);
+                e.cellElement.style.backgroundColor = '#FECACA';
+
+                e.cellElement.innerHTML ='£'+`${callRef}` // Clear cell content
+                return; // Exit early, do not add callRef, date, or priority
+              } else if (status === '2') {
+                e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '4') {
+                e.cellElement.style.backgroundColor = 'green';
+              } else if (status === '6') {
+                e.cellElement.style.backgroundColor = '#C8FFC8';
+              } else if (status === '8') {
+                e.cellElement.style.backgroundColor = '#64C864';
+              } else if (status === '9') {
+                e.cellElement.style.backgroundColor = '#FFC8FF';
+              } else if (status === '10') {
+                e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '11') {
+                e.cellElement.style.backgroundColor = '#85B7F2';
+              } else if (status === '7') {
+                e.cellElement.style.backgroundColor = '#c8c8ff';
+              } else if (status === '5') {
+                e.cellElement.style.backgroundColor = 'blue';
+              }
+    
+              e.cellElement.innerHTML = `${callRef}`;
+              
+              // Create a container to hold date and priority together
+              const datePriorityContainer = document.createElement('span');
+              datePriorityContainer.style.cssText = `
+                display: inline-flex;
+                align-items: center;
+                margin-left: 8px;
+              `;
+    
+              // Append the date with bold styling
+              const dateSpan = document.createElement('span');
+              dateSpan.textContent = `${date}`;
+              dateSpan.style.cssText = `
+                color: #808080;
+                font-weight: bold;
+                margin-right: 4px;
+              `;
+              datePriorityContainer.appendChild(dateSpan);
+    
+              const prioritySpan = document.createElement('span');
+              prioritySpan.textContent = priority;
+              prioritySpan.style.cssText = `
+                color: white;
+                background-color: red;
+                padding: 0;
+                border-radius: 50%;
+                width: 14px;
+                height: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                font-weight: bold;
+              `;
+              datePriorityContainer.appendChild(prioritySpan);
+    
+              // Append the container to the cell
+              e.cellElement.appendChild(datePriorityContainer);
+            } else {
+              // Handle the case where the string does not contain a semicolon
+            }
+          } else {
+            // Handle missing or invalid property
+          }
+          
+        }
       }
-    }
-  }
-    // onCellPrepared(e: any): void {
-    //   // Only apply styles to data cells, not header or footer cells
       
-    //   if (e.rowType === 'data' && e.column) {
-    //     const value = e.value;
-    
-    //     if (typeof value === 'string' && value.includes('/')) {
-    //       // Apply blue background for values containing '/'
-    //       e.cellElement.classList.add('blue-cell');
-    //     } else if (typeof value === 'string' && value.startsWith('£')) {
-    //       const numericValue = parseFloat(value.replace('£', ''));
-    //       if (numericValue > 50) {
-    //         // e.cellElement.classList.add('red-cell');
-    //         e.cellElement.style.cssText = 'background-color: #ffcccc';
-    //       } else if (numericValue > 20) {
-    //         // e.cellElement.add('blue-cell');
-    //         e.cellElement.style.cssText = 'background-color: #b3abfa';
-    //       }
-    //     } else {
-    //       // Default cell color
-    //       // e.cellElement.classList.add('default-cell');
-    //       e.cellElement.style.cssText = 'background-color: white;';
-    //     }
-    //   }
-    // }
+    }
     
     
+    
+    
+    
+    
+    onContextMenuItemClick(event: any): void {
+      const action = event.itemData.action;
   
+      // if (action === 'edit') {
+      //   this.editRow(this.selectedRowData);
+      // } else if (action === 'delete') {
+      //   this.deleteRow(this.selectedRowData);
+      // }
+  
+      // Hide the context menu
+      // this.contextMenuVisible = false;
+    }
+    onContextMenuPreparing(event: any): void {
+      if (event.row && event.row.rowType === 'data') {
+        // this.selectedRowData = event.row.data; // Save selected row data
+        this.contextMenuItems = [
+          { text: 'Edit', action: 'edit' },
+          { text: 'Delete', action: 'delete' }
+        ];
+  
+        // this.contextMenuTarget = `#${event.component.option('id')}`;
+        // this.contextMenuVisible = true;
+  
+        // Prevent the default context menu
+        event.items = []; // Clear the default context menu items
+      }
+    
+    }
+    onContentReady(e: any): void {
+      const grid = e.component;
+      const dataSource = grid.option('dataSource');
+      const columns = grid.getVisibleColumns();
+    
+      // Explicitly hide the 'id' column
+      grid.columnOption('id', 'visible', false);
+    
+      // Iterate through all columns to hide empty ones
+      columns.forEach((column: any) => {
+        if (column.dataField && column.dataField !== 'id') { // Skip the 'id' column
+          const hasData = dataSource.some(
+            (row: any) =>
+              row[column.dataField] !== null &&
+              row[column.dataField] !== undefined &&
+              row[column.dataField] !== ''
+          );
+    
+          // Hide the column if it has no data
+          grid.columnOption(column.dataField, 'visible', hasData);
+        }
+      });
+    }
+    
     selectTab(tab: { label: string; content: string }) {
       this.activeTab = tab;
     }
@@ -290,8 +428,22 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
               },
           });
   }
+  onShown() {
+    setTimeout(() => {
+      this.loadingVisible = false;
+    }, 3000);
+  }
 
+  onHidden() {
+     
+  }
+
+  showLoadPanel() {
+    
+    this.loadingVisible = true;
+  }
   GetGridDetails(siteid: string) {  
+    this.loadIndicatorVisible = true;
     this._EditSiteAppServiceProxy
     .GetGridDetails(siteid)
     .pipe()
@@ -302,7 +454,13 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
             this.MainGridDataSource = itemsArray.map((item) => item.plot);
             console.log(this.MainGridDataSource, "this.MainGridDataSource");
         },
-    });
+    error: (err) => {
+      console.error('Error loading grid data:', err);
+    },
+    complete: () => {
+      this.loadIndicatorVisible = false; 
+    },
+  });
 }
   GetHouseDetails(siteid: string) {
     this._EditSiteAppServiceProxy

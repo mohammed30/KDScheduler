@@ -43,6 +43,7 @@ export class schedulerQueryService {
 
           return result.map((task) => ({
             id: task.id,
+            borderColor: '',
             text: task.text,
             notes: task.notes,
             status: task.status,
@@ -60,6 +61,14 @@ export class schedulerQueryService {
           }));
         }),
       );
+  }
+
+  getCallOffByReference(callRef: number): Observable<CalloffModel> {
+    return this.http.get<CalloffModel>(`${this.apiUrl}Calloff/GetCallOffByReference?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
   }
 
   getCustomersByDateRange(startDate: string, endDate: string): Observable<customerListModel[]> {
@@ -198,6 +207,8 @@ export class schedulerQueryService {
       status: this.getStatuses(task.status),
       notes: task.notes,
       createdBy: task.created_by,
+      datecomplete: task.datecomplete,
+      date_created: task.date_created,
       datescheduled: task.datescheduled,
       siteText: task.sitetext,
       deleted: 'Deleted'.toUpperCase(),

@@ -10,44 +10,26 @@
   [title]="getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
-    <div class="flex space-x-4 mb-4">
-      <dx-button
-        icon="bi bi-file-earmark-excel"
-        stylingMode="contained"
-        hint="Export to Excel"
-        type="success"
-        text="Export to Excel"
-        [visible]="!loadingExcel"
-        (onClick)="exportToExcel()"
-      ></dx-button>
-      <dx-button
-        icon="bi bi-file-earmark-pdf"
-        stylingMode="outlined"
-        hint="Export to PDF"
-        type="close"
-        text="Export to PDF"
-        [visible]="!loadingPDF"
-        (onClick)="exportToPDF()"
-      ></dx-button>
-      <dx-load-indicator
-        id="small-indicator"
-        height="20"
-        width="20"
-        [visible]="loadingPDF || loadingExcel"
-      ></dx-load-indicator>
-    </div>
-
     <dx-data-grid
       width="100%"
-      [keyExpr]="'callref'"
-      [dataSource]="calloffsDataSource"
-      [paging]="{ enabled: true, pageSize: pageSize }"
       [showBorders]="true"
+      [keyExpr]="'callref'"
       [columnAutoWidth]="true"
       [remoteOperations]="true"
       [rowAlternationEnabled]="true"
+      [dataSource]="calloffsDataSource"
+      (onExporting)="onExporting($event)"
     >
-      <dxo-paging [pageSize]="pageSize"></dxo-paging>
+      <dxo-selection mode="multiple"></dxo-selection>
+      <dxo-paging [enabled]="true" [pageSize]="pageSize"></dxo-paging>
+      <dxo-export
+        [enabled]="true"
+        [formats]="['pdf', 'xlsx']"
+        [fileName]="getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'"
+        [allowExportSelectedData]="true"
+        [textContent]="{ exportTo: 'Export to', excel: 'Excel', pdf: 'PDF', selectedRows: 'Selected rows' }"
+      ></dxo-export>
+
       <dxo-pager
         [showPageSizeSelector]="true"
         [allowedPageSizes]="[10, 20, 50]"
@@ -82,51 +64,66 @@
       <div *dxTemplate="let data of 'deletedTemplate'">
         <span class="text-red-500 font-semibold">{{ data.value }}</span>
       </div>
-
       <dxo-master-detail [enabled]="true" template="detail"></dxo-master-detail>
-      <div *dxTemplate="let data of 'detail'">
-        <div class="flex flex-col p-4 bg-gray-50 rounded-lg overflow-auto max-h-64 space-y-4">
-          <div class="flex space-x-10">
+      <div *dxTemplate="let data of 'detail'" class="flex flex-col p-4 bg-gray-50 rounded-lg space-y-2">
+        <div class="flex justify-between items-center mb-4">
+          <div class="flex space-x-4">
+            <button
+              (click)="openAuditLogPopup(data.data.callref)"
+              class="bg-blue-500 text-white font-semibold py-1 px-4 rounded hover:bg-blue-600 flex items-center gap-2"
+            >
+              <i class="bi bi-list-ul text-white"></i>
+              Audit Log
+            </button>
+
+            <button
+              (click)="onReinstate(data.data.callref)"
+              class="bg-green-500 text-white font-semibold py-1 px-4 rounded hover:bg-green-600 flex items-center gap-2"
+            >
+              <i class="bi bi-arrow-repeat text-white"></i>
+              Reinstate
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col space-y-4">
+          <div class="flex items-start">
+            <span class="font-semibold">Title:</span>
+            <p class="whitespace-pre-wrap text-wrap overflow-auto ml-2 max-w-md">
+              {{ data.data.siteText }}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap space-x-10">
             <div>
               <div class="flex items-center space-x-2 mb-2">
-                <span class="font-semibold">Call Ref:</span>
-                <span>{{ data.data.callref }}</span>
+                <span class="font-semibold">Date Create:</span>
+                <span>{{ data.data.date_created | date: 'dd/MM/yyyy' }}</span>
               </div>
               <div class="flex items-center space-x-2 mb-2">
-                <span class="font-semibold">Type:</span>
-                <span>{{ data.data.typeid }}</span>
+                <span class="font-semibold">Target Date:</span>
+                <span>{{ data.data.datescheduled | date: 'dd/MM/yyyy' }}</span>
+              </div>
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="font-semibold">Date Complete:</span>
+                <span>
+                  {{
+                    (data.data.datecomplete | date: 'dd/MM/yyyy') === '01/01/1900'
+                      ? 'N/A'
+                      : (data.data.datecomplete | date: 'dd/MM/yyyy')
+                  }}
+                </span>
               </div>
               <div class="flex items-center space-x-2 mb-2">
                 <span class="font-semibold">Created By:</span>
                 <span>{{ data.data.createdBy }}</span>
               </div>
-              <div class="flex items-center space-x-2 mb-2">
-                <span class="font-semibold">Date Scheduled:</span>
-                <span>{{ data.data.datescheduled | date: 'dd/MM/yyyy' }}</span>
-              </div>
-            </div>
-            <div class="flex flex-col space-y-2">
-              <button
-                (click)="openAuditLogPopup(data.data.callref)"
-                class="bg-blue-500 text-white font-semibold py-1 px-4 rounded hover:bg-blue-600 flex items-center gap-2"
-              >
-                <i class="bi bi-list-ul text-white"></i>
-                Audit Log
-              </button>
-
-              <button
-                (click)="onReinstate(data.data.callref)"
-                class="bg-green-500 text-white font-semibold py-1 px-4 rounded hover:bg-green-600 flex items-center gap-2"
-              >
-                <i class="bi bi-arrow-repeat text-white"></i>
-                Reinstate
-              </button>
             </div>
           </div>
-
-          <div>
-            <span class="font-semibold text-blue-500">Description:</span>
-            <div class="whitespace-pre-wrap overflow-auto max-h-32">{{ data.data.notes }}</div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-semibold text-blue-500">Description:</span>
+          <div class="whitespace-pre-wrap overflow-auto max-h-32 border-t mt-2 pt-2">
+            {{ data.data.notes }}
           </div>
         </div>
       </div>

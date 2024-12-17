@@ -3,10 +3,10 @@
   <div class="flex space-x-4 w-3/5">
     <dx-text-box
       [(value)]="searchCallOffs"
-      placeholder="Search Call-Offs"
+      placeholder="Search Call-Offs using Call-Off Reference"
       stylingMode="filled"
       class="dx-field-value w-1/2"
-      (onValueChanged)="filterCallOffs()"
+      (onValueChanged)="onSearchCallRef($event)"
     ></dx-text-box>
 
     <dx-autocomplete

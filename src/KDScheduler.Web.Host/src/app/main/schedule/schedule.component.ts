@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -21,7 +21,7 @@ const appointmentClassName = '.dx-scheduler-appointment';
   styleUrls: ['./schedule.component.css'],
   animations: [appModuleAnimation()],
 })
-export class ScheduleComponent extends AppComponentBase {
+export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   @Output() onTaskSelected = new EventEmitter<number>();
   endDate: Date;
   startDate: Date;
@@ -38,6 +38,7 @@ export class ScheduleComponent extends AppComponentBase {
   customerList: customerListModel[];
   draggingGroupName = 'tasksGroup';
   appointmentsData: Appointment[] = [];
+  highlightedCallOff: Appointment | null = null;
   accordionData: accordionModel[] = [];
   isPopupInOfficeVisible: boolean = false;
   outStandingTasksForPopup: tasksModel[] = [];
@@ -140,7 +141,7 @@ export class ScheduleComponent extends AppComponentBase {
     return resource?.color || 'transparent';
   }
 
-  onCurrentDateChange(newDate: Date): void {
+  onCurrentDateChange(newDate: Date, callRef: number = 0): void {
     this.isAppointmentFeched = false;
     this.currentDate = newDate;
 
@@ -162,11 +163,11 @@ export class ScheduleComponent extends AppComponentBase {
     const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
     const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
 
-    this.getTasksByDateRange(startDateISO, endDateISO);
+    this.getTasksByDateRange(startDateISO, endDateISO, callRef);
   }
 
-  getTasksByDateRange(startDate: string, endDate: string): void {
-    this.fetchTasksAndCustomers(startDate, endDate)
+  getTasksByDateRange(startDate: string, endDate: string, callRef: number): void {
+    this.fetchTasksAndCustomers(startDate, endDate, callRef)
       .pipe(take(1))
       .subscribe({
         next: () => {
@@ -181,10 +182,18 @@ export class ScheduleComponent extends AppComponentBase {
       });
   }
 
-  private fetchTasksAndCustomers(startDate: string, endDate: string) {
+  private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
         this.appointmentsData = [...tasks];
+        if (callRef > 0) {
+          const task = tasks.find((task) => task.callref === +callRef);
+          if (task) {
+            this.highlightedCallOff = task;
+            this.updateSchedulerWithHighlight();
+          }
+        }
+        console.log('Tasks:', this.appointmentsData);
       }),
       switchMap(() =>
         this.schedulerQueryService.getCustomersByDateRange(startDate, endDate).pipe(
@@ -196,11 +205,76 @@ export class ScheduleComponent extends AppComponentBase {
     );
   }
 
-  onAppointmentRendered(e: any) {
-    const status = e.appointmentData.status;
-    const typeId = e.appointmentData.typeId;
-    const noteCount = e.appointmentData.note_count;
+  onCallOffSearch(callRef: number): void {
+    this.isAppointmentFeched = false;
+    this.schedulerQueryService
+      .getCallOffByReference(callRef)
+      .pipe(take(1))
+      .subscribe({
+        next: (callOff) => {
+          if (!callOff) {
+            this.notify.warn('CallOff not found', 'Warning');
+            this.isAppointmentFeched = true;
+            return;
+          }
+          this.onCurrentDateChange(new Date(callOff.datescheduled), callRef);
+        },
+        error: (err) => console.error('Error fetching CallOff:', err),
+      });
+  }
+  private isSchedulerRendered = false;
 
+  private updateSchedulerWithHighlight(): void {
+    if (this.highlightedCallOff) {
+      // Use a timeout to ensure rendering completion
+      setTimeout(() => {
+        const schedulerElement = document.getElementById('scheduler'); // The Scheduler container
+        if (!schedulerElement) {
+          console.warn('Scheduler element not found.');
+          return;
+        }
+
+        // Query the appointment element
+        const appointmentElement = schedulerElement.querySelector(
+          `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
+        );
+
+        if (appointmentElement) {
+          // Highlight the appointment
+          (appointmentElement as HTMLElement).style.border = '2px solid red';
+          (appointmentElement as HTMLElement).style.borderRadius = '4px';
+
+          // Scroll into view
+          appointmentElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+          });
+        } else {
+          this.notify.error('Appointment element not found for callref:', `${this.highlightedCallOff.callref}`);
+        }
+      }, 500); // Adjust timeout as necessary
+    }
+  }
+
+  onAppointmentRendered(e: any) {
+    if (!e.appointmentData) return;
+    if (e.appointmentData && e.appointmentData.callref === this.highlightedCallOff?.callref) {
+      this.isSchedulerRendered = true; // Mark as rendered
+    }
+
+    const { status, typeId, noteCount, callref } = e.appointmentData;
+
+    // Add data attribute for identification
+    if (callref) {
+      e.appointmentElement.setAttribute('data-callref', callref);
+    }
+
+    // Highlight the targeted call-off
+    if (this.highlightedCallOff?.callref === callref) {
+      e.appointmentElement.classList.add('highlighted-appointment');
+    }
+
+    // Clear previous styling
     e.appointmentElement.classList.remove(
       '!bg-completed',
       '!bg-partComplelte',
@@ -211,47 +285,74 @@ export class ScheduleComponent extends AppComponentBase {
       '!text-black',
     );
 
+    // Apply dynamic styles based on status/typeId
     switch (status) {
       case 5:
+        console.log('this dont know what color:', e.appointmentData);
         e.appointmentElement.classList.add('!bg-purple-200', '!text-white');
         break;
       case 6:
-        if (typeId === 10) e.appointmentElement.classList.add('!bg-unAvailable', '!text-black');
         e.appointmentElement.classList.add('!bg-meeting', '!text-black');
+        if (typeId === 10) {
+          e.appointmentElement.classList.remove('!bg-meeting');
+          e.appointmentElement.classList.add('!bg-unAvailable');
+        }
+        if (typeId === 2) {
+          e.appointmentElement.classList.remove('!bg-meeting');
+          e.appointmentElement.classList.add('!bg-meeting_COSMETIC');
+        }
+        if (typeId === 0) {
+          e.appointmentElement.classList.remove('!bg-meeting');
+          e.appointmentElement.classList.add('!bg-assigned');
+        }
+        if (typeId === 1) {
+          e.appointmentElement.classList.remove('!bg-meeting');
+          e.appointmentElement.classList.add('!bg-assigned', '!border', '!border-red-600');
+        }
         break;
       case 10:
-        if (typeId === 5) e.appointmentElement.classList.add('!bg-meeting_COSMETIC', '!text-black');
-        if (typeId === 7) e.appointmentElement.classList.add('!bg-sickAndHoliday', '!text-black');
         e.appointmentElement.classList.add('!bg-completed', '!text-black');
+        if (typeId === 5) {
+          e.appointmentElement.classList.remove('!bg-completed');
+          e.appointmentElement.classList.add('!bg-meeting_COSMETIC');
+        }
+        if (typeId === 7) {
+          e.appointmentElement.classList.remove('!bg-completed');
+          e.appointmentElement.classList.add('!bg-sickAndHoliday');
+        }
+        0;
         break;
       case 9:
         e.appointmentElement.classList.add('!bg-partComplelte', '!text-black');
         break;
       default:
-        console.log('this  Appoinment statuse default', e.appointmentData);
         e.appointmentElement.classList.add('!bg-purple-500', '!text-white');
-        break;
     }
 
+    // Add a badge for notes
     if (noteCount != null && noteCount > 0) {
-      const badge = document.createElement('div');
-      badge.classList.add(
-        'absolute',
-        'top-1',
-        'right-1',
-        'w-5',
-        'h-5',
-        'flex',
-        'items-center',
-        'justify-center',
-        'rounded-full',
-        'bg-red-500',
-        'text-white',
-        'text-xs',
-        'font-bold',
-      );
+      let badge = e.appointmentElement.querySelector('.badge-note-count');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.classList.add(
+          'badge-note-count',
+          'absolute',
+          'top-1',
+          'right-1',
+          'w-5',
+          'h-5',
+          'flex',
+          'items-center',
+          'justify-center',
+          'rounded-full',
+          'bg-red-500',
+          'text-white',
+          'text-xs',
+          'font-bold',
+        );
+        e.appointmentElement.appendChild(badge);
+      }
       badge.textContent = noteCount.toString();
-      e.appointmentElement.appendChild(badge);
     }
   }
 
@@ -524,5 +625,9 @@ export class ScheduleComponent extends AppComponentBase {
 
   onContextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent) {
     (e.itemData as unknown & { onItemClick: Function }).onItemClick(e);
+  }
+
+  ngOnDestroy(): void {
+    this.scheduler.instance.dispose();
   }
 }
