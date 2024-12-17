@@ -22,63 +22,79 @@
                         [disabled]="saving"
                     ></button>
                 </div>
-                              
-                
+                                              
                 <div class="modal-body">
-                    <div class="modal-body">
-                        <table class="table" style="width: auto; margin: 0 auto;">
-                            <thead style="background-color: #007bff; color: white;">
-                                <tr class="text-center">                                
-                                    <th>{{ 'Service' | localize }}</th>
-                                    <th>{{ 'Unit Cost' | localize }}</th>
-                                    
-                                </tr>
+                    <div style="max-height:500px; overflow-y: scroll;">
+                        <table class="table table-bordered table-hover text-center w-auto mx-auto">
+                            <!-- Table Header -->
+                            <thead class="table-light">
+                              <tr>
+                                <th>{{ 'Service' | localize }}</th>
+                                <th>{{ 'Unit Cost' | localize }}</th>
+                              </tr>
                             </thead>
+                          
+                            <!-- Table Body -->
                             <tbody>
-                                <tr *ngFor="let row of [].constructor(10); let i = index" style="border: none;">
-                                   
-                                    <td style="padding: 0;">
+                                <ng-container *ngIf="GetPlot_serviceForViewDto?.length > 0; else noData">
+                                    <tr *ngFor="let row of GetPlot_serviceForViewDto; let i = index">
+                                      <!-- Service Name Input -->
+                                      <td class="p-0">
                                         <input
-                                            id="FromDate{{ i }}"
-                                            type="text"
-                                            name="FromDate{{ i }}"
-                                            class="form-control form-control-sm mb-0"
-                                            style="border-radius: 0;"
+                                          type="text"
+                                          [ngModel]="row.plot_service.service_name"
+                                          [readonly]="true"
+                                          [ngModelOptions]="{standalone: true}"
+                                          class="form-control text-center border-0 bg-transparent"
                                         />
-                                    </td>
-                                    <td style="padding: 0;">
+                                      </td>
+                              
+                                      <!-- Unit Cost Input -->
+                                      <td class="p-0">
                                         <input
-                                            id="ToDate{{ i }}"
-                                            type="text"
-                                            name="ToDate{{ i }}"
-                                            class="form-control form-control-sm mb-0"
-                                            style="border-radius: 0;"
+                                          type="number"
+                                          [(ngModel)]="row.plot_service.unit_cost"
+                                          [ngModelOptions]="{standalone: true}"
+                                          (ngModelChange)="onEdit(row.plot_service)"
+                                          class="form-control text-center border-0 bg-transparent"
                                         />
-                                    </td>
-                                    
-                                </tr>
+                                      </td>
+                                    </tr>
+                                  </ng-container>
+                              
+                                  <!-- No Data Template -->
+                                  <ng-template #noData>
+                                    <tr>
+                                      <td colspan="2" class="text-center text-muted p-3">
+                                        {{ 'No Data Available' | localize }}
+                                      </td>
+                                    </tr>
+                                  </ng-template>
                             </tbody>
-                        </table>   
+                          </table>
+                          
+                       
                     </div>
                 </div>
                 
                 <div class="modal-footer">
-                    <button
-                       
-                        type="button"
-                        class="btn btn-light-primary fw-bold"
-                        (click)="close()"
-                    >
-                        {{ 'Close' | localize }}
-                    </button>
-                    <button
-                            type="submit"
-                            class="btn btn-primary fw-bold"
-                            (click)="save()"
-                        >
-                            <i class="fa fa-save"></i>
-                            <span>{{ 'Save' | localize }}</span>
-                        </button>
+                  <dx-button
+                      text="Close"
+                      icon="close"
+                     [stylingMode]="'outlined'"
+                      [type]="'danger'"
+                      [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+                      (onClick)="close()"
+                    ></dx-button>
+                  <dx-button
+                        text="Save"
+                        icon="check"
+                       [stylingMode]="'contained'"
+                        [type]="'success'"
+                        [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+                        (onClick)="save()"
+                      ></dx-button>
+                    
                 </div>
             </form>
         </div>

@@ -117,7 +117,7 @@ public class RemindersAppService : KDSchedulerAppServiceBase, IRemindersAppServi
                         remove = o.remove,
                         repeat = o.repeat,
                         type = o.type,
-                        //Id = o.Id,
+                        Id = o.Id,
                     },
                 };
 

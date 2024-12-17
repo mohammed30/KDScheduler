@@ -1,189 +1,34 @@
 ﻿<div [@routerTransition]>
-  <sub-header [title]="'Default Services' | localize" >
-    <div role="actions">
-      <button
-        id="btn_create_maint_service"
-        *ngIf="isGranted('Pages.Maint_service.Create')"
-        (click)="createMaint_service()"
-        class="btn btn-primary blue"
-      >
-        <i class="fa fa-plus"></i>
-        {{ l('CreateNewService') }}
-      </button>
-    </div>
+  <sub-header [title]="'Default Services' | localize" >    
   </sub-header>
 
   <div [class]="containerClass">
+    <div class="flex justify-between items-center mb-6 ">
+      <dx-text-box
+      [(value)]="filterText"
+      placeholder="Search"
+      stylingMode="filled"
+      class=" w-1/4" 
+      (onValueChanged)="getMaint_service()"
+    ></dx-text-box>
+    <button
+    *ngIf="isGranted('Pages.Maint_service.Create')"
+      class="flex items-center space-x-2 bg-blue-500 text-white font-medium rounded-lg shadow-md px-2 py-2 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
+      (click)="createMaint_service()"
+    >
+      <i class="dx-icon dx-icon-add"></i>
+      <span> {{ l('CreateNewService') }}</span>
+    </button>
+    </div>
     <div class="card card-custom gutter-b">
       <div class="card-body">
-        <form class="form" autocomplete="off">
-          <div>
-            <div class="row align-items-center">
-              <div class="col-xl-12">
-                <div class="my-3">
-                  <div class="input-group mb-3">
-                    <input
-                      [(ngModel)]="filterText"
-                      (ngModelChange)="getMaint_service()"
-                      name="filterText"
-                      autoFocus
-                      type="text"
-                      class="form-control"
-                      [placeholder]="l('SearchWithThreeDot')"
-                    />
-                    <button class="btn btn-primary" type="submit" (click)="getMaint_service()">
-                      <i class="flaticon-search-1"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="row" [hidden]="!advancedFiltersAreShown">
-              <div class="col-md-12"></div>
-             
-              <div class="col-md-3">
-                <div class="my-3">
-                  <label class="form-label" for="service_nameFilter">{{ l('Service') }}</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="service_nameFilter"
-                    name="service_nameFilter"
-                    [(ngModel)]="service_nameFilter"
-                    (ngModelChange)="getMaint_service()"
-                  />
-                </div>
-              </div>
-             
-              <div class="col-md-3">
-                <div class="my-3">
-                  <label class="form-label" for="includeFilterSelect">{{ l('Default') }}</label>
-                  <select
-                    class="form-select"
-                    name="includeFilter"
-                    id="includeFilterSelect"
-                    [(ngModel)]="includeFilter"
-                    (ngModelChange)="getMaint_service()"
-                  >
-                    <option value="-1">{{ l('All') }}</option>
-                    <option value="0">{{ l('False') }}</option>
-                    <option value="1">{{ l('True') }}</option>
-                  </select>
-                </div>
-              </div>              
-              <div class="col-md-3">
-                <div class="my-3">
-                  <label class="form-label" for="permetreFilterSelect">{{ l('Measured') }}</label>
-                  <select
-                    class="form-select"
-                    name="permetreFilter"
-                    id="permetreFilterSelect"
-                    [(ngModel)]="permetreFilter"
-                    (ngModelChange)="getMaint_service()"
-                  >
-                    <option value="-1">{{ l('All') }}</option>
-                    <option value="0">{{ l('False') }}</option>
-                    <option value="1">{{ l('True') }}</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="my-3">
-                  <label class="form-label" for="Minunit_costFilter">{{ l('Cost Price/m') }}</label>
-                  <div class="input-group">
-                    <input
-                      type="number"
-                      class="form-control"
-                      id="Minunit_costFilter"
-                      [(ngModel)]="minunit_costFilter"
-                      placeholder="{{ l('MinValue') }}"
-                      name="minunit_costFilter"
-                      (ngModelChange)="getMaint_service()"
-                    />
-                    <input
-                      type="number"
-                      class="form-control"
-                      [(ngModel)]="maxunit_costFilter"
-                      placeholder="{{ l('MaxValue') }}"
-                      name="maxunit_costFilter"
-                      (ngModelChange)="getMaint_service()"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="my-3">
-                  <label class="form-label" for="Minunit_sellFilter">{{ l('Sell Price/m') }}</label>
-                  <div class="input-group">
-                    <input
-                      type="number"
-                      class="form-control"
-                      id="Minunit_sellFilter"
-                      [(ngModel)]="minunit_sellFilter"
-                      placeholder="{{ l('MinValue') }}"
-                      name="minunit_sellFilter"
-                      (ngModelChange)="getMaint_service()"
-                    />
-                    <input
-                      type="number"
-                      class="form-control"
-                      [(ngModel)]="maxunit_sellFilter"
-                      placeholder="{{ l('MaxValue') }}"
-                      name="maxunit_sellFilter"
-                      (ngModelChange)="getMaint_service()"
-                    />
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="my-3">
-                  <label class="form-label" for="exclude_noFilterSelect">{{ l('Disable No') }}</label>
-                  <select
-                    class="form-select"
-                    name="exclude_noFilter"
-                    id="exclude_noFilterSelect"
-                    [(ngModel)]="exclude_noFilter"
-                    (ngModelChange)="getMaint_service()"
-                  >
-                    <option value="-1">{{ l('All') }}</option>
-                    <option value="0">{{ l('False') }}</option>
-                    <option value="1">{{ l('True') }}</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="col-md-12 mt-5">
-                <button (click)="resetFilters()" class="btn btn-secondary btn-sm" id="btn-reset-filters">Reset</button>
-              </div>
-            </div>
-            <div class="row my-4">
-              <div class="col-sm-12">
-                <span
-                  class="clickable-item text-muted"
-                  *ngIf="!advancedFiltersAreShown"
-                  (click)="advancedFiltersAreShown = !advancedFiltersAreShown"
-                >
-                  <i class="fa fa-angle-down"></i>
-                  {{ l('ShowAdvancedFilters') }}
-                </span>
-                <span
-                  class="clickable-item text-muted"
-                  *ngIf="advancedFiltersAreShown"
-                  (click)="advancedFiltersAreShown = !advancedFiltersAreShown"
-                >
-                  <i class="fa fa-angle-up"></i>
-                  {{ l('HideAdvancedFilters') }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </form>
-
-        <div class="row align-items-center">
+               <div class="row align-items-center">
           <!--<Primeng-Datatable-Start>-->
           <div class="primeng-datatable-container col-12" [busyIf]="primengTableHelper.isLoading">
             <p-table
               #dataTable
+              sortMode="multiple"
+              class="service-table"    
               (onLazyLoad)="getMaint_service($event)"
               [value]="primengTableHelper.records"
               rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
@@ -196,101 +41,49 @@
             >
               <ng-template pTemplate="header">
                 <tr>
-                  <th
-                    style="width: 130px"
-                    [hidden]="!isGrantedAny('Pages.Maint_service.Edit', 'Pages.Maint_service.Delete')"
-                  >
-                    {{ l('Actions') }}
-                  </th>                  
                   <th style="width: 150px" pSortableColumn="service_name">
                     {{ l('Service') }}
-                    <p-sortIcon field="maint_service.service_name"></p-sortIcon>
-                  </th>
+                      </th>
                  
-                  <th style="width: 150px" pSortableColumn="include">
+                  <th style="width: 150px" >
                     {{ l('Default') }}
-                    <p-sortIcon field="maint_service.include"></p-sortIcon>
                   </th>
                   
-                  <th style="width: 150px" pSortableColumn="permetre">
+                  <th style="width: 150px" >
                     {{ l('Measured') }}
-                    <p-sortIcon field="maint_service.permetre"></p-sortIcon>
                   </th>
-                  <th style="width: 150px" pSortableColumn="unit_cost">
+                  <th style="width: 150px" >
                     {{ l('Cost price/m') }}
-                    <p-sortIcon field="maint_service.unit_cost"></p-sortIcon>
                   </th>
-                  <th style="width: 150px" pSortableColumn="unit_sell">
+                  <th style="width: 150px">
                     {{ l('Sell Price/m') }}
-                    <p-sortIcon field="maint_service.unit_sell"></p-sortIcon>
                   </th>
-                  <th style="width: 150px" pSortableColumn="exclude_no">
+                  <th style="width: 150px">
                     {{ l('Disable No') }}
-                    <p-sortIcon field="maint_service.exclude_no"></p-sortIcon>
                   </th>
+                  <th style="width: 100px"></th>
+                  <th style="width: 100px"></th>
+
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
                 <tr>
-                  <td
-                    style="width: 130px"
-                    [hidden]="!isGrantedAny('Pages.Maint_service.Edit', 'Pages.Maint_service.Delete')"
-                  >
-                    <div class="btn-group dropdown" dropdown container="body">
-                      <button class="dropdown-toggle btn btn-sm btn-primary" dropdownToggle>
-                        <i class="fa fa-cog"></i>
-                        <span class="caret"></span>
-                        {{ l('Actions') }}
-                      </button>
-                      <ul class="dropdown-menu" *dropdownMenu>
-                        <li>
-                          <a
-                            href="javascript:;"
-                            *ngIf="permission.isGranted('Pages.Maint_service.Edit')"
-                            class="dropdown-item"
-                            (click)="createOrEditMaint_serviceModal.show(record.maint_service.id)"
-                          >
-                            {{ l('Edit') }}
-                          </a>
-                        </li>
-                        <li>
-                          <a
-                            class="dropdown-item"
-                            href="javascript:;"
-                            *ngIf="permission.isGranted('Pages.Maint_service.Delete')"
-                            (click)="deleteMaint_service(record.maint_service)"
-                          >
-                            {{ l('Delete') }}
-                          </a>
-                        </li>
-                      </ul>
-                    </div>
-                  </td>
-                  
-                  <td style="width: 150px">
+                 <td style="width: 150px">
                     <span class="p-column-title">{{ l('service_name') }}</span>
                     {{ record.maint_service.service_name }}
                   </td>
                   
                   <td style="width: 150px">
-                    <span class="p-column-title">{{ l('include') }}</span>
-                    <div *ngIf="record.maint_service.include">
-                      <i class="fa fa-check-circle text-success" title="True"></i>
-                    </div>
-                    <div *ngIf="!record.maint_service.include">
-                      <i class="fa fa-times-circle" title="False"></i>
-                    </div>
+                    <input type="checkbox" class="large-checkbox" 
+                       [(ngModel)]="record.maint_service.include" 
+                        />
                   </td>
                   
                   <td style="width: 150px">
-                    <span class="p-column-title">{{ l('permetre') }}</span>
-                    <div *ngIf="record.maint_service.permetre">
-                      <i class="fa fa-check-circle text-success" title="True"></i>
-                    </div>
-                    <div *ngIf="!record.maint_service.permetre">
-                      <i class="fa fa-times-circle" title="False"></i>
-                    </div>
-                  </td>
+                    <input type="checkbox" class="large-checkbox" 
+                       [(ngModel)]="record.maint_service.permetre" 
+                        />
+                       </td>
                   <td style="width: 150px">
                     <span class="p-column-title">{{ l('unit_cost') }}</span>
                     {{ record.maint_service.unit_cost }}
@@ -300,13 +93,18 @@
                     {{ record.maint_service.unit_sell }}
                   </td>
                   <td style="width: 150px">
-                    <span class="p-column-title">{{ l('exclude_no') }}</span>
-                    <div *ngIf="record.maint_service.exclude_no">
-                      <i class="fa fa-check-circle text-success" title="True"></i>
-                    </div>
-                    <div *ngIf="!record.maint_service.exclude_no">
-                      <i class="fa fa-times-circle" title="False"></i>
-                    </div>
+                    <input type="checkbox" class="large-checkbox" 
+                    [(ngModel)]="record.maint_service.exclude_no" 
+                     />
+                  </td>
+                  <td>
+                    <i class="fas fa-edit " style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Edit" *ngIf="permission.isGranted('Pages.Maint_service.Edit')"
+                    (click)="createOrEditMaint_serviceModal.show(record.maint_service.id)"></i> 
+                  </td>
+                  <td>
+                    <i class="fas fa-trash-alt" style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Delete"  
+                    *ngIf="permission.isGranted('Pages.Maint_service.Delete')"
+                    (click)="deleteMaint_service(record.maint_service)"></i> 
                   </td>
                 </tr>
               </ng-template>

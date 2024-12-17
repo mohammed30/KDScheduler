@@ -140,17 +140,24 @@
           <validation-messages [formCtrl]="Maint_service_exclude_no"></validation-messages>
         </div>
         <div class="modal-footer">
-          <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ l('Cancel') }}</button>
-          <button
-            type="submit"
-            class="btn btn-primary blue"
+          <dx-button
+          text="Cancel"
+          icon="close"
+         [stylingMode]="'outlined'"
+          [type]="'danger'"
+          [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+          (onClick)="close()"
+        ></dx-button>
+      <dx-button
+            text="Save"
+            icon="check"
             [disabled]="!maint_serviceForm.form.valid"
-            [buttonBusy]="saving"
-            [busyText]="l('SavingWithThreeDot')"
-          >
-            <i class="fa fa-save"></i>
-            <span>{{ l('Save') }}</span>
-          </button>
+           [stylingMode]="'contained'"
+            [type]="'success'"
+            [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+            (onClick)="save()"
+          ></dx-button>
+          
         </div>
       </form>
     </div>

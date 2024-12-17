@@ -97,5 +97,6 @@ public class Plot_service : Entity, IMustHaveTenant
         Plot_serviceConsts.Maxlast_updateLength,
         MinimumLength = Plot_serviceConsts.Minlast_updateLength
     )]
+    [Timestamp]
     public virtual byte[] last_update { get; set; }
 }

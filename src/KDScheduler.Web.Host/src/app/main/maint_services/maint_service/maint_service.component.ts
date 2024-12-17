@@ -20,6 +20,7 @@ import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 @Component({
   templateUrl: './maint_service.component.html',
   encapsulation: ViewEncapsulation.None,
+  styleUrls: ['./maint_service.component.css'],
   animations: [appModuleAnimation()],
 })
 export class Maint_serviceComponent extends AppComponentBase {
