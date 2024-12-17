@@ -254,7 +254,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   onAppointmentRendered(e: any) {
     if (!e.appointmentData) return;
 
-    const { status, typeId, noteCount, callref } = e.appointmentData;
+    const { status, typeId, callref } = e.appointmentData;
+    const noteCount = e.appointmentData.note_count;
 
     if (callref) {
       e.appointmentElement.setAttribute('data-callref', callref);
