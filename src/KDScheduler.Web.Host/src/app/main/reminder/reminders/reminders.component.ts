@@ -19,8 +19,8 @@ import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 
 @Component({
   templateUrl: './reminders.component.html',
-  styleUrls: ['./reminders.component.css'],
   encapsulation: ViewEncapsulation.None,
+  styleUrls: ['./reminders.component.css'],
   animations: [appModuleAnimation()],
 })
 export class RemindersComponent extends AppComponentBase {
@@ -44,12 +44,14 @@ export class RemindersComponent extends AppComponentBase {
   mindateFilter: DateTime;
   descriptionFilter = '';
   notesFilter = '';
-  deletedFilter = -1;
+  deletedFilter = 0;
   ignoreFilter = -1;
-  removeFilter = -1;
+  removeFilter = 0;
   repeatFilter = -1;
   typeFilter = '';
 
+  reminders = new RemindersDto();
+  selectedReminder: any;
   constructor(
     injector: Injector,
     private _remindersServiceProxy: RemindersServiceProxy,
@@ -61,117 +63,45 @@ export class RemindersComponent extends AppComponentBase {
   ) {
     super(injector);
   }
-  ngOnInit(): void {
-    //this.getReminders() ;
-    
-}
-  // getReminders(event?: LazyLoadEvent) {
-  //   if (this.primengTableHelper.shouldResetPaging(event)) {
-  //     this.paginator.changePage(0);
-  //     if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
-  //       return;
-  //     }
-  //   }
 
-  //   this.primengTableHelper.showLoadingIndicator();
-
-  //   this._remindersServiceProxy
-  //     .getAll(
-  //       this.filterText,
-  //       this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter,
-  //       this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter,
-  //       this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter,
-  //       this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter,
-  //       this.maxdateFilter === undefined || this.maxdateFilter === null
-  //         ? undefined
-  //         : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter),
-  //       this.mindateFilter === undefined || this.mindateFilter === null
-  //         ? undefined
-  //         : this._dateTimeService.getStartOfDayForDate(this.mindateFilter),
-  //       this.descriptionFilter,
-  //       this.notesFilter,
-  //       this.deletedFilter,
-  //       this.ignoreFilter,
-  //       this.removeFilter,
-  //       this.repeatFilter,
-  //       this.typeFilter,
-  //       this.primengTableHelper.getSorting(this.dataTable),
-  //       this.primengTableHelper.getSkipCount(this.paginator, event),
-  //       1100,
-  //     )
-  //     .subscribe((result) => {
-  //       this.primengTableHelper.totalRecordsCount = result.totalCount;
-  //       this.primengTableHelper.records = result.items;
-  //       this.primengTableHelper.hideLoadingIndicator();
-  //     });
-  // }
   getReminders(event?: LazyLoadEvent) {
   this.primengTableHelper.showLoadingIndicator();
 
-  // Log the parameters passed to the API
-  console.log('Filter Text:', this.filterText);
-  console.log('Max ID Filter:', this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter);
-  console.log('Min ID Filter:', this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter);
-  console.log(
-    'Max Reference Filter:',
-    this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter
-  );
-  console.log(
-    'Min Reference Filter:',
-    this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter
-  );
-  console.log(
-    'Max Date Filter:',
-    this.maxdateFilter === undefined || this.maxdateFilter === null
-      ? undefined
-      : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter)
-  );
-  console.log(
-    'Min Date Filter:',
-    this.mindateFilter === undefined || this.mindateFilter === null
-      ? undefined
-      : this._dateTimeService.getStartOfDayForDate(this.mindateFilter)
-  );
-  console.log('Description Filter:', this.descriptionFilter);
-  console.log('Notes Filter:', this.notesFilter);
-  console.log('Deleted Filter:', this.deletedFilter);
-  console.log('Ignore Filter:', this.ignoreFilter);
-  console.log('Remove Filter:', this.removeFilter);
-  console.log('Repeat Filter:', this.repeatFilter);
-  console.log('Type Filter:', this.typeFilter);
-  console.log('Sorting:', this.primengTableHelper.getSorting(this.dataTable));
-  console.log('Skip Count:', this.primengTableHelper.getSkipCount(this.paginator, event));
-  console.log('Max Result Count:', 1100);
-  
-  this._remindersServiceProxy
-    .getAll(
-      this.filterText,
-      this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter,
-      this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter,
-      this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter,
-      this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter,
-      this.maxdateFilter === undefined || this.maxdateFilter === null
-        ? undefined
-        : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter),
-      this.mindateFilter === undefined || this.mindateFilter === null
-        ? undefined
-        : this._dateTimeService.getStartOfDayForDate(this.mindateFilter),
-      this.descriptionFilter,
-      this.notesFilter,
-      this.deletedFilter,
-      this.ignoreFilter,
-      this.removeFilter,
-      this.repeatFilter,
-      this.typeFilter,
-      this.primengTableHelper.getSorting(this.dataTable),
-      this.primengTableHelper.getSkipCount(this.paginator, event),
-      1100
-    )
-    .subscribe({
-      next: (result) => {
-        console.log('API Result:', result); // Log the result from the API
+    this.primengTableHelper.showLoadingIndicator();
+
+    this._remindersServiceProxy
+      .getAll(
+        this.filterText,
+        this.maxidFilter == null ? this.maxidFilterEmpty : this.maxidFilter,
+        this.minidFilter == null ? this.minidFilterEmpty : this.minidFilter,
+        this.maxreferenceFilter == null ? this.maxreferenceFilterEmpty : this.maxreferenceFilter,
+        this.minreferenceFilter == null ? this.minreferenceFilterEmpty : this.minreferenceFilter,
+        this.maxdateFilter === undefined || this.maxdateFilter === null
+          ? undefined
+          : this._dateTimeService.getEndOfDayForDate(this.maxdateFilter),
+        this.mindateFilter === undefined || this.mindateFilter === null
+          ? undefined
+          : this._dateTimeService.getStartOfDayForDate(this.mindateFilter),
+        this.descriptionFilter,
+        this.notesFilter,
+        this.deletedFilter,
+        this.ignoreFilter,
+        this.removeFilter,
+        this.repeatFilter,
+        this.typeFilter,
+        this.primengTableHelper.getSorting(this.dataTable),
+        this.primengTableHelper.getSkipCount(this.paginator, event),
+        this.primengTableHelper.getMaxResultCount(this.paginator, event),
+      )
+      .subscribe((result) => {
         this.primengTableHelper.totalRecordsCount = result.totalCount;
         this.primengTableHelper.records = result.items;
+if(result.totalCount>0){
+        this.reminders= result.items[0].reminders;
+}else{
+  this.reminders= new RemindersDto
+}
+        console.log(this.reminders)
         this.primengTableHelper.hideLoadingIndicator();
       },
       error: (error) => {
@@ -183,10 +113,30 @@ export class RemindersComponent extends AppComponentBase {
       },
     });
   }
+  get formattedDate(): string {
+    return this.reminders.date
+    ? this.reminders.date.toString().split('T')[0]
+    : '';
+}
+set formattedDate(value: string) {
+    this.reminders.date  = value ? DateTime.fromISO(value) : undefined; // Convert string to Date or set to null
+}
   reloadPage(): void {
     this.paginator.changePage(this.paginator.getPage());
   }
-
+  onEdit(field: string, reminders: any, newValue: any): void {
+       
+    this._remindersServiceProxy
+    .createOrEdit(reminders)
+    .pipe( )
+    .subscribe(() => {
+      this.notify.info(this.l('SavedSuccessfully'));
+      if(field==='remove'){
+      this.getReminders();
+      }
+    });
+    console.log('Reminder after update:', reminders);
+  }
   createReminders(): void {
     this.createOrEditRemindersModal.show();
   }
@@ -212,12 +162,47 @@ export class RemindersComponent extends AppComponentBase {
     this.mindateFilter = undefined;
     this.descriptionFilter = '';
     this.notesFilter = '';
-    this.deletedFilter = -1;
+    this.deletedFilter = 0;
     this.ignoreFilter = -1;
-    this.removeFilter = -1;
+    this.removeFilter = 0;
     this.repeatFilter = -1;
     this.typeFilter = '';
 
     this.getReminders();
+  }
+  getCancelType() {
+    this.typeFilter='Cancel'
+    this.removeFilter = 0;
+this.getReminders();
+    console.log('CancelType');
+  }
+  getCallOffType() {
+    this.typeFilter='Calloff'
+    this.removeFilter = 0;
+    this.getReminders();
+
+    console.log('CallOffType');
+  }
+  getAllTypes() {
+    this.typeFilter=''
+    this.removeFilter = 0;
+    this.getReminders();
+
+    console.log('AllTypes');
+  }
+  getRemoved() {
+    this.typeFilter=''
+    this.removeFilter = 1;
+this.getReminders();
+
+    console.log('Removed');
+  }
+  onRowSelect(event: any) {
+    console.log('Row selected:', event.data.reminders.id, event.data.reminders.description);
+    this.reminders= event.data.reminders;
+  }
+
+  onRowUnselect(event: any) {
+    console.log('Row unselected:', event.data);
   }
 }

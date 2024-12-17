@@ -16,7 +16,6 @@ dist/
 package.json
 package-lock.json
 yarn.lock
-*.json
 wwwroot/metronic/**/*
 wwwroot/assets/**/*
 wwwroot/lib/**/*

@@ -17,4 +17,5 @@ export interface VCalloffService {
   plotId: number;
   houseId: number;
   lastUpdate: string;
+  removed: boolean;
 }

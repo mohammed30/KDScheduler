@@ -5,9 +5,14 @@
   [dragEnabled]="true"
   [showCloseButton]="true"
   [title]="'Edit Call-Off'"
+  titleTemplate="titleTemplate"
   (onHidden)="onClose.emit()"
   [(visible)]="isPopupVisible"
 >
+  <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
+    <img src="../../../../../assets/icons/document-icon.svg" alt="Edit Call-Off Icon" class="h-16" />
+    <h1>Edit Call-Off</h1>
+  </div>
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
     <div class="grid grid-cols-6 gap-4 mb-4">
       <div>
@@ -45,18 +50,18 @@
       [columnResizingMode]="'widget'"
       [rowAlternationEnabled]="false"
       (onRowPrepared)="onRowPrepared($event)"
-      (onSelectionChanged)="onSelectionChanged($event)"
+      (onSelectionChanged)="testOnchange($event)"
     >
       <dxo-paging [pageSize]="5"></dxo-paging>
-      <dxo-selection mode="multiple"></dxo-selection>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>
       <dxo-search-panel [visible]="true"></dxo-search-panel>
+      <dxo-editing mode="Cell" [allowAdding]="true"></dxo-editing>
       <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
-      <dxo-editing mode="Cell" [allowDeleting]="true" [allowAdding]="true"></dxo-editing>
+      <dxo-selection selectAllMode="allPages" showCheckBoxesMode="always" mode="multiple"></dxo-selection>
     </dx-data-grid>
 
-    <div class="justify-center flex gap-2 my-4">
-      <div class="flex-col w-3/4">
+    <div class="justify-center flex gap-2 pt-5">
+      <div class="flex-col w-3/4 space-y-4">
         <div>
           <label class="block font-semibold text-gray-700">Other Jobs</label>
           <dx-text-area [readOnly]="true" [(value)]="callOffData.otherJobs" [height]="90"></dx-text-area>
@@ -66,35 +71,40 @@
           <label class="block font-semibold text-gray-700">Job Notes</label>
           <dx-text-area [readOnly]="true" [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
         </div>
+        <div class="flex gap-4 items-center">
+          <span class="flex gap-2 items-center">
+            <dx-check-box [(value)]="callOffData.fitToCancellation" class="mb-4"></dx-check-box>
+            <label class="block font-semibold text-gray-700">Fit into a cancellation</label>
+          </span>
+          <dx-date-box displayFormat="dd/MM/yyyy"></dx-date-box>
+        </div>
       </div>
 
-      <div class="w-3/12 p-2 border">
+      <div class="w-3/12">
         <label class="block font-semibold text-gray-700">Applicator Price</label>
-        <div>
+        <div class="mt-4 border rounded-md p-4 space-y-4">
           <span class="text-red-600">Plots: {{ totalPrice | currency }}</span>
           <br />
-          <span>
+          <span class="flex gap-4">
+            <label class="block font">Other Price</label>
             <dx-number-box [(value)]="callOffData.otherPrice" [showSpinButtons]="true"></dx-number-box>
           </span>
-          <br />
+          <hr class="mt-4" />
           <span class="text-red-600">Total: {{ updateTotal() | currency }}</span>
         </div>
       </div>
     </div>
-
-    <div class="flex justify-between items-center mb-3">
-      <!-- Left Section: Inputs -->
-      <div class="flex items-center gap-4">
-        <dx-check-box [(value)]="callOffData.fitToCancellation"></dx-check-box>
-        <label>Fit into a cancellation</label>
-        <dx-date-box displayFormat="dd/MM/yyyy"></dx-date-box>
-      </div>
-
-      <!-- Right Section: Buttons -->
-      <div class="flex gap-4">
-        <dx-button text="Save" type="success" (onClick)="saveCallOff()"></dx-button>
-        <dx-button text="Cancel" type="danger" (onClick)="cancel()"></dx-button>
-      </div>
-    </div>
   </div>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
 </dx-popup>

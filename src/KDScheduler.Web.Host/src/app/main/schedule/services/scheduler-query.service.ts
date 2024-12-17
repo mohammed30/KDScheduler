@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
@@ -7,8 +7,9 @@ import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/service-proxies';
-import { getDeletedTasksModel } from '../models/get-deleted-tasks-model';
+import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
 import { VCalloffService } from '../models/vcall-off-service-model';
+import { VSiteNotesModel } from '../models/vsite-notes-model';
 
 @Injectable()
 export class schedulerQueryService {
@@ -42,6 +43,7 @@ export class schedulerQueryService {
 
           return result.map((task) => ({
             id: task.id,
+            borderColor: '',
             text: task.text,
             notes: task.notes,
             status: task.status,
@@ -59,6 +61,14 @@ export class schedulerQueryService {
           }));
         }),
       );
+  }
+
+  getCallOffByReference(callRef: number): Observable<CalloffModel> {
+    return this.http.get<CalloffModel>(`${this.apiUrl}Calloff/GetCallOffByReference?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
   }
 
   getCustomersByDateRange(startDate: string, endDate: string): Observable<customerListModel[]> {
@@ -82,10 +92,23 @@ export class schedulerQueryService {
         return result.map((applicator) => ({
           id: applicator.id,
           text: applicator.fullname,
-          //color: applicator.colour,
+          wagetype: applicator.wagetype,
+          applicatorId: applicator.applicator,
+          color: this.getApplicatorColor(applicator.admin),
         }));
       }),
     );
+  }
+
+  getApplicatorColor(admin: number): string {
+    switch (admin) {
+      case 1:
+        return '#DCC8C8';
+      case 2:
+        return '#C8DCC8';
+      default:
+        return '';
+    }
   }
 
   getCallOffForEdit(id: number): Observable<CalloffModel> {
@@ -147,24 +170,49 @@ export class schedulerQueryService {
     }
   }
 
-  getDeletedCalloffs(getDeletedCallOffs: boolean): Observable<getDeletedTasksModel[]> {
+  getDeletedCalloffs(
+    getDeletedCallOffs: boolean,
+    pageIndex: number,
+    pageSize: number,
+  ): Observable<PagedResult<getDeletedTasksModel>> {
     return this.http
-      .get<any[]>(`${this.apiUrl}Calloff/GetDeletedCallOffs?getDeletedCallOffs=${getDeletedCallOffs}`)
+      .get<PagedResult<CalloffDto>>(`${this.apiUrl}Calloff/GetDeletedCallOffsPaginated`, {
+        params: {
+          page: pageIndex.toString(),
+          pageSize: pageSize.toString(),
+          getDeletedCallOffs: getDeletedCallOffs.toString(),
+        },
+      })
+
       .pipe(
-        map((res: any) => {
-          const model = res.result as CalloffDto[];
-          return model.map((task) => ({
-            callref: task.callref,
-            typeid: this.getType(task.typeid),
-            status: this.getStatuses(task.status),
-            notes: task.notes,
-            createdBy: task.created_by,
-            datescheduled: task.datescheduled,
-            siteText: task.sitetext,
-            deletedColumn: 'Deleted'.toUpperCase(),
-          }));
+        map((response: any) => this.transformPagedResult(response.result)),
+        catchError((error) => {
+          console.error('Error fetching deleted call offs:', error);
+          return of({ totalCount: 0, data: [] });
         }),
       );
+  }
+
+  private transformPagedResult(response: any): PagedResult<getDeletedTasksModel> {
+    return {
+      totalCount: response.totalCount,
+      data: response?.data?.map((task) => this.mapTaskToModel(task)) || [],
+    };
+  }
+
+  private mapTaskToModel(task: CalloffDto): getDeletedTasksModel {
+    return {
+      callref: task.callref,
+      typeid: this.getType(task.typeid),
+      status: this.getStatuses(task.status),
+      notes: task.notes,
+      createdBy: task.created_by,
+      datecomplete: task.datecomplete,
+      date_created: task.date_created,
+      datescheduled: task.datescheduled,
+      siteText: task.sitetext,
+      deleted: 'Deleted'.toUpperCase(),
+    };
   }
 
   getAuditLogForCallRef(callRef: number): Observable<AuditDto[]> {
@@ -177,6 +225,14 @@ export class schedulerQueryService {
 
   getVCallOffServices(callRef: number): Observable<VCalloffService[]> {
     return this.http.get<VCalloffService[]>(`${this.apiUrl}Calloff/GetVCallOffServices?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getVSiteNotes(callRef: number): Observable<VSiteNotesModel[]> {
+    return this.http.get<VCalloffService[]>(`${this.apiUrl}CallOff/GetVSiteNotes?callRef=${callRef}`).pipe(
       map((res: any) => {
         return res.result;
       }),

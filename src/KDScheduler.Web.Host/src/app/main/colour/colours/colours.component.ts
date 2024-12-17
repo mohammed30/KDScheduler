@@ -1,7 +1,7 @@
 ﻿import { AppConsts } from '@shared/AppConsts';
 import { Component, Injector, ViewEncapsulation, ViewChild, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ColoursServiceProxy, ColoursDto } from '@shared/service-proxies/service-proxies';
+import { ColoursServiceProxy, ColoursDto, CreateOrEditCustomerDto, CreateOrEditColoursDto } from '@shared/service-proxies/service-proxies';
 import { NotifyService } from 'abp-ng2-module';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { TokenAuthServiceProxy } from '@shared/service-proxies/service-proxies';
@@ -42,6 +42,7 @@ export class ColoursComponent extends AppComponentBase {
 
   @ViewChild('excelColumnSelectionModal', { static: true })
   excelColumnSelectionModal: ExcelColumnSelectionModalComponent;
+selectedRecord: ColoursDto;
 
   advancedFiltersAreShown = false;
   filterText = '';
@@ -54,7 +55,7 @@ export class ColoursComponent extends AppComponentBase {
   maxrgbFilterEmpty: number;
   minrgbFilter: number;
   minrgbFilterEmpty: number;
-  deletedFilter = -1;
+  deletedFilter = 0;
   specialFilter = -1;
   last_updateFilter = '';
 
@@ -74,15 +75,12 @@ export class ColoursComponent extends AppComponentBase {
 
     this.uploadUrl = AppConsts.remoteServiceBaseUrl + '/Colours/ImportFromExcel';
   }
-
+  ngOnInit(): void {
+    this.getColours() ;
+    
+}
   getColours(event?: LazyLoadEvent) {
-    if (this.primengTableHelper.shouldResetPaging(event)) {
-      this.paginator.changePage(0);
-      if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
-        return;
-      }
-    }
-
+    
     this.primengTableHelper.showLoadingIndicator();
 
     this._coloursServiceProxy
@@ -96,14 +94,12 @@ export class ColoursComponent extends AppComponentBase {
         this.deletedFilter,
         this.specialFilter,
         this.last_updateFilter,
-        this.primengTableHelper.getSorting(this.dataTable),
-        this.primengTableHelper.getSkipCount(this.paginator, event),
-        this.primengTableHelper.getMaxResultCount(this.paginator, event),
+        undefined,undefined,1000,
       )
       .subscribe((result) => {
         this.primengTableHelper.totalRecordsCount = result.totalCount;
         this.primengTableHelper.records = result.items;
-        this.primengTableHelper.hideLoadingIndicator();
+       
       });
   }
 
@@ -126,6 +122,15 @@ export class ColoursComponent extends AppComponentBase {
     });
   }
 
+  getGradientColor(decimal: number): string {
+   
+    const B = Math.floor(decimal / (256 * 256));
+
+    const G = Math.floor((decimal - (B * 256 * 256)) / 256);
+  
+    const R = decimal - (B * 256 * 256) - (G * 256);
+  return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
+  }
   exportToExcel($event): void {
     
   }
@@ -218,8 +223,10 @@ customizeSelectedColor:string |null='#000000';
   stopClick(event: MouseEvent): void {
     event.stopPropagation();  
 }
-openColorPickerCustomize(event: MouseEvent): void {
-      this.selectedCard = event.target as HTMLElement;  
+openColorPickerCustomize(event: MouseEvent, selectedRecord: ColoursDto): void {
+      this.selectedCard = event.target as HTMLElement; 
+      this.selectedRecord=selectedRecord; 
+      console.log(this.selectedRecord)
       this.selectedColor = this.selectedCard.style.background || '#000000'; 
       this.isColorPickerVisible = true;  
     }
@@ -227,10 +234,40 @@ openColorPickerCustomize(event: MouseEvent): void {
     onColorChange(event: any): void {
       this.selectedColor = event.target.value; 
     }
-  
+    hexToRgb(input: string): number {
+     
+        if (input.startsWith('#')) {
+          input = input.replace(/^#/, ''); // Remove the '#' if present
+          
+          if (input.length === 3) {
+            input = input.split('').map(x => x + x).join(''); // Expand shorthand hex to full format
+          }
+      
+          const b = parseInt(input.substr(0, 2), 16);
+          const g = parseInt(input.substr(2, 2), 16);
+          const r = parseInt(input.substr(4, 2), 16);
+          
+          return (r * 256 * 256) + (g * 256) + b;
+        }
+      
+        // Handle RGB format (e.g., rgb(0, 153, 0))
+        if (input.startsWith('rgb(') && input.endsWith(')')) {
+          const rgbValues = input.slice(4, -1).split(',').map(val => parseInt(val.trim(), 10));
+          if (rgbValues.length === 3) {
+            const [r, g, b] = rgbValues;
+            return (r * 256 * 256) + (g * 256) + b;
+          }
+        }
+      
+        throw new Error('Invalid color format');
+    }
+    
     applyColor(): void {
-      if (this.selectedCard) {
-        this.selectedCard.style.background = this.selectedColor; 
+      if (this.selectedCard) {        
+        this.selectedCard.style.background = this.selectedColor;        
+        this.selectedRecord.rgb=this.hexToRgb(this.selectedColor)
+        console.log(this.selectedRecord)
+        this.saveColourRecord(this.selectedRecord);
       }
       this.closeModal(); 
     }
@@ -241,5 +278,42 @@ openColorPickerCustomize(event: MouseEvent): void {
     addCustomColor(color: string) {
       this.customizeSelectedColor= color;
       
+    }
+    saveColourRecord(selectedRecord: ColoursDto): void {
+      let updateRecord :CreateOrEditColoursDto = new CreateOrEditColoursDto();
+      updateRecord.id=selectedRecord.id
+      updateRecord.colour=selectedRecord.colour
+      updateRecord.rgb=selectedRecord.rgb
+      updateRecord.deleted=selectedRecord.deleted
+      const encoder = new TextEncoder();
+      selectedRecord.last_update=null
+      updateRecord.special=selectedRecord.special
+
+      console.log(updateRecord);
+
+
+      this._coloursServiceProxy
+        .createOrEdit(selectedRecord)
+        .pipe(
+          finalize(() => {
+          
+          }),
+        )
+        .subscribe(() => {
+          this.notify.info(this.l('SavedSuccessfully'));
+          this.getColours();        
+        });
+    }
+    onCheckboxChange(record: any): void {
+      const decoded = record.colours.last_update;
+      console.log(decoded);
+      this.saveColourRecord(record.colours);
+      console.log('Checkbox clicked. Record:', record);
+     
+    }
+    onInputChange(record: any): void {
+      this.saveColourRecord(record.colours); 
+      console.log('Input value changed. Record:', record);
+    
     }
 }

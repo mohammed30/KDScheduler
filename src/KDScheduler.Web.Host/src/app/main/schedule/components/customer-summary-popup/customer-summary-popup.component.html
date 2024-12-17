@@ -1,28 +1,16 @@
 <dx-popup
-  [(visible)]="isVisible"
-  [width]="popupWidth"
-  [height]="popupHeight"
-  [closeOnOutsideClick]="true"
-  [showCloseButton]="true"
-  [title]="'Customer Summary List: ' + (selectedCustomer?.text || 'N/A')"
+  [width]="isVisible ? '70%' : 0"
+  [height]="isVisible ? 600 : 0"
+  [showTitle]="true"
   [dragEnabled]="true"
   [resizeEnabled]="true"
-  [showTitle]="true"
+  [(visible)]="isVisible"
+  [showCloseButton]="true"
+  [closeOnOutsideClick]="true"
+  [title]="'Customer Summary List: ' + (selectedCustomer?.text || 'N/A')"
+  (onHiding)="onClose()"
 >
-  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
-    <div class="flex space-x-4 mb-4">
-      <button
-        class="bg-green-500 text-white font-semibold py-2 px-4 rounded hover:bg-green-600"
-        (click)="exportToExcel()"
-      >
-        Export to Excel
-      </button>
-
-      <button class="bg-gray-500 text-white font-semibold py-2 px-4 rounded hover:bg-gray-600" (click)="exportToPDF()">
-        Export to PDF
-      </button>
-    </div>
-
+  <div *dxTemplate="let data of 'content'" class="p-4 bg-white rounded-lg">
     <dx-data-grid
       class="w-full h-full"
       [showBorders]="true"
@@ -30,12 +18,21 @@
       [dataSource]="customerData"
       [allowColumnResizing]="true"
       [columnResizingMode]="'widget'"
+      (onExporting)="onExporting($event)"
       (onRowPrepared)="onRowPrepared($event)"
     >
       <dxo-paging [pageSize]="10"></dxo-paging>
       <dxo-pager [visible]="true"></dxo-pager>
+      <dxo-selection mode="multiple"></dxo-selection>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>
       <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search...'"></dxo-search-panel>
+      <dxo-export
+        [enabled]="true"
+        [formats]="['xlsx', 'pdf']"
+        [fileName]="'Customer Summary - ' + (selectedCustomer?.text || 'N/A')"
+        [allowExportSelectedData]="true"
+        (onExporting)="onExporting($event)"
+      ></dxo-export>
 
       <dxi-column dataField="callRef" caption="Calloff Ref" alignment="center"></dxi-column>
       <dxi-column dataField="siteName" caption="Site"></dxi-column>
@@ -58,7 +55,6 @@
           showInColumn="Site"
           [valueFormat]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
         ></dxi-total-item>
-
         <dxi-total-item
           name="completedTotal"
           summaryType="custom"

@@ -7,8 +7,6 @@ namespace KDScheduler.Colour.Dtos
     public class CreateOrEditColoursDto : EntityDto<int?>
     {
 
-        [Required]
-        public int id { get; set; }
 
         [Required]
         [StringLength(ColoursConsts.MaxcolourLength, MinimumLength = ColoursConsts.MincolourLength)]
@@ -24,7 +22,7 @@ namespace KDScheduler.Colour.Dtos
         public bool special { get; set; }
 
         [StringLength(ColoursConsts.Maxlast_updateLength, MinimumLength = ColoursConsts.Minlast_updateLength)]
-        public string last_update { get; set; }
+      public string last_update { get; set; }
 
     }
 }

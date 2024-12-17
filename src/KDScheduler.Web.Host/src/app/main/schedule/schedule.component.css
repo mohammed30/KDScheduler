@@ -1,12 +1,46 @@
+/* General Layout Adjustments */
 #task-list {
   position: relative;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  max-height: 400px; /* Limit height */
-  overflow-y: auto; /* Enable vertical scrolling if necessary */
+  max-height: 400px;
+  overflow-y: auto;
 }
 
+.example-list {
+  padding: 10px;
+}
+
+#scheduler {
+  height: 600px;
+}
+
+.options {
+  padding: 20px;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 340px;
+  top: 0;
+  background-color: rgba(191, 191, 191, 0.15);
+}
+
+.options .caption {
+  font-weight: 500;
+  font-size: 18px;
+}
+
+.option {
+  margin-top: 10px;
+}
+
+.option .caption {
+  display: inline-block;
+}
+
+::ng-deep .option .dx-tagbox {
+  margin-top: 2px;
+}
+
+/* Item Styling */
 .item {
   color: var(--dx-color-text);
   background-color: var(--dx-component-color-bg);
@@ -16,14 +50,7 @@
   margin-bottom: 10px;
 }
 
-.example-list {
-  padding: 10px;
-}
-
-#scheduler {
-  height: 800px; /* Set a fixed height to avoid scrolling */
-}
-
+/* Draggable Adjustments */
 .dx-draggable-source {
   opacity: 0.5;
 }
@@ -34,78 +61,92 @@
     0 6px 8px rgba(0, 0, 0, 0.2);
 }
 
-::ng-deep #accordion {
-  height: 700px;
+.dx-draggable {
+  cursor: auto;
 }
 
-::ng-deep #accordion .header {
-  font-size: 20px;
-}
-
-::ng-deep #accordion .header,
-::ng-deep #accordion p {
-  margin: 0;
-}
-
-::ng-deep #accordion-container {
-  margin-right: 400px;
-}
-
-::ng-deep .dx-theme-material #accordion .dx-accordion-item-title {
-  display: flex;
-}
-
-::ng-deep .dx-theme-material #accordion .header {
-  align-self: center;
-}
-
-.options {
-  padding: 20px;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 340px;
-  top: 0;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.options > .caption {
-  font-weight: 500;
-  font-size: 18px;
-}
-
-.option {
-  margin-top: 10px;
-}
-
-.option > .caption {
-  margin-top: 10px;
-  display: inline-block;
-}
-
-::ng-deep .option > .dx-tagbox {
-  margin-top: 2px;
-}
-
+/* Scheduler Specific Adjustments */
 ::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-date-table-cell {
   display: flex;
   flex-flow: row nowrap;
   align-items: stretch;
   flex: 1 1 auto;
-  height: inherit;
   min-height: 100px !important;
 }
 
+::ng-deep .dx-scheduler-group-flex-container .dx-scheduler-group-row:last-child .dx-scheduler-group-header {
+  border-right: 1px solid rgba(221, 221, 221, 0.6);
+  width: 100% !important;
+}
+
+::ng-deep .dx-scheduler-timeline.dx-scheduler-work-space-grouped {
+  display: flex;
+}
+
+::ng-deep .dx-scheduler-timeline.dx-scheduler-work-space-grouped .dx-scheduler-sidebar-scrollable {
+  width: 20% !important;
+}
+
+::ng-deep .dx-scheduler-timeline.dx-scheduler-work-space-grouped .dx-scheduler-date-table-scrollable {
+  width: 80% !important;
+}
+
+::ng-deep .dx-scheduler-group-header-content {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
 ::ng-deep .dx-scheduler-appointment {
-  white-space: normal !important; /* Allow multi-line text */
+  min-height: 50px !important;
+  white-space: normal !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 0.9em !important; /* Adjust font size as needed */
-  padding: 5px !important; /* Adjust for better readability */
+  font-size: 1em !important;
+  padding: 10px !important;
+  border-radius: 5px !important;
+  padding: 10px;
+  align-items: center !important;
+  vertical-align: middle !important;
 }
 
-/* accordion */
+::ng-deep .dx-scheduler-date-table-cell {
+  height: 100px !important;
+}
+
+/* Disable Dates and Dinner Styling */
+.disable-date,
+.dinner {
+  height: 100%;
+  width: 100%;
+}
+
+::ng-deep .disable-date {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(244, 67, 54, 0.1),
+    rgba(244, 67, 54, 0.1) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+  color: #9b6467;
+}
+
+::ng-deep .dx-scheduler-header-panel-cell .disable-date {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dinner {
+  background: rgba(255, 193, 7, 0.2);
+  color: rgba(255, 193, 7);
+  font-weight: 400;
+}
+
+/* Accordion adjustments */
 ::ng-deep #accordion {
   height: 600px;
   width: 20%;
@@ -113,9 +154,10 @@
 
 ::ng-deep #accordion .header {
   font-size: 20px;
+  margin: 0;
+  align-self: center;
 }
 
-::ng-deep #accordion .header,
 ::ng-deep #accordion p {
   margin: 0;
 }
@@ -124,49 +166,25 @@
   display: flex;
 }
 
-::ng-deep .dx-theme-material #accordion .header {
-  align-self: center;
+.resource-row {
+  height: 100%;
+  width: 100%;
+  background-size: cover;
 }
 
-.options {
-  padding: 20px;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 340px;
-  top: 0;
-  background-color: rgba(191, 191, 191, 0.15);
-}
-
-.options > .caption {
-  font-weight: 500;
-  font-size: 18px;
-}
-
-.option {
-  margin-top: 10px;
-}
-
-.option > .caption {
-  margin-top: 10px;
-  display: inline-block;
-}
-
-::ng-deep .option > .dx-tagbox {
+::ng-deep .item-badge {
+  text-align: center;
+  float: left;
+  margin-right: 12px;
+  color: white;
+  width: 18px;
+  height: 18px;
+  font-size: 19.5px;
+  border-radius: 18px;
   margin-top: 2px;
 }
 
-.resource-cell {
-  padding: 10px;
-  color: #fff;
-  text-align: center;
-  align-items: center;
-}
-
-.disable-date {
-  @apply bg-gray-200 text-gray-400 pointer-events-none opacity-50;
-}
-
-.dinner {
-  @apply bg-yellow-200 text-black font-bold;
+.highlighted-appointment {
+  border: 2px solid red;
+  border-radius: 4px;
 }

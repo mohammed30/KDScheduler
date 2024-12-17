@@ -42,10 +42,19 @@ export class AppNavigationService {
            
             new AppMenuItem('Report', 'Pages.Site', 'flaticon-doc', '/app/main/sites/site'),
            
-                    
-            new AppMenuItem('Colours', 'Pages.Colours', 'flaticon-more', '/app/main/colour/colours'),
+            new AppMenuItem(
+              'Settings',
+              '',
+              'flaticon-settings',
+              '',
+              [],
+              [
+                new AppMenuItem('Colours', 'Pages.Colours', 'flaticon-more', '/app/main/colour/colours'),
            
             new AppMenuItem('Services', 'Pages.Maint_service', 'flaticon-support', '/app/main/maint_services/maint_service'),
+           
+              ],
+            ),     
            
       new AppMenuItem(
         'Administration',

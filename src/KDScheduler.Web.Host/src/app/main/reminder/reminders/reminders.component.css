@@ -90,30 +90,7 @@
   
 }
 
-.header-section {
-  display: flex;
-  flex-direction: column; /* Stack the icon and text vertically */
-  align-items: center; /* Center the icon and text horizontally */
-  justify-content: center; /* Center content vertically */
-  width: 25%; /* Divide the header into 4 equal parts */
-  padding: 20px;
-  font-size: 16px;
-  font-weight: bold;
-  color: white; /* Default text color */
-  transition: all 0.3s ease;
-  /* Rounded corners for better design */
-}
 
-.header-section i {
-  margin-right: 8px; /* Space between icon and text */
-  font-size: 20px; /* Icon size */
-  color: white;
-}
-
-.header-section span {
-  font-size: 14px;
-  font-weight: bold;
-}
 .cancellation {
   background: linear-gradient(to right, #4caf50 0%, rgba(76, 175, 80, 0.5) 100%); /* Red fades to transparent */
 }
@@ -190,6 +167,9 @@
   border-color: #007bff;
   outline: none;
 }
+.highlighted-row {
+  background-color: #f8f9fa !important; 
+}
 
 textarea {
   resize: none;
@@ -212,11 +192,8 @@ textarea {
 .table-section {
   flex: 2;
   overflow: auto;
-  max-height: 100%;
-  border-radius: 6px;
-  border: 1px solid #ddd;
-  padding: 10px;
-  background: #f8f9fa;
+  max-height: 100%; 
+  
 }
 .custom-icon {
   font-size: 2rem; 
@@ -236,10 +213,9 @@ textarea {
 }
 
 .reminder-table th {
-  background: #2196f3;
-  color: #ffffff;
+  background: #F1F1F2;
+  
 }
-
-.reminder-table tr:nth-child(even) {
-  background-color: #f2f2f2;
+.reminder-table tr {
+  border: 1px solid #ddd;
 }

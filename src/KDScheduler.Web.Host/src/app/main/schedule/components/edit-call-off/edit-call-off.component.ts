@@ -15,6 +15,26 @@ export class EditCallOffComponent implements OnInit {
   @Input() callOffData: appointmentUpdateModel;
 
   callOffServices: VCalloffService[] = [];
+  closeButtonOptions = {
+    text: 'Close',
+    stylingMode: 'outlined',
+    type: 'danger',
+    icon: 'close',
+    onClick: () => {
+      this.isPopupVisible = false;
+      this.onClose.emit();
+    },
+  };
+
+  saveButtonOptions = {
+    icon: 'check',
+    stylingMode: 'contained',
+    text: 'Save',
+    type: 'success',
+    onClick: () => {
+      this.saveCallOff();
+    },
+  };
 
   // Data grid columns
   gridColumns = [
@@ -24,15 +44,19 @@ export class EditCallOffComponent implements OnInit {
     { dataField: 'unitCost', caption: 'Per/m', dataType: 'number', allowEditing: true },
     { dataField: 'price', caption: 'Price', dataType: 'number', allowEditing: false },
   ];
+
+  private _totalPrice: number = 0;
+
   get totalPrice(): number {
-    return this.callOffServices.reduce((sum, item) => sum + item.price, 0);
+    return this._totalPrice;
   }
 
   set totalPrice(value: number) {
-    this.totalPrice = value;
+    this._totalPrice = value;
   }
 
   constructor(private schedulerQueryService: schedulerQueryService) {}
+
   ngOnInit(): void {
     this.loadCallOffServices();
   }
@@ -43,6 +67,10 @@ export class EditCallOffComponent implements OnInit {
       .pipe(take(1))
       .subscribe((services) => {
         this.callOffServices = services;
+        this.callOffServices.forEach((service) => {
+          service.removed = false;
+        });
+        this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
       });
   }
 
@@ -53,12 +81,6 @@ export class EditCallOffComponent implements OnInit {
   saveCallOff() {
     console.log('Saving call-off data:', this.callOffData);
     console.log('Call-off services:', this.callOffServices);
-  }
-
-  // Cancel action
-  cancel() {
-    this.isPopupVisible = false;
-    this.onClose.emit();
   }
 
   onRowPrepared(e: any): void {
@@ -97,12 +119,36 @@ export class EditCallOffComponent implements OnInit {
   }
 
   onSelectionChanged(e: any): void {
-    if (e.selectedRowsData.length > 0) {
-      const selectedRow = e.selectedRowsData[0]; // Only one row can be selected
-      this.totalPrice -= selectedRow.price;
+    if (e.selectedRowsData.length === 0) {
+      return;
+    }
 
-      // Deselect row to avoid multiple deductions for the same row
-      e.component.deselectAll();
+    const selectedRow = e.selectedRowsData[0] as VCalloffService;
+    const existingRow = this.callOffServices.find((row) => row.id === selectedRow.id);
+
+    if (existingRow) {
+      const previousRemovedStatus = existingRow.removed;
+      existingRow.removed = !previousRemovedStatus;
+
+      if (previousRemovedStatus !== existingRow.removed) {
+        this.updateTotalPrice(existingRow);
+      }
+
+      this.callOffServices = this.callOffServices.map((row) =>
+        row.id === selectedRow.id ? { ...row, removed: existingRow.removed } : row,
+      );
+    }
+  }
+
+  testOnchange(e: any): void {
+    console.log('testOnchange:', e);
+  }
+
+  updateTotalPrice(selectedRow: VCalloffService): void {
+    if (selectedRow.removed) {
+      this.totalPrice -= selectedRow.price;
+    } else {
+      this.totalPrice += selectedRow.price;
     }
   }
 }
