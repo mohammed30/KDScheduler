@@ -25,8 +25,8 @@
                                               
                 <div class="modal-body">
                     <div style="max-height:500px; overflow-y: scroll;">
-                        <table class="table" style="width: auto; margin: 0 auto;">
-                            <thead style="background-color: #007bff; color: white;">
+                        <table class="table" style="width: auto;border-radius: 0; margin: 0 auto;">
+                            <thead style="background-color: #F1F1F2; ">
                                 <tr class="text-center">                                
                                     <th>{{ 'Service' | localize }}</th>
                                     <th>{{ 'Unit Cost' | localize }}</th>
@@ -41,7 +41,7 @@
                                             [ngModel]="row.plot_service.service_name" 
                                             [readonly]="true"  
                                             [ngModelOptions]="{standalone: true}"
-                                            class="form-control form-control-sm mb-0"
+                                            
                                             style="border-radius: 0;"
                                            
                                         />

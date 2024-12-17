@@ -50,12 +50,40 @@
            <div class="content">
             
              <div class="header-btn-section">
-               <div class="d-flex gap-2 mb-4">
-                 <button type="button" class="btn btn-primary" (click)="getCancelType()">Cancellations</button>
-                 <button type="button" class="btn btn-secondary" (click)="getCallOffType()">Calloff</button>
-                 <button type="button" class="btn btn-success" (click)="getAllTypes()" >All</button>
-                 <button type="button" class="btn btn-danger" (click)="getRemoved()">Removed</button>
-             </div>
+              <div class="d-flex gap-2 mb-4">
+              <dx-button
+              text="Cancellations"
+             [stylingMode]="'contained'"            
+              [type]="'default'"
+              [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+              (onClick)="getCancelType()"
+            ></dx-button>
+        
+            <dx-button
+              text="Calloff"
+             [stylingMode]="'contained'"
+              [type]="'default'"
+              [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+              (onClick)="getCallOffType()"
+            ></dx-button>
+        
+            <dx-button
+              text="All"
+              [stylingMode]="'contained'"
+              [type]="'success'"             
+              [elementAttr]="{ class: 'bg-blue-500 !text-white py-2 px-4 rounded' }"
+              (onClick)="getAllTypes()"
+               ></dx-button>
+        
+            <dx-button
+             text="Removed"
+              [stylingMode]="'contained'"
+              [type]="'danger'"
+              [elementAttr]="{ class: 'font-semibold py-2 px-4 rounded' }"
+              (onClick)="getRemoved()"
+            ></dx-button>
+            </div>
+               
              </div>
              <!-- Table Section -->
              <div class="table-section">
@@ -69,10 +97,8 @@
                   [paginator]="false"
                   [lazy]="true"               
                   selectionMode="single"
-                  [(selection)]="reminders"
-                  dataKey="reminders.id"
-                  (onRowSelect)="onRowSelect($event)"
-                  (onRowUnselect)="onRowUnselect($event)"
+                  [rowHover]="true"
+                  dataKey="id"
                   [scrollable]="true"
                   ScrollWidth="100%"
                   [tableStyle]="{ 'min-width': '50rem' }"
@@ -85,10 +111,10 @@
                       <th>Type</th>
                       <th>Site</th>
                       <th>Reference</th>
-                    </tr>
+                    </tr> 
                   </ng-template>
                   <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
-                    <tr  [pSelectableRow]="record" [pSelectableRowIndex]="i" [ngClass]="{'highlighted-row': reminders.id === record.reminders.id}">
+                    <tr (click)="onRowSelect({ data: record })"  [pSelectableRow]="record" [pSelectableRowIndex]="i" [ngClass]="{'highlighted-row': reminders === record.reminders}">
                       <td>
                       <input type="checkbox" class="large-checkbox" 
                        [(ngModel)]="record.reminders.ignore" 
@@ -112,7 +138,7 @@
                     (onPageChange)="getReminders($event)"
                     [totalRecords]="primengTableHelper.totalRecordsCount"
                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
-                    [showCurrentPageReport]="primengTableHelper.totalRecordsCount >10"
+                    [showCurrentPageReport]="true"
                     [currentPageReportTemplate]="'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount"
                   ></p-paginator>
                 </div>

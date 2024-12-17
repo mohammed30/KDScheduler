@@ -28,8 +28,8 @@
                             <div class="d-flex">
                                 <label for="house-name" class="bold-label">House Name:</label>
                                 <dx-text-box [(value)]="HouseDto.house_name"
-                                    (valueChange)="onValueChange($event)"></dx-text-box>
-                            </div>
+                                (onFocusOut)="onValueChange(HouseDto.house_name)"></dx-text-box>
+                            </div> 
                             <div class=" ml-auto">
                                 <button id="houseService" class="btn btn-primary btn-sm " (click)="addNewRow()"  [disabled]="GetHouseForViewDto.length === 0">
                                     Add
@@ -145,18 +145,25 @@
             </div>
             <div class="popup-overlay" *ngIf="isPopupOpen">
                 <div class="popup-content">
-                  <h3>Enter House Name</h3>
+                  <h3 class="popup-title">Enter House Name</h3>
                   <input
                     type="text"
                     [(ngModel)]="house_name"
+                    class="popup-input"
                     placeholder="Enter house name"
                   />
+              
                   <div class="popup-buttons">
-                    <button (click)="saveHouseName()">Save</button>
-                    <button (click)="cancel()">Cancel</button>
+                    <button class="btn btn-primary fw-bold popup-save" (click)="saveHouseName()">
+                      Save
+                    </button>
+                    <button class="btn btn-light fw-bold popup-cancel" (click)="cancel()">
+                      Cancel
+                    </button>
                   </div>
                 </div>
               </div>
+              
         </div>
         
     </div>
