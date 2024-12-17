@@ -11,11 +11,13 @@ export class InOfficePopupComponent {
   @Input() isVisible: boolean = false;
   @Input() scheduler!: DxSchedulerComponent;
   @Input() popupData: { startDate: Date; type: string };
+  @Output() onPopupClose = new EventEmitter();
 
   selectedOption: string = 'available';
 
   onCancel(): void {
     this.isVisible = false;
+    this.onPopupClose.emit();
   }
 
   onSave(): void {
@@ -24,6 +26,7 @@ export class InOfficePopupComponent {
 
   onPopupInOfficeClose(result: string | null): void {
     this.isVisible = false;
+    this.onPopupClose.emit();
     if (result) this.handleAppointmentScheduling(result, this.popupData!.startDate);
     this.popupData = null;
   }
