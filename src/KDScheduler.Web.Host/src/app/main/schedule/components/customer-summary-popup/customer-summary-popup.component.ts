@@ -23,9 +23,9 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   @Input() customerName!: string;
   @Output() onClosePopup = new EventEmitter();
 
-  selectedCustomer: { text: string; id: number } | null = null;
   isLoading = false;
   customerData: CustomerDataModel[] = [];
+  selectedCustomer: { text: string; id: number } | null = null;
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
 
   get totalPrice(): number {
@@ -96,13 +96,13 @@ export class CustomerSummaryPopupComponent implements OnChanges {
       let tailwindClass = '';
       switch (e.data.status) {
         case 'Completed':
-          tailwindClass = 'bg-completed';
+          tailwindClass = '!bg-completed';
           break;
         case 'Part Complete':
-          tailwindClass = 'bg-partComplelte';
+          tailwindClass = '!bg-partComplelte';
           break;
         case 'Assigned':
-          tailwindClass = 'bg-assigned';
+          tailwindClass = '!bg-assigned';
           break;
         default:
           tailwindClass = '';

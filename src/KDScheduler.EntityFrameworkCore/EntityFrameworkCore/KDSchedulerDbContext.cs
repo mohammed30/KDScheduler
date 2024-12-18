@@ -138,8 +138,8 @@ public class KDSchedulerDbContext
 
         modelBuilder.Entity<VSiteNotes>(entity =>
         {
-            entity.HasNoKey(); 
-            entity.ToView("vsite_notes"); 
+            entity.HasNoKey();
+            entity.ToView("vsite_notes");
         });
 
         modelBuilder.Entity<VCalloffService>(entity =>
@@ -258,11 +258,13 @@ public class KDSchedulerDbContext
         modelBuilder.Entity<Audit>(a =>
         {
             //a.HasIndex(e => new { e.TenantId });
+            a.Property(x => x.Id).HasColumnName("id");
             a.HasKey(x => x.Id);
         });
         modelBuilder.Entity<CallOff>(c =>
         {
             c.HasIndex(e => new { e.TenantId });
+            c.Property(x => x.Id).HasColumnName("id");
             c.HasKey(x => x.Id);
         });
         modelBuilder.Entity<BinaryObject>(b =>

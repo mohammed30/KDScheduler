@@ -214,11 +214,11 @@
 ></app-outstanding-task-popup>
 
 <app-in-office-popup
-  [scheduler]="scheduler"
   [popupData]="popupData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
   (onPopupClose)="isPopupInOfficeVisible = false"
+  (onAppointmentCreated)="onNewAppointmentAdded($event)"
 ></app-in-office-popup>
 
 <app-audit-log-popup

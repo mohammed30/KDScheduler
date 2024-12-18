@@ -12,6 +12,7 @@ import { accordionModel } from './models/accordion-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
+import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -36,15 +37,15 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   currentTasks: tasksModel[] = [];
   cancellTasks: tasksModel[] = [];
   customerList: customerListModel[];
+  popupData: PopupInOffecDataModel;
   draggingGroupName = 'tasksGroup';
   appointmentsData: Appointment[] = [];
-  highlightedCallOff: Appointment | null = null;
   accordionData: accordionModel[] = [];
   isPopupInOfficeVisible: boolean = false;
   outStandingTasksForPopup: tasksModel[] = [];
+  highlightedCallOff: Appointment | null = null;
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
   currentDate: Date = new Date('2021-02-08T00:00:00.000Z');
-  popupData: { startDate: Date; type: string } | null = null;
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
   constructor(
@@ -228,7 +229,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       setTimeout(() => {
         const schedulerElement = document.getElementById('scheduler');
         if (!schedulerElement) {
-          console.warn('Scheduler element not found.');
+          this.notify.error('Scheduler element not found.');
           return;
         }
 
@@ -237,13 +238,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         );
 
         if (appointmentElement) {
-          (appointmentElement as HTMLElement).style.border = '2px solid red';
-          (appointmentElement as HTMLElement).style.borderRadius = '4px';
+          const element = appointmentElement as HTMLElement;
 
-          appointmentElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          });
+          element.style.border = '4px solid red';
+          element.style.borderRadius = '4px';
+          element.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
         } else {
           this.notify.error('Appointment element not found for callref:', `${this.highlightedCallOff.callref}`);
         }
@@ -257,13 +256,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const { status, typeId, callref } = e.appointmentData;
     const noteCount = e.appointmentData.note_count;
 
-    if (callref) {
-      e.appointmentElement.setAttribute('data-callref', callref);
-    }
-
-    if (this.highlightedCallOff?.callref === callref) {
-      e.appointmentElement.classList.add('highlighted-appointment');
-    }
+    if (callref) e.appointmentElement.setAttribute('data-callref', callref);
 
     e.appointmentElement.classList.remove(
       '!bg-completed',
@@ -319,25 +312,33 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
 
     if (noteCount != null && noteCount > 0) {
-      const badge = document.createElement('div');
-      badge.classList.add(
-        'absolute',
-        'top-1',
-        'right-1',
-        'w-5',
-        'h-5',
-        'flex',
-        'items-center',
-        'justify-center',
-        'rounded-full',
-        'bg-red-500',
-        'text-white',
-        'text-xs',
-        'font-bold',
-      );
+      let badge = e.appointmentElement.querySelector('.badge-note-count');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.classList.add(
+          'badge-note-count',
+          'absolute',
+          'top-1',
+          'right-1',
+          'w-5',
+          'h-5',
+          'flex',
+          'items-center',
+          'justify-center',
+          'rounded-full',
+          'bg-red-500',
+          'text-white',
+          'text-xs',
+          'font-bold',
+        );
+        e.appointmentElement.appendChild(badge);
+      }
       badge.textContent = noteCount.toString();
-      e.appointmentElement.appendChild(badge);
     }
+  }
+
+  onNewAppointmentAdded(newAppointment: Appointment) {
+    this.appointmentsData.push(newAppointment);
   }
 
   onAppointmentRemove = (e: DxSchedulerTypes.AppointmentDraggingRemoveEvent) => {
@@ -346,26 +347,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   onAppointmentDeleting($event: any) {
     const taskData = this.appointmentsData.find((task) => task.id === $event.appointmentData.id);
-    if (taskData) {
-      this.schedulerCommandService.getCallOffForEdit(taskData.id).subscribe({
-        next: (model: any) => {
-          this.schedulerCommandService.deleteCalloff(model.result).subscribe({
-            next: () => {
-              this.appointmentsData = this.appointmentsData.filter((task) => task.id !== $event.itemData.id);
-              this.notify.success('Task removed successfully');
-            },
-            error: (error) => {
-              this.notify.error('An error occurred when removing the task');
-              console.error(`An error occurred when removing the task: ${error}`);
-            },
-          });
-        },
-        error: (error) => {
-          this.notify.error('An error occurred when removing the task');
-          console.error(`An error occurred when removing the task: ${error.message}`);
-        },
-      });
-    }
+    this.deleteAppointment(taskData);
   }
 
   onAppointmentAdd = (e: DxSchedulerTypes.AppointmentDraggingAddEvent) => {
@@ -460,15 +442,16 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.target = appointmentClassName;
     const scheduler = this.scheduler.instance;
     const appointmentElement = this.appointmentsData.find((x) => x.id === appointmentData.id);
+    const isInOffice = appointmentElement.typeId === 6 && appointmentElement.status === 6;
     const isUnavailable = appointmentElement.typeId === 10 && appointmentElement.status === 6;
     const isSickAndHoliday = appointmentElement.typeId === 7 && appointmentElement.status === 10;
 
-    if (isUnavailable)
+    if (isUnavailable || isInOffice)
       this.contextMenuItems = [
         {
           text: 'Delete',
           icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(appointmentData),
+          onItemClick: () => this.deleteAppointment(appointmentElement),
         },
       ];
     else if (isSickAndHoliday) this.contextMenuItems = [];
@@ -495,7 +478,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         {
           text: 'Delete',
           icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(appointmentData),
+          onItemClick: () => this.deleteAppointment(appointmentElement),
         },
         {
           text: appointmentElement.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
@@ -519,8 +502,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   isPopupUpdateVisible = false;
   isPopupEditMeetingVisible = false;
   appointmentSelectedToUpdate = new appointmentUpdateModel();
-
-  updateAppointment(appointmentData: Appointment): void {
+  private updateAppointment(appointmentData: Appointment): void {
     this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
     if (appointmentData.typeId === 5) this.isPopupEditMeetingVisible = true;
     else this.isPopupUpdateVisible = true;
@@ -544,27 +526,34 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     } as appointmentUpdateModel;
   }
 
-  deleteAppointment(appointmentData: any) {
-    this.schedulerCommandService
-      .deleteCalloff(appointmentData.id)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.scheduler.instance.deleteAppointment(appointmentData);
-          console.log('Appointment deleted successfully');
-        },
-        error: (error) => {
-          this.notify.error('Failed to delete appointment:', 'Error');
-          console.error('Failed to delete appointment:', error);
-        },
-      });
+  private deleteAppointment(appointmentData: Appointment) {
+    this.message.confirm(
+      `Are you sure you want to delete this '${appointmentData.text}' appointment?`,
+      'Delete',
+      (result) => {
+        if (result) {
+          this.schedulerCommandService
+            .deleteCalloff(appointmentData.id)
+            .pipe(take(1))
+            .subscribe({
+              next: () => {
+                this.scheduler.instance.deleteAppointment(appointmentData);
+                this.notify.success('Appointment deleted successfully', 'Success');
+              },
+              error: (error) => {
+                this.notify.error('Failed to delete appointment:', 'Error');
+                console.error('Failed to delete appointment:', error);
+              },
+            });
+        }
+      },
+    );
   }
 
   //------------------------------ Context Cell Menu ------------------------------
   onCellContextMenu({ cellData }: DxSchedulerTypes.CellContextMenuEvent): void {
-    const scheduler = this.scheduler.instance;
-    this.target = cellClassName;
     this.disabled = false;
+    this.target = cellClassName;
 
     this.contextMenuItems = [
       {
@@ -573,11 +562,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       },
       {
         text: 'Schedule In Office',
-        onItemClick: () => this.openInOfficeDialog(cellData.startDate),
+        onItemClick: () => this.openInOfficeDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Schedule Unavailable',
-        onItemClick: () => this.openUnavailableDialog(cellData.startDate),
+        onItemClick: () => this.openUnavailableDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Go to Today',
@@ -588,13 +577,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     ];
   }
 
-  openInOfficeDialog(startDate: Date): void {
-    this.popupData = { startDate, type: 'In Office' };
+  private openInOfficeDialog(startDate: Date, ownerId: number[]): void {
+    this.popupData = { startDate, type: 'In Office', ownerId: ownerId, typeId: 6, status: 6 };
     this.isPopupInOfficeVisible = true;
   }
 
-  openUnavailableDialog(startDate: Date): void {
-    this.popupData = { startDate, type: 'Unavailable' };
+  private openUnavailableDialog(startDate: Date, ownerId: number[]): void {
+    this.popupData = { startDate, type: 'Unavailable', ownerId: ownerId, typeId: 10, status: 6 };
     this.isPopupInOfficeVisible = true;
   }
 

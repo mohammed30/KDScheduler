@@ -165,6 +165,8 @@ export class schedulerQueryService {
         return 'Meeting';
       case 6:
         return 'In Office';
+      case 10:
+        return 'unAvailable';
       default:
         return typeId.toString();
     }
@@ -174,23 +176,25 @@ export class schedulerQueryService {
     getDeletedCallOffs: boolean,
     pageIndex: number,
     pageSize: number,
+    sort?: string,
+    filter?: string,
   ): Observable<PagedResult<getDeletedTasksModel>> {
-    return this.http
-      .get<PagedResult<CalloffDto>>(`${this.apiUrl}Calloff/GetDeletedCallOffsPaginated`, {
-        params: {
-          page: pageIndex.toString(),
-          pageSize: pageSize.toString(),
-          getDeletedCallOffs: getDeletedCallOffs.toString(),
-        },
-      })
+    const params: any = {
+      page: pageIndex,
+      pageSize: pageSize,
+      getDeletedCallOffs: getDeletedCallOffs,
+    };
 
-      .pipe(
-        map((response: any) => this.transformPagedResult(response.result)),
-        catchError((error) => {
-          console.error('Error fetching deleted call offs:', error);
-          return of({ totalCount: 0, data: [] });
-        }),
-      );
+    if (filter) params.filter = filter;
+    if (sort) params.sort = sort;
+
+    return this.http.get<PagedResult<any>>(`${this.apiUrl}Calloff/GetDeletedCallOffsPaginated`, { params }).pipe(
+      map((response: any) => this.transformPagedResult(response.result)),
+      catchError((error) => {
+        console.error('Error fetching deleted call offs:', error);
+        return of({ totalCount: 0, data: [] });
+      }),
+    );
   }
 
   private transformPagedResult(response: any): PagedResult<getDeletedTasksModel> {
