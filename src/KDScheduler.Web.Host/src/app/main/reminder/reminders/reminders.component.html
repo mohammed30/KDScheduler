@@ -4,8 +4,8 @@
   </sub-header>
 
   <div [class]="containerClass">
-    <div >
-      <div >
+   
+    
         <div class="reminder-container d-flex">
                
           <!-- Details Section -->
@@ -87,7 +87,7 @@
              </div>
              <!-- Table Section -->
              <div class="table-section">
-              <div class="primeng-datatable-container col-12" style="display: flex; flex-direction: column; height: 100%;" [busyIf]="primengTableHelper.isLoading">
+              <div class="primeng-datatable-container col-12" style="display: flex; flex-direction: column; " [busyIf]="primengTableHelper.isLoading">
                 <p-table
                   #dataTable
                   class="reminder-table"
@@ -117,14 +117,12 @@
                     <tr (click)="onRowSelect({ data: record })"  [pSelectableRow]="record" [pSelectableRowIndex]="i" [ngClass]="{'highlighted-row': reminders === record.reminders}">
                       <td>
                       <input type="checkbox" class="large-checkbox" 
-                       [(ngModel)]="record.reminders.ignore" 
+                       [(ngModel)]="record.reminders.ignore" readonly="true"
                         /></td>
                        <td>{{record.reminders.date | date:'dd/MM/yyyy'}}</td>
                        <td>{{record.reminders.type}}</td>
-                       <td>{{ record.reminders.description | slice:0:35 }}{{ record.reminders.description.length > 35 ? '...' : '' }}</td>
-
-                       <td>{{record.reminders.reference}}</td>
-                      
+                       <td>{{ record.reminders.description | slice:0:30 }}{{ record.reminders.description.length > 30 ? '...' : '' }}</td>
+  <td>{{record.reminders.reference}}</td>                    
                     </tr>
                   </ng-template>
                 </p-table>
@@ -146,8 +144,7 @@
            </div>
          </div>
       </div>        
-      </div>
-    </div>
+     
   </div>
   <createOrEditRemindersModal #createOrEditRemindersModal (modalSave)="getReminders()"></createOrEditRemindersModal>
 </div>

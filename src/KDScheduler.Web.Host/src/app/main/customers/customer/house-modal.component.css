@@ -27,8 +27,9 @@ body {
     flex-direction: column;
     padding: 5px;
     width:25%;
-   height: 500px;
-    background: #f8f9fa;
+   height: 560px;
+   margin-left: 17px;
+   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     overflow: auto;
     margin-top: 20px ;
     margin-bottom: 20px;
@@ -37,10 +38,10 @@ body {
 
   .right-section {
     flex: 2;
-    
     width:75%;
     padding: 10px;   
   }
+  
 h1 {
     text-align: center;
     color: #333;
@@ -126,10 +127,13 @@ tr{
     border: 1px solid #ddd;
   }
   .custom-header {
-    background: #007bff;
-    color: #ffffff;
+   
     text-align: center;
     padding: 10px;
+}
+.home-icon {
+  width: 35px;
+  height: 35px;
 }
 .popup-overlay {
   position: fixed;

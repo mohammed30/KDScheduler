@@ -123,7 +123,7 @@ export class CustomerComponent extends AppComponentBase {
         //customer.status = 0;
         customer.id = customer.id;
         this._customerServiceProxy
-        .createOrEdit(customer)
+        .delete(customer.id)
         .pipe()
         .subscribe(() => {
           this.reloadPage();
