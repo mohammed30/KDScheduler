@@ -1,8 +1,8 @@
 import { Inject, Injectable, Optional } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
-import { Observable } from 'rxjs';
-import { API_BASE_URL } from '@shared/service-proxies/service-proxies';
+import { catchError, Observable, throwError } from 'rxjs';
+import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
 
 @Injectable()
 export class schedulerCommandService {
@@ -23,5 +23,10 @@ export class schedulerCommandService {
 
   getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {
     return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/GetCallOffForEdit?Id=${Id}`);
+  }
+
+  createNewCallOff(payload: CreateOrEditCalloffDto) {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http.post(`${this.apiUrl}Calloff/CreateOrEdit`, payload, { headers });
   }
 }

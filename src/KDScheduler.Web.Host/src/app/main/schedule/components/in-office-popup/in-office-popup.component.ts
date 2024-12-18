@@ -1,6 +1,10 @@
-import { Component, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CallOffServiceProxy } from '@shared/service-proxies/service-proxies';
 import { DxSchedulerComponent } from 'devextreme-angular';
+import { DateTime } from 'luxon';
+import { PopupInOffecDataModel } from '../../models/popup-inOffec-data-model';
+import { CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-in-office-popup',
@@ -8,12 +12,42 @@ import { DxSchedulerComponent } from 'devextreme-angular';
   styleUrls: ['./in-office-popup.component.css'],
 })
 export class InOfficePopupComponent {
+  constructor(private _callOffServiceProxy: CallOffServiceProxy) {}
   @Input() isVisible: boolean = false;
   @Input() scheduler!: DxSchedulerComponent;
-  @Input() popupData: { startDate: Date; type: string };
-  @Output() onPopupClose = new EventEmitter();
+  @Output() onPopupClose = new EventEmitter<void>();
+  @Output() onAppointmentCreated = new EventEmitter();
+  @Input() popupData!: PopupInOffecDataModel;
 
   selectedOption: string = 'available';
+
+  availabilityOptions = [
+    { label: 'Available', value: 'available' },
+    { label: 'All Day', value: 'allDay' },
+    { label: 'AM Only', value: 'amOnly' },
+    { label: 'PM Only', value: 'pmOnly' },
+  ];
+
+  toolbarButtons = [
+    {
+      options: {
+        text: 'Close',
+        stylingMode: 'outlined',
+        type: 'danger',
+        icon: 'close',
+        onClick: () => this.onCancel(),
+      },
+    },
+    {
+      options: {
+        text: 'Save',
+        stylingMode: 'contained',
+        type: 'success',
+        icon: 'check',
+        onClick: () => this.onSave(),
+      },
+    },
+  ];
 
   onCancel(): void {
     this.isVisible = false;
@@ -21,74 +55,69 @@ export class InOfficePopupComponent {
   }
 
   onSave(): void {
-    this.onPopupInOfficeClose(this.selectedOption);
+    this.handleAppointmentScheduling(this.selectedOption);
+    const model = new CreateOrEditCalloffDto();
+    model.start_time = this.selectedOption === 'amOnly' ? 0 : this.selectedOption === 'pmOnly' ? 30 : 100;
+    model.duration = this.selectedOption === 'amOnly' || this.selectedOption === 'pmOnly' ? 50 : 100;
+    model.staffid = this.popupData.ownerId[0];
+    model.typeid = this.popupData.typeId;
+    model.datescheduled = DateTime.fromJSDate(this.popupData.startDate);
+    model.status = this.popupData.status;
+    model.staff = this.selectedOption;
+    model.sitetext = this.selectedOption;
+    model.created_by = this.selectedOption;
+    model.requested_by = this.selectedOption;
+    model.plot_description = this.selectedOption;
+    model.service_description = this.selectedOption;
+    model.am = this.selectedOption === 'amOnly';
+
+    this._callOffServiceProxy
+      .createOrEdit(model)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this.onAppointmentCreated.emit();
+          this.onCancel();
+        },
+        error: (error) => {
+          debugger;
+          console.error(error);
+        },
+      });
   }
 
-  onPopupInOfficeClose(result: string | null): void {
-    this.isVisible = false;
-    this.onPopupClose.emit();
-    if (result) this.handleAppointmentScheduling(result, this.popupData!.startDate);
-    this.popupData = null;
-  }
+  private handleAppointmentScheduling(option: string): void {
+    if (!this.popupData) return;
 
-  handleAppointmentScheduling(option: string, startDate: Date): void {
-    const scheduler = this.scheduler.instance;
-    let startTime = new Date(startDate);
-    let endTime = new Date(startDate);
+    const { startDate, type, ownerId } = this.popupData;
+    const schedulerInstance = this.scheduler.instance;
 
-    switch (option) {
-      case 'allDay':
-        // Update for the full day (8:00 AM - 6:00 PM)
-        endTime.setHours(18, 0, 0, 0);
-        startTime.setHours(8, 0, 0, 0);
-        scheduler.showAppointmentPopup(
-          {
-            text: this.popupData.type,
-            endDate: endTime,
-            startDate: startTime,
-            description: 'All day',
-          },
-          true,
-        );
-        break;
-      case 'amOnly':
-        // Morning session (8:00 AM - 12:00 PM)
-        endTime.setHours(12, 0, 0, 0);
-        startTime.setHours(8, 0, 0, 0);
-        scheduler.showAppointmentPopup(
-          {
-            text: this.popupData.type,
-            endDate: endTime,
-            startDate: startTime,
-          },
-          true,
-        );
-        break;
-      case 'pmOnly':
-        // Afternoon session (1:00 PM - 6:00 PM)
-        endTime.setHours(18, 0, 0, 0);
-        startTime.setHours(13, 0, 0, 0);
-        scheduler.showAppointmentPopup(
-          {
-            text: this.popupData.type,
-            endDate: endTime,
-            startDate: startTime,
-          },
-          true,
-        );
-        break;
-      case 'available':
-        // No specific slot selected, no action
-        break;
+    const timeRanges: Record<string, { start: number; end: number }> = {
+      allDay: { start: 8, end: 18 },
+      amOnly: { start: 8, end: 12 },
+      pmOnly: { start: 12, end: 18 },
+    };
+
+    if (option in timeRanges) {
+      const { start, end } = timeRanges[option];
+      const startTime = this.setTime(startDate, start);
+      const endTime = this.setTime(startDate, end);
+      this.createAppointment(schedulerInstance, type, startTime, endTime, ownerId);
     }
   }
 
-  addCallOff(startTime: Date, endTime: Date): void {
-    const model = new CreateOrEditCalloffDto();
-    model.start_time = startTime.getTime();
-    model.created_by = '';
-    model.callref = 0;
-    model.duration = endTime.getTime() - startTime.getTime();
-    //model.datescheduled = startTime.getda;
+  private setTime(baseDate: Date, hours: number): Date {
+    const date = new Date(baseDate);
+    date.setHours(hours, 0, 0, 0);
+    return date;
+  }
+
+  private createAppointment(scheduler: any, text: string, startDate: Date, endDate: Date, ownerId: number[]): void {
+    scheduler.addAppointment({
+      text,
+      startDate,
+      endDate,
+      ownerId,
+    });
   }
 }

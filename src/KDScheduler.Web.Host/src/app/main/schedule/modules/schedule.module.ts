@@ -15,9 +15,10 @@ import { AuditLogPopupComponent } from '../components/audit-log-popup/audit-log-
 import { EditCallOffComponent } from '../components/edit-call-off/edit-call-off.component';
 import { EditMeetingCallOffComponent } from '../components/edit-meeting-call-off/edit-meeting-call-off.component';
 import { AdminCalloffNotesComponent } from '../components/admin-calloff-notes/admin-calloff-notes.component';
+import { CallOffServiceProxy } from '@shared/service-proxies/service-proxies';
 
 @NgModule({
-  providers: [schedulerQueryService, schedulerCommandService],
+  providers: [schedulerQueryService, schedulerCommandService, CallOffServiceProxy],
   declarations: [
     ScheduleComponent,
     EditCallOffComponent,

@@ -218,6 +218,7 @@
   [popupData]="popupData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
+  (onAppointmentCreated)="onRefreshEvent()"
   (onPopupClose)="isPopupInOfficeVisible = false"
 ></app-in-office-popup>
 

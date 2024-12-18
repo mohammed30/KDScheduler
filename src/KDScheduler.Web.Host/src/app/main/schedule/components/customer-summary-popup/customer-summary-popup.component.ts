@@ -96,13 +96,13 @@ export class CustomerSummaryPopupComponent implements OnChanges {
       let tailwindClass = '';
       switch (e.data.status) {
         case 'Completed':
-          tailwindClass = 'bg-completed';
+          tailwindClass = '!bg-completed';
           break;
         case 'Part Complete':
-          tailwindClass = 'bg-partComplelte';
+          tailwindClass = '!bg-partComplelte';
           break;
         case 'Assigned':
-          tailwindClass = 'bg-assigned';
+          tailwindClass = '!bg-assigned';
           break;
         default:
           tailwindClass = '';

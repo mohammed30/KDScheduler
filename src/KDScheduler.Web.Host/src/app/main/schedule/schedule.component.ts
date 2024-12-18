@@ -12,6 +12,7 @@ import { accordionModel } from './models/accordion-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
+import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -44,7 +45,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   outStandingTasksForPopup: tasksModel[] = [];
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
   currentDate: Date = new Date('2021-02-08T00:00:00.000Z');
-  popupData: { startDate: Date; type: string } | null = null;
+  popupData: PopupInOffecDataModel;
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
   constructor(
@@ -228,7 +229,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       setTimeout(() => {
         const schedulerElement = document.getElementById('scheduler');
         if (!schedulerElement) {
-          console.warn('Scheduler element not found.');
+          this.notify.error('Scheduler element not found.');
           return;
         }
 
@@ -237,13 +238,16 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         );
 
         if (appointmentElement) {
-          (appointmentElement as HTMLElement).style.border = '2px solid red';
-          (appointmentElement as HTMLElement).style.borderRadius = '4px';
+          const element = appointmentElement as HTMLElement;
 
-          appointmentElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          });
+          element.style.border = '4px solid red';
+          element.style.borderRadius = '4px';
+          element.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
+          element.style.transition = 'transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out';
+
+          setTimeout(() => {
+            element.style.transform = 'scale(1)';
+          }, 1000);
         } else {
           this.notify.error('Appointment element not found for callref:', `${this.highlightedCallOff.callref}`);
         }
@@ -259,10 +263,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
     if (callref) {
       e.appointmentElement.setAttribute('data-callref', callref);
-    }
-
-    if (this.highlightedCallOff?.callref === callref) {
-      e.appointmentElement.classList.add('highlighted-appointment');
     }
 
     e.appointmentElement.classList.remove(
@@ -319,24 +319,28 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
 
     if (noteCount != null && noteCount > 0) {
-      const badge = document.createElement('div');
-      badge.classList.add(
-        'absolute',
-        'top-1',
-        'right-1',
-        'w-5',
-        'h-5',
-        'flex',
-        'items-center',
-        'justify-center',
-        'rounded-full',
-        'bg-red-500',
-        'text-white',
-        'text-xs',
-        'font-bold',
-      );
+      let badge = e.appointmentElement.querySelector('.badge-note-count');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.classList.add(
+          'badge-note-count',
+          'absolute',
+          'top-1',
+          'right-1',
+          'w-5',
+          'h-5',
+          'flex',
+          'items-center',
+          'justify-center',
+          'rounded-full',
+          'bg-red-500',
+          'text-white',
+          'text-xs',
+          'font-bold',
+        );
+        e.appointmentElement.appendChild(badge);
+      }
       badge.textContent = noteCount.toString();
-      e.appointmentElement.appendChild(badge);
     }
   }
 
@@ -562,9 +566,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   //------------------------------ Context Cell Menu ------------------------------
   onCellContextMenu({ cellData }: DxSchedulerTypes.CellContextMenuEvent): void {
-    const scheduler = this.scheduler.instance;
-    this.target = cellClassName;
     this.disabled = false;
+    this.target = cellClassName;
 
     this.contextMenuItems = [
       {
@@ -573,11 +576,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       },
       {
         text: 'Schedule In Office',
-        onItemClick: () => this.openInOfficeDialog(cellData.startDate),
+        onItemClick: () => this.openInOfficeDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Schedule Unavailable',
-        onItemClick: () => this.openUnavailableDialog(cellData.startDate),
+        onItemClick: () => this.openUnavailableDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Go to Today',
@@ -588,13 +591,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     ];
   }
 
-  openInOfficeDialog(startDate: Date): void {
-    this.popupData = { startDate, type: 'In Office' };
+  openInOfficeDialog(startDate: Date, ownerId: number[]): void {
+    this.popupData = { startDate, type: 'In Office', ownerId: ownerId, typeId: 6, status: 6 };
     this.isPopupInOfficeVisible = true;
   }
 
-  openUnavailableDialog(startDate: Date): void {
-    this.popupData = { startDate, type: 'Unavailable' };
+  openUnavailableDialog(startDate: Date, ownerId: number[]): void {
+    this.popupData = { startDate, type: 'Unavailable', ownerId: ownerId, typeId: 10, status: 10 };
     this.isPopupInOfficeVisible = true;
   }
 
