@@ -1,210 +1,105 @@
-<div class="main-container">  
- 
-  <div class=" title-section ">
-  <h3 >
-    <span><i class="fas fa-users custom-icon"></i> {{ 'Schedule a Meeting' | localize }}</span>
-  </h3>
-</div>
-  <div class="card card-section ">       
-            <form   novalidate >                
-              <div class="modal-body">
-                <div class="row mb-5">
-                  <div class="col-md-6 custom-section ">
-                    <label class="form-label required" for="Position">{{ 'No. of Staff' | localize }}</label>
-                    <input
-                      id="Position"
-                      type="text"
-                      required
-                      name="Position"
-                      class="form-control form-control-sm"
-                    />
-                  </div>
-                  <div class="col-md-6 custom-section ">
-                    <label class="form-label" for="Customer">{{ 'Customer' | localize }}</label>
-                    <input
-                      id="Customer"
-                      type="text"
-                      required
-                      maxlength="256"
-                      name="Customer"
-                      class="form-control form-control-sm"
-                    />
-                  </div>
-                </div>
-              
-                <div class="mb-5 custom-textbox  ">
-                  <label class="form-label" for="Address" style="width:100%">{{ 'Address' | localize }}</label>
-                  <input
-                    id="Address"
-                    type="text"
-                    name="Address"
-                    class="form-control form-control-sm"
-                  />
-                </div>
-              
-                <div class="row mb-5">
-                  <div class="col-md-4 custom-section ">
-                    <label class="form-label" for="RequestedBy">{{ 'Requested By' | localize }}</label>
-                    <input
-                      id="RequestedBy"
-                      type="text"
-                      name="RequestedBy"
-                      class="form-control form-control-sm"
-                    />
-                  </div>
-                  <div class="col-md-4 custom-section ">
-                    <label class="form-label" for="Type">{{ 'Type' | localize }}</label>
-                    <select
-                      id="Type"
-                      name="Type"
-                      class="form-select form-control-sm"
-                    >
-                      <!-- Add options here -->
-                    </select>
-                  </div>
-                </div>
-                <div class="row mb-5">
-                <div class="col-md-6 custom-section  ">
-                  <label class="form-label" for="Reason">{{ 'Reason' | localize }}</label>
-                  <input
-                    id="Reason"
-                    type="text"
-                    name="Reason"
-                    class="form-control form-control-sm"
-                  />
-                </div>
-                <div class="col-md-6 custom-section ">
-                  <label class="form-label" for="ScheduleDate">{{ 'Schedule Date' | localize }}</label>
-                  <input
-                    id="ScheduleDate"
-                    type="date"
-                    name="ScheduleDate"
-                    class="form-control form-control-sm"
-                  />
-                </div>
-              </div>          
-                
-              
-              <div class="row mb-5 justify-content-center" >              
-               
-              
-                <!-- Start Time and Mid Time Selects -->
-                <div class="col-md-4 ">
-                  <div class="d-flex align-items-center">
-                    <label class="form-label" for="StartTime">{{ 'Start Time' | localize }}</label>
-                    
-                      <select
-                        id="StartTime"
-                        name="StartTime"
-                        class="form-select form-control-sm "
-                        style="width: 20%; margin-left: 8px; margin-right: 8px;"
-                      >
-                        <!-- Add options here -->
-                      </select>
-                      <select
-                        id="MidTime"
-                        name="MidTime"
-                        class="form-select form-control-sm"
-                        style="width: 20%;"
-                      >
-                        <!-- Add options here -->
-                      </select>
-                    </div>
-                 
-                </div>
-              
-                <!-- End Time Selects -->
-                <div class="col-md-4 ">
-                  <div class="d-flex align-items-center">
-                    <label class="form-label" for="EndTime">{{ 'End Time' | localize }}</label>
-                   
-                      <select
-                        id="StartTime2"
-                        name="StartTime2"
-                        class="form-select form-control-sm"
-                        style="width: 20%; margin-left: 8px; margin-right: 8px;"
-                      >
-                        <!-- Add options here -->
-                      </select>
-                      <select
-                        id="EndTime2"
-                        name="EndTime2"
-                        class="form-select form-control-sm"
-                        style="width:20%;"
-                      >
-                        <!-- Add options here -->
-                      </select>
-                    
-                  </div>
+<div class="main-container">
 
-                </div>
-                <div class="col-md-4 " style="width:fit-content">
-                  <div class="d-flex align-items-center">
-                  <label class="form-label" for="Duration">{{ 'Duration' | localize }} (% of Day)</label>
-                  <input
-                    id="Duration"
-                    type="text"
-                    name="Duration"
-                    class="form-control form-control-sm"
-                  />
-                  </div>
-                </div>
-              </div>
-                           
-               
-              
-                <div class="row mb-5">
-                  <div class="col-md-4 mb-3 custom-section ">
-                    <label class="form-label" for="OtherJobs">{{ 'Other Jobs' | localize }}</label>
-                    <textarea
-                    id="OtherJobs"
-                    name="OtherJobs"
-                    class="form-control form-control-sm"
-                    style="height: 6em; overflow-y: auto;"
-                  ></textarea>
-                  </div>
-               
-                  <div class="col-md-4 mb-3 custom-section ">
-                    <label class="form-label" for="JobNotes">{{ 'Job Notes' | localize }}</label>
-                    <textarea
-                    id="OtherJobs"
-                    name="OtherJobs"
-                    class="form-control form-control-sm"
-                    style="height: 6em; overflow-y: auto;"
-                  ></textarea>
-                  </div>
-                </div>
-                <div class="row custom-textbox">
-                  <div class="col-md-12 d-flex align-items-center">
-                    <input
-                      type="checkbox"
-                      id="exampleCheckbox"
-                      class="form-check-input me-2"
-                    />
-                    <label class="form-label" for="exampleCheckbox">{{ 'Fit in to a cancellation' | localize }}</label>
-                  </div>
-                </div>
-              </div>
-                <div class="modal-footer">
-                    <button
-                       
-                        type="button"
-                        class="btn btn-light-primary fw-bold"
-                       
-                    >
-                        {{ 'Clear' | localize }}
-                    </button>
-                    <button
-                        type="submit"
-                        class="btn btn-primary fw-bold"
-                       
-                    >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
-                    </button>
-                </div>
-            </form> 
-       
-    </div>
-</div>
+  <div  class="flex items-center gap-3">
+    <img src="../../../../../assets/icons/applicator-standerd.svg" alt="Edit Call-Off Icon" class="h-16" />
+    <h1>Schedule a Meeting</h1>
+  </div>
+  <div class="card card-section " >
+    <div  class="p-6 bg-white rounded-lg space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block font-semibold text-gray-700">No. of Staff</label>
+          <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="true" ></dx-number-box>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700">Address</label>
+          <dx-text-box [(value)]="callOffData.site"></dx-text-box>
+        </div>
+      </div>
   
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block font-semibold text-gray-700">Request By</label>
+          <dx-text-box [(value)]="callOffData.requestBy"></dx-text-box>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700">Type</label>
+          <dx-select-box [(value)]="callOffData.typeId" [items]="callOffTypes"></dx-select-box>
+        </div>
+      </div>
+  
+      <div class="">
+        <label class="block font-semibold text-gray-700">Reason</label>
+        <dx-text-area [(value)]="callOffData.jobNotes" [height]="50"></dx-text-area>
+      </div>
+  
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-semibold text-gray-700">Duration (% of day)</label>
+          <dx-number-box
+            [(value)]="callOffData.percentageOfDay"
+            [showSpinButtons]="true"
+            (onValueChanged)="updateEndTime()"
+          ></dx-number-box>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700">Target Date</label>
+          <dx-date-box [(value)]="callOffData.date" displayFormat="dd/MM/yyyy"></dx-date-box>
+        </div>
+      </div>
+  
+      <div class="grid grid-cols-4 gap-4">
+        <div>
+          <label class="block font-semibold text-gray-700">Start Time (Hour)</label>
+          <dx-number-box [(value)]="startHour" [showSpinButtons]="true" [min]="8" [max]="18"></dx-number-box>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700">Start Time (Minute)</label>
+          <dx-number-box [(value)]="startMinute" [showSpinButtons]="true" [min]="0" [max]="59"></dx-number-box>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700">End Time (Hour)</label>
+          <dx-number-box [(value)]="endHour" [showSpinButtons]="true" [disabled]="true"></dx-number-box>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700">End Time (Minute)</label>
+          <dx-number-box [(value)]="endMinute" [showSpinButtons]="true" [disabled]="true"></dx-number-box>
+        </div>
+      </div>
+  
+      <div class="">
+        <label class="block font-semibold text-gray-700">Other Jobs</label>
+        <dx-text-area [(value)]="callOffData.otherJobs" [height]="140"></dx-text-area>
+      </div>
+  
+      <div>
+        <label class="block font-semibold text-gray-700">Job Notes</label>
+        <dx-text-area [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
+      </div>
+    </div>
+    <div class="flex gap-2 items-center">
+      <dx-check-box [(value)]="callOffData.fitToCancellation" class=""></dx-check-box>
+      <label class="font-semibold text-gray-700">Fit into a cancellation</label>
+    </div>
+   
+  <div class="modal-footer d-flex  w-100 gap-4">
+    <dx-button
+        text="Cancel"
+        icon="close"
+       [stylingMode]="'outlined'"
+        [type]="'danger'"
+        [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+      
+      ></dx-button>
+    <dx-button
+          text="Save"
+          icon="check"
+         [stylingMode]="'contained'"
+          [type]="'success'"
+          [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+          (onClick)="saveCallOff()"
+        ></dx-button>
+      
+  </div>
+  </div>
+</div>

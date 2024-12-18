@@ -170,8 +170,22 @@
                   </td>
                   
                   <td style="width: 150px">
-                    <span class="p-column-title">{{ l('complete') }}</span>
-                    {{ record.site.complete }}
+                    
+                    <div class="chart-cell">
+                      <dx-bullet
+                        [showTarget]="false"
+                        [showZeroLevel]="false"
+                        [startScaleValue]="0"
+                        [endScaleValue]="100"
+                        [value]="record.site.complete"
+                      >
+                        <dxo-size [width]="70" [height]="35"></dxo-size>
+                        <dxo-tooltip [enabled]="true" [paddingTopBottom]="2" [customizeTooltip]="customizeTooltip">
+                          <dxo-font [size]="18"></dxo-font>
+                        </dxo-tooltip>
+                        <dxo-margin [top]="5" [bottom]="0" [left]="5"></dxo-margin>
+                      </dx-bullet>
+                    </div>
                   </td>
                   
                 </tr>

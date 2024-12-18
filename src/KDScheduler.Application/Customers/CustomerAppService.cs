@@ -1369,7 +1369,10 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     [AbpAuthorize(AppPermissions.Pages_Customer_Delete)]
     public virtual async Task Delete(EntityDto input)
     {
-        await _customerRepository.DeleteAsync(input.Id);
+        var customer = await _customerRepository.FirstOrDefaultAsync((int)input.Id);
+        customer.deleted = true;
+        await _customerRepository.UpdateAsync(customer);
+        //await _customerRepository.DeleteAsync(input.Id);
     }
 
     public virtual async Task<FileDto> GetCustomerToExcel(GetAllCustomerForExcelInput input)

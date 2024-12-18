@@ -203,6 +203,9 @@ export class SiteComponent extends AppComponentBase {
       });
   }
 
+  customizeTooltip = (info: { value: number }): { text: string } => {
+    return { text: `${info.value}%` };
+};
   reloadPage(): void {
     this.paginator.changePage(this.paginator.getPage());
   }
