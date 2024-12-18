@@ -174,6 +174,102 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       // Combine static and dynamic columns
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
+    onRowPrepared(e: any): void {
+      // Show the loading indicator at the start
+      this.loadIndicatorVisible = true;
+    
+      console.log(e, "onRowPrepared");
+    
+      try {
+        if (e.rowType === 'data') {
+          const targetColumns = [
+            'ExternalFrames', 'InternalFrames', 'Sanitary', 'PartLSkirtings',
+            'DoorCanopies', 'TiledVinylFloors', 'GarageDoorDet', 'PPFrames',
+            'PPFormerss', 'PPJoists', 'Fireline', 'ExpansionJoints',
+            'GarageDoorInt', 'GarageDoorAtt', 'PersonnelDoor', 'WindowBoards',
+            'PartLALLWALLS', 'ServicePenetrations'
+          ];
+    
+          targetColumns.forEach((columnField) => {
+            const property = e.data[columnField];
+            const column = e.component.columnOption(columnField);
+    
+            if (property && typeof property === 'string' && property.includes(';') && column) {
+              const [status, callRef, date, priority] = property.split(';');
+              const cellIndex = column.visibleIndex;
+              const cellElement = e.rowElement.cells[cellIndex];
+    
+              if (cellElement) {
+                // Define styles for different statuses
+                const statusStyles: Record<string, string> = {
+                  '0': '#FECACA', '2': '#c8c8ff', '4': 'green',
+                  '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
+                  '10': '#c8c8ff', '11': '#85B7F2', '7': '#c8c8ff', '5': 'blue'
+                };
+    
+                // Apply background color
+                cellElement.style.backgroundColor = statusStyles[status] || '';
+    
+                // Modify cell content based on status
+                if (status === '0') {
+                  cellElement.innerHTML = `£${callRef}`;
+                } else {
+                  cellElement.innerHTML = `${callRef}`;
+    
+                  // Create a container for date and priority
+                  const datePriorityContainer = document.createElement('span');
+                  datePriorityContainer.style.cssText = `
+                    display: inline-flex;
+                    align-items: center;
+                    margin-left: 8px;
+                  `;
+    
+                  // Add the date with styling
+                  const dateSpan = document.createElement('span');
+                  dateSpan.textContent = date;
+                  dateSpan.style.cssText = `
+                    color: #808080;
+                    font-weight: bold;
+                    margin-right: 4px;
+                  `;
+                  datePriorityContainer.appendChild(dateSpan);
+    
+                  // Add the priority with styled indicator
+                  const prioritySpan = document.createElement('span');
+                  prioritySpan.textContent = priority;
+                  prioritySpan.style.cssText = `
+                    color: white;
+                    background-color: red;
+                    padding: 0;
+                    border-radius: 50%;
+                    width: 14px;
+                    height: 14px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 10px;
+                    font-weight: bold;
+                  `;
+                  datePriorityContainer.appendChild(prioritySpan);
+    
+                  // Append the container to the cell
+                  cellElement.appendChild(datePriorityContainer);
+                }
+              }
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Error processing rows:', error);
+      } finally {
+        // Hide the loading indicator after processing
+        this.loadIndicatorVisible = false;
+      }
+    }
+    
+    
+    
+
     onCellPrepared(e: any): void {
       if (e.column && e.rowType === 'data') {
         if (['externalFrames', 'internalFrames', 'sanitary', 'partLSkirtings', 'doorCanopies', 'tiledVinylFloors', 'garageDoorDet','pPFrames','pPFormerss','pPJoists','fireline','expansionJoints','garageDoorInt','garageDoorAtt','personnelDoor','windowBoards','partLALLWALLS','servicePenetrations'].includes(e.column.dataField)) {
@@ -449,9 +545,10 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     .pipe()
     .subscribe({
         next: (response) => {
-            const itemsArray = response.body.result.items;
+            const itemsArray = response.body.result;
             console.log(itemsArray, "itemsArrayMainGridDataSource");
-            this.MainGridDataSource = itemsArray.map((item) => item.plot);
+            // this.MainGridDataSource = itemsArray.map((item) => item.plot);
+            this.MainGridDataSource = itemsArray;
             console.log(this.MainGridDataSource, "this.MainGridDataSource");
         },
     error: (err) => {

@@ -217,11 +217,12 @@ Derby</textarea> -->
   [showBorders]="true"
   [columnAutoWidth]="true"
   [columnHidingEnabled]="true"
-  (onCellPrepared)="onCellPrepared($event)"
-  (onContentReady)="onContentReady($event)"
+ 
+  (onRowPrepared)="onRowPrepared($event)"
+ 
   (onContextMenuPreparing)="onContextMenuPreparing($event)"
   [allowColumnResizing]="true">
-
+  <!-- (onContentReady)="onContentReady($event)" -->
     <!-- [dataSource]="plotDataSource"
     [showBorders]="true"
     [columnAutoWidth]="true"
