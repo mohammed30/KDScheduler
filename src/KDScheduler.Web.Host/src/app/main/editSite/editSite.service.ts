@@ -144,6 +144,24 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
+  GetGridDetailsPaging(siteid: string,strpageNumber:string, strpageSize:string ): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetGridDetailsPaged`;
+    let params = new HttpParams()
+      .set('siteid', siteid)
+      .set('strpageNumber', strpageNumber)
+      .set('strpageSize', strpageSize)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options).pipe(map((res: any) => {
+      console.log(res);
+      return res.body.result;}));
+  }
 GetSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
   let params = new HttpParams()

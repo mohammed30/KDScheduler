@@ -1,7 +1,7 @@
 import { Component, Injector, OnDestroy, OnInit, ViewChild  } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { Subject, takeUntil } from 'rxjs';
+import { map, Subject, takeUntil } from 'rxjs';
 import { Customer, EditSiteAppServiceProxy, PriorityEntity } from './editSite.service';
 import { log } from 'console';
 import DataSource from 'devextreme/data/data_source';
@@ -12,7 +12,9 @@ import { GridData, GridDataService2 } from './grid-data.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EditSiteRoutingModule } from './editSite-routing.module'; // Correct name here
 import { truncateSync } from 'fs';
-
+import { DxoDataSourceComponent } from '@node_modules/devextreme-angular/ui/nested';
+import CustomStore from 'devextreme/data/custom_store';
+import { DataSourceforGrid } from '../schedule/models/get-deleted-tasks-model';
 @Component({
     templateUrl: './editSite.component.html',
     styleUrls: ['./editSite.component.css'],
@@ -34,16 +36,18 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     selectionPriorityId: number;
     colorPriority: string;
     currentCustomer: Customer;
-    dataSource: DataSource;
+   
     dataSource2: DataSource;
     gridDataSource: any[] = [];
     contextMenuItems: any[] = [];
     contextMenuTarget: string = '';
     contextMenuVisible: boolean = false;
-    MainGridDataSource: any[] = [];
+     MainGridDataSource:  DataSourceforGrid;
     siteDataSource: any;
     loadIndicatorVisible: boolean = false;
-    // plotDataSource: any;
+    GdataSource : DataSource;
+    GdataSourcePaging : DataSource;
+
     SiteContactDataSource: any;
     // plotServiceDataSource: any;
     houseDataSource: any;
@@ -52,7 +56,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     InactiveCustomersFilter: boolean = false;
     CompleteSiteFilter: boolean = false;
     isLoading: boolean = true;
-
+    siteId: string = '';
     items = [{
       text: 'Add New Plot',
       // items: [
@@ -82,6 +86,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   tabs: { label: string; content: string; }[];
   activeTab: { label: string; content: string; };
   loadingVisible: boolean;
+  totalRecords: any;
+  pageSize: number = 10;
  
     constructor(
         injector: Injector,
@@ -96,10 +102,19 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     ngOnInit(): void {
       this.route.queryParams.subscribe((params) => {
         const siteId = params['siteId'];
+        this.siteId = siteId; 
         if (siteId) {
-          console.log('Site ID:', siteId);
-          this.GetSiteData(siteId); // Your logic to handle the siteId
-          this.GetGridDetails(siteId);
+          // console.log('Site ID:', siteId);
+          this.MainGridDataSource = new DataSourceforGrid();
+          this.MainGridDataSource.key = 'plot_ref';
+          this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
+          
+          this.GetSiteDetails(siteId); // Your logic to handle the siteId
+          const defaultPageNumber = '1';
+          const defaultPageSize = '10';
+          // this.GetGridDetails(siteId);
+          // this.GetGridDetails(siteId, defaultPageNumber, defaultPageSize);
+          // this.GetGridDetailsPaging(siteId, defaultPageNumber, defaultPageSize);
           this.GetHouseDetails(siteId);
           this.GetSiteContact(siteId);
         } else {
@@ -120,6 +135,32 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
             this.data = data;
         });
     }
+      fetchData(loadOptions: any): Promise<any> {
+        // if (loadOptions.isLoadingAll) {
+        //   return this.callOffService
+        //     .getDeletedCalloffs(this.getDeletedCallOffs, 1, 0)
+        //     .pipe(
+        //       map((response) => ({
+        //         data: response.data,
+        //         totalCount: response.totalCount,
+        //       })),
+        //     )
+        //     .toPromise();
+        // }
+    
+        const pageIndex = Math.floor(loadOptions.skip / this.pageSize) + 1;
+        const pageSize = loadOptions.take;
+    
+        return this._EditSiteAppServiceProxy
+          .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
+          .pipe(
+            map((response) => ({
+              data: response.data,
+              totalCount: response.totalCount,
+            })),
+          )
+          .toPromise();
+      }
     loadPlotServiceData() {
       // Example static data for plotServiceDataSource
       this.plotServiceDataSource = [
@@ -176,25 +217,18 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
     onRowPrepared(e: any): void {
       // Show the loading indicator at the start
-      this.loadIndicatorVisible = true;
-    
-      console.log(e, "onRowPrepared");
+      this.showLoadPanel();
     
       try {
         if (e.rowType === 'data') {
-          const targetColumns = [
-            'ExternalFrames', 'InternalFrames', 'Sanitary', 'PartLSkirtings',
-            'DoorCanopies', 'TiledVinylFloors', 'GarageDoorDet', 'PPFrames',
-            'PPFormerss', 'PPJoists', 'Fireline', 'ExpansionJoints',
-            'GarageDoorInt', 'GarageDoorAtt', 'PersonnelDoor', 'WindowBoards',
-            'PartLALLWALLS', 'ServicePenetrations'
-          ];
+          // Dynamically fetch all visible columns
+          const visibleColumns = e.component.getVisibleColumns();
     
-          targetColumns.forEach((columnField) => {
+          visibleColumns.forEach((column) => {
+            const columnField = column.dataField; // Get the column field name
             const property = e.data[columnField];
-            const column = e.component.columnOption(columnField);
     
-            if (property && typeof property === 'string' && property.includes(';') && column) {
+            if (property && typeof property === 'string' && property.includes(';')) {
               const [status, callRef, date, priority] = property.split(';');
               const cellIndex = column.visibleIndex;
               const cellElement = e.rowElement.cells[cellIndex];
@@ -269,94 +303,9 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     
     
     
+    
 
-    onCellPrepared(e: any): void {
-      if (e.column && e.rowType === 'data') {
-        if (['externalFrames', 'internalFrames', 'sanitary', 'partLSkirtings', 'doorCanopies', 'tiledVinylFloors', 'garageDoorDet','pPFrames','pPFormerss','pPJoists','fireline','expansionJoints','garageDoorInt','garageDoorAtt','personnelDoor','windowBoards','partLALLWALLS','servicePenetrations'].includes(e.column.dataField)) {
-          const property = e.data[e.column.dataField]; 
-    
-          if (property && typeof property === 'string') {
-            if (property.includes(';')) {
-              const [status, callRef, date, priority] = property.split(';'); 
-    
-              if (status === '0') {
-               
-
-                e.cellElement.style.backgroundColor = '#FECACA';
-
-                e.cellElement.innerHTML ='£'+`${callRef}` // Clear cell content
-                return; // Exit early, do not add callRef, date, or priority
-              } else if (status === '2') {
-                e.cellElement.style.backgroundColor = '#c8c8ff';
-              } else if (status === '4') {
-                e.cellElement.style.backgroundColor = 'green';
-              } else if (status === '6') {
-                e.cellElement.style.backgroundColor = '#C8FFC8';
-              } else if (status === '8') {
-                e.cellElement.style.backgroundColor = '#64C864';
-              } else if (status === '9') {
-                e.cellElement.style.backgroundColor = '#FFC8FF';
-              } else if (status === '10') {
-                e.cellElement.style.backgroundColor = '#c8c8ff';
-              } else if (status === '11') {
-                e.cellElement.style.backgroundColor = '#85B7F2';
-              } else if (status === '7') {
-                e.cellElement.style.backgroundColor = '#c8c8ff';
-              } else if (status === '5') {
-                e.cellElement.style.backgroundColor = 'blue';
-              }
-    
-              e.cellElement.innerHTML = `${callRef}`;
-              
-              // Create a container to hold date and priority together
-              const datePriorityContainer = document.createElement('span');
-              datePriorityContainer.style.cssText = `
-                display: inline-flex;
-                align-items: center;
-                margin-left: 8px;
-              `;
-    
-              // Append the date with bold styling
-              const dateSpan = document.createElement('span');
-              dateSpan.textContent = `${date}`;
-              dateSpan.style.cssText = `
-                color: #808080;
-                font-weight: bold;
-                margin-right: 4px;
-              `;
-              datePriorityContainer.appendChild(dateSpan);
-    
-              const prioritySpan = document.createElement('span');
-              prioritySpan.textContent = priority;
-              prioritySpan.style.cssText = `
-                color: white;
-                background-color: red;
-                padding: 0;
-                border-radius: 50%;
-                width: 14px;
-                height: 14px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 10px;
-                font-weight: bold;
-              `;
-              datePriorityContainer.appendChild(prioritySpan);
-    
-              // Append the container to the cell
-              e.cellElement.appendChild(datePriorityContainer);
-            } else {
-              // Handle the case where the string does not contain a semicolon
-            }
-          } else {
-            // Handle missing or invalid property
-          }
-          
-        }
-      }
-      
-    }
-    
+  
     
     
     
@@ -390,29 +339,43 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       }
     
     }
+   
     onContentReady(e: any): void {
-      const grid = e.component;
-      const dataSource = grid.option('dataSource');
-      const columns = grid.getVisibleColumns();
+      try {
+        // Get all rows and columns of the grid
+        const rows = e.component.getVisibleRows();
+        const columns = e.component.getVisibleColumns();
+     
+        rows.forEach((row: any) => {
+          if (row.rowType === 'data') {
+            columns.forEach((column: any) => {
+              const cellIndex = column.visibleIndex;
+              const cellElement = e.element.querySelectorAll(`.dx-row[data-row-index="${row.rowIndex}"] td`)[cellIndex];
     
-      // Explicitly hide the 'id' column
-      grid.columnOption('id', 'visible', false);
+              if (cellElement) {
+                // Access the cell content
+                const cellValue = cellElement.textContent?.trim();
     
-      // Iterate through all columns to hide empty ones
-      columns.forEach((column: any) => {
-        if (column.dataField && column.dataField !== 'id') { // Skip the 'id' column
-          const hasData = dataSource.some(
-            (row: any) =>
-              row[column.dataField] !== null &&
-              row[column.dataField] !== undefined &&
-              row[column.dataField] !== ''
-          );
-    
-          // Hide the column if it has no data
-          grid.columnOption(column.dataField, 'visible', hasData);
-        }
-      });
+                // Apply color based on the cell value
+                if (!cellValue || cellValue === '') {
+                  // Empty cell: Set background color to red
+                  cellElement.style.backgroundColor = 'red';
+                } else {
+                  // Non-empty cell: Set background color to green
+                  cellElement.style.backgroundColor = 'green';
+                }
+              }
+            });
+          }
+        });
+      } catch (error) {
+        console.error('Error updating cell colors:', error);
+      }
+      e.component.repaint();  
     }
+    
+    
+    
     
     selectTab(tab: { label: string; content: string }) {
       this.activeTab = tab;
@@ -432,8 +395,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
     listSelectionChanged = (e) => {
         this.currentCustomer = e.addedItems[0];
-        console.log(this.currentCustomer, "this.currentCustomer");
-        this.GetSiteData(this.currentCustomer.customer_id.toString());
+        // console.log(this.currentCustomer, "this.currentCustomer");
+        this.GetSiteDetails(this.currentCustomer.customer_id.toString());
     };
 
     
@@ -482,7 +445,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     // }
 
     
-    GetSiteData(siteid: string) {
+    GetSiteDetails(siteid: string) {
         this._EditSiteAppServiceProxy
             .GetSiteDetails(siteid)
             .pipe()
@@ -490,7 +453,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
                 next: (response) => {
                     const itemsArray = response.body.result.items;
                     this.gridDataSource = itemsArray.map((item) => item.site);
-                    console.log(this.gridDataSource, "this.gridDataSource55");
+                    // console.log(this.gridDataSource, "this.gridDataSource55");
                     this.tabs = [
                     { label: 'Original',content: this.gridDataSource[0]?.notes_internal,},
                     { label: 'Pre Plaster',content: this.gridDataSource[0]?.notes_preplaster,},
@@ -520,7 +483,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
                   const itemsArray = response.body.result.items;
                   // console.log(itemsArray, "itemsArrayGetSiteContact");
                   this.SiteContactDataSource = itemsArray.map((item) => item.site_Contact);
-                  console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
+                  // console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
               },
           });
   }
@@ -535,30 +498,95 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   }
 
   showLoadPanel() {
-    
     this.loadingVisible = true;
   }
-  GetGridDetails(siteid: string) {  
+  hideLoadPanel() {
+    this.loadingVisible = false;
+  }
+  GetGridDetails(siteId: string): void {
     this.loadIndicatorVisible = true;
+  
     this._EditSiteAppServiceProxy
-    .GetGridDetails(siteid)
-    .pipe()
-    .subscribe({
+      .GetGridDetails(siteId)
+      .pipe()
+      .subscribe({
         next: (response) => {
-            const itemsArray = response.body.result;
-            console.log(itemsArray, "itemsArrayMainGridDataSource");
-            // this.MainGridDataSource = itemsArray.map((item) => item.plot);
-            this.MainGridDataSource = itemsArray;
-            console.log(this.MainGridDataSource, "this.MainGridDataSource");
+          // const itemsArray = response.body.result;
+          this.GdataSource = new DataSource({
+            store: new ArrayStore({
+              data: response.body.result,
+              key: "plot_ref",
+            }),
+            paginate: true,
+            pageSize: 10,
+          });
+         
+     
+  
+          // console.log(itemsArray, 'itemsArrayMainGridDataSource');
+          // console.log(this.GdataSource, 'this.GdataSource');  
+          // this.MainGridDataSource = itemsArray;
+
+          // console.log(this.MainGridDataSource, 'this.MainGridDataSource');
         },
-    error: (err) => {
-      console.error('Error loading grid data:', err);
-    },
-    complete: () => {
-      this.loadIndicatorVisible = false; 
-    },
-  });
+        error: (err) => {
+          console.error('Error loading grid data:', err);
+        },
+        complete: () => {
+          this.loadIndicatorVisible = false;
+        },
+      });
+  }
+GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string): void {
+    this.loadIndicatorVisible = true;
+
+    this._EditSiteAppServiceProxy
+        .GetGridDetailsPaging(siteId, strpageNumber, strpageSize)
+        .pipe()
+        .subscribe({
+            next: (response: any) => {
+                console.log(response, 'Full Response');
+
+                // Access the nested data properly
+                const itemsArray = response?.body?.result?.data;
+                if (Array.isArray(itemsArray)) {
+                    // Map the data dynamically
+                    // this.MainGridDataSource = itemsArray.map((item) => this.mapItem(item));
+                    console.log(this.MainGridDataSource, 'Mapped Data Source');
+                } else {
+                    console.error('Invalid data structure:', response);
+                    // this.MainGridDataSource = []; // Fallback to an empty data source
+                }
+            },
+            error: (err) => {
+                console.error('Error fetching grid details:', err);
+            },
+            complete: () => {
+                this.loadIndicatorVisible = false;
+            },
+        });
 }
+
+ 
+
+// Helper method to map individual items dynamically
+private mapItem(item: any): any {
+    const mappedItem: any = {};
+
+    // Iterate over keys and process values
+    Object.keys(item).forEach((key) => {
+        mappedItem[key] = typeof item[key] === 'string' ? item[key].trim() : item[key];
+    });
+
+    return mappedItem;
+}
+  onPageChange(event: { pageIndex: number; pageSize: number }): void {
+debugger;
+    const pageNumber = event.pageIndex + 1;  
+    const pageSize = event.pageSize;
+  
+    this.GetGridDetailsPaging(this.siteId, pageNumber.toString(), pageSize.toString());
+  }
   GetHouseDetails(siteid: string) {
     this._EditSiteAppServiceProxy
         .GetHouseDetails(siteid)
@@ -567,7 +595,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
             next: (response) => {
                 const itemsArray = response.body.result.items;
                 this.houseDataSource = itemsArray.map((item) => item.house);
-                console.log(this.houseDataSource, "this.houseDataSource");
+                
             },
         });
 }
@@ -598,7 +626,7 @@ GetPloteDetails(siteid: string) {
                   ...item.plot // Add any additional fields if needed
               }));
 
-              console.log(this.plotDataSource, "Updated plotDataSource");
+              // console.log(this.plotDataSource, "Updated plotDataSource");
               this.combineColumns(); // Recombine columns if necessary
           },
           error: (err) => {
@@ -615,7 +643,7 @@ GetPlotServiceeDetails(siteid: string) {
           next: (response) => {
               const itemsArray = response.body.result.items;
               this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
-              console.log(this.plotServiceDataSource, "this.plotServiceDataSource");
+              // console.log(this.plotServiceDataSource, "this.plotServiceDataSource");
           },
       });
 }

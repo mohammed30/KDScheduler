@@ -213,15 +213,28 @@ Derby</textarea> -->
 
  
     [dataSource]="MainGridDataSource"
-     
+    [remoteOperations]="true"
+
+  
   [showBorders]="true"
   [columnAutoWidth]="true"
   [columnHidingEnabled]="true"
  
   (onRowPrepared)="onRowPrepared($event)"
- 
   (onContextMenuPreparing)="onContextMenuPreparing($event)"
   [allowColumnResizing]="true">
+  <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
+  <dxo-paging [pageSize]="10"> </dxo-paging>
+  <dxo-pager
+    [visible]="true"
+    [allowedPageSizes]="[ 10,20, 'all']"
+    displayMode="full"
+    [showPageSizeSelector]="true"
+    [showInfo]="true"
+    [showNavigationButtons]="true"
+  >
+  </dxo-pager>
+  <!-- (onRowPrepared)="onRowPrepared($event)" -->
   <!-- (onContentReady)="onContentReady($event)" -->
     <!-- [dataSource]="plotDataSource"
     [showBorders]="true"

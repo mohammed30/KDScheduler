@@ -28,6 +28,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
 using System.Dynamic;
+using KDScheduler.Calloffs;
 
 namespace KDScheduler.Customers;
 
@@ -566,202 +567,109 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
     }
+    private readonly Dictionary<int, List<Dictionary<string, object>>> _gridDetailsCache = new();
+    public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(string siteId, string strpageNumber, string strpageSize)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+        int pageNumber = int.Parse(strpageNumber);
+        int pageSize = int.Parse(strpageSize);
 
-    //public virtual async Task<PagedResultDto<GetPlotExtForViewDto>> GetGridDetails(string siteId)
-    //{
-    //    int inSiteId = Convert.ToInt32(siteId);
+        try
+        {
+            // Fetch required data in a single query with optimized joins
+            var query = from plot in _plotRepository.GetAll()
+                        join plotService in _plotServiceRepository.GetAll()
+                            on plot.Id equals plotService.plotid into plotServices
+                        where plot.siteid == inSiteId && !plot.deleted
+                        select new
+                        {
+                            Plot = new
+                            {
+                                plot.Id,
+                                plot.plot_ref,
+                                plot.house_name,
+                            },
+                            Services = plotServices
+                                .Where(ps => !ps.deleted)
+                                .Select(ps => new
+                                {
+                                    ps.service_name,
+                                    ps.scheduled,
+                                    ps.status,
+                                    ps.callref,
+                                    ps.price
+                                })
+                        };
 
-    //    try
-    //    {
-    //        var filteredPlot = _plotRepository
-    //            .GetAll()
-    //            .Where(p => p.siteid == inSiteId && !p.deleted)
-    //            .OrderBy(o => o.plot_ref.Length)
-    //            .ThenBy(o => o.plot_ref);
-    //        var additionalServices = await AddServices(siteId);
-    //        var plots = await filteredPlot.Select(p => new
-    //        {
-    //            p.Id,
-    //            p.house_name,
-    //            p.plot_ref
-    //        }).ToListAsync();
+            // Apply pagination at the database level
+            var totalCount = await query.CountAsync();
+            var paginatedData = await query
+                .OrderBy(x => x.Plot.plot_ref.Length).ThenBy(x => x.Plot.plot_ref)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
 
-    //        var results = new List<GetPlotExtForViewDto>();
+            // Transform results to the desired structure
+            var results = new List<Dictionary<string, object>>();
+            foreach (var item in paginatedData)
+            {
+                var plotDict = new Dictionary<string, object>
+            {
+                { "plot_ref", item.Plot.plot_ref },
+                { "house_name", item.Plot.house_name }
+            };
 
-    //        foreach (var plot in plots)
-    //        {
+                foreach (var service in item.Services)
+                {
+                    var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
+                    plotDict[serviceName] = await FormatServiceData(service);
+                }
 
-    //            var plotDto = new PlotExtDto
-    //            {
-    //                Id = plot.Id,
-    //                plot_ref = plot.plot_ref,
-    //                house_name = plot.house_name
-    //            };
-    //            foreach (var service in additionalServices)
-    //            {
-    //                var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty); ;
-    //                var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
-    //                var serviceValue = $"{scheduledDate}";
-    //                var property = plotDto.GetType().GetProperty(serviceName);
-    //                if (property != null)
-    //                {
-    //                    property.SetValue(plotDto, serviceValue);
-    //                }
-    //                else
-    //                {
-    //                    Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
-    //                }
-    //            }
-    //            results.Add(new GetPlotExtForViewDto { Plot = plotDto });
-    //        }
-    //        var totalCount = plots.Count;
+                results.Add(plotDict);
+            }
 
-    //        return new PagedResultDto<GetPlotExtForViewDto>(totalCount, results);
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        throw new Exception($"An error occurred while fetching grid details: {e.Message}", e);
-    //    }
-    //}
-    //public virtual async Task<PagedResultDto<GetPlotExtForViewDto>> GetGridDetails(string siteId)
-    //{
-    //    int inSiteId = Convert.ToInt32(siteId);
+            // Return the paginated result
+            return new PlotPagedResult<Dictionary<string, object>>
+            {
+                TotalCount = totalCount,
+                Data = results
+            };
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
+        }
+    }
 
-    //    try
-    //    {
-    //        var filteredPlot = _plotRepository
-    //            .GetAll()
-    //            .Where(p => p.siteid == inSiteId && !p.deleted)
-    //            .OrderBy(o => o.plot_ref.Length)
-    //            .ThenBy(o => o.plot_ref);
+    private async Task<string> FormatServiceData(dynamic service)
+    {
+        string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
 
-    //        var additionalServices = await AddServices(siteId);
+        // Extract the callref as a strongly-typed variable
+        int? callRef = service.callref;
 
-    //        var plots = await filteredPlot.Select(p => new
-    //        {
-    //            p.Id,
-    //            p.house_name,
-    //            p.plot_ref
-    //        }).ToListAsync();
+        // Initialize the notesCount to 0
+        int notesCount = 0;
 
-    //        var results = new List<GetPlotExtForViewDto>();
+        if (callRef.HasValue && callRef.Value != 0)
+        {
+            // Fetch notes count based on callref
+            notesCount = await _siteNoteRepository.GetAll()
+                .Where(c => c.callref == callRef.Value && !c.deleted)
+                .CountAsync();
 
-    //        foreach (var plot in plots)
-    //        {
-    //            var plotDto = new PlotExtDto
-    //            {
-    //                Id = plot.Id,
-    //                plot_ref = plot.plot_ref,
-    //                house_name = plot.house_name
-    //            };
+            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
+        }
 
-    //            foreach (var service in additionalServices)
-    //            {
-    //                var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
-    //                var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
-    //                var serviceValue = $"{scheduledDate}";
-    //                var property = plotDto.GetType().GetProperty(serviceName);
-
-    //                if (property != null)
-    //                {
-    //                    property.SetValue(plotDto, serviceValue);
-    //                }
-    //                else
-    //                {
-    //                    Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
-    //                }
-    //            }
-
-    //            // Remove empty properties
-    //            var nonEmptyProperties = new PlotExtDto();
-    //            foreach (var property in plotDto.GetType().GetProperties())
-    //            {
-    //                var value = property.GetValue(plotDto);
-    //                if (value != null && !string.IsNullOrWhiteSpace(value.ToString()))
-    //                {
-    //                    property.SetValue(nonEmptyProperties, value);
-    //                }
-    //            }
-
-    //            results.Add(new GetPlotExtForViewDto { Plot = nonEmptyProperties });
-    //        }
-
-    //        var totalCount = plots.Count;
-
-    //        return new PagedResultDto<GetPlotExtForViewDto>(totalCount, results);
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        throw new Exception($"An error occurred while fetching grid details: {e.Message}", e);
-    //    }
-    //}
-    //public virtual async Task<PagedResultDto<GetPlotExtForViewDto>> GetGridDetails(string siteId)
-    //{
-    //    int inSiteId = Convert.ToInt32(siteId);
-
-    //    try
-    //    {
-    //        var filteredPlot = _plotRepository
-    //            .GetAll()
-    //            .Where(p => p.siteid == inSiteId && !p.deleted)
-    //            .OrderBy(o => o.plot_ref.Length)
-    //            .ThenBy(o => o.plot_ref);
-
-    //        var additionalServices = await AddServices(siteId);
-
-    //        var plots = await filteredPlot.Select(p => new
-    //        {
-    //            p.Id,
-    //            p.house_name,
-    //            p.plot_ref
-    //        }).ToListAsync();
-
-    //        var results = new List<GetPlotExtForViewDto>();
-
-    //        foreach (var plot in plots)
-    //        {
-    //            var plotDto = new PlotExtDto
-    //            {
-    //                Id = plot.Id,
-    //                plot_ref = plot.plot_ref,
-    //                house_name = plot.house_name
-    //            };
-
-    //            foreach (var service in additionalServices)
-    //            {
-    //                var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
-    //                var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
-    //                var serviceValue = $"{scheduledDate}";
-    //                var property = plotDto.GetType().GetProperty(serviceName);
-
-    //                if (property != null)
-    //                {
-    //                    property.SetValue(plotDto, serviceValue);
-    //                }
-    //                else
-    //                {
-    //                    Console.WriteLine($"Property '{serviceName}' not found in PlotExtDto.");
-    //                }
-    //            }
-
-    //            results.Add(new GetPlotExtForViewDto { Plot = plotDto });
-    //        }
-
-    //        // Remove properties with all null/empty values across results
-    //        results = RemoveEmptyProperties(results);
-
-    //        var totalCount = results.Count;
-
-    //        return new PagedResultDto<GetPlotExtForViewDto>(totalCount, results);
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        throw new Exception($"An error occurred while fetching grid details: {e.Message}", e);
-    //    }
-    //}
+        return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
+    }
 
 
-public virtual async Task<List<dynamic>> GetGridDetails(string siteId)
+
+
+
+
+    public virtual async Task<List<dynamic>> GetGridDetails(string siteId)
 {
     int inSiteId = Convert.ToInt32(siteId);
 
@@ -817,15 +725,13 @@ public virtual async Task<List<dynamic>> GetGridDetails(string siteId)
     }
 }
 
-// Method to remove properties with all null/empty values
+
 private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewDto> results)
     {
         if (results == null || !results.Any()) return results;
 
-        // Get all properties of PlotExtDto
         var properties = typeof(PlotExtDto).GetProperties();
 
-        // Check each property to see if it contains only null/empty values across all results
         foreach (var property in properties)
         {
             bool allValuesNullOrEmpty = results.All(result =>
@@ -834,7 +740,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
                 return value == null || (value is string str && string.IsNullOrWhiteSpace(str));
             });
 
-            // If all values are null or empty, remove the property from each PlotExtDto
             if (allValuesNullOrEmpty)
             {
                 foreach (var result in results)
@@ -918,8 +823,7 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
     public async Task<List<Plot_serviceDto>> AddServices(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
-        {
-            var result = await _plotServiceRepository
+              var result = await _plotServiceRepository
                 .GetAll()
                 .Where(ps => ps.siteid == inSiteId)
                 .GroupBy(ps => new { ps.service_name, ps.priority })
@@ -931,7 +835,7 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
                 .OrderBy(sp => sp.priority)
                 .ToListAsync();
             return result;
-        }
+        
     }
 
     //public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceeDetails(string siteId)
