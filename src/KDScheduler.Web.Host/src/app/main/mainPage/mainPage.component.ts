@@ -159,7 +159,7 @@ onGoButtonClick(): void {
         const SearchBoxCompany = this.txtSearchBoxCompany.value;
         const searchBoxSite = this.txtSearchBoxSite.value;
         const searchBoxCalloff = this.txtSearchBoxCalloff.value;
-        this.searchCustomers(SearchBoxCompany, searchBoxSite,'');
+        this.searchCustomers(SearchBoxCompany, searchBoxSite,searchBoxCalloff);
   } else {
       this.notify.warn('Search box(s) is empty. Please enter a value.');
   }

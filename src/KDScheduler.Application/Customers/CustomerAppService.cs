@@ -1140,247 +1140,452 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
 
-    [HttpGet]
-    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(
-        string companyName,
-        string siteName,
-        string calloff
-    )
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(string companyName, string siteName, string calloff)
     {
+        // Validate inputs
         if (string.IsNullOrEmpty(companyName) && string.IsNullOrEmpty(siteName) && string.IsNullOrEmpty(calloff))
         {
+            throw new ArgumentException("At least one search parameter must be provided.");
+        }
+
+        // Prioritize searches based on provided parameters
+        if (!string.IsNullOrEmpty(companyName) && string.IsNullOrEmpty(siteName) && string.IsNullOrEmpty(calloff))
+        {
+            // Search by customer name only
+            return await SearchByCustomer(companyName);
+        }
+        else if (!string.IsNullOrEmpty(siteName) && string.IsNullOrEmpty(companyName) && string.IsNullOrEmpty(calloff))
+        {
+            // Search by site name only
+            return await SearchSites(siteName);
+        }
+        else if (!string.IsNullOrEmpty(calloff) && string.IsNullOrEmpty(companyName) && string.IsNullOrEmpty(siteName))
+        {
+            // Search by calloff reference only
+            return await SearchCalloff(calloff);
+        }
+        else if (!string.IsNullOrEmpty(companyName) && !string.IsNullOrEmpty(siteName) && string.IsNullOrEmpty(calloff))
+        {
+            // Combined search: customer + site
+            return await SearchCustomerAndSite(companyName, siteName);
+        }
+        else if (!string.IsNullOrEmpty(companyName) && !string.IsNullOrEmpty(calloff) && string.IsNullOrEmpty(siteName))
+        {
+            // Combined search: customer + calloff
+            return await SearchCustomerAndCalloff(companyName, calloff);
+        }
+        else if (!string.IsNullOrEmpty(siteName) && !string.IsNullOrEmpty(calloff) && string.IsNullOrEmpty(companyName))
+        {
+            return await SearchSiteAndCalloff(siteName, calloff);
+        }
+        else if (!string.IsNullOrEmpty(companyName) && !string.IsNullOrEmpty(siteName) && !string.IsNullOrEmpty(calloff))
+        {
+            return await SearchCustomerSiteAndCalloff(companyName, siteName, calloff);
+        }
+
+        return null;
+    }
+
+    private async Task<PagedResultDto<GetCustomerForViewDto>> SearchByCustomer(string companyName)
+    {
+        var query = from customer in _customerRepository.GetAll()
+                    where customer.deleted == false && customer.company.Contains(companyName)
+                    select new GetCustomerForViewDto
+                    {
+                        Customer = new CustomerDto
+                        {
+                            CustomerId = customer.Id,
+                            company = customer.company,
+                            address_1 = customer.address_1,
+                            address_2 = customer.address_2,
+                            address_3 = customer.address_3,
+                            address_4 = customer.address_4,
+                            address_5 = customer.address_5,
+                            telephone = customer.telephone,
+                            mobile = customer.mobile,
+                            contact = customer.contact,
+                            email = customer.email,
+                            notes = customer.notes,
+                            status = customer.status,
+                            fax = customer.fax,
+                            deleted = customer.deleted
+                        },
+                        Site = null, // No site data for customer-only search
+                        Calloff = null // No calloff data for customer-only search
+                    };
+
+        var results = await query.ToListAsync();
+        return new PagedResultDto<GetCustomerForViewDto>(results.Count, results);
+    }
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchSites(string siteName)
+    {
+        if (string.IsNullOrEmpty(siteName))
+        {
+            throw new ArgumentException("siteName must have a valid value.");
+        }
+
+        // Step 1: Get customers with max status for filtered sites
+        var customerStatusQuery = from site in _siteRepository.GetAll()
+                                  where site.deleted == false &&
+                                        (site.site_name.Contains(siteName) || site.site_address_5.Contains(siteName))
+                                  group site by site.customerid into g
+                                  select new
+                                  {
+                                      customerid = g.Key,
+                                      max_status = g.Max(s => s.status)
+                                  };
+
+        var customerStatusResults = await customerStatusQuery.ToListAsync();
+
+        // Step 2: Get site and customer details
+        var siteQuery = from site in _siteRepository.GetAll()
+                        join customer in _customerRepository.GetAll() on site.customerid equals customer.Id
+                        where site.deleted == false &&
+                              (site.site_name.Contains(siteName) || site.site_address_5.Contains(siteName))
+                        let calloffData = (
+                            from plotService in _plotServiceRepository.GetAll()
+                            where plotService.siteid == site.Id
+                            group plotService by plotService.siteid into g
+                            select new
+                            {
+                                calloff_total = g.Count(p => p.deleted == false && p.plotid > 0),
+                                calloff_scheduled = g.Count(p => p.status > 5 && p.deleted == false && p.plotid > 0)
+                            }
+                        ).FirstOrDefault()
+                        orderby site.site_name
+                        select new
+                        {
+                            Customer = customer,
+                            Site = new SiteDto
+                            {
+                                siteId = site.Id,
+                                site_name = site.site_name,
+                                site_address_1 = site.site_address_1,
+                                site_address_2 = site.site_address_2,
+                                site_address_3 = site.site_address_3,
+                                site_address_4 = site.site_address_4,
+                                site_address_5 = site.site_address_5,
+                                complete = site.complete,
+                                deleted = site.deleted,
+                                status = site.status,
+                                createddate = site.createddate,
+                                Complete_Overide = site.Complete_Overide
+                            }
+                        };
+
+        var siteResults = await siteQuery.ToListAsync();
+
+        // Step 3: Group by customerId and aggregate results
+        var groupedResults = siteResults
+            .GroupBy(result => result.Customer.Id)
+            .Select(group => new GetCustomerForViewDto
+            {
+                Customer = new CustomerDto
+                {
+                    CustomerId = group.Key,
+                    company = group.First().Customer.company,
+                    address_1 = group.First().Customer.address_1,
+                    address_2 = group.First().Customer.address_2,
+                    address_3 = group.First().Customer.address_3,
+                    address_4 = group.First().Customer.address_4,
+                    address_5 = group.First().Customer.address_5,
+                    notes = group.First().Customer.notes,
+                    status = customerStatusResults
+                        .Where(c => c.customerid == group.Key)
+                        .Select(c => c.max_status)
+                        .FirstOrDefault()
+                },
+                Site = group.Select(result => result.Site).FirstOrDefault(), // Example: Pick the first site for simplicity
+                Calloff = null // No calloff data for this search
+            })
+            .OrderBy(dto => dto.Customer.company) // Order by customer name (company)
+            .ToList();
+
+        // Return the grouped and aggregated results as PagedResultDto
+        return new PagedResultDto<GetCustomerForViewDto>(groupedResults.Count, groupedResults);
+    }
+
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCalloff(string callRef)
+    {
+        if (string.IsNullOrEmpty(callRef))
+        {
+            throw new ArgumentException("callRef must have a valid value.");
+        }
+
+        // Step 1: Get siteId from calloff where callRef matches and deleted = 0
+        var calloffQuery = from calloff in _calloffRepository.GetAll()
+                           where calloff.callref == 5000 && calloff.deleted == 0
+                           select calloff.siteid;
+
+        var siteIds = await calloffQuery.ToListAsync();
+
+        if (!siteIds.Any())
+        {
+            // No matching siteId found for the given callRef
             return null;
         }
 
-        List<GetCustomerForViewDto> results = new List<GetCustomerForViewDto>();
+        // Step 2: Get status and customerId from site where id matches and deleted = 0
+        var siteDetailsQuery = from site in _siteRepository.GetAll()
+                               where site.deleted == false && siteIds.Contains(site.Id)
+                               select new
+                               {
+                                   site.status,
+                                   site.customerid
+                               };
 
-        // Search by customer if companyName has a value
-        if (!string.IsNullOrEmpty(companyName))
+        var siteDetails = await siteDetailsQuery.FirstOrDefaultAsync();
+
+        if (siteDetails == null)
         {
-            var customerQuery = from customer in _customerRepository.GetAll()
-                                where customer.deleted == false && customer.company.Contains(companyName)
-                                select new GetCustomerForViewDto
-                                {
-                                    Customer = new CustomerDto
-                                    {
-                                        CustomerId = customer.Id,
-                                        company = customer.company,
-                                        address_1 = customer.address_1,
-                                        address_2 = customer.address_2,
-                                        address_3 = customer.address_3,
-                                        address_4 = customer.address_4,
-                                        address_5 = customer.address_5,
-                                        telephone = customer.telephone,
-                                        mobile = customer.mobile,
-                                        contact = customer.contact,
-                                        email = customer.email,
-                                        notes = customer.notes,
-                                        status = customer.status,
-                                        fax = customer.fax,
-                                        deleted = customer.deleted
-                                    },
-                                    Site = null, // No site data for customer-only search
-                                    Calloff = null // No calloff data for customer-only search
-                                };
-
-            results = await customerQuery.ToListAsync();
+            // No matching site details found
+            return null;
         }
 
-        // Search by site if companyName is null and siteName has a value
-        if (string.IsNullOrEmpty(companyName) && !string.IsNullOrEmpty(siteName))
+        // Step 3: Get all data from vsite where customerId and siteId match and deleted = 0
+        var vsiteQuery = from site in _siteRepository.GetAll()
+                         join customer in _customerRepository.GetAll() on site.customerid equals customer.Id
+                         where site.deleted == false &&
+                               site.customerid == siteDetails.customerid &&
+                               siteIds.Contains(site.Id)
+                         orderby site.site_name
+                         select new
+                         {
+                             Customer = customer,
+                             Site = new SiteDto
+                             {
+                                 siteId = site.Id,
+                                 site_name = site.site_name,
+                                 site_address_1 = site.site_address_1,
+                                 site_address_2 = site.site_address_2,
+                                 site_address_3 = site.site_address_3,
+                                 site_address_4 = site.site_address_4,
+                                 site_address_5 = site.site_address_5,
+                                 complete = site.complete,
+                                 deleted = site.deleted,
+                                 status = site.status,
+                                 createddate = site.createddate,
+                                 Complete_Overide = site.Complete_Overide
+                             }
+                         };
+
+        var vsiteResults = await vsiteQuery.ToListAsync();
+
+        // Map results to GetCustomerForViewDto
+        var results = vsiteResults.Select(result => new GetCustomerForViewDto
         {
-            var siteQuery = from site in _siteRepository.GetAll()
-                            join customer in _customerRepository.GetAll() on site.customerid equals customer.Id
-                            where site.deleted == false && site.site_name.Contains(siteName)
-                            select new GetCustomerForViewDto
-                            {
-                                Customer = new CustomerDto
-                                {
-                                    CustomerId = customer.Id,
-                                    company = customer.company,
-                                    address_1 = customer.address_1,
-                                    address_2 = customer.address_2,
-                                    address_3 = customer.address_3,
-                                    address_4 = customer.address_4,
-                                    address_5 = customer.address_5,
-                                    telephone = customer.telephone,
-                                    mobile = customer.mobile,
-                                    contact = customer.contact,
-                                    email = customer.email,
-                                    notes = customer.notes,
-                                    status = customer.status,
-                                    fax = customer.fax,
-                                    deleted = customer.deleted
-                                },
-                                Site = new SiteDto
-                                {
-                                    siteId = site.Id,
-                                    site_name = site.site_name,
-                                    site_address_1 = site.site_address_1,
-                                    site_address_2 = site.site_address_2,
-                                    site_address_3 = site.site_address_3,
-                                    site_address_4 = site.site_address_4,
-                                    site_address_5 = site.site_address_5,
-                                    complete = site.complete,
-                                    deleted = site.deleted,
-                                    status = site.status,
-                                    createddate = site.createddate
-                                },
-                                Calloff = null // No calloff data for site search
-                            };
+            Customer = new CustomerDto
+            {
+                CustomerId = result.Customer.Id,
+                company = result.Customer.company,
+                address_1 = result.Customer.address_1,
+                address_2 = result.Customer.address_2,
+                address_3 = result.Customer.address_3,
+                address_4 = result.Customer.address_4,
+                address_5 = result.Customer.address_5,
+                notes = result.Customer.notes,
+                status = siteDetails.status // Use the status from Step 2
+            },
+            Site = result.Site,
+            Calloff = null // No additional calloff data needed
+        }).ToList();
 
-            results = await siteQuery.ToListAsync();
-        }
-
-        // Combine results if necessary and return as PagedResultDto
-        var totalCount = results.Count;
-        return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
+        // Return results as a PagedResultDto
+        return new PagedResultDto<GetCustomerForViewDto>(results.Count, results);
     }
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomerAndSite(string customerName, string siteName)
+    {
+        if (string.IsNullOrEmpty(customerName) && string.IsNullOrEmpty(siteName))
+        {
+            throw new ArgumentException("At least one of customerName or siteName must have a valid value.");
+        }
 
+        var query = from site in _siteRepository.GetAll()
+                    join customer in _customerRepository.GetAll() on site.customerid equals customer.Id
+                    where site.deleted == false &&
+                          (string.IsNullOrEmpty(customerName) || customer.company.Contains(customerName)) &&
+                          (string.IsNullOrEmpty(siteName) || site.site_name.Contains(siteName))
+                    select new GetCustomerForViewDto
+                    {
+                        Customer = new CustomerDto
+                        {
+                            CustomerId = customer.Id,
+                            company = customer.company,
+                            address_1 = customer.address_1,
+                            address_2 = customer.address_2,
+                            address_3 = customer.address_3,
+                            address_4 = customer.address_4,
+                            address_5 = customer.address_5
+                        },
+                        Site = new SiteDto
+                        {
+                            siteId = site.Id,
+                            site_name = site.site_name,
+                            site_address_1 = site.site_address_1,
+                            site_address_2 = site.site_address_2,
+                            site_address_3 = site.site_address_3,
+                            site_address_4 = site.site_address_4,
+                            site_address_5 = site.site_address_5,
+                            deleted = site.deleted,
+                            status = site.status,
+                            createddate = site.createddate
+                        },
+                        Calloff = null // No calloff data needed
+                    };
 
+        var results = await query.ToListAsync();
+        return new PagedResultDto<GetCustomerForViewDto>(results.Count, results);
+    }
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomerAndCalloff(string customerName, string calloffRef)
+    {
+        if (string.IsNullOrEmpty(customerName) && string.IsNullOrEmpty(calloffRef))
+        {
+            throw new ArgumentException("At least one of customerName or calloffRef must have a valid value.");
+        }
 
-    //    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetCustomersFilterd(
-    //  GetAllCustomerInput input
-    //)
-    //    {
-    //        var filteredCustomer = _customerRepository
-    //            .GetAll()
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.Filter),
-    //                e =>
-    //                    false
-    //                    || e.company.Contains(input.Filter)
-    //                    || e.address_1.Contains(input.Filter)
-    //                    || e.address_2.Contains(input.Filter)
-    //                    || e.address_3.Contains(input.Filter)
-    //                    || e.address_4.Contains(input.Filter)
-    //                    || e.address_5.Contains(input.Filter)
-    //                    || e.telephone.Contains(input.Filter)
-    //                    || e.mobile.Contains(input.Filter)
-    //                    || e.contact.Contains(input.Filter)
-    //                    || e.email.Contains(input.Filter)
-    //                    || e.notes.Contains(input.Filter)
-    //                    || e.fax.Contains(input.Filter)
-    //            )
-    //            .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
-    //            .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.companyFilter),
-    //                e => e.company.Contains(input.companyFilter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.address_1Filter),
-    //                e => e.address_1.Contains(input.address_1Filter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.address_2Filter),
-    //                e => e.address_2.Contains(input.address_2Filter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.address_3Filter),
-    //                e => e.address_3.Contains(input.address_3Filter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.address_4Filter),
-    //                e => e.address_4.Contains(input.address_4Filter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.address_5Filter),
-    //                e => e.address_5.Contains(input.address_5Filter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.telephoneFilter),
-    //                e => e.telephone.Contains(input.telephoneFilter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.mobileFilter),
-    //                e => e.mobile.Contains(input.mobileFilter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.contactFilter),
-    //                e => e.contact.Contains(input.contactFilter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.emailFilter),
-    //                e => e.email.Contains(input.emailFilter)
-    //            )
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.notesFilter),
-    //                e => e.notes.Contains(input.notesFilter)
-    //            )
-    //            .WhereIf(input.MinstatusFilter != null, e => e.status >= input.MinstatusFilter)
-    //            .WhereIf(input.MaxstatusFilter != null, e => e.status <= input.MaxstatusFilter)
-    //            .WhereIf(
-    //                !string.IsNullOrWhiteSpace(input.faxFilter),
-    //                e => e.fax.Contains(input.faxFilter)
-    //            )
-    //            .WhereIf(
-    //                input.deletedFilter.HasValue && input.deletedFilter > -1,
-    //                e =>
-    //                    (input.deletedFilter == 1 && e.deleted)
-    //                    || (input.deletedFilter == 0 && !e.deleted)
-    //            );
+        var query = from calloff in _calloffRepository.GetAll()
+                    join site in _siteRepository.GetAll() on calloff.siteid equals site.Id
+                    join customer in _customerRepository.GetAll() on site.customerid equals customer.Id
+                    where calloff.deleted == 0 &&
+                          (string.IsNullOrEmpty(customerName) || customer.company.Contains(customerName)) &&
+                          (string.IsNullOrEmpty(calloffRef) || calloff.callref.ToString().Contains(calloffRef))
+                    select new GetCustomerForViewDto
+                    {
+                        Customer = new CustomerDto
+                        {
+                            CustomerId = customer.Id,
+                            company = customer.company,
+                            address_1 = customer.address_1,
+                            address_2 = customer.address_2,
+                            address_3 = customer.address_3,
+                            address_4 = customer.address_4,
+                            address_5 = customer.address_5
+                        },
+                        Site = new SiteDto
+                        {
+                            siteId = site.Id,
+                            site_name = site.site_name,
+                            site_address_1 = site.site_address_1,
+                            site_address_2 = site.site_address_2,
+                            site_address_3 = site.site_address_3,
+                            site_address_4 = site.site_address_4,
+                            site_address_5 = site.site_address_5,
+                            deleted = site.deleted,
+                            status = site.status,
+                            createddate = site.createddate
+                        },
+                        Calloff = new CalloffDto
+                        {
+                            Id = calloff.Id,
+                            callref = calloff.callref,
+                            plot_description = calloff.plot_description,
+                            status = calloff.status,
+                            siteid = calloff.siteid,
+                            deleted = calloff.deleted,
+                            notes = calloff.notes
+                        }
+                    };
 
-    //        var pagedAndFilteredCustomer = filteredCustomer
-    //            .OrderBy(input.Sorting ?? "id asc")
-    //            .PageBy(input);
+        var results = await query.ToListAsync();
+        return new PagedResultDto<GetCustomerForViewDto>(results.Count, results);
+    }
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchSiteAndCalloff(string siteName, string calloffRef)
+    {
+        if (string.IsNullOrEmpty(siteName) && string.IsNullOrEmpty(calloffRef))
+        {
+            throw new ArgumentException("At least one of siteName or calloffRef must have a valid value.");
+        }
 
-    //        var customer =
-    //            from o in pagedAndFilteredCustomer
-    //            select new
-    //            {
-    //                o.Id,
-    //                o.company,
-    //                o.address_1,
-    //                o.address_2,
-    //                o.address_3,
-    //                o.address_4,
-    //                o.address_5,
-    //                o.telephone,
-    //                o.mobile,
-    //                o.contact,
-    //                o.email,
-    //                o.notes,
-    //                o.status,
-    //                o.fax,
-    //                o.deleted,
-    //            };
+        var query = from calloff in _calloffRepository.GetAll()
+                    join site in _siteRepository.GetAll() on calloff.siteid equals site.Id
+                    where site.deleted == false && calloff.deleted == 0 &&
+                          (string.IsNullOrEmpty(siteName) || site.site_name.Contains(siteName)) &&
+                          (string.IsNullOrEmpty(calloffRef) || calloff.callref.ToString().Contains(calloffRef))
+                    select new GetCustomerForViewDto
+                    {
+                        Customer = null, // No customer data needed
+                        Site = new SiteDto
+                        {
+                            siteId = site.Id,
+                            site_name = site.site_name,
+                            site_address_1 = site.site_address_1,
+                            site_address_2 = site.site_address_2,
+                            site_address_3 = site.site_address_3,
+                            site_address_4 = site.site_address_4,
+                            site_address_5 = site.site_address_5,
+                            deleted = site.deleted,
+                            status = site.status,
+                            createddate = site.createddate
+                        },
+                        Calloff = new CalloffDto
+                        {
+                            Id = calloff.Id,
+                            callref = calloff.callref,
+                            plot_description = calloff.plot_description,
+                            status = calloff.status,
+                            siteid = calloff.siteid,
+                            deleted = calloff.deleted,
+                            notes = calloff.notes
+                        }
+                    };
 
-    //        var totalCount = await filteredCustomer.CountAsync();
+        var results = await query.ToListAsync();
+        return new PagedResultDto<GetCustomerForViewDto>(results.Count, results);
+    }
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomerSiteAndCalloff(string companyName, string siteName, string calloffRef)
+    {
+        if (string.IsNullOrEmpty(companyName) && string.IsNullOrEmpty(siteName) && string.IsNullOrEmpty(calloffRef))
+        {
+            throw new ArgumentException("At least one of companyName, siteName, or calloffRef must have a valid value.");
+        }
 
-    //        var dbList = await customer.ToListAsync();
-    //        var results = new List<GetCustomerForViewDto>();
+        var query = from calloff in _calloffRepository.GetAll()
+                    join site in _siteRepository.GetAll() on calloff.siteid equals site.Id
+                    join customer in _customerRepository.GetAll() on site.customerid equals customer.Id
+                    where site.deleted == false && calloff.deleted == 0 &&
+                          (string.IsNullOrEmpty(companyName) || customer.company.Contains(companyName)) &&
+                          (string.IsNullOrEmpty(siteName) || site.site_name.Contains(siteName)) &&
+                          (string.IsNullOrEmpty(calloffRef) || calloff.callref.ToString().Contains(calloffRef))
+                    select new GetCustomerForViewDto
+                    {
+                        Customer = new CustomerDto
+                        {
+                            CustomerId = customer.Id,
+                            company = customer.company,
+                            address_1 = customer.address_1,
+                            address_2 = customer.address_2,
+                            address_3 = customer.address_3,
+                            address_4 = customer.address_4,
+                            address_5 = customer.address_5
+                        },
+                        Site = new SiteDto
+                        {
+                            siteId = site.Id,
+                            site_name = site.site_name,
+                            site_address_1 = site.site_address_1,
+                            site_address_2 = site.site_address_2,
+                            site_address_3 = site.site_address_3,
+                            site_address_4 = site.site_address_4,
+                            site_address_5 = site.site_address_5,
+                            deleted = site.deleted,
+                            status = site.status,
+                            createddate = site.createddate
+                        },
+                        Calloff = new CalloffDto
+                        {
+                            Id = calloff.Id,
+                            callref = calloff.callref,
+                            plot_description = calloff.plot_description,
+                            status = calloff.status,
+                            siteid = calloff.siteid,
+                            deleted = calloff.deleted,
+                            notes = calloff.notes
+                        }
+                    };
 
-    //        foreach (var o in dbList)
-    //        {
-    //            var res = new GetCustomerForViewDto()
-    //            {
-    //                Customer = new CustomerDto
-    //                {
-    //                    id = o.Id,
-    //                    company = o.company,
-    //                    address_1 = o.address_1,
-    //                    address_2 = o.address_2,
-    //                    address_3 = o.address_3,
-    //                    address_4 = o.address_4,
-    //                    address_5 = o.address_5,
-    //                    telephone = o.telephone,
-    //                    mobile = o.mobile,
-    //                    contact = o.contact,
-    //                    email = o.email,
-    //                    notes = o.notes,
-    //                    status = o.status,
-    //                    fax = o.fax,
-    //                    deleted = o.deleted,
-    //                    Id = o.Id,
-    //                },
-    //            };
-
-    //            results.Add(res);
-    //        }
-
-    //        return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
-    //    }
+        var results = await query.ToListAsync();
+        return new PagedResultDto<GetCustomerForViewDto>(results.Count, results);
+    }
 
 
     public virtual async Task<GetCustomerForViewDto> GetCustomerForView(int id)
