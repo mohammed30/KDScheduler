@@ -114,6 +114,8 @@ export class InOfficePopupComponent {
             requestedBy: response.requested_by,
             description: response.plot_description,
             borderColor: response.colours,
+            ftcStatus: response.ftc_status,
+            createdBy: response.created_by,
           });
           this.isVisible = false;
           this.onPopupClose.emit();

@@ -19,6 +19,8 @@ export interface CalloffModel {
   plot_description: string;
   requested_by: string;
   duration: number;
+  ftc_status: number;
+  created_by: string;
 }
 
 export class Appointment {
@@ -38,6 +40,8 @@ export class Appointment {
   requestedBy: string;
   description: string;
   borderColor: string;
+  ftcStatus: number;
+  createdBy: string;
 }
 
 export class appointmentUpdateModel {

@@ -11,6 +11,9 @@ module.exports = {
         meeting: '#D0E1F2',
         meeting_COSMETIC: '#D2D2DC',
         sickAndHoliday: '#E6E6FF',
+        siteVisit: '#D2D2DC',
+        snag: '#e4f779',
+        cosmeticCare: '#97cafc',
         // -----------------------------------------------------------------------------------------------
         rowColorInUpdatePopup: '#C8C8FF',
         slotCompleted: '#E1E1FF',

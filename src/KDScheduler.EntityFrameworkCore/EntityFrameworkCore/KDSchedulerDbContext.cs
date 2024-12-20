@@ -10,6 +10,7 @@ using KDScheduler.Authorization.Delegation;
 using KDScheduler.Authorization.Roles;
 using KDScheduler.Authorization.Users;
 using KDScheduler.CallOffs;
+using KDScheduler.CallOffServicePath;
 using KDScheduler.Chat;
 using KDScheduler.Colour;
 using KDScheduler.Customers;
@@ -119,6 +120,7 @@ public class KDSchedulerDbContext
     public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
 
     public DbSet<VCalloff> VCalloff { get; set; }
+    public DbSet<CallOffService> CallOffService { get; set; }
     public DbSet<VSiteNotes> VSiteNotes { get; set; }
     public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
@@ -134,6 +136,12 @@ public class KDSchedulerDbContext
         {
             entity.HasNoKey();
             entity.ToView("vcalloff");
+        });
+        modelBuilder.Entity<CallOffService>(entity =>
+        {
+            entity.HasNoKey();
+            entity.Ignore(e => e.Id);
+            entity.ToView("calloff_service");
         });
 
         modelBuilder.Entity<VSiteNotes>(entity =>

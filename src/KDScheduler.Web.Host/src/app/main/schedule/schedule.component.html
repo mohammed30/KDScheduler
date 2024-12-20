@@ -49,6 +49,7 @@
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
+                (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
               >
                 <!-- Week View -->
                 <dxi-view
@@ -161,14 +162,15 @@
                       (onDragStart)="onListDragStart($event)"
                     >
                       <dx-draggable
-                        class="item dx-card"
                         [clone]="true"
                         [data]="task"
-                        [group]="draggingGroupName"
                         [autoScroll]="true"
+                        class="item dx-card"
+                        [group]="draggingGroupName"
+                        (click)="onTaskClick(task)"
                         *ngFor="let task of section.tasks"
-                        (onDragStart)="onItemDragStart($event)"
                         (onDragEnd)="onItemDragEnd($event)"
+                        (onDragStart)="onItemDragStart($event)"
                       >
                         <div class="relative">
                           <span
@@ -197,6 +199,13 @@
   (onClose)="isPopupUpdateVisible = false"
   [callOffData]="appointmentSelectedToUpdate"
 ></app-edit-call-off>
+
+<app-more-detail-for-callOff
+  *ngIf="isPopupDetailforSelectedTaskVisible"
+  [selectedAppointment]="selectedAppointment"
+  [isPopupVisible]="isPopupDetailforSelectedTaskVisible"
+  (onClosePopup)="isPopupDetailforSelectedTaskVisible = false; selectedAppointment = null"
+></app-more-detail-for-callOff>
 
 <app-edit-meeting-call-off
   *ngIf="isPopupEditMeetingVisible"

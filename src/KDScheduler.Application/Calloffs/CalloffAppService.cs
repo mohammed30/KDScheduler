@@ -14,7 +14,9 @@ using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
+using KDScheduler.CallOffServicePath;
 using KDScheduler.Plot_services;
+using KDScheduler.Plots;
 using KDScheduler.Reminder;
 using KDScheduler.Sites;
 using KDScheduler.Staff_bankholidays;
@@ -26,6 +28,7 @@ using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using SkiaSharp;
 
 namespace KDScheduler.CallOffs;
 
@@ -33,6 +36,7 @@ namespace KDScheduler.CallOffs;
 public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 {
     private readonly IRepository<Site> _siteRepository;
+    private readonly IRepository<Plot> _plotRepository;
     private readonly IRepository<Audit> _auditRepository;
     private readonly IRepository<Staff> _staffRepository;
     private readonly IRepository<CallOff> _callOffRepository;
@@ -41,6 +45,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<VSiteNotes> _vsiteNotesRepository;
     private readonly IRepository<Plot_service> _plot_serviceRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
+    private readonly IRepository<CallOffService> _callOffServiceRepository;
     private readonly IRepository<VCalloffService> _vCallOffServiceRepository;
     private readonly IRepository<Staff_bankholiday> _staff_bankHolidayRepository;
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
@@ -48,6 +53,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public CallOffAppService(
         IRepository<Site> siteRepository,
+        IRepository<Plot> plotRepository,
         IRepository<Staff> staffRepository,
         IRepository<Audit> auditRepository,
         IRepository<CallOff> callOffRepository,
@@ -57,14 +63,17 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         IRepository<Plot_service> plot_serviceRepository,
         IRepository<Staff_holiday> staff_holidayRepository,
         IRepository<VCalloffService> vCallOffServiceRepository,
+        IRepository<Staff_bankholiday> staff_bankHolidayRepository,
         IRepository<VscheduleCustomer> vScheduleCustomerRepository,
-        IRepository<Staff_bankholiday> staff_bankHolidayRepository
+        IRepository<CallOffService> callOffServiceStaff_holidayRepository
     )
     {
+        _plotRepository = plotRepository;
         _siteRepository = siteRepository;
         _staffRepository = staffRepository;
         _auditRepository = auditRepository;
         _callOffRepository = callOffRepository;
+        _reminderRepository = reminderRepository;
         _VCallOffRepository = vCallOffRepository;
         _vsiteNotesRepository = vsiteNotesRepository;
         _plot_serviceRepository = plot_serviceRepository;
@@ -72,7 +81,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         _vCallOffServiceRepository = vCallOffServiceRepository;
         _VScheduleCustomerRepository = vScheduleCustomerRepository;
         _staff_bankHolidayRepository = staff_bankHolidayRepository;
-        _reminderRepository = reminderRepository;
+        _callOffServiceRepository = callOffServiceStaff_holidayRepository;
     }
 
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetAll(GetAllCalloffInput input)
@@ -299,31 +308,31 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     public virtual async Task Delete(int Id)
     {
         // 1- update callOf table
-        var calloff = await _callOffRepository.FirstOrDefaultAsync(Id);
-        string staff = calloff.staff.Trim();
-        int staffId = calloff.staffid;
-        if (calloff is not null)
+        var callOff = await _callOffRepository.FirstOrDefaultAsync(Id);
+        string staff = callOff.staff.Trim();
+        int staffId = callOff.staffid;
+        if (callOff is not null)
         {
-            calloff.status = 0;
-            calloff.deleted = 1;
-            calloff.staffid = 0;
-            calloff.staff = string.Empty;
+            callOff.status = 0;
+            callOff.deleted = 1;
+            callOff.staffid = 0;
+            callOff.staff = string.Empty;
         }
-        await _callOffRepository.UpdateAsync(calloff);
+        await _callOffRepository.UpdateAsync(callOff);
 
         // 2- update audit table
         var customer = await _VCallOffRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.CallRef == calloff.callref);
+            .FirstOrDefaultAsync(x => x.CallRef == callOff.callref);
         var auditModel = new Audit
         {
-            siteid = calloff.siteid,
+            siteid = callOff.siteid,
             plotid = 0,
             customerid = customer is not null ? customer.CustomerId : 0,
-            callref = calloff.callref,
-            description = $"Deleted CALLOFF Ref: {calloff.callref} Against {staff}",
+            callref = callOff.callref,
+            description = $"Deleted CALLOFF Ref: {callOff.callref} Against {staff}",
             type = 1,
-            fullname = calloff.created_by,
+            fullname = callOff.created_by,
             staffid = staffId,
             date = DateTime.Now,
             fulldescription = "",
@@ -333,7 +342,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         // 3- update plot service
         var plotService = await _plot_serviceRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.callref == calloff.callref);
+            .FirstOrDefaultAsync(x => x.callref == callOff.callref);
         if (plotService is not null)
         {
             plotService.status = 0;
@@ -353,7 +362,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         // 4- update callOff
         var updateCallOffsNotDeleted = await _callOffRepository
             .GetAll()
-            .Where(x => x.deleted == 0 && x.callref == calloff.callref)
+            .Where(x => x.deleted == 0 && x.callref == callOff.callref)
             .ToListAsync();
         foreach (var item in updateCallOffsNotDeleted)
         {
@@ -362,18 +371,19 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         }
 
         // 5- update site
-        var site = await _siteRepository.GetAll().FirstOrDefaultAsync(x => x.id == calloff.siteid);
+        var site = await _siteRepository.GetAll().FirstOrDefaultAsync(x => x.id == callOff.siteid);
+        var completePercentage = await CalculateCompleteSite(site.id);
         if (site is not null)
         {
             site.status = 0;
-            site.complete = 0; // to return site uncomplete after remove callOff
+            site.complete = (int)completePercentage;
             await _siteRepository.UpdateAsync(site);
         }
 
         // 6 - update reminder
         var reminder = await _reminderRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.reference == calloff.callref);
+            .FirstOrDefaultAsync(x => x.reference == callOff.callref);
         if (reminder is not null)
         {
             reminder.deleted = true;
@@ -388,6 +398,47 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         {
             throw;
         }
+    }
+
+    private async Task<double> CalculateCompleteSite(int siteId)
+    {
+        double completedPercentage;
+        var plots = await _plotRepository.GetAll().Where(p => p.siteid == siteId).ToListAsync();
+        var plotServices = await _plot_serviceRepository
+            .GetAll()
+            .Where(ps => ps.siteid == siteId && !ps.deleted)
+            .ToListAsync(); // All plot services for the site
+
+        if (plots.Count == 0)
+        {
+            completedPercentage = 0;
+        }
+        else
+        {
+            var totalPlots = plots.Count;
+            var plotCompletionPercentages = plots.Select(plot =>
+            {
+                var servicesForPlot = plotServices.Where(ps => ps.plotid == plot.Id);
+                var totalServices = servicesForPlot.Count();
+
+                if (totalServices == 0)
+                    return 0.0;
+
+                var completedServices = servicesForPlot.Count(ps => ps.status == 3);
+                return (double)completedServices / totalServices;
+            });
+
+            var plotsCompleted = plotCompletionPercentages.Sum();
+            completedPercentage = plotsCompleted / totalPlots * 100;
+
+            int completedStatus = completedPercentage switch
+            {
+                0 => 0,
+                100 => 2,
+                _ => 1,
+            };
+        }
+        return completedPercentage;
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
@@ -539,7 +590,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public async Task<List<VCalloffDto>> GetOutstandingCallOffs()
     {
-        var query = await _VCallOffRepository
+        var vCalloffQuery = await _VCallOffRepository
             .GetAll()
             .AsNoTracking()
             .Where(vCallOff => vCallOff.Status == 4 && vCallOff.Deleted == 0)
@@ -569,7 +620,43 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             })
             .ToListAsync();
 
-        return query;
+        var callOffQuery = await _callOffRepository
+            .GetAll()
+            .AsNoTracking()
+            .Where(callOff =>
+                callOff.deleted == 0
+                && callOff.next_available
+                && callOff.ftc_status == 0
+                && callOff.status < 7
+            )
+            .OrderBy(callOff => callOff.callref)
+            .Select(callOff => new VCalloffDto
+            {
+                Id = callOff.Id,
+                Notes = callOff.notes,
+                SiteId = callOff.siteid,
+                Status = callOff.status,
+                TypeId = callOff.typeid,
+                AM = callOff.AM,
+                CallRef = callOff.callref,
+                SiteText = callOff.sitetext.Trim(),
+                CreatedBy = callOff.created_by.Trim(),
+                DateScheduled = callOff.datescheduled.AddHours(9),
+                PlotDescription = callOff.plot_description.Trim(),
+                ServiceDescription = callOff.service_description.Trim(),
+                CallDesc = callOff.callref + "-" + callOff.sitetext.Trim(),
+                EndDate = callOff
+                    .datescheduled.AddHours(9)
+                    .AddMinutes(callOff.start_time)
+                    .AddMinutes(callOff.duration / 100.0 * 480),
+                Staff = callOff.staff,
+                StartTime = callOff.start_time,
+            })
+            .ToListAsync();
+
+        var combinedResults = vCalloffQuery.Concat(callOffQuery).ToList();
+
+        return combinedResults;
     }
 
     public async Task<List<VCalloffDto>> GetCancellationCallOffs()
@@ -719,8 +806,8 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                     duration = callOff.duration,
                     note_count = callOff.note_count,
                     ftc_status = callOff.ftc_status,
+                    created_by = callOff.created_by,
                     requested_by = callOff.requested_by,
-
                     plot_description = callOff.plot_description.Trim(),
                     Text = GetDescriptionForTasks(callOff, description),
                 }
@@ -984,6 +1071,38 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             .ToListAsync();
 
         return query;
+    }
+
+    public async Task<List<CallOffService>> GetCallOffServices(int callRef)
+    {
+        return await _callOffServiceRepository
+            .GetAll()
+            .Where(callOff => callOff.CallRef == callRef && !callOff.Deleted)
+            .ToListAsync();
+    }
+
+    public async Task<SiteResult> GetSiteDetails(int callRef)
+    {
+        var callOff = await _callOffRepository
+            .GetAll()
+            .FirstOrDefaultAsync(x => x.callref == callRef);
+
+        if (callOff is null)
+        {
+            return new SiteResult();
+        }
+
+        return _siteRepository
+            .GetAll()
+            .Where(site => site.Id == callOff.siteid && !site.deleted)
+            .Select(site => new SiteResult
+            {
+                Company = site.company,
+                Site =
+                    $"{site.site_name.Trim()} {site.site_address_1.Trim()} {site.site_address_2.Trim()} {site.site_address_3.Trim()}",
+                Site2 = $"{site.site_address_4.Trim()} {site.site_address_5.Trim()}",
+            })
+            .FirstOrDefault();
     }
 
     public enum HolidayType

@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@angular/core';
-import { catchError, map, Observable, of } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
@@ -10,6 +10,7 @@ import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/serv
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
 import { VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
+import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
 
 @Injectable()
 export class schedulerQueryService {
@@ -53,6 +54,8 @@ export class schedulerQueryService {
             sitetext: task.sitetext,
             ownerId: [task.staffid],
             duration: task.duration,
+            createdBy: task.created_by,
+            ftcStatus: task.ftc_status,
             note_count: task.note_count,
             requestedBy: task.requested_by,
             endDate: new Date(task.endDate),
@@ -153,6 +156,29 @@ export class schedulerQueryService {
     }
   }
 
+  getCallOfStatuse(status: number): string {
+    switch (status) {
+      case 0:
+        return 'UnAssigned';
+      case 1:
+        return 'UnAssigned';
+      case 2:
+        return 'Assigned';
+      case 3:
+        return 'Complete';
+      case 4:
+        return 'Part Assigned';
+      case 10:
+        return 'Completed';
+      case 9:
+        return 'Part Complete';
+      case 6:
+        return 'Assigned';
+      default:
+        return status.toString();
+    }
+  }
+
   getType(typeId: number): string {
     switch (typeId) {
       case 0:
@@ -169,6 +195,31 @@ export class schedulerQueryService {
         return 'unAvailable';
       default:
         return typeId.toString();
+    }
+  }
+
+  getStatusColor(status: number, typeId?: number): string {
+    switch (status) {
+      case 5:
+        return '!bg-purple-200 !text-white';
+      case 6:
+        if (typeId === 10) return '!bg-unAvailable !text-black';
+        if (typeId === 2) return '!bg-meeting_COSMETIC !text-black';
+        if (typeId === 0) return '!bg-assigned !text-black';
+        if (typeId === 1) return '!bg-assigned !border !border-red-600 !text-black';
+        return '!bg-meeting !text-black';
+      case 10:
+        if (typeId === 5) return '!bg-meeting_COSMETIC !text-black';
+        if (typeId === 7) return '!bg-sickAndHoliday !text-black';
+        return '!bg-completed !text-black';
+      case 9:
+        return '!bg-partComplelte !text-black';
+      case 4:
+        if (typeId === 2) return '!bg-siteVisit !text-black';
+        if (typeId === 1) return '!bg-snag !text-black';
+        return '!bg-assigned !text-black';
+      default:
+        return '!bg-purple-500 !text-white';
     }
   }
 
@@ -241,5 +292,25 @@ export class schedulerQueryService {
         return res.result;
       }),
     );
+  }
+
+  getCallOffServices(callRef: number): Observable<CallOffService[]> {
+    return this.http.get<any>(`${this.apiUrl}Calloff/GetCallOffServices?callRef=${callRef}`).pipe(
+      map((res) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getSiteDetails(callRef: number): Observable<SiteResult> {
+    return this.http.get<any>(`${this.apiUrl}Calloff/GetSiteDetails?callRef=${callRef}`).pipe(
+      map((res) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getSiteAndCalloffDetails(callRef: number): Observable<[CallOffService[], SiteResult]> {
+    return forkJoin([this.getCallOffServices(callRef), this.getSiteDetails(callRef)]);
   }
 }

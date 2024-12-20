@@ -1,0 +1,63 @@
+<dx-popup
+  [visible]="isPopupVisible"
+  [showTitle]="true"
+  [title]="'Appointment Details'"
+  [width]="'50%'"
+  [height]="'60%'"
+  [closeOnOutsideClick]="true"
+  (onHiding)="onClosePopup.emit(); isPopupVisible = false"
+  [showCloseButton]="true"
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 rounded-lg space-y-6" [ngClass]="selectedAppointment.color">
+    <div class="space-y-4">
+      <div class="grid grid-cols-2 gap-6">
+        <div class="flex items-center">
+          <div class="font-bold w-24">Customer:</div>
+          <div class="ml-2">{{ siteDetails.company }}</div>
+        </div>
+        <div class="flex items-center">
+          <div class="font-bold w-24">Type:</div>
+          <div class="ml-2">{{ getType(selectedAppointment.appointment.typeId) }}</div>
+        </div>
+      </div>
+
+      <div class="flex items-center">
+        <div class="font-bold w-24">Site:</div>
+        <div class="ml-2 whitespace-pre-wrap">{{ selectedAppointment.appointment.sitetext }}</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-6">
+        <div class="flex items-center">
+          <div class="font-bold w-24">Status:</div>
+          <div class="ml-2">{{ getStatus(selectedAppointment.appointment.status) }}</div>
+        </div>
+        <div class="flex items-center">
+          <div class="font-bold w-24">Created By:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.createdBy }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t">
+      <dx-data-grid
+        [width]="'50%'"
+        [height]="'auto'"
+        [showBorders]="true"
+        [showRowLines]="true"
+        [columnAutoWidth]="true"
+        [showColumnLines]="true"
+        [showColumnHeaders]="true"
+        [columnHidingEnabled]="true"
+        [dataSource]="calloffServices"
+        (onRowPrepared)="onRowPrepared($event)"
+      >
+        <dxo-load-panel [enabled]="true"></dxo-load-panel>
+        <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
+        <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
+
+        <dxi-column dataField="plotRef" caption="Plot"></dxi-column>
+        <dxi-column dataField="serviceName" caption="Service"></dxi-column>
+      </dx-data-grid>
+    </div>
+  </div>
+</dx-popup>

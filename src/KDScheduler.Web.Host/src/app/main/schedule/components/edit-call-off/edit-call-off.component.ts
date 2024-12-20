@@ -86,35 +86,20 @@ export class EditCallOffComponent implements OnInit {
   onRowPrepared(e: any): void {
     if (e.rowType === 'data') {
       const status = e.data.status;
+      const typeId = e.data.typeId;
 
       e.rowElement.classList.remove(
-        'bg-completed',
-        'bg-partComplelte',
-        'bg-assigned',
-        'bg-purple-500',
-        'bg-meeting',
-        'text-white',
-        'text-black',
+        '!bg-completed',
+        '!bg-partComplelte',
+        '!bg-assigned',
+        '!bg-purple-500',
+        '!bg-meeting',
+        '!text-white',
+        '!text-black',
       );
 
-      switch (status) {
-        case 5:
-          e.rowElement.classList.add('bg-purple-200', 'text-white');
-          break;
-        case 6:
-          e.rowElement.classList.add('bg-meeting', 'text-black');
-          break;
-        case 10:
-          e.rowElement.classList.add('bg-completed', 'text-black');
-          break;
-        case 9:
-          e.rowElement.classList.add('bg-partComplelte', 'text-black');
-          break;
-        default:
-          console.log('Default status:', e.data);
-          e.rowElement.classList.add('bg-purple-500', 'text-white');
-          break;
-      }
+      const colorClasses = this.schedulerQueryService.getStatusColor(status, typeId);
+      colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }
 

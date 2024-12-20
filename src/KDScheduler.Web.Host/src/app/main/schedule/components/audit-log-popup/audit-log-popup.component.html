@@ -1,6 +1,6 @@
 <dx-popup
   width="50%"
-  height="auto"
+  [height]="600"
   [showTitle]="true"
   [dragEnabled]="true"
   [(visible)]="showPopup"
@@ -31,7 +31,7 @@
           class="p-2 hover:text-primary d-flex align-items-center hover:cursor-pointer"
           (click)="showFullDescription(data.data.fulldescription)"
         >
-          <img src="../../../../../assets//icons//info-icon.svg" alt="info" class="w-4 h-4 mr-2" />
+          <img src="../../../../../assets/icons/info-icon.svg" alt="info" class="w-6 mr-2" />
         </button>
       </div>
 
