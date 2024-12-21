@@ -11,6 +11,9 @@ import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-m
 import { VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
 import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
+import { StatusClasses } from '../Enums/status-color';
+import { CallOffType } from '../Enums/call-off-type';
+import { CallOffStatus } from '../Enums/call-off-status';
 
 @Injectable()
 export class schedulerQueryService {
@@ -59,8 +62,8 @@ export class schedulerQueryService {
             note_count: task.note_count,
             requestedBy: task.requested_by,
             endDate: new Date(task.endDate),
-            description: task.plot_description,
             startDate: new Date(task.startDate),
+            description: task.service_description,
           }));
         }),
       );
@@ -158,22 +161,18 @@ export class schedulerQueryService {
 
   getCallOfStatuse(status: number): string {
     switch (status) {
-      case 0:
+      case CallOffStatus.UnAssigned:
         return 'UnAssigned';
-      case 1:
-        return 'UnAssigned';
-      case 2:
+      case CallOffStatus.Assigned:
         return 'Assigned';
-      case 3:
+      case CallOffStatus.Complete:
         return 'Complete';
-      case 4:
+      case CallOffStatus.PartAssigned:
         return 'Part Assigned';
-      case 10:
+      case CallOffStatus.Completed:
         return 'Completed';
-      case 9:
+      case CallOffStatus.PartComplete:
         return 'Part Complete';
-      case 6:
-        return 'Assigned';
       default:
         return status.toString();
     }
@@ -181,17 +180,21 @@ export class schedulerQueryService {
 
   getType(typeId: number): string {
     switch (typeId) {
-      case 0:
+      case CallOffType.CallOff:
         return 'Call Off';
-      case 1:
+      case CallOffType.Snag:
         return 'Snag';
-      case 2:
+      case CallOffType.SiteVisit:
         return 'Site Visit';
-      case 5:
+      case CallOffType.SnagExtra:
+        return 'Snag + Extra';
+      case CallOffType.Meeting:
         return 'Meeting';
-      case 6:
+      case CallOffType.InOffice:
         return 'In Office';
-      case 10:
+      case CallOffType.SnagCallOff:
+        return 'Snag CallOff';
+      case CallOffType.UnAvailable:
         return 'unAvailable';
       default:
         return typeId.toString();
@@ -201,25 +204,26 @@ export class schedulerQueryService {
   getStatusColor(status: number, typeId?: number): string {
     switch (status) {
       case 5:
-        return '!bg-purple-200 !text-white';
+        return StatusClasses.Default;
       case 6:
-        if (typeId === 10) return '!bg-unAvailable !text-black';
-        if (typeId === 2) return '!bg-meeting_COSMETIC !text-black';
-        if (typeId === 0) return '!bg-assigned !text-black';
-        if (typeId === 1) return '!bg-assigned !border !border-red-600 !text-black';
-        return '!bg-meeting !text-black';
-      case 10:
-        if (typeId === 5) return '!bg-meeting_COSMETIC !text-black';
-        if (typeId === 7) return '!bg-sickAndHoliday !text-black';
-        return '!bg-completed !text-black';
-      case 9:
-        return '!bg-partComplelte !text-black';
-      case 4:
-        if (typeId === 2) return '!bg-siteVisit !text-black';
-        if (typeId === 1) return '!bg-snag !text-black';
-        return '!bg-assigned !text-black';
+        if (typeId === CallOffType.UnAvailable) return StatusClasses.Unavailable;
+        if (typeId === CallOffType.SiteVisit) return StatusClasses.MeetingCosmetic;
+        if (typeId === CallOffType.CallOff) return StatusClasses.Assigned;
+        if (typeId === CallOffType.Snag) return StatusClasses.AssignedWithBorder;
+        return StatusClasses.Meeting;
+      case CallOffStatus.Completed:
+        if (typeId === CallOffType.Meeting) return StatusClasses.MeetingCosmetic;
+        if (typeId === CallOffType.SickAndHoliday) return StatusClasses.SickAndHoliday;
+        return StatusClasses.Completed;
+      case CallOffStatus.PartComplete:
+        return StatusClasses.PartComplete;
+      case CallOffStatus.PartAssigned:
+        if (typeId === CallOffType.Snag) return StatusClasses.Snag;
+        if ([CallOffType.SiteVisit, CallOffType.SnagExtra, CallOffType.SnagCallOff].includes(typeId))
+          return StatusClasses.SiteVisit;
+        return StatusClasses.Assigned;
       default:
-        return '!bg-purple-500 !text-white';
+        return StatusClasses.Default;
     }
   }
 

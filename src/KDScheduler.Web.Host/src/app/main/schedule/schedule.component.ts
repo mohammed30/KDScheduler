@@ -187,15 +187,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
+        console.log('Tasks:', tasks);
         this.appointmentsData = [...tasks];
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
           if (task) {
             this.highlightedCallOff = task;
             this.updateSchedulerWithHighlight();
+          } else {
+            this.notify.warn('CallOff not found', 'Warning');
+            return;
           }
         }
-        console.log('Tasks:', this.appointmentsData);
       }),
       switchMap(() =>
         this.schedulerQueryService.getCustomersByDateRange(startDate, endDate).pipe(
@@ -211,12 +214,14 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.isAppointmentFeched = false;
     this.schedulerQueryService
       .getCallOffByReference(callRef)
-      .pipe(take(1))
+      .pipe(
+        finalize(() => (this.isAppointmentFeched = true)),
+        take(1),
+      )
       .subscribe({
         next: (callOff) => {
           if (!callOff) {
             this.notify.warn('CallOff not found', 'Warning');
-            this.isAppointmentFeched = true;
             return;
           }
           this.onCurrentDateChange(new Date(callOff.datescheduled), callRef);

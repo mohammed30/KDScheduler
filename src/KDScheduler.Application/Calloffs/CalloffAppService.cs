@@ -810,6 +810,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                     requested_by = callOff.requested_by,
                     plot_description = callOff.plot_description.Trim(),
                     Text = GetDescriptionForTasks(callOff, description),
+                    service_description = callOff.service_description.Trim(),
                 }
             );
         }

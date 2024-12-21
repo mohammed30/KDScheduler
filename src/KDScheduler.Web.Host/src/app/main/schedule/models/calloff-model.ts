@@ -21,6 +21,7 @@ export interface CalloffModel {
   duration: number;
   ftc_status: number;
   created_by: string;
+  service_description: string;
 }
 
 export class Appointment {

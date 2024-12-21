@@ -12,27 +12,35 @@
     <div class="space-y-4">
       <div class="grid grid-cols-2 gap-6">
         <div class="flex items-center">
-          <div class="font-bold w-24">Customer:</div>
+          <div class="font-bold">Customer:</div>
           <div class="ml-2">{{ siteDetails.company }}</div>
         </div>
         <div class="flex items-center">
-          <div class="font-bold w-24">Type:</div>
-          <div class="ml-2">{{ getType(selectedAppointment.appointment.typeId) }}</div>
+          <div class="font-bold">Type:</div>
+          <div class="ml-2">
+            {{
+              selectedAppointment.appointment.typeId !== 5
+                ? getType(selectedAppointment.appointment.typeId)
+                : selectedAppointment.appointment.description
+                  ? selectedAppointment.appointment.description
+                  : getType(selectedAppointment.appointment.typeId)
+            }}
+          </div>
         </div>
       </div>
 
       <div class="flex items-center">
-        <div class="font-bold w-24">Site:</div>
+        <div class="font-bold">Site:</div>
         <div class="ml-2 whitespace-pre-wrap">{{ selectedAppointment.appointment.sitetext }}</div>
       </div>
 
       <div class="grid grid-cols-2 gap-6">
         <div class="flex items-center">
-          <div class="font-bold w-24">Status:</div>
+          <div class="font-bold">Status:</div>
           <div class="ml-2">{{ getStatus(selectedAppointment.appointment.status) }}</div>
         </div>
         <div class="flex items-center">
-          <div class="font-bold w-24">Created By:</div>
+          <div class="font-bold">Created By:</div>
           <div class="ml-2">{{ selectedAppointment.appointment.createdBy }}</div>
         </div>
       </div>

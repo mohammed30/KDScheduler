@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { CallOffService, moreDetailCallOffPopupParamters, SiteResult } from '../../models/callOff-models-for-detail';
 import { take } from 'rxjs';
+import { StatusClasses } from '../../Enums/status-color';
 
 @Component({
   selector: 'app-more-detail-for-callOff',
@@ -25,20 +26,20 @@ export class MoreDetailForCallOffComponent implements OnChanges {
   }
 
   ngOnChanges() {
-    this._scedulerQuery
-      .getSiteAndCalloffDetails(this.selectedAppointment.appointment.callref)
-      .pipe(take(1))
-      .subscribe({
-        next: ([calloff, site]) => {
-          console.log('CallOff Services:', calloff);
-          console.log('Site Details:', site);
-          this.siteDetails = site;
-          this.calloffServices = calloff;
-        },
-        error: (err) => {
-          console.error('Error fetching details:', err);
-        },
-      });
+    if (this.selectedAppointment?.appointment?.callref) {
+      this._scedulerQuery
+        .getSiteAndCalloffDetails(this.selectedAppointment.appointment.callref)
+        .pipe(take(1))
+        .subscribe({
+          next: ([calloff, site]) => {
+            this.siteDetails = site || this.siteDetails;
+            this.calloffServices = calloff || [];
+          },
+          error: (err) => {
+            console.error('Error fetching details:', err);
+          },
+        });
+    }
   }
 
   getType(typeId: number) {
@@ -54,16 +55,7 @@ export class MoreDetailForCallOffComponent implements OnChanges {
       const status = e.data.status;
       const typeId = e.data.typeId;
 
-      e.rowElement.classList.remove(
-        '!bg-completed',
-        '!bg-partComplelte',
-        '!bg-assigned',
-        '!bg-purple-500',
-        '!bg-meeting',
-        '!text-white',
-        '!text-black',
-      );
-
+      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
       const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
