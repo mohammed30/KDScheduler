@@ -1,9 +1,9 @@
 export enum CallOffStatus {
-  UnAssigned = 0,
-  UnAssignedPart = 1,
-  Assigned = 2,
+  Assigned = 6,
   Complete = 3,
-  PartAssigned = 4,
   Completed = 10,
+  UnAssigned = 0,
   PartComplete = 9,
+  PartAssigned = 4,
+  UnAssignedPart = 1,
 }

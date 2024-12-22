@@ -34,7 +34,7 @@
         <div class="ml-2 whitespace-pre-wrap">{{ selectedAppointment.appointment.sitetext }}</div>
       </div>
 
-      <div class="grid grid-cols-2 gap-6">
+      <div class="grid grid-cols-3 gap-6">
         <div class="flex items-center">
           <div class="font-bold">Status:</div>
           <div class="ml-2">{{ getStatus(selectedAppointment.appointment.status) }}</div>
@@ -42,6 +42,10 @@
         <div class="flex items-center">
           <div class="font-bold">Created By:</div>
           <div class="ml-2">{{ selectedAppointment.appointment.createdBy }}</div>
+        </div>
+        <div class="flex items-center">
+          <label class="font-bold mr-2">Date:</label>
+          <span>{{ selectedAppointment.appointment.startDate | date: 'dd/MM/yyyy' }}</span>
         </div>
       </div>
     </div>

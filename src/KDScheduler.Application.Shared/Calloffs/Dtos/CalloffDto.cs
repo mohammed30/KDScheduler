@@ -1,7 +1,7 @@
 ﻿using System;
 using Abp.Application.Services.Dto;
 
-namespace KDScheduler.CallOffs.Dtos
+namespace KDScheduler.Calloffs.Dtos
 {
     public class CalloffDto : EntityDto
     {

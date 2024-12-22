@@ -3,6 +3,7 @@ import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take } from 'rxjs';
 import { appointmentUpdateModel } from '../../models/calloff-model';
+import { StatusClasses } from '../../Enums/status-color';
 
 @Component({
   selector: 'app-edit-call-off',
@@ -55,14 +56,14 @@ export class EditCallOffComponent implements OnInit {
     this._totalPrice = value;
   }
 
-  constructor(private schedulerQueryService: schedulerQueryService) {}
+  constructor(private _scedulerQuery: schedulerQueryService) {}
 
   ngOnInit(): void {
     this.loadCallOffServices();
   }
 
   loadCallOffServices() {
-    this.schedulerQueryService
+    this._scedulerQuery
       .getVCallOffServices(this.callOffData.callRef)
       .pipe(take(1))
       .subscribe((services) => {
@@ -88,17 +89,8 @@ export class EditCallOffComponent implements OnInit {
       const status = e.data.status;
       const typeId = e.data.typeId;
 
-      e.rowElement.classList.remove(
-        '!bg-completed',
-        '!bg-partComplelte',
-        '!bg-assigned',
-        '!bg-purple-500',
-        '!bg-meeting',
-        '!text-white',
-        '!text-black',
-      );
-
-      const colorClasses = this.schedulerQueryService.getStatusColor(status, typeId);
+      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
+      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }

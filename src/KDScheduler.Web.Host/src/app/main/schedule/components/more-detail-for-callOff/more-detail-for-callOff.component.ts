@@ -18,9 +18,9 @@ export class MoreDetailForCallOffComponent implements OnChanges {
   calloffServices: CallOffService[];
   constructor(private _scedulerQuery: schedulerQueryService) {
     this.siteDetails = {
-      company: '',
       site: '',
       site2: '',
+      company: '',
     };
     this.calloffServices = [];
   }
@@ -33,7 +33,7 @@ export class MoreDetailForCallOffComponent implements OnChanges {
         .subscribe({
           next: ([calloff, site]) => {
             this.siteDetails = site || this.siteDetails;
-            this.calloffServices = calloff || [];
+            this.calloffServices = calloff || this.calloffServices;
           },
           error: (err) => {
             console.error('Error fetching details:', err);

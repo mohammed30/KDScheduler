@@ -6,9 +6,9 @@ import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
-import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, AuditDto, CalloffDto, CustomerDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
-import { VCalloffService } from '../models/vcall-off-service-model';
+import { VCalloff, VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
 import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
 import { StatusClasses } from '../Enums/status-color';
@@ -205,7 +205,7 @@ export class schedulerQueryService {
     switch (status) {
       case 5:
         return StatusClasses.Default;
-      case 6:
+      case CallOffStatus.Assigned:
         if (typeId === CallOffType.UnAvailable) return StatusClasses.Unavailable;
         if (typeId === CallOffType.SiteVisit) return StatusClasses.MeetingCosmetic;
         if (typeId === CallOffType.CallOff) return StatusClasses.Assigned;
@@ -316,5 +316,21 @@ export class schedulerQueryService {
 
   getSiteAndCalloffDetails(callRef: number): Observable<[CallOffService[], SiteResult]> {
     return forkJoin([this.getCallOffServices(callRef), this.getSiteDetails(callRef)]);
+  }
+
+  GetAllOutStandingCallOffs(): Observable<VCalloff[]> {
+    return this.http.get<VCalloff[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getCustomerDetails(customerId: number): Observable<CustomerDto> {
+    return this.http.get<CustomerDto>(`${this.apiUrl}Customer/GetCustomerDetails?customerId=${customerId}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
   }
 }

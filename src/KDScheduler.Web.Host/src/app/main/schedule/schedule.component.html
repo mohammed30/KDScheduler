@@ -220,6 +220,7 @@
   [tasks]="outStandingTasksForPopup"
   (onClose)="popupForAddVisible = false"
   (onTaskSelected)="handleTaskCreated()"
+  [selectedApplicator]="selectedApplicator"
 ></app-outstanding-task-popup>
 
 <app-in-office-popup
@@ -241,6 +242,6 @@
 <app-admin-calloff-notes
   [callRef]="selectedCallref"
   *ngIf="isPopopNotesVisible"
-  (onClose)="isPopopNotesVisible = false"
+  (onClose)="onNotePopupClose($event)"
   [isMainPopupVisible]="isPopopNotesVisible"
 ></app-admin-calloff-notes>

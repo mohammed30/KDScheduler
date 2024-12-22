@@ -5,7 +5,6 @@ import { PopupInOffecDataModel } from '../../models/popup-inOffec-data-model';
 import { take } from 'rxjs';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { Appointment, CalloffModel } from '../../models/calloff-model';
-import notify from 'devextreme/ui/notify';
 
 @Component({
   selector: 'app-in-office-popup',
@@ -79,13 +78,13 @@ export class InOfficePopupComponent {
           if (response === '') {
             this.saveCallOff(model);
           } else {
-            this.showConflictToast(`There is already an '${response}' flag set for this date`);
+            this._scehdulerCommand.showMessageInPopup(`There is already an '${response}' flag set for this date`, true);
           }
         },
         error: (error) => {
           this.isDataSaved = false;
           console.error(error);
-          this.showConflictToast('Error while saving the call-off.', true);
+          this._scehdulerCommand.showMessageInPopup('Error while saving the call-off.', true);
         },
       });
   }
@@ -123,20 +122,8 @@ export class InOfficePopupComponent {
         error: (error) => {
           this.isDataSaved = false;
           console.error(error);
-          this.showConflictToast('Error while saving the call-off.', true);
+          this._scehdulerCommand.showMessageInPopup('Error while saving the call-off.', true);
         },
       });
-  }
-
-  showConflictToast(message: string, iserror: boolean = false) {
-    notify({
-      message: message,
-      type: iserror ? 'error' : 'info',
-      displayTime: 3000,
-      position: {
-        my: 'center top',
-        at: 'center top',
-      },
-    });
   }
 }

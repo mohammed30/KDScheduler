@@ -11,20 +11,22 @@
   <div *ngIf="tasks.length === 0" class="text-center text-gray-500 p-4">No outstanding tasks available.</div>
 
   <dx-data-grid
-    class="w-full h-full"
+    width="100%"
     *ngIf="tasks.length > 0"
     [dataSource]="tasks"
     [showBorders]="true"
-    [rowAlternationEnabled]="true"
     [columnAutoWidth]="true"
-    [hoverStateEnabled]="true"
+    [showColumnLines]="true"
+    [showColumnHeaders]="true"
+    [rowAlternationEnabled]="false"
+    (onRowPrepared)="onRowPrepared($event)"
     (onSelectionChanged)="selectTask($event)"
   >
     <dxo-paging [pageSize]="10"></dxo-paging>
     <dxo-selection mode="single"></dxo-selection>
-    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
+    <dxo-load-panel [enabled]="true"></dxo-load-panel>
+    <dxo-pager [showPageSizeSelector]="true"></dxo-pager>
     <dxo-search-panel [visible]="true"></dxo-search-panel>
-    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
 
     <dxi-column dataField="callRef" caption="Call Ref"></dxi-column>
     <dxi-column dataField="siteText" caption="Site"></dxi-column>

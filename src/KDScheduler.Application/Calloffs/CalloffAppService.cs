@@ -15,6 +15,7 @@ using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
 using KDScheduler.CallOffServicePath;
+using KDScheduler.Customers;
 using KDScheduler.Plot_services;
 using KDScheduler.Plots;
 using KDScheduler.Reminder;
@@ -28,7 +29,6 @@ using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using SkiaSharp;
 
 namespace KDScheduler.CallOffs;
 
@@ -590,7 +590,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public async Task<List<VCalloffDto>> GetOutstandingCallOffs()
     {
-        var vCalloffQuery = await _VCallOffRepository
+        var vCallOffQuery = await _VCallOffRepository
             .GetAll()
             .AsNoTracking()
             .Where(vCallOff => vCallOff.Status == 4 && vCallOff.Deleted == 0)
@@ -605,8 +605,8 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                 CallRef = vCallOff.CallRef,
                 SiteText = vCallOff.SiteText.Trim(),
                 CreatedBy = vCallOff.CreatedBy.Trim(),
-                DateScheduled = vCallOff.DateScheduled.AddHours(9),
                 PlotDescription = vCallOff.PlotDescription.Trim(),
+                DateScheduled = vCallOff.DateScheduled.AddHours(9),
                 ServiceDescription = vCallOff.ServiceDescription.Trim(),
                 CallDesc = vCallOff.CallRef + "-" + vCallOff.SiteText.Trim(),
                 EndDate = vCallOff
@@ -614,9 +614,9 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
                     .AddMinutes(vCallOff.StartTime)
                     .AddMinutes(vCallOff.Duration / 100.0 * 480),
                 Staff = vCallOff.Staff,
+                Company = vCallOff.Company,
                 StartTime = vCallOff.StartTime,
                 CustomerId = vCallOff.CustomerId,
-                Company = vCallOff.Company,
             })
             .ToListAsync();
 
@@ -654,7 +654,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             })
             .ToListAsync();
 
-        var combinedResults = vCalloffQuery.Concat(callOffQuery).ToList();
+        var combinedResults = vCallOffQuery.Concat(callOffQuery).ToList();
 
         return combinedResults;
     }
@@ -1036,12 +1036,6 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         return query;
     }
 
-    private class SortParam
-    {
-        public string Selector { get; set; }
-        public bool Desc { get; set; }
-    }
-
     public async Task<List<Audit>> GetAuditLogForCallRef(int callRef)
     {
         List<Audit> query = await _auditRepository
@@ -1106,12 +1100,83 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
             .FirstOrDefault();
     }
 
-    public enum HolidayType
+    public async Task UpdateCallOffSchedule(CalloffDto model)
     {
-        Holiday,
-        Sick,
-        Maternity,
-        Training,
-        Other,
+        try
+        {
+            var callOff = await _callOffRepository
+                .GetAll()
+                .FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (callOff != null)
+            {
+                callOff.status = model.status;
+                await _callOffRepository.UpdateAsync(callOff);
+            }
+
+            // 2. Update PlotService table
+            var plotService = await _plot_serviceRepository
+                .GetAll()
+                .FirstOrDefaultAsync(ps => ps.callref == callOff.callref);
+            if (plotService != null)
+            {
+                plotService.status = model.status;
+                plotService.assigned = model.staff;
+                plotService.assignedid = model.staffid;
+                plotService.scheduled = model.datescheduled;
+                await _plot_serviceRepository.UpdateAsync(plotService);
+            }
+
+            // 3. Insert into Audit table
+            var customer = await _VCallOffRepository
+                .GetAll()
+                .FirstOrDefaultAsync(x => x.CallRef == callOff.callref);
+            var auditEntry = new Audit
+            {
+                date = DateTime.Now,
+                type = callOff.typeid,
+                fulldescription = null,
+                plotid = plotService is not null ? plotService.Id : 0,
+                siteid = callOff.siteid,
+                staffid = callOff.staffid,
+                callref = callOff.callref,
+                fullname = callOff.created_by,
+                customerid = customer is not null ? customer.CustomerId : 0,
+                description =
+                    $"Assigned CALLOFF Ref: {callOff.callref} To {callOff.staff} On {callOff.datescheduled}",
+            };
+            await _auditRepository.InsertAsync(auditEntry);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Error updating job scheduler", ex);
+        }
     }
+
+    public async Task<List<VCalloff>> GetAllOutStandingCallOffs()
+    {
+        var query = await _VCallOffRepository
+            .GetAll()
+            .Where(x => x.Status == 4 && x.Deleted == 0)
+            .OrderByDescending(x => x.Id)
+            .ToListAsync();
+
+        return query;
+    }
+}
+
+internal class SortParam
+{
+    public string Selector { get; set; }
+    public bool Desc { get; set; }
+}
+
+internal enum HolidayType
+{
+    Holiday,
+    Sick,
+    Maternity,
+    Training,
+    Other,
 }

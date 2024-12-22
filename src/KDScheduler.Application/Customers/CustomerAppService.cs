@@ -9,7 +9,7 @@ using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
 using KDScheduler.Authorization;
 using KDScheduler.CallOffs;
-using KDScheduler.CallOffs.Dtos;
+using KDScheduler.Calloffs.Dtos;
 using KDScheduler.Customers.Dtos;
 using KDScheduler.Customers.Exporting;
 using KDScheduler.Dto;
@@ -25,8 +25,6 @@ using KDScheduler.Sites;
 using KDScheduler.Sites.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Stripe;
-
 
 namespace KDScheduler.Customers;
 
@@ -52,7 +50,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
         IRepository<Site_Contacts.Site_Contact> siteContactRepository,
-    ICustomerExcelExporter customerExcelExporter
+        ICustomerExcelExporter customerExcelExporter
     )
     {
         _customerRepository = customerRepository;
@@ -209,13 +207,19 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
-    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(bool AllFilter,
-    bool ActiveCustomersFilter,
-    bool InactiveCustomersFilter,
-    bool CompleteSiteFilter)
+
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(
+        bool AllFilter,
+        bool ActiveCustomersFilter,
+        bool InactiveCustomersFilter,
+        bool CompleteSiteFilter
+    )
     {
         var filteredCustomer = _customerRepository
-        .GetAll().Where(x => x.deleted == false).OrderBy(x => x.company); ;
+            .GetAll()
+            .Where(x => x.deleted == false)
+            .OrderBy(x => x.company);
+        ;
         var pagedAndFilteredCustomer = filteredCustomer;
         var customer =
             from o in pagedAndFilteredCustomer
@@ -274,11 +278,16 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
 
-    public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(string siteId)
+    public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(
+        string siteId
+    )
     {
         int inSiteId = Convert.ToInt32(siteId);
         var filteredSite = _siteRepository
-        .GetAll().Where(x => x.deleted == false && x.Id == inSiteId).OrderBy(x => x.company); ;
+            .GetAll()
+            .Where(x => x.deleted == false && x.Id == inSiteId)
+            .OrderBy(x => x.company);
+        ;
         var pagedAndFilteredSite = filteredSite;
         var Site =
             from o in pagedAndFilteredSite
@@ -317,7 +326,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.notes_Sanitary,
                 o.notes_part_skiting,
                 o.qslimit,
-                o.Complete_Overide
+                o.Complete_Overide,
             };
 
         var totalCount = await filteredSite.CountAsync();
@@ -363,7 +372,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     notes_Sanitary = o.notes_Sanitary,
                     notes_part_skiting = o.notes_part_skiting,
                     qslimit = o.qslimit,
-                    Complete_Overide = o.Complete_Overide
+                    Complete_Overide = o.Complete_Overide,
                 },
             };
 
@@ -373,11 +382,14 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<Sites.Dtos.GetSiteForViewDto>(totalCount, results);
     }
 
-    public virtual async Task<PagedResultDto<GetSiteContactForViewDto>> GetSiteContact(string siteId)
+    public virtual async Task<PagedResultDto<GetSiteContactForViewDto>> GetSiteContact(
+        string siteId
+    )
     {
         int inSiteId = Convert.ToInt32(siteId);
         var filteredSiteContact = _siteContactRepository
-        .GetAll().Where(x => x.siteID == inSiteId && x.deleted == false);
+            .GetAll()
+            .Where(x => x.siteID == inSiteId && x.deleted == false);
         var pagedAndFilteredSiteContact = filteredSiteContact;
         var siteContact =
             from o in pagedAndFilteredSiteContact
@@ -391,7 +403,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.email,
                 o.notes,
                 o.fax,
-                o.deleted
+                o.deleted,
             };
 
         var totalCount = await filteredSiteContact.CountAsync();
@@ -423,29 +435,30 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetSiteContactForViewDto>(totalCount, results);
     }
+
     public virtual async Task<PagedResultDto<GetHouseForViewDto>> GetHouseDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
         var filteredHouse = _houseRepository
-        .GetAll().Where(x => x.siteid == inSiteId && x.deleted == false);
+            .GetAll()
+            .Where(x => x.siteid == inSiteId && x.deleted == false);
         var pagedAndFilteredHouse = filteredHouse;
         try
         {
             var House2 =
-           from o in pagedAndFilteredHouse
-           select new
-           {
-               //o.Id,
-               o.house_name,
-               o.customerid,
-               o.siteid,
-               o.deleted
-           };
+                from o in pagedAndFilteredHouse
+                select new
+                {
+                    //o.Id,
+                    o.house_name,
+                    o.customerid,
+                    o.siteid,
+                    o.deleted,
+                };
         }
         catch (Exception e)
         {
             var s = e.Message;
-
         }
         var House =
             from o in pagedAndFilteredHouse
@@ -455,12 +468,11 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.house_name,
                 o.customerid,
                 o.siteid,
-                o.deleted
+                o.deleted,
             };
         try
         {
             var totalCount2 = await filteredHouse.CountAsync();
-
         }
         catch (Exception e)
         {
@@ -514,13 +526,15 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetHouseForViewDto>(totalCount, results);
     }
+
     public virtual async Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
         var filteredPlot = _plotRepository
-        .GetAll().Where(x => x.siteid == inSiteId && x.deleted == false)
-        .OrderBy(o => o.plot_ref.Length)
-        .ThenBy(o => o.plot_ref);
+            .GetAll()
+            .Where(x => x.siteid == inSiteId && x.deleted == false)
+            .OrderBy(o => o.plot_ref.Length)
+            .ThenBy(o => o.plot_ref);
         var pagedAndFilteredPlot = filteredPlot;
         var Plot =
             from o in pagedAndFilteredPlot
@@ -535,7 +549,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 o.customerid,
                 o.deleted,
                 o.house_name,
-                o.tmp
+                o.tmp,
             };
 
         var totalCount = await filteredPlot.CountAsync();
@@ -556,7 +570,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     customerid = o.customerid,
                     deleted = o.deleted,
                     house_name = o.house_name,
-                    tmp = o.tmp
+                    tmp = o.tmp,
                 },
             };
 
@@ -578,27 +592,31 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 .OrderBy(o => o.plot_ref.Length)
                 .ThenBy(o => o.plot_ref);
             var additionalServices = await AddServices(siteId);
-            var plots = await filteredPlot.Select(p => new
-            {
-                p.Id,
-                p.house_name,
-                p.plot_ref
-            }).ToListAsync();
+            var plots = await filteredPlot
+                .Select(p => new
+                {
+                    p.Id,
+                    p.house_name,
+                    p.plot_ref,
+                })
+                .ToListAsync();
 
             var results = new List<GetPlotExtForViewDto>();
 
             foreach (var plot in plots)
             {
-
                 var plotDto = new PlotExtDto
                 {
                     Id = plot.Id,
                     plot_ref = plot.plot_ref,
-                    house_name = plot.house_name
+                    house_name = plot.house_name,
                 };
                 foreach (var service in additionalServices)
                 {
-                    var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty); ;
+                    var serviceName = service
+                        .service_name.Replace(" ", string.Empty)
+                        .Replace("-", string.Empty);
+                    ;
                     var scheduledDate = await GetScDate(inSiteId, plot.Id, serviceName);
                     var serviceValue = $"{scheduledDate}";
                     var property = plotDto.GetType().GetProperty(serviceName);
@@ -627,19 +645,24 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     {
         try
         {
-            string normalizedServiceName = serviceName.Replace(" ", string.Empty).Replace("-", string.Empty);
+            string normalizedServiceName = serviceName
+                .Replace(" ", string.Empty)
+                .Replace("-", string.Empty);
             var result = await _plotServiceRepository
                 .GetAll()
-                .Where(ps => ps.siteid == siteId
-                             && ps.plotid == plotId
-                             && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty) == normalizedServiceName
-                             && ps.deleted == false)
+                .Where(ps =>
+                    ps.siteid == siteId
+                    && ps.plotid == plotId
+                    && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty)
+                        == normalizedServiceName
+                    && ps.deleted == false
+                )
                 .Select(ps => new DataItemDto
                 {
                     Scheduled = ps.scheduled,
                     CallRef = ps.callref,
                     status = ps.status,
-                    price = ps.price
+                    price = ps.price,
                 })
                 .FirstOrDefaultAsync();
             if (result == null)
@@ -649,13 +672,14 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
             if (result.CallRef != null && result.CallRef != 0)
             {
-                var notesCount = await _siteNoteRepository.GetAll().Where(c => c.callref == result.CallRef && c.deleted == false)
-                      .CountAsync();
+                var notesCount = await _siteNoteRepository
+                    .GetAll()
+                    .Where(c => c.callref == result.CallRef && c.deleted == false)
+                    .CountAsync();
                 string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
                 return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
             }
 
-         
             return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
         }
         catch (Exception e)
@@ -666,10 +690,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
     }
 
-
-
-
-
     public async Task<DateTime?> GetscheduledDate(int siteId, int plotId, string serviceName)
     {
         try
@@ -677,7 +697,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             // Query the plot_service table to find the matching scheduled date
             var scheduledDate = await _plotServiceRepository
                 .GetAll()
-                .Where(ps => ps.siteid == siteId && ps.plotid == plotId && ps.service_name == serviceName)
+                .Where(ps =>
+                    ps.siteid == siteId && ps.plotid == plotId && ps.service_name == serviceName
+                )
                 .Select(ps => ps.scheduled)
                 .FirstOrDefaultAsync();
 
@@ -702,7 +724,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 .Select(g => new Plot_serviceDto
                 {
                     service_name = g.Key.service_name,
-                    priority = g.Key.priority
+                    priority = g.Key.priority,
                 })
                 .OrderBy(sp => sp.priority)
                 .ToListAsync();
@@ -849,7 +871,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //    {
     //        var res = new GetPlotServiceForViewDto()
     //        {
-    //            PlotService = new Plot_serviceDto 
+    //            PlotService = new Plot_serviceDto
     //            {
     //                //id = o.Id,
     //                serviceID = o.serviceID,
@@ -886,7 +908,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //    return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
     //}
 
-    public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(string siteId)
+    public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(
+        string siteId
+    )
     {
         int inSiteId = Convert.ToInt32(siteId);
 
@@ -900,25 +924,23 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             // Group by service_name and priority and order by priority
             var groupedPlotService = filteredPlotService
                 .GroupBy(x => new { x.service_name, x.priority })
-                .Select(g => new
-                {
-                    g.Key.service_name,
-                    g.Key.priority
-                })
+                .Select(g => new { g.Key.service_name, g.Key.priority })
                 .OrderBy(x => x.priority);
 
             // Fetch the data from the database
             var dbList = await groupedPlotService.ToListAsync();
 
             // Map results to DTOs
-            var results = dbList.Select(o => new GetPlotServiceForViewDto
-            {
-                PlotService = new Plot_serviceDto
+            var results = dbList
+                .Select(o => new GetPlotServiceForViewDto
                 {
-                    service_name = o.service_name,
-                    priority = o.priority
-                }
-            }).ToList();
+                    PlotService = new Plot_serviceDto
+                    {
+                        service_name = o.service_name,
+                        priority = o.priority,
+                    },
+                })
+                .ToList();
 
             // Return the paginated result
             return new PagedResultDto<GetPlotServiceForViewDto>(results.Count, results);
@@ -931,116 +953,136 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     }
 
     [HttpGet]
-    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersByCompanyName(string companyName)
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersByCompanyName(
+        string companyName
+    )
     {
-        var query = from customer in _customerRepository.GetAll()
-                    where customer.deleted == false && customer.company.Contains(companyName)
-                    select new { Customer = customer };
+        var query =
+            from customer in _customerRepository.GetAll()
+            where customer.deleted == false && customer.company.Contains(companyName)
+            select new { Customer = customer };
 
         var totalCount = await query.CountAsync();
         var dbList = await query.ToListAsync();
-        var results = dbList.Select(item => new GetCustomerForViewDto
-        {
-            Customer = new CustomerDto
+        var results = dbList
+            .Select(item => new GetCustomerForViewDto
             {
-                CustomerId = item.Customer.Id,
-                company = item.Customer.company,
-                address_1 = item.Customer.address_1,
-                // other properties
-            }
-        }).ToList();
+                Customer = new CustomerDto
+                {
+                    CustomerId = item.Customer.Id,
+                    company = item.Customer.company,
+                    address_1 = item.Customer.address_1,
+                },
+            })
+            .ToList();
 
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
+
     [HttpGet]
-    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersBySiteName(string siteName)
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersBySiteName(
+        string siteName
+    )
     {
-        var query = from customer in _customerRepository.GetAll()
-                    join site in _siteRepository.GetAll() on customer.Id equals site.customerid
-                    where customer.deleted == false && site.deleted == false && site.site_name.Contains(siteName)
-                    select new { Customer = customer, Site = site };
+        var query =
+            from customer in _customerRepository.GetAll()
+            join site in _siteRepository.GetAll() on customer.Id equals site.customerid
+            where
+                customer.deleted == false
+                && site.deleted == false
+                && site.site_name.Contains(siteName)
+            select new { Customer = customer, Site = site };
 
         var totalCount = await query.CountAsync();
         var dbList = await query.ToListAsync();
-        var results = dbList.Select(item => new GetCustomerForViewDto
-        {
-            Customer = new CustomerDto
+        var results = dbList
+            .Select(item => new GetCustomerForViewDto
             {
-                CustomerId = item.Customer.Id,
-                company = item.Customer.company,
-                // other properties
-            },
-            Site = new SiteDto
-            {
-                siteId = item.Site.Id,
-                site_name = item.Site.site_name,
-                // other properties
-            }
-        }).ToList();
+                Customer = new CustomerDto
+                {
+                    CustomerId = item.Customer.Id,
+                    company = item.Customer.company,
+                },
+                Site = new SiteDto { siteId = item.Site.Id, site_name = item.Site.site_name },
+            })
+            .ToList();
 
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
+
     [HttpPost]
-    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersByCalloff(string calloff)
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomersByCalloff(
+        string calloff
+    )
     {
-        var query = from customer in _customerRepository.GetAll()
-                    join site in _siteRepository.GetAll() on customer.Id equals site.customerid
-                    join calloffItem in _calloffRepository.GetAll() on site.Id equals calloffItem.siteid
-                    where customer.deleted == false && site.deleted == false && calloffItem.deleted == 1
-                          && calloffItem.plot_description.Contains(calloff)
-                    select new { Customer = customer, Site = site, Calloff = calloffItem };
+        var query =
+            from customer in _customerRepository.GetAll()
+            join site in _siteRepository.GetAll() on customer.Id equals site.customerid
+            join calloffItem in _calloffRepository.GetAll() on site.Id equals calloffItem.siteid
+            where
+                customer.deleted == false
+                && site.deleted == false
+                && calloffItem.deleted == 1
+                && calloffItem.plot_description.Contains(calloff)
+            select new
+            {
+                Customer = customer,
+                Site = site,
+                Calloff = calloffItem,
+            };
 
         var totalCount = await query.CountAsync();
         var dbList = await query.ToListAsync();
-        var results = dbList.Select(item => new GetCustomerForViewDto
-        {
-            Customer = new CustomerDto
+        var results = dbList
+            .Select(item => new GetCustomerForViewDto
             {
-                CustomerId = item.Customer.Id,
-                company = item.Customer.company,
-                // other properties
-            },
-            Site = new SiteDto
-            {
-                siteId = item.Site.Id,
-                site_name = item.Site.site_name,
-                // other properties
-            },
-            Calloff = new CalloffDto
-            {
-                Id = item.Calloff.Id,
-                plot_description = item.Calloff.plot_description,
-                // other properties
-            }
-        }).ToList();
+                Customer = new CustomerDto
+                {
+                    CustomerId = item.Customer.Id,
+                    company = item.Customer.company,
+                },
+                Site = new SiteDto { siteId = item.Site.Id, site_name = item.Site.site_name },
+                Calloff = new CalloffDto
+                {
+                    Id = item.Calloff.Id,
+                    plot_description = item.Calloff.plot_description,
+                },
+            })
+            .ToList();
 
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
 
     [HttpGet]
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(
-    string companyName,
-    string siteName,
-    string calloff
-)
+        string companyName,
+        string siteName,
+        string calloff
+    )
     {
         // Initial query to get all customers with their related sites and calloffs
         //var call = _calloffRepository.GetAll();
         //var _site = _siteRepository.GetAll();
-        var query = from customer in _customerRepository.GetAll()
-                    join site in _siteRepository.GetAll() on customer.Id equals site.customerid into siteGroup
-                    from site in siteGroup.DefaultIfEmpty()
-                    join calloffItem in _calloffRepository.GetAll() on site.Id equals calloffItem.siteid into calloffGroup
-                    from calloffItem in calloffGroup.DefaultIfEmpty()
-                    where customer.deleted == false // Filtering non-deleted customers
-                       && (site == null || site.deleted == false) // Filtering non-deleted sites
-                       && (calloffItem == null || calloffItem.deleted == 0) // Filtering non-deleted calloffs
-                    select new
-                    {
-                        Customer = customer,
-                        Site = site,
-                        Calloff = calloffItem
-                    };
+        var query =
+            from customer in _customerRepository.GetAll()
+            join site in _siteRepository.GetAll()
+                on customer.Id equals site.customerid
+                into siteGroup
+            from site in siteGroup.DefaultIfEmpty()
+            join calloffItem in _calloffRepository.GetAll()
+                on site.Id equals calloffItem.siteid
+                into calloffGroup
+            from calloffItem in calloffGroup.DefaultIfEmpty()
+            where
+                customer.deleted == false // Filtering non-deleted customers
+                && (site == null || site.deleted == false) // Filtering non-deleted sites
+                && (calloffItem == null || calloffItem.deleted == 0) // Filtering non-deleted calloffs
+            select new
+            {
+                Customer = customer,
+                Site = site,
+                Calloff = calloffItem,
+            };
 
         // Apply filtering based on the provided search parameters
 
@@ -1056,7 +1098,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         if (!string.IsNullOrEmpty(calloff))
         {
-            query = query.Where(x => x.Calloff != null && x.Calloff.plot_description.Contains(calloff));
+            query = query.Where(x =>
+                x.Calloff != null && x.Calloff.plot_description.Contains(calloff)
+            );
         }
 
         // Get the total count after applying filters
@@ -1088,75 +1132,81 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     fax = item.Customer.fax,
                     deleted = item.Customer.deleted,
                 },
-                Site = item.Site != null ? new SiteDto
-                {
-                    siteId = item.Site.Id,
-                    customerid = item.Site.customerid,
-                    site_name = item.Site.site_name,
-                    site_address_1 = item.Site.site_address_1,
-                    site_address_2 = item.Site.site_address_2,
-                    site_address_3 = item.Site.site_address_3,
-                    site_address_4 = item.Site.site_address_4,
-                    site_address_5 = item.Site.site_address_5,
-                    site_status = item.Site.site_status,
-                    purchase_order = item.Site.purchase_order,
-                    payment_terms = item.Site.payment_terms,
-                    notes_site = item.Site.notes_site,
-                    notes_internal = item.Site.notes_internal,
-                    calloff_notice = item.Site.calloff_notice,
-                    deleted = item.Site.deleted,
-                    date_start = item.Site.date_start,
-                    date_complete = item.Site.date_complete,
-                    status = item.Site.status,
-                    complete = item.Site.complete,
-                    createdby = item.Site.createdby,
-                    createddate = item.Site.createddate,
-                } : null,
-                Calloff = item.Calloff != null ? new CalloffDto
-                {
-                    Id = item.Calloff.Id,
-                    plot_description = item.Calloff.plot_description,
-                    staff = item.Calloff.staff,
-                    staffid = item.Calloff.staffid,
-                    datescheduled = item.Calloff.datescheduled,
-                    datecomplete = item.Calloff.datecomplete,
-                    status = item.Calloff.status,
-                    siteid = item.Calloff.siteid,
-                    service_description = item.Calloff.service_description,
-                    slot = item.Calloff.slot,
-                    datescheduledend = item.Calloff.datescheduledend,
-                    duration = item.Calloff.duration,
-                    start_time = item.Calloff.start_time,
-                    sitetext = item.Calloff.sitetext,
-                    callref = item.Calloff.callref,
-                    deleted = item.Calloff.deleted,
-                    notes = item.Calloff.notes,
-                    typeid = item.Calloff.typeid,
-                    index_staff_qty = item.Calloff.index_staff_qty,
-                    index_staff_number = item.Calloff.index_staff_number,
-                    index_days_qty = item.Calloff.index_days_qty,
-                    index_days_number = item.Calloff.index_days_number,
-                    notesprice = item.Calloff.notesprice,
-                    totalprice = item.Calloff.totalprice,
-                    next_available = item.Calloff.next_available,
-                    hide_site_notes = item.Calloff.hide_site_notes,
-                    hide_spec_notes = item.Calloff.hide_spec_notes,
-                    reminder = item.Calloff.reminder,
-                    Reminder_Notes = item.Calloff.Reminder_Notes,
-                    Reminder_Repeat = item.Calloff.Reminder_Repeat,
-                    date_created = item.Calloff.date_created,
-                    requested_by = item.Calloff.requested_by,
-                    created_by = item.Calloff.created_by,
-                    note_count = item.Calloff.note_count,
-                    colours = item.Calloff.colours,
-                    job_notes = item.Calloff.job_notes,
-                    AM = item.Calloff.AM,
-                    ftc_staffid = item.Calloff.ftc_staffid,
-                    ftc_duration = item.Calloff.ftc_duration,
-                    ftc_start_time = item.Calloff.ftc_start_time,
-                    ftc_datescheduled = item.Calloff.ftc_datescheduled,
-                    ftc_status = item.Calloff.ftc_status,
-                } : null
+                Site =
+                    item.Site != null
+                        ? new SiteDto
+                        {
+                            siteId = item.Site.Id,
+                            customerid = item.Site.customerid,
+                            site_name = item.Site.site_name,
+                            site_address_1 = item.Site.site_address_1,
+                            site_address_2 = item.Site.site_address_2,
+                            site_address_3 = item.Site.site_address_3,
+                            site_address_4 = item.Site.site_address_4,
+                            site_address_5 = item.Site.site_address_5,
+                            site_status = item.Site.site_status,
+                            purchase_order = item.Site.purchase_order,
+                            payment_terms = item.Site.payment_terms,
+                            notes_site = item.Site.notes_site,
+                            notes_internal = item.Site.notes_internal,
+                            calloff_notice = item.Site.calloff_notice,
+                            deleted = item.Site.deleted,
+                            date_start = item.Site.date_start,
+                            date_complete = item.Site.date_complete,
+                            status = item.Site.status,
+                            complete = item.Site.complete,
+                            createdby = item.Site.createdby,
+                            createddate = item.Site.createddate,
+                        }
+                        : null,
+                Calloff =
+                    item.Calloff != null
+                        ? new CalloffDto
+                        {
+                            Id = item.Calloff.Id,
+                            plot_description = item.Calloff.plot_description,
+                            staff = item.Calloff.staff,
+                            staffid = item.Calloff.staffid,
+                            datescheduled = item.Calloff.datescheduled,
+                            datecomplete = item.Calloff.datecomplete,
+                            status = item.Calloff.status,
+                            siteid = item.Calloff.siteid,
+                            service_description = item.Calloff.service_description,
+                            slot = item.Calloff.slot,
+                            datescheduledend = item.Calloff.datescheduledend,
+                            duration = item.Calloff.duration,
+                            start_time = item.Calloff.start_time,
+                            sitetext = item.Calloff.sitetext,
+                            callref = item.Calloff.callref,
+                            deleted = item.Calloff.deleted,
+                            notes = item.Calloff.notes,
+                            typeid = item.Calloff.typeid,
+                            index_staff_qty = item.Calloff.index_staff_qty,
+                            index_staff_number = item.Calloff.index_staff_number,
+                            index_days_qty = item.Calloff.index_days_qty,
+                            index_days_number = item.Calloff.index_days_number,
+                            notesprice = item.Calloff.notesprice,
+                            totalprice = item.Calloff.totalprice,
+                            next_available = item.Calloff.next_available,
+                            hide_site_notes = item.Calloff.hide_site_notes,
+                            hide_spec_notes = item.Calloff.hide_spec_notes,
+                            reminder = item.Calloff.reminder,
+                            Reminder_Notes = item.Calloff.Reminder_Notes,
+                            Reminder_Repeat = item.Calloff.Reminder_Repeat,
+                            date_created = item.Calloff.date_created,
+                            requested_by = item.Calloff.requested_by,
+                            created_by = item.Calloff.created_by,
+                            note_count = item.Calloff.note_count,
+                            colours = item.Calloff.colours,
+                            job_notes = item.Calloff.job_notes,
+                            AM = item.Calloff.AM,
+                            ftc_staffid = item.Calloff.ftc_staffid,
+                            ftc_duration = item.Calloff.ftc_duration,
+                            ftc_start_time = item.Calloff.ftc_start_time,
+                            ftc_datescheduled = item.Calloff.ftc_datescheduled,
+                            ftc_status = item.Calloff.ftc_status,
+                        }
+                        : null,
             };
 
             results.Add(res);
@@ -1485,5 +1535,10 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     public async Task<List<string>> GetCustomerExcelColumnsToExcel()
     {
         return await Task.FromResult(EntityExportHelper.GetEntityColumnNames<CustomerDto>());
+    }
+
+    public async Task<Customer> GetCustomerDetails(int customerId)
+    {
+        return await _customerRepository.FirstOrDefaultAsync(x => x.Id == customerId);
     }
 }

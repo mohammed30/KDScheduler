@@ -81,6 +81,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.onCurrentDateChange(this.currentDate);
   }
 
+  onNotePopupClose(reloadAppointments: boolean) {
+    this.isPopopNotesVisible = false;
+    if (reloadAppointments) this.onRefreshEvent();
+  }
+
   getTasks() {
     forkJoin({
       outstandingTasks: this.schedulerQueryService.getOutstandingCallOffs().pipe(take(1)),
@@ -569,9 +574,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   //------------------------------ Context Cell Menu ------------------------------
+  selectedApplicator: Resource;
   onCellContextMenu({ cellData }: DxSchedulerTypes.CellContextMenuEvent): void {
     this.disabled = false;
     this.target = cellClassName;
+    const applicatorId = +cellData.groups.ownerId;
+    this.selectedApplicator = this.applicators.find((x) => x.id === Number(applicatorId));
 
     this.contextMenuItems = [
       {

@@ -4,6 +4,7 @@ import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
 import { CalloffModel } from '../models/calloff-model';
+import notify from 'devextreme/ui/notify';
 
 @Injectable()
 export class schedulerCommandService {
@@ -55,5 +56,69 @@ export class schedulerCommandService {
       return error.message;
     }
     return 'An unexpected error occurred.';
+  }
+
+  addNewNoteToCalloff(CallRef: number, note: string, important: boolean): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http
+      .post(
+        `${this.apiUrl}Site_notes/AddNewNote?CallRef=${CallRef}&note=${encodeURIComponent(note)}&important=${important}`,
+        {
+          headers,
+        },
+      )
+      .pipe(
+        map((res: any) => {
+          return res.result;
+        }),
+      );
+  }
+
+  updateSiteNote(noteId: number, note: string, important: boolean): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http
+      .put(
+        `${this.apiUrl}Site_notes/UpdateSiteNote?noteId=${noteId}&note=${encodeURIComponent(note)}&important=${important}`,
+        { headers },
+      )
+      .pipe(map((res: any) => res.result));
+  }
+
+  deleteSiteNoteById(noteId: number, callRef: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}Site_notes/DeleteSiteNote?noteId=${noteId}&callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  updateCallOffSchedule(payload: CalloffDto): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOffSchedule`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, payload, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off schedule:', error);
+        return throwError(() => new Error('Failed to update call-off schedule.'));
+      }),
+    );
+  }
+
+  showMessageInPopup(message: string, isError = false, isInfo = false): void {
+    const messageType = isError ? 'error' : isInfo ? 'info' : 'success';
+
+    notify({
+      message: message,
+      type: messageType,
+      displayTime: 3000,
+      position: {
+        my: 'center top',
+        at: 'center top',
+      },
+    });
   }
 }
