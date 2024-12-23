@@ -93,7 +93,6 @@ public class Plot_service : Entity, IMustHaveTenant
     [Required]
     public virtual bool duplicated { get; set; }
 
-    [Timestamp]
     [StringLength(
         Plot_serviceConsts.Maxlast_updateLength,
         MinimumLength = Plot_serviceConsts.Minlast_updateLength
