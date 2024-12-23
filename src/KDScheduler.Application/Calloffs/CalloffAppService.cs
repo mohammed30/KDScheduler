@@ -15,7 +15,6 @@ using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
 using KDScheduler.CallOffServicePath;
-using KDScheduler.Customers;
 using KDScheduler.Plot_services;
 using KDScheduler.Plots;
 using KDScheduler.Reminder;
