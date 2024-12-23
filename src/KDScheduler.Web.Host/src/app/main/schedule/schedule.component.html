@@ -152,10 +152,12 @@
             </div>
 
             <!-- Accordion -->
-            <div id="accordion" class="w-1/4 max-h-full bg-gray-100 p-2 overflow-y-auto" [class.hidden]="isFullScreen">
+            <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreen">
               <dx-accordion
+                [height]="'100%'"
+                [activeStateEnabled]="true"
+                [deferRendering]="false"
                 [multiple]="false"
-                class="max-h-full"
                 [collapsible]="true"
                 [animationDuration]="300"
                 [dataSource]="accordionData"
@@ -165,7 +167,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[35rem] overflow-y-auto">
+                  <dx-scroll-view class="w-full max-h-[37rem] overflow-y-auto">
                     <dx-draggable
                       id="task-list"
                       data="dropArea"

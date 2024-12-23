@@ -6,18 +6,15 @@
   <div [class]="containerClass">
     <div class="card card-custom gutter-b">
       <div class="card-body">
-        <div>     
-         
+        <div>   
           <div class="container1"> 
             <div *ngFor="let record of primengTableHelper.records; let i = index" class="colour-card " [ngStyle]="{ background: getGradientColor(record.colours.rgb) }"  (click)="openColorPickerCustomize($event, record.colours)"> 
               <div class="custom-footer" (click)="stopClick($event)">
                   <input type="checkbox" [(ngModel)]="record.colours.special" (change)="onCheckboxChange(record)" />
-                 <input type="text" [(ngModel)]="record.colours.colour" class="color-name-input" (ngModelChange)="onInputChange(record)"/>
+                 <input type="text" [(ngModel)]="record.colours.colour" class="color-name-input" (blur)="onInputChange(record)"/>
               </div> 
             </div> 
             </div>
-           
-         
       </div>
       <div *ngIf="isColorPickerVisible" class="modal-overlay" (click)="closeModal()">
         <div class="modal-content" (click)="$event.stopPropagation()">

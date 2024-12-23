@@ -73,7 +73,7 @@ export class HouseModalComponent extends AppComponentBase {
   }
 
   show(customerId?: number): void {
-    console.log('Customer ID house:', customerId);
+    //console.log('Customer ID house:', customerId);
     if (customerId != undefined) {
       this.customerId = customerId
       this.GetAllHouses()
@@ -89,7 +89,7 @@ export class HouseModalComponent extends AppComponentBase {
       .subscribe({
         next: (result) => {
           this.PagedResultDtoOfGetHouseForViewDto = result;
-          console.log(result);
+         // console.log(result);
           this.GetHouseForViewDto = result.items;
 
           if (result.totalCount > 0) {
@@ -210,7 +210,7 @@ this.isHouseAdded=false;
           item.deleted = row['deleted'];
           item.priority = row['priority'];
           item.time = row['time'];
-console.log(row)
+//console.log(row)
 
           // Await the API call to complete
           const response: any = await this._HouseServicesAppService.CreateOrEditHouseService(item).toPromise();
@@ -233,9 +233,9 @@ console.log(row)
     row.house_service.service_name = event.itemData.house_service.service_name;
   }
   onHouseSelected(event: any): void {
-    console.log(this.selectedHouseKey)
+  //  console.log(this.selectedHouseKey)
     if(event.addedItems[0] !== undefined){
-      this.selectedHouseKey = event.addedItems[0];
+         this.selectedHouseKey = event.addedItems[0];
     this.HouseDto = event.addedItems[0];
     this.HouseDto.id = event.addedItems[0].house.id
     this.HouseDto.customerid=event.addedItems[0].house.customerid
@@ -262,7 +262,7 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
     const response: any = await this._HouseAppService.CreateOrEditHouse(house).toPromise();
     if (response && response.success) {
      // this.isHouseAdded=true;
-      console.log('House name deleted:', house.house_name);
+     // console.log('House name deleted:', house.house_name);
        this.HouseDto.house_name=''
       this.GetAllHouses();
      
@@ -281,7 +281,7 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
   }
 
   async saveHouseName() {
-    console.log('House name saved:', this.house_name);
+   // console.log('House name saved:', this.house_name);
     let house = new HouseDto;
     house.house_name= this.house_name;
     house.customerid= this.customerId;
@@ -301,7 +301,8 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
   }
 
   cancel() {
-    console.log('Popup cancelled');
+   // console.log('Popup cancelled');
+   this.house_name='';
     this.isPopupOpen = false;
   }
   onDefaultService(): void {
@@ -333,21 +334,31 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
     }
   }
  async onValueChange(newValue: string) {
-    console.log('New value:', newValue);
+  //  console.log('New value:', newValue);
     if(newValue !== undefined && newValue !==''){
-    this.HouseDto.house_name= newValue;
+    this.HouseDto.house_name= newValue.trim();
     const response: any = await this._HouseAppService.CreateOrEditHouse( this.HouseDto).toPromise();
     if (response && response.success) {
-      this.GetAllHouses()
+     this.GetAllHouses()
     } else {
       console.error("An error occurred while saving house:", response.message || "Unknown error");
     }
     }
   }
   onEdit(field: string, row: any, newValue: any): void {
-    console.log('row:', row, 'field', field, 'value', newValue);
+   // console.log('row:', row, 'field', field, 'value', newValue);
     let id = row.house_service?.id;
     if (newValue !== '') {
+      if(field==='service_name'){
+        let item= this.AllDefault_GetHouse_serviceForViewDto.find(item => item.house_service.service_name === row.house_service?.service_name);
+         row.house_service.unit_cost=item.house_service.unit_cost;
+      row.house_service.qty=item.house_service.qty;
+      row.house_service.sell=item.house_service.sell;
+      row.house_service.price=item.house_service.price;
+      row.house_service.permetre=item.house_service.permetre;
+      row.house_service.unit_sell=item.house_service.unit_sell;
+
+      }
       let existingItem;
       if (id !== undefined) {
         existingItem = this.update_GetHouse_serviceForViewDto.find(item => item['id'] === row.house_service?.id);
@@ -361,10 +372,10 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
 
         this.update_GetHouse_serviceForViewDto.push({ ...row.house_service });
       } else {
-        existingItem[field] = newValue;
+        existingItem[field] = newValue;       
       }
     }
-    console.log('Changed items:', this.update_GetHouse_serviceForViewDto);
+   // console.log('Changed items:', this.update_GetHouse_serviceForViewDto);
   }
 
   addNewRow(): void {

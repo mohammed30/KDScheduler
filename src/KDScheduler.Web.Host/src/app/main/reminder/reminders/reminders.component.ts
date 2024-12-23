@@ -146,7 +146,7 @@ set formattedDate(value: string) {
       this.getReminders();
       }
     });
-    console.log('Reminder after update:', reminders);
+    //console.log('Reminder after update:', reminders);
   }
   createReminders(): void {
     this.createOrEditRemindersModal.show();
@@ -209,7 +209,7 @@ this.getReminders();
     console.log('Removed');
   }
   onRowSelect(event: any) {
-    console.log('Row selected:', event.data.reminders.id, event.data.reminders.description);
+   // console.log('Row selected:', event.data.reminders.id, event.data.reminders);
     this.reminders= event.data.reminders;
   }
 

@@ -193,6 +193,7 @@ selectedRecord: ColoursDto;
     '#990000', '#cc6600', '#999900', '#009900', '#009999', '#000099', '#660099', '#990099',
     '#660000', '#993300', '#666600', '#006600', '#006666', '#000066', '#330066', '#660066',
     '#330000', '#663300', '#333300', '#003300', '#003333', '#000033', '#330033', '#333333',
+    '#000000'
   ];
   customColors: string[] = [
    
@@ -312,8 +313,12 @@ openColorPickerCustomize(event: MouseEvent, selectedRecord: ColoursDto): void {
      
     }
     onInputChange(record: any): void {
-      this.saveColourRecord(record.colours); 
-      console.log('Input value changed. Record:', record);
-    
+      if (record.colours.colour && record.colours.colour.trim() !== '') {
+        record.colours.colour = record.colours.colour.trim();
+        this.saveColourRecord(record.colours); 
+        console.log('Input value changed. Record:', record);
+      } else {
+        console.log('Input is empty or only contains spaces.');
+      }    
     }
 }

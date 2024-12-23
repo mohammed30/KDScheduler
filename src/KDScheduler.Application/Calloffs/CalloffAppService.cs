@@ -42,7 +42,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
     private readonly IRepository<Reminders> _reminderRepository;
-    private readonly IRepository<VSiteNotes> _VsiteNotesRepository;
+    private readonly IRepository<VSiteNotes> _VSiteNotesRepository;
     private readonly IRepository<Plot_service> _plot_serviceRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
     private readonly IRepository<CallOffService> _callOffServiceRepository;
@@ -61,7 +61,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         IRepository<CallOff> callOffRepository,
         IRepository<VCalloff> vCallOffRepository,
         IRepository<Reminders> reminderRepository,
-        IRepository<VSiteNotes> vsiteNotesRepository,
+        IRepository<VSiteNotes> VSiteNotesRepository,
         IRepository<Plot_service> plot_serviceRepository,
         IRepository<Staff_holiday> staff_holidayRepository,
         IRepository<VCalloffService> vCallOffServiceRepository,
@@ -77,7 +77,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         _callOffRepository = callOffRepository;
         _reminderRepository = reminderRepository;
         _VCallOffRepository = vCallOffRepository;
-        _VsiteNotesRepository = vsiteNotesRepository;
+        _VSiteNotesRepository = VSiteNotesRepository;
         _plot_serviceRepository = plot_serviceRepository;
         _Staff_holidayRepository = staff_holidayRepository;
         _vCallOffServiceRepository = vCallOffServiceRepository;
@@ -1159,7 +1159,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public async Task<List<VSiteNotes>> GetVSiteNotes(int callRef)
     {
-        var query = await _VsiteNotesRepository
+        var query = await _VSiteNotesRepository
             .GetAll()
             .Where(x => x.CallRef == callRef)
             .OrderByDescending(x => x.Important)
