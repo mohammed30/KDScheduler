@@ -1,15 +1,19 @@
 import { Inject, Injectable, Optional } from '@angular/core';
-import { catchError, map, Observable, of } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
-import { API_BASE_URL, AuditDto, CalloffDto } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, AuditDto, CalloffDto, CustomerDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
-import { VCalloffService } from '../models/vcall-off-service-model';
+import { OutStandingCallOffDto, VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
+import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
+import { StatusClasses } from '../Enums/status-classes';
+import { CallOffType } from '../Enums/call-off-type';
+import { CallOffStatus } from '../Enums/call-off-status';
 
 @Injectable()
 export class schedulerQueryService {
@@ -53,11 +57,13 @@ export class schedulerQueryService {
             sitetext: task.sitetext,
             ownerId: [task.staffid],
             duration: task.duration,
+            createdBy: task.created_by,
+            ftcStatus: task.ftc_status,
             note_count: task.note_count,
             requestedBy: task.requested_by,
             endDate: new Date(task.endDate),
-            description: task.plot_description,
             startDate: new Date(task.startDate),
+            description: task.service_description,
           }));
         }),
       );
@@ -153,20 +159,71 @@ export class schedulerQueryService {
     }
   }
 
+  getCallOfStatuse(status: number): string {
+    switch (status) {
+      case CallOffStatus.UnAssigned:
+        return 'UnAssigned';
+      case CallOffStatus.Assigned:
+        return 'Assigned';
+      case CallOffStatus.Complete:
+        return 'Complete';
+      case CallOffStatus.PartAssigned:
+        return 'Part Assigned';
+      case CallOffStatus.Completed:
+        return 'Completed';
+      case CallOffStatus.PartComplete:
+        return 'Part Complete';
+      default:
+        return status.toString();
+    }
+  }
+
   getType(typeId: number): string {
     switch (typeId) {
-      case 0:
+      case CallOffType.CallOff:
         return 'Call Off';
-      case 1:
+      case CallOffType.Snag:
         return 'Snag';
-      case 2:
+      case CallOffType.SiteVisit:
         return 'Site Visit';
-      case 5:
+      case CallOffType.SnagExtra:
+        return 'Snag + Extra';
+      case CallOffType.Meeting:
         return 'Meeting';
-      case 6:
+      case CallOffType.InOffice:
         return 'In Office';
+      case CallOffType.SnagCallOff:
+        return 'Snag CallOff';
+      case CallOffType.UnAvailable:
+        return 'unAvailable';
       default:
         return typeId.toString();
+    }
+  }
+
+  getStatusColor(status: number, typeId?: number): string {
+    switch (status) {
+      case 5:
+        return StatusClasses.Default;
+      case CallOffStatus.Assigned:
+        if (typeId === CallOffType.UnAvailable) return StatusClasses.Unavailable;
+        if (typeId === CallOffType.SiteVisit) return StatusClasses.MeetingCosmetic;
+        if (typeId === CallOffType.CallOff) return StatusClasses.Assigned;
+        if (typeId === CallOffType.Snag) return StatusClasses.AssignedWithBorder;
+        return StatusClasses.Meeting;
+      case CallOffStatus.Completed:
+        if (typeId === CallOffType.Meeting) return StatusClasses.MeetingCosmetic;
+        if (typeId === CallOffType.SickAndHoliday) return StatusClasses.SickAndHoliday;
+        return StatusClasses.Completed;
+      case CallOffStatus.PartComplete:
+        return StatusClasses.PartComplete;
+      case CallOffStatus.PartAssigned:
+        if (typeId === CallOffType.Snag) return StatusClasses.Snag;
+        if ([CallOffType.SiteVisit, CallOffType.SnagExtra, CallOffType.SnagCallOff].includes(typeId))
+          return StatusClasses.SiteVisit;
+        return StatusClasses.Assigned;
+      default:
+        return StatusClasses.Default;
     }
   }
 
@@ -174,23 +231,25 @@ export class schedulerQueryService {
     getDeletedCallOffs: boolean,
     pageIndex: number,
     pageSize: number,
+    sort?: string,
+    filter?: string,
   ): Observable<PagedResult<getDeletedTasksModel>> {
-    return this.http
-      .get<PagedResult<CalloffDto>>(`${this.apiUrl}Calloff/GetDeletedCallOffsPaginated`, {
-        params: {
-          page: pageIndex.toString(),
-          pageSize: pageSize.toString(),
-          getDeletedCallOffs: getDeletedCallOffs.toString(),
-        },
-      })
+    const params: any = {
+      page: pageIndex,
+      pageSize: pageSize,
+      getDeletedCallOffs: getDeletedCallOffs,
+    };
 
-      .pipe(
-        map((response: any) => this.transformPagedResult(response.result)),
-        catchError((error) => {
-          console.error('Error fetching deleted call offs:', error);
-          return of({ totalCount: 0, data: [] });
-        }),
-      );
+    if (filter) params.filter = filter;
+    if (sort) params.sort = sort;
+
+    return this.http.get<PagedResult<any>>(`${this.apiUrl}Calloff/GetDeletedCallOffsPaginated`, { params }).pipe(
+      map((response: any) => this.transformPagedResult(response.result)),
+      catchError((error) => {
+        console.error('Error fetching deleted call offs:', error);
+        return of({ totalCount: 0, data: [] });
+      }),
+    );
   }
 
   private transformPagedResult(response: any): PagedResult<getDeletedTasksModel> {
@@ -233,6 +292,34 @@ export class schedulerQueryService {
 
   getVSiteNotes(callRef: number): Observable<VSiteNotesModel[]> {
     return this.http.get<VCalloffService[]>(`${this.apiUrl}CallOff/GetVSiteNotes?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getCallOffServices(callRef: number): Observable<CallOffService[]> {
+    return this.http.get<any>(`${this.apiUrl}Calloff/GetCallOffServices?callRef=${callRef}`).pipe(
+      map((res) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getSiteDetails(callRef: number): Observable<SiteResult> {
+    return this.http.get<any>(`${this.apiUrl}Calloff/GetSiteDetails?callRef=${callRef}`).pipe(
+      map((res) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getSiteAndCalloffDetails(callRef: number): Observable<[CallOffService[], SiteResult]> {
+    return forkJoin([this.getCallOffServices(callRef), this.getSiteDetails(callRef)]);
+  }
+
+  GetAllOutStandingCallOffs(): Observable<OutStandingCallOffDto[]> {
+    return this.http.get<OutStandingCallOffDto[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
       map((res: any) => {
         return res.result;
       }),

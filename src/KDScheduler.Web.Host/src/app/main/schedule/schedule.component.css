@@ -184,7 +184,32 @@
   margin-top: 2px;
 }
 
-.highlighted-appointment {
-  border: 2px solid red;
-  border-radius: 4px;
+.highlight-focus {
+  animation: pulse-highlight 1s ease-in-out;
+}
+
+.appointment-content {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.time-display {
+  font-weight: bold;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.appointment-text {
+  font-size: 0.75rem;
+}
+
+@keyframes pulse-highlight {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 0, 0, 1);
+  }
 }

@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { VSiteNotesModel } from '../../models/vsite-notes-model';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
 import { confirm } from 'devextreme/ui/dialog';
 import { DateTime } from 'luxon';
-import { NotifyService } from '@node_modules/abp-ng2-module';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { schedulerCommandService } from '../../services/scheduler-command.service';
 
 @Component({
   selector: 'app-admin-calloff-notes',
@@ -15,22 +15,23 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 export class AdminCalloffNotesComponent implements OnInit {
   @Input() callRef!: number;
   @Input() isMainPopupVisible = true;
-  @Output() onClose = new EventEmitter();
+  @Output() onClose = new EventEmitter<boolean>();
 
   showDeleted = false;
   isDataLoaded = false;
   flagAsImportant = false;
+  reloadAppointments = false;
+  newNoteText: string = '';
   isTextEditorPopupVisible = false;
   notes: VSiteNotesModel[] = [];
   filteredNotes: VSiteNotesModel[] = [];
-  newNoteText: string = '';
   currentEditedNote: VSiteNotesModel | null = null;
 
   constructor(
-    private notify: NotifyService,
     private cdr: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
-    private schedulerQueryService: schedulerQueryService,
+    private _schedulerQueryService: schedulerQueryService,
+    private _schedulerCommandService: schedulerCommandService,
   ) {}
 
   addButtonOptions = this.createButtonOptions(
@@ -69,24 +70,20 @@ export class AdminCalloffNotesComponent implements OnInit {
 
   private loadNotes() {
     this.isDataLoaded = false;
-    this.schedulerQueryService
+    this._schedulerQueryService
       .getVSiteNotes(this.callRef)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => (this.isDataLoaded = true)),
+      )
       .subscribe({
         next: (notes) => {
-          notes.forEach((note) => {
-            note.staff = note.staff.trim();
-            note.notes = note.notes.trim();
-            note.isHovered = false;
-          });
           this.notes = notes;
           this.filterNotes();
         },
-        complete: () => {
-          this.isDataLoaded = true;
-        },
         error: (error) => {
-          this.notify.error('Failed to load notes', error);
+          console.error('Failed to load notes', error);
+          this._schedulerCommandService.showMessageInPopup('Failed to load notes', true);
         },
       });
   }
@@ -106,35 +103,97 @@ export class AdminCalloffNotesComponent implements OnInit {
     }
   }
 
+  toggleImportance(note: any): void {
+    note.important = !note.important;
+    this.updateNote(note, true);
+  }
+
   saveNewNote() {
     if (!this.newNoteText.trim()) {
-      this.notify.error('Note text cannot be empty!');
+      this._schedulerCommandService.showMessageInPopup('Note text cannot be empty!', true);
       return;
     }
 
     if (this.currentEditedNote) {
       this.currentEditedNote.notes = this.newNoteText;
       this.currentEditedNote.important = this.flagAsImportant;
-      this.notify.success('Note updated successfully!');
-    } else {
-      const newNote: VSiteNotesModel = {
-        notes: this.newNoteText,
-        staff: 'Current User',
-        date: DateTime.now().toISO(),
-        important: this.flagAsImportant,
-        id: 0,
-        siteId: 0,
-        staffId: 0,
-        deleted: false,
-        callRef: this.callRef,
-      };
-      this.notes.push(newNote);
-      this.notify.success('New note added successfully!');
-    }
+      this.updateNote(this.currentEditedNote);
+    } else this.addNewNote();
+  }
 
-    this.filterNotes();
-    this.clearTextBox();
-    this.closeTextEditor();
+  private addNewNote() {
+    this._schedulerCommandService
+      .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommandService.showMessageInPopup('New note added successfully!', false, false);
+          this.reloadAppointments = true;
+          this.loadNotes();
+          this.isTextEditorPopupVisible = false;
+        },
+        error: (error) => {
+          console.error('Failed to save note', error);
+          this._schedulerCommandService.showMessageInPopup('Failed to save note', true);
+        },
+        complete: () => {
+          this.clearTextBox();
+          this.closeTextEditor();
+        },
+      });
+  }
+
+  private updateNote(note: VSiteNotesModel, isImportanceUpdate = false) {
+    this._schedulerCommandService
+      .updateSiteNote(note.id, note.notes, note.important)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommandService.showMessageInPopup('Note importance updated successfully!', false, false);
+          this.loadNotes();
+          this.isTextEditorPopupVisible = false;
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          if (isImportanceUpdate) note.important = !note.important;
+          console.error('Failed to update note importance', error);
+          this._schedulerCommandService.showMessageInPopup('Failed to update note importance', true);
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  deleteNote(note: VSiteNotesModel) {
+    const confirmDialog = confirm('Are you sure you want to delete this note?', 'Delete Note');
+    confirmDialog.then((dialogResult) => {
+      if (dialogResult) {
+        this._schedulerCommandService
+          .deleteSiteNoteById(note.id, this.callRef)
+          .pipe(take(1))
+          .subscribe({
+            next: () => {
+              this._schedulerCommandService.showMessageInPopup('Note deleted successfully!', false, false);
+              this.reloadAppointments = true;
+              this.loadNotes();
+            },
+            error: (error) => {
+              console.error('Failed to delete note', error);
+              this._schedulerCommandService.showMessageInPopup('Failed to delete note', true);
+            },
+          });
+      }
+    });
+  }
+
+  editNote(note: VSiteNotesModel) {
+    this.currentEditedNote = note;
+    this.newNoteText = note.notes;
+    this.flagAsImportant = note.important || false;
+    this.isTextEditorPopupVisible = true;
+  }
+
+  onNoteTextChange(newText: string) {
+    this.newNoteText = newText;
   }
 
   clearTextBox() {
@@ -150,27 +209,6 @@ export class AdminCalloffNotesComponent implements OnInit {
 
   closePopup() {
     this.isMainPopupVisible = false;
-    this.onClose.emit();
-  }
-
-  deleteNote(note: VSiteNotesModel) {
-    const confirmDialog = confirm('Are you sure you want to delete this note?', 'Delete Note');
-    confirmDialog.then((dialogResult) => {
-      if (dialogResult) {
-        note.deleted = true;
-        this.filterNotes();
-      }
-    });
-  }
-
-  editNote(note: VSiteNotesModel) {
-    this.currentEditedNote = note;
-    this.newNoteText = note.notes;
-    this.flagAsImportant = note.important || false;
-    this.isTextEditorPopupVisible = true;
-  }
-
-  onNoteTextChange(newText: string) {
-    this.newNoteText = newText;
+    this.onClose.emit(this.reloadAppointments);
   }
 }

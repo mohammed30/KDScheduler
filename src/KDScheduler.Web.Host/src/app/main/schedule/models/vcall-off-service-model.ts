@@ -1,3 +1,5 @@
+import { DateTime } from 'luxon';
+
 export interface VCalloffService {
   plotRef: string;
   serviceName: string;
@@ -18,4 +20,21 @@ export interface VCalloffService {
   houseId: number;
   lastUpdate: string;
   removed: boolean;
+}
+
+export interface OutStandingCallOffDto {
+  id: number;
+  callOffNo: number;
+  type: string;
+  customer: string;
+  site: string;
+  plots: string;
+  service: string;
+  date: string | null;
+  status: number;
+  typeId: number;
+  dateScheduled: string;
+  endDate: string;
+  startTime: number;
+  endTime: number;
 }

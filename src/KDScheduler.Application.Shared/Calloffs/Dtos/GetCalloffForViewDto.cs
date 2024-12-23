@@ -1,4 +1,6 @@
-﻿namespace KDScheduler.CallOffs.Dtos
+﻿using KDScheduler.Calloffs.Dtos;
+
+namespace KDScheduler.CallOffs.Dtos
 {
     public class GetCalloffForViewDto
     {

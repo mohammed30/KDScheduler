@@ -20,7 +20,9 @@
       [dataSource]="calloffsDataSource"
       (onExporting)="onExporting($event)"
     >
+      <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-selection mode="multiple"></dxo-selection>
+      <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
       <dxo-paging [enabled]="true" [pageSize]="pageSize"></dxo-paging>
       <dxo-export
         [enabled]="true"
@@ -128,11 +130,11 @@
         </div>
       </div>
     </dx-data-grid>
-
-    <app-audit-log-popup
-      [showPopup]="showAuditLogPopup"
-      [callRef]="selectedCallRef"
-      (closePopup)="showAuditLogPopup = false"
-    ></app-audit-log-popup>
   </div>
 </dx-popup>
+
+<app-audit-log-popup
+  [showPopup]="showAuditLogPopup"
+  [callRef]="selectedCallRef"
+  (closePopup)="showAuditLogPopup = false"
+></app-audit-log-popup>

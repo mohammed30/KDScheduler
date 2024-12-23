@@ -6,13 +6,17 @@ import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerComponent, DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { AccordionDataUpdate, Task, tasksModel } from './models/tasks-model';
 import { DateTime } from 'luxon';
-import { forkJoin, switchMap, take, tap } from 'rxjs';
+import { finalize, forkJoin, switchMap, take, tap } from 'rxjs';
 import { customerListModel, Resource } from './models/applicator-model';
 import { accordionModel } from './models/accordion-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
+import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
+import { moreDetailCallOffPopupParamters } from './models/callOff-models-for-detail';
+import { CallOffType } from './Enums/call-off-type';
 
+const defaultDate = '2021-02-08T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
 
@@ -23,29 +27,51 @@ const appointmentClassName = '.dx-scheduler-appointment';
 })
 export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   @Output() onTaskSelected = new EventEmitter<number>();
-  endDate: Date;
-  startDate: Date;
+  @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
+
+  // Constants
+  readonly draggingGroupName = 'tasksGroup';
+  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
+
+  // State Variables
   isFullScreen = false;
   popupForAddVisible = false;
-  selectedTask: CalloffModel;
+  isPopopNotesVisible = false;
   isAppointmentFeched = false;
+  isPopupUpdateVisible = false;
+  isPopupAuditLogVisible = false;
+  isPopupInOfficeVisible = false;
+  isPopupEditMeetingVisible = false;
+  isPopupDetailforSelectedTaskVisible = false;
+
+  // Data Variables
+  endDate!: Date;
+  startDate!: Date;
+  groups: string[] = [];
+  selectedCallref!: number;
   currentView = 'Week View';
+  selectedTask!: CalloffModel;
   applicators: Resource[] = [];
+  selectedApplicator!: Resource;
+  contextMenuItems: any[] = [];
   outStandingTasks: Task[] = [];
   cancellationTasks: Task[] = [];
-  currentTasks: tasksModel[] = [];
   cancellTasks: tasksModel[] = [];
-  customerList: customerListModel[];
-  draggingGroupName = 'tasksGroup';
+  currentTasks: tasksModel[] = [];
+  popupData!: PopupInOffecDataModel;
+  customerList!: customerListModel[];
   appointmentsData: Appointment[] = [];
-  highlightedCallOff: Appointment | null = null;
   accordionData: accordionModel[] = [];
-  isPopupInOfficeVisible: boolean = false;
+  currentDate: Date = new Date(defaultDate);
   outStandingTasksForPopup: tasksModel[] = [];
-  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
-  currentDate: Date = new Date('2021-02-08T00:00:00.000Z');
-  popupData: { startDate: Date; type: string } | null = null;
-  @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
+  highlightedCallOff: Appointment | null = null;
+  selectedAppointment: moreDetailCallOffPopupParamters = null;
+  appointmentSelectedToUpdate = new appointmentUpdateModel();
+
+  // Component's Configurations
+  disabled = true;
+  crossScrollingEnabled = false;
+  target = appointmentClassName;
 
   constructor(
     injector: Injector,
@@ -73,10 +99,28 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
   }
 
+  getTaskIcon(task: Task): string {
+    const currentTask = this.currentTasks.find((x) => x.id === task.id);
+    if (!currentTask) return '../../../assets/icons/screwdriver-svgrepo-com.svg';
+    const taskTypeId = currentTask?.typeId;
+    switch (taskTypeId) {
+      case CallOffType.Meeting || CallOffType.SiteVisit:
+        return '../../../assets/icons/employee-svgrepo-com.svg';
+
+      default:
+        return '../../../assets/icons/screwdriver-svgrepo-com.svg';
+    }
+  }
+
   onRefreshEvent() {
     this.getTasks();
     this.getApplicators();
     this.onCurrentDateChange(this.currentDate);
+  }
+
+  onNotePopupClose(reloadAppointments: boolean) {
+    this.isPopopNotesVisible = false;
+    if (reloadAppointments) this.onRefreshEvent();
   }
 
   getTasks() {
@@ -185,15 +229,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
+        console.log('Tasks:', tasks);
         this.appointmentsData = [...tasks];
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
           if (task) {
             this.highlightedCallOff = task;
             this.updateSchedulerWithHighlight();
+          } else {
+            this.notify.warn('CallOff not found', 'Warning');
+            return;
           }
         }
-        console.log('Tasks:', this.appointmentsData);
       }),
       switchMap(() =>
         this.schedulerQueryService.getCustomersByDateRange(startDate, endDate).pipe(
@@ -209,12 +256,14 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.isAppointmentFeched = false;
     this.schedulerQueryService
       .getCallOffByReference(callRef)
-      .pipe(take(1))
+      .pipe(
+        finalize(() => (this.isAppointmentFeched = true)),
+        take(1),
+      )
       .subscribe({
         next: (callOff) => {
           if (!callOff) {
             this.notify.warn('CallOff not found', 'Warning');
-            this.isAppointmentFeched = true;
             return;
           }
           this.onCurrentDateChange(new Date(callOff.datescheduled), callRef);
@@ -228,7 +277,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       setTimeout(() => {
         const schedulerElement = document.getElementById('scheduler');
         if (!schedulerElement) {
-          console.warn('Scheduler element not found.');
+          this.notify.error('Scheduler element not found.');
           return;
         }
 
@@ -237,13 +286,19 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         );
 
         if (appointmentElement) {
-          (appointmentElement as HTMLElement).style.border = '2px solid red';
-          (appointmentElement as HTMLElement).style.borderRadius = '4px';
+          const element = appointmentElement as HTMLElement;
 
-          appointmentElement.scrollIntoView({
+          element.style.border = '4px solid red';
+          element.style.borderRadius = '4px';
+          element.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
+
+          element.scrollIntoView({
             behavior: 'smooth',
             block: 'center',
           });
+
+          element.classList.add('highlight-focus');
+          setTimeout(() => element.classList.remove('highlight-focus'), 2000);
         } else {
           this.notify.error('Appointment element not found for callref:', `${this.highlightedCallOff.callref}`);
         }
@@ -251,18 +306,50 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
   }
 
-  onAppointmentRendered(e: any) {
+  onAppointmentTooltipShowing(event: any): void {
+    event.cancel = true;
+    this.openPopupDetailforSelectedTask(event.appointments[0].appointmentData);
+  }
+
+  onTaskClick(task: any) {
+    const data = this.outStandingTasksForPopup.find((x) => x.id === task.id);
+    if (data) {
+      const outStandingAppointment = new Appointment();
+      outStandingAppointment.id = data.id;
+      outStandingAppointment.text = data.callDesc;
+      outStandingAppointment.startDate = new Date(data.dateScheduled);
+      outStandingAppointment.endDate = new Date(data.endDate);
+      outStandingAppointment.callref = data.callRef;
+      outStandingAppointment.sitetext = data.siteName;
+      outStandingAppointment.description = data.serviceDescription;
+      outStandingAppointment.notes = data.notes;
+      outStandingAppointment.requestedBy = data.requestedBy;
+      outStandingAppointment.ownerId = [0];
+      outStandingAppointment.duration = data.duration;
+      outStandingAppointment.status = data.status;
+      outStandingAppointment.typeId = data.typeId;
+
+      this.openPopupDetailforSelectedTask(outStandingAppointment);
+    }
+  }
+
+  openPopupDetailforSelectedTask(data: Appointment): void {
+    const isInOffice = data.typeId === 6 && data.status === 6;
+    const isUnavailable = data.typeId === 10 && data.status === 6;
+    const isSickAndHoliday = data.typeId === 7 && data.status === 10;
+    if (isUnavailable || isInOffice || isSickAndHoliday) return;
+    const color = this.schedulerQueryService.getStatusColor(data.status, data.typeId);
+    this.selectedAppointment = { color: color, appointment: data };
+    this.isPopupDetailforSelectedTaskVisible = true;
+  }
+
+  onAppointmentRendered(e: any): void {
     if (!e.appointmentData) return;
 
-    const { status, typeId, callref } = e.appointmentData;
-    const noteCount = e.appointmentData.note_count;
+    const { status, typeId, callref, note_count } = e.appointmentData;
 
     if (callref) {
       e.appointmentElement.setAttribute('data-callref', callref);
-    }
-
-    if (this.highlightedCallOff?.callref === callref) {
-      e.appointmentElement.classList.add('highlighted-appointment');
     }
 
     e.appointmentElement.classList.remove(
@@ -275,69 +362,37 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       '!text-black',
     );
 
-    switch (status) {
-      case 5:
-        console.log('this dont know what color:', e.appointmentData);
-        e.appointmentElement.classList.add('!bg-purple-200', '!text-white');
-        break;
-      case 6:
-        e.appointmentElement.classList.add('!bg-meeting', '!text-black');
-        if (typeId === 10) {
-          e.appointmentElement.classList.remove('!bg-meeting');
-          e.appointmentElement.classList.add('!bg-unAvailable');
-        }
-        if (typeId === 2) {
-          e.appointmentElement.classList.remove('!bg-meeting');
-          e.appointmentElement.classList.add('!bg-meeting_COSMETIC');
-        }
-        if (typeId === 0) {
-          e.appointmentElement.classList.remove('!bg-meeting');
-          e.appointmentElement.classList.add('!bg-assigned');
-        }
-        if (typeId === 1) {
-          e.appointmentElement.classList.remove('!bg-meeting');
-          e.appointmentElement.classList.add('!bg-assigned', '!border', '!border-red-600');
-        }
-        break;
-      case 10:
-        e.appointmentElement.classList.add('!bg-completed', '!text-black');
-        if (typeId === 5) {
-          e.appointmentElement.classList.remove('!bg-completed');
-          e.appointmentElement.classList.add('!bg-meeting_COSMETIC');
-        }
-        if (typeId === 7) {
-          e.appointmentElement.classList.remove('!bg-completed');
-          e.appointmentElement.classList.add('!bg-sickAndHoliday');
-        }
-        0;
-        break;
-      case 9:
-        e.appointmentElement.classList.add('!bg-partComplelte', '!text-black');
-        break;
-      default:
-        e.appointmentElement.classList.add('!bg-purple-500', '!text-white');
-    }
+    const colorClasses = this.schedulerQueryService.getStatusColor(status, typeId);
+    colorClasses.split(' ').forEach((cls) => e.appointmentElement.classList.add(cls));
 
-    if (noteCount != null && noteCount > 0) {
-      const badge = document.createElement('div');
-      badge.classList.add(
-        'absolute',
-        'top-1',
-        'right-1',
-        'w-5',
-        'h-5',
-        'flex',
-        'items-center',
-        'justify-center',
-        'rounded-full',
-        'bg-red-500',
-        'text-white',
-        'text-xs',
-        'font-bold',
-      );
-      badge.textContent = noteCount.toString();
-      e.appointmentElement.appendChild(badge);
+    if (note_count != null && note_count > 0) {
+      let badge = e.appointmentElement.querySelector('.badge-note-count');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.classList.add(
+          'badge-note-count',
+          'absolute',
+          'top-1',
+          'right-1',
+          'w-5',
+          'h-5',
+          'flex',
+          'items-center',
+          'justify-center',
+          'rounded-full',
+          'bg-red-500',
+          'text-white',
+          'text-xs',
+          'font-bold',
+        );
+        e.appointmentElement.appendChild(badge);
+      }
+      badge.textContent = note_count.toString();
     }
+  }
+
+  onNewAppointmentAdded(newAppointment: Appointment) {
+    this.appointmentsData.push(newAppointment);
   }
 
   onAppointmentRemove = (e: DxSchedulerTypes.AppointmentDraggingRemoveEvent) => {
@@ -346,26 +401,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   onAppointmentDeleting($event: any) {
     const taskData = this.appointmentsData.find((task) => task.id === $event.appointmentData.id);
-    if (taskData) {
-      this.schedulerCommandService.getCallOffForEdit(taskData.id).subscribe({
-        next: (model: any) => {
-          this.schedulerCommandService.deleteCalloff(model.result).subscribe({
-            next: () => {
-              this.appointmentsData = this.appointmentsData.filter((task) => task.id !== $event.itemData.id);
-              this.notify.success('Task removed successfully');
-            },
-            error: (error) => {
-              this.notify.error('An error occurred when removing the task');
-              console.error(`An error occurred when removing the task: ${error}`);
-            },
-          });
-        },
-        error: (error) => {
-          this.notify.error('An error occurred when removing the task');
-          console.error(`An error occurred when removing the task: ${error.message}`);
-        },
-      });
-    }
+    this.deleteAppointment(taskData);
   }
 
   onAppointmentAdd = (e: DxSchedulerTypes.AppointmentDraggingAddEvent) => {
@@ -378,7 +414,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
 
     const task = this.currentTasks[taskIndex];
-
     const taskEndDate = task.endDate ? new Date(task.endDate) : null;
     const taskStartDate = task.dateScheduled ? new Date(task.dateScheduled) : null;
 
@@ -417,6 +452,44 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     return hour >= 18 && hour < 22;
   }
 
+  onAppointmentDragEnd(e: any) {
+    const updatedAppointment = e.itemData as Appointment;
+
+    // Calculate the duration in minutes
+    const startDate = new Date(updatedAppointment.startDate);
+    const endDate = new Date(updatedAppointment.endDate);
+    const duration = (endDate.getTime() - startDate.getTime()) / (1000 * 60);
+
+    // Format the start time in 'HH:mm' format
+    const startHours = startDate.getUTCHours().toString().padStart(2, '0');
+    const startMinutes = startDate.getUTCMinutes().toString().padStart(2, '0');
+    const startTime = `${startHours}:${startMinutes}`;
+
+    // Populate the DTO
+    // const updateCallOffDto = new CalloffDto();
+    // updateCallOffDto.duration = duration;
+    // updateCallOffDto.start_time = +startTime;
+    // updateCallOffDto.id = updatedAppointment.id;
+    // updateCallOffDto.endDate = updatedAppointment.endDate;
+    // updateCallOffDto.callref = updatedAppointment.callref;
+    // updateCallOffDto.startDate = updatedAppointment.startDate;
+
+    // this.schedulerCommandService.updateCallOffSchedule(updateCallOffDto).subscribe({
+    //   next: (response) => {
+    //     this.notify.success('Appointment updated successfully', 'Success');
+    //     console.log('Appointment updated successfully', response);
+    //   },
+    //   error: (error) => {
+    //     console.error('Error updating appointment:', error);
+    //     this.notify.error('Failed to update appointment:', 'Error');
+    //   },
+    // });
+  }
+
+  onAppointmentUpdating(e: any) {
+    e.newData = { ...e.newData, ...e.updatedFields };
+  }
+
   onTaskDragStart(e: DxDraggableTypes.DragStartEvent) {
     e.itemData = e.fromData;
   }
@@ -447,28 +520,22 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   //------------------------------ Context Appointment Menu ------------------------------
-  disabled = true;
-  groups: string[];
-  contextMenuItems = [];
-  selectedCallref: number;
-  crossScrollingEnabled = false;
-  isPopupAuditLogVisible = false;
-  isPopopNotesVisible = false;
-  target: string = appointmentClassName;
+
   onAppointmentContextMenu({ appointmentData }: DxSchedulerTypes.AppointmentContextMenuEvent) {
     this.disabled = false;
     this.target = appointmentClassName;
     const scheduler = this.scheduler.instance;
     const appointmentElement = this.appointmentsData.find((x) => x.id === appointmentData.id);
+    const isInOffice = appointmentElement.typeId === 6 && appointmentElement.status === 6;
     const isUnavailable = appointmentElement.typeId === 10 && appointmentElement.status === 6;
     const isSickAndHoliday = appointmentElement.typeId === 7 && appointmentElement.status === 10;
 
-    if (isUnavailable)
+    if (isUnavailable || isInOffice)
       this.contextMenuItems = [
         {
           text: 'Delete',
           icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(appointmentData),
+          onItemClick: () => this.deleteAppointment(appointmentElement),
         },
       ];
     else if (isSickAndHoliday) this.contextMenuItems = [];
@@ -495,7 +562,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         {
           text: 'Delete',
           icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(appointmentData),
+          onItemClick: () => this.deleteAppointment(appointmentElement),
+        },
+        {
+          text: 'Remove',
+          icon: 'dx-icon-trash',
+          onItemClick: () => this.deleteAppointment(appointmentElement, true),
         },
         {
           text: appointmentElement.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
@@ -508,19 +580,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       ];
   }
 
-  showPopupForAddNewTask() {
-    this.popupForAddVisible = true;
-  }
-
   handleTaskCreated() {
     this.onCurrentDateChange(this.startDate);
   }
 
-  isPopupUpdateVisible = false;
-  isPopupEditMeetingVisible = false;
-  appointmentSelectedToUpdate = new appointmentUpdateModel();
-
-  updateAppointment(appointmentData: Appointment): void {
+  private updateAppointment(appointmentData: Appointment): void {
     this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
     if (appointmentData.typeId === 5) this.isPopupEditMeetingVisible = true;
     else this.isPopupUpdateVisible = true;
@@ -544,40 +608,54 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     } as appointmentUpdateModel;
   }
 
-  deleteAppointment(appointmentData: any) {
-    this.schedulerCommandService
-      .deleteCalloff(appointmentData.id)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.scheduler.instance.deleteAppointment(appointmentData);
-          console.log('Appointment deleted successfully');
-        },
-        error: (error) => {
-          this.notify.error('Failed to delete appointment:', 'Error');
-          console.error('Failed to delete appointment:', error);
-        },
-      });
+  private deleteAppointment(appointmentData: Appointment, isRemove = false) {
+    this.message.confirm(
+      `Are you sure you want to ${isRemove ? 'Remove' : 'Delete'} this '${appointmentData.text}' appointment?`,
+      `${isRemove ? 'Remove' : 'Delete'} Appointment`,
+      (result) => {
+        if (result) {
+          this.isAppointmentFeched = false;
+          this.schedulerCommandService
+            .deleteCalloff(appointmentData.id, isRemove)
+            .pipe(
+              take(1),
+              finalize(() => (this.isAppointmentFeched = true)),
+            )
+            .subscribe({
+              next: () => {
+                this.notify.success(`Appointment ${isRemove ? 'Remove' : 'Delete'} successfully', 'Success`);
+                this.onRefreshEvent();
+              },
+              error: (error) => {
+                this.notify.error(`Failed to ${isRemove ? 'Remove' : 'Delete'} appointment:`, 'Error');
+                console.error('Failed to delete appointment:', error);
+              },
+            });
+        }
+      },
+    );
   }
 
   //------------------------------ Context Cell Menu ------------------------------
   onCellContextMenu({ cellData }: DxSchedulerTypes.CellContextMenuEvent): void {
-    const scheduler = this.scheduler.instance;
-    this.target = cellClassName;
     this.disabled = false;
+    this.target = cellClassName;
+    const applicatorId = +cellData.groups.ownerId;
+    this.selectedApplicator = this.applicators.find((x) => x.id === Number(applicatorId));
+    const canAddNewCallOff = this.checkOverlappingAppointments(cellData.startDate, cellData.endDate, applicatorId);
 
     this.contextMenuItems = [
       {
         text: 'Schedule Call Off',
-        onItemClick: () => this.showPopupForAddNewTask(),
+        onItemClick: () => this.showPopupForAddNewTask(canAddNewCallOff),
       },
       {
         text: 'Schedule In Office',
-        onItemClick: () => this.openInOfficeDialog(cellData.startDate),
+        onItemClick: () => this.openInOfficeDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Schedule Unavailable',
-        onItemClick: () => this.openUnavailableDialog(cellData.startDate),
+        onItemClick: () => this.openUnavailableDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Go to Today',
@@ -588,14 +666,39 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     ];
   }
 
-  openInOfficeDialog(startDate: Date): void {
-    this.popupData = { startDate, type: 'In Office' };
+  private showPopupForAddNewTask(canAddNewCallOff: boolean): void {
+    // if (!canAddNewCallOff) {
+    //   this.notify.error('Cannot add appointment: This applicator already has a call-off allocated!', 'Error');
+    //   return;
+    // }
+    this.popupForAddVisible = true;
+  }
+
+  private openInOfficeDialog(startDate: Date, ownerId: number[]): void {
+    this.popupData = { startDate, type: 'In Office', ownerId: ownerId, typeId: 6, status: 6 };
     this.isPopupInOfficeVisible = true;
   }
 
-  openUnavailableDialog(startDate: Date): void {
-    this.popupData = { startDate, type: 'Unavailable' };
+  private openUnavailableDialog(startDate: Date, ownerId: number[]): void {
+    this.popupData = { startDate, type: 'Unavailable', ownerId: ownerId, typeId: 10, status: 6 };
     this.isPopupInOfficeVisible = true;
+  }
+
+  private checkOverlappingAppointments(startDate: Date, endDate: Date, ownerId: number): boolean {
+    return this.appointmentsData.some((appointment: Appointment) => {
+      const existingStart = new Date(appointment.startDate).getTime();
+      const existingEnd = new Date(appointment.endDate).getTime();
+      const newStart = new Date(startDate).getTime();
+      const newEnd = new Date(endDate).getTime();
+
+      // Check if the ownerId matches and the time overlaps
+      return (
+        appointment.ownerId[0] === ownerId &&
+        ((newStart >= existingStart && newStart < existingEnd) || // New start overlaps existing
+          (newEnd > existingStart && newEnd <= existingEnd) || // New end overlaps existing
+          (newStart <= existingStart && newEnd >= existingEnd)) // New range encapsulates existing
+      );
+    });
   }
 
   onContextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent) {
@@ -604,5 +707,23 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   ngOnDestroy(): void {
     this.scheduler.instance.dispose();
+    this.applicators = [];
+    this.outStandingTasks = [];
+    this.cancellationTasks = [];
+    this.currentTasks = [];
+    this.cancellTasks = [];
+    this.customerList = [];
+    this.popupData = null;
+    this.appointmentsData = [];
+    this.accordionData = [];
+    this.isPopupInOfficeVisible = false;
+    this.outStandingTasksForPopup = [];
+    this.highlightedCallOff = null;
+    this.currentDate = new Date('2021-02-08T00:00:00.000Z');
+    this.isPopupDetailforSelectedTaskVisible = false;
+    this.selectedAppointment = null;
+    this.isPopupUpdateVisible = false;
+    this.isPopupEditMeetingVisible = false;
+    this.appointmentSelectedToUpdate = new appointmentUpdateModel();
   }
 }

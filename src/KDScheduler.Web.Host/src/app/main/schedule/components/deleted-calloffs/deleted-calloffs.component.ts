@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { map } from 'rxjs';
-import { DataSourceforGrid } from '../../models/get-deleted-tasks-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import jsPDF from 'jspdf';
 import { Workbook } from 'exceljs';
@@ -10,6 +9,7 @@ import { exportDataGrid } from 'devextreme/excel_exporter';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import 'jspdf-autotable';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-deleted-calloffs',
@@ -18,44 +18,35 @@ import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data
 })
 export class DeletedCalloffsComponent implements OnInit {
   @Input() isPopupVisible: boolean = false;
-  @Input() getDeletedCallOffs: boolean = false;
   @Output() closePopup = new EventEmitter();
-  calloffsDataSource: DataSourceforGrid;
+  @Input() getDeletedCallOffs: boolean = false;
 
-  pageIndex: number = 1;
+  collapsed = false;
   pageSize: number = 10;
-  isLoading: boolean = false;
-  selectedOrder = 'callref';
   showAuditLogPopup = false;
+  calloffsDataSource: DataSource;
   selectedCallRef: number | null = null;
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
 
   constructor(private callOffService: schedulerQueryService) {}
 
   ngOnInit() {
-    this.calloffsDataSource = new DataSourceforGrid();
-    this.calloffsDataSource.key = 'callref';
-    this.calloffsDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
+    this.calloffsDataSource = new DataSource({
+      paginate: true,
+      key: 'callref',
+      pageSize: this.pageSize,
+      load: (loadOptions) => this.fetchData(loadOptions),
+    });
   }
 
-  fetchData(loadOptions: any): Promise<any> {
-    if (loadOptions.isLoadingAll) {
-      return this.callOffService
-        .getDeletedCalloffs(this.getDeletedCallOffs, 1, 0)
-        .pipe(
-          map((response) => ({
-            data: response.data,
-            totalCount: response.totalCount,
-          })),
-        )
-        .toPromise();
-    }
-
-    const pageIndex = Math.floor(loadOptions.skip / this.pageSize) + 1;
-    const pageSize = loadOptions.take;
+  fetchData(loadOptions: any) {
+    const pageSize = loadOptions.take || this.pageSize;
+    const sort = loadOptions.sort ? JSON.stringify(loadOptions.sort) : null;
+    const filter = loadOptions.filter ? JSON.stringify(loadOptions.filter) : null;
+    const pageIndex = loadOptions.skip ? Math.floor(loadOptions.skip / loadOptions.take) + 1 : 1;
 
     return this.callOffService
-      .getDeletedCalloffs(this.getDeletedCallOffs, pageIndex, pageSize)
+      .getDeletedCalloffs(this.getDeletedCallOffs, pageIndex, pageSize, sort, filter)
       .pipe(
         map((response) => ({
           data: response.data,
@@ -64,6 +55,13 @@ export class DeletedCalloffsComponent implements OnInit {
       )
       .toPromise();
   }
+
+  contentReady = (e: DxDataGridTypes.ContentReadyEvent) => {
+    if (!this.collapsed) {
+      this.collapsed = true;
+      e.component.expandRow(['EnviroCare']);
+    }
+  };
 
   onReinstate(callref: number) {
     console.log('Reinstating call off:', callref);

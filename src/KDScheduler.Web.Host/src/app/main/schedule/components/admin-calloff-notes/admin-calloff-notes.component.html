@@ -1,5 +1,4 @@
 <div>
-  <!-- Main Popup -->
   <dx-popup
     [(visible)]="isMainPopupVisible"
     [dragEnabled]="true"
@@ -26,20 +25,42 @@
           *ngFor="let note of filteredNotes"
           class="note-card border p-3 rounded-lg space-y-4"
           [ngClass]="{
-            'bg-gray-200': note.deleted,
-            'bg-white': !note.deleted,
-            'border-gray-400': note.deleted,
-            'border-gray-300': !note.deleted,
+            'border-gray-400 bg-gray-200': note.deleted,
+            'border-gray-300 bg-white': !note.deleted,
+            'bg-yellow-50 border-yellow-400': note.important && !note.deleted,
           }"
           (mouseenter)="note.isHovered = true"
           (mouseleave)="note.isHovered = false"
         >
           <div class="flex justify-between items-center">
-            <p
-              class="font-bold text-gray-800"
-              [ngClass]="{ 'line-through text-gray-500': note.deleted }"
-              [innerHTML]="sanitizeHtml(note.notes)"
-            ></p>
+            <div class="flex space-x-2">
+              <!-- Star Icon -->
+              <span *ngIf="note.important && !note.deleted">
+                <i
+                  class="fas fa-star !text-yellow-500 cursor-pointer"
+                  title="Mark as Not Important"
+                  (click)="toggleImportance(note)"
+                ></i>
+              </span>
+              <span *ngIf="!note.important && note.isHovered && !note.deleted">
+                <i
+                  class="fas fa-star !text-gray-300 hover:!text-yellow-500 cursor-pointer"
+                  title="Mark as Important"
+                  (click)="toggleImportance(note)"
+                ></i>
+              </span>
+
+              <!-- Note Text -->
+              <p
+                class="font-bold text-gray-800 whitespace-normal"
+                [ngClass]="{
+                  'line-through text-gray-500': note.deleted && note.isHovered,
+                }"
+                [innerHTML]="sanitizeHtml(note.notes)"
+              ></p>
+            </div>
+
+            <!-- Actions -->
             <div class="flex space-x-2" *ngIf="note.isHovered">
               <dx-button icon="edit" stylingMode="text" (onClick)="editNote(note)" hint="Edit"></dx-button>
               <dx-button
@@ -52,9 +73,12 @@
               ></dx-button>
             </div>
           </div>
+
+          <!-- Note Footer -->
           <p class="text-sm text-gray-600 italic">{{ note.staff }} - {{ formatDate(note.date) }}</p>
         </div>
 
+        <!-- No Notes Found Message -->
         <div *ngIf="filteredNotes.length === 0" class="p-4 bg-gray-50 text-center text-gray-500">No notes found.</div>
       </div>
 
@@ -92,12 +116,11 @@
   (onHidden)="isTextEditorPopupVisible = false"
 >
   <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
-    <!-- Flag as Important -->
     <div class="flex justify-between items-center mb-4">
       <dx-check-box [(value)]="flagAsImportant" text="Flag as Important"></dx-check-box>
     </div>
 
-    <dx-html-editor [value]="newNoteText" [height]="400" (valueChange)="onNoteTextChange($event)">
+    <dx-html-editor [(value)]="newNoteText" [height]="400" (valueChange)="onNoteTextChange($event)">
       <dxo-toolbar [multiline]="true">
         <dxi-item name="undo"></dxi-item>
         <dxi-item name="redo"></dxi-item>

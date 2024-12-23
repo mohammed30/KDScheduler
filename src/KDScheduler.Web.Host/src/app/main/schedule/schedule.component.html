@@ -48,8 +48,19 @@
                 (currentDateChange)="onCurrentDateChange($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
+                (onAppointmentUpdating)="onAppointmentUpdating($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
+                (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
               >
+                <dxo-editing
+                  [allowDragging]="true"
+                  [allowResizing]="true"
+                  [allowUpdating]="true"
+                  [allowMoveShape]="true"
+                  [allowResizeShape]="true"
+                  [allowTaskUpdating]="true"
+                ></dxo-editing>
+
                 <!-- Week View -->
                 <dxi-view
                   name="Week View"
@@ -89,6 +100,7 @@
                   [onAdd]="onAppointmentAdd"
                   [group]="draggingGroupName"
                   [onRemove]="onAppointmentRemove"
+                  [onDragEnd]="onAppointmentDragEnd"
                 ></dxo-appointment-dragging>
 
                 <!-- Resources -->
@@ -153,7 +165,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full h-full">
+                  <dx-scroll-view class="w-full max-h-[35rem] overflow-y-auto">
                     <dx-draggable
                       id="task-list"
                       data="dropArea"
@@ -161,23 +173,23 @@
                       (onDragStart)="onListDragStart($event)"
                     >
                       <dx-draggable
-                        class="item dx-card"
                         [clone]="true"
                         [data]="task"
-                        [group]="draggingGroupName"
                         [autoScroll]="true"
+                        [group]="draggingGroupName"
+                        (click)="onTaskClick(task)"
                         *ngFor="let task of section.tasks"
-                        (onDragStart)="onItemDragStart($event)"
                         (onDragEnd)="onItemDragEnd($event)"
+                        (onDragStart)="onItemDragStart($event)"
+                        class="item dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
                       >
-                        <div class="relative">
-                          <span
-                            [title]="task.text"
-                            class="block truncate text-ellipsis whitespace-nowrap overflow-hidden"
-                          >
-                            {{ task.text }}
-                          </span>
-                        </div>
+                        <img [src]="getTaskIcon(task)" alt="Task Icon" class="w-6" />
+                        <span
+                          [title]="task.text"
+                          class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2"
+                        >
+                          {{ task.text }}
+                        </span>
                       </dx-draggable>
                     </dx-draggable>
                   </dx-scroll-view>
@@ -198,6 +210,13 @@
   [callOffData]="appointmentSelectedToUpdate"
 ></app-edit-call-off>
 
+<app-more-detail-for-callOff
+  *ngIf="isPopupDetailforSelectedTaskVisible"
+  [selectedAppointment]="selectedAppointment"
+  [isPopupVisible]="isPopupDetailforSelectedTaskVisible"
+  (onClosePopup)="isPopupDetailforSelectedTaskVisible = false; selectedAppointment = null"
+></app-more-detail-for-callOff>
+
 <app-edit-meeting-call-off
   *ngIf="isPopupEditMeetingVisible"
   [callOffData]="appointmentSelectedToUpdate"
@@ -208,17 +227,18 @@
 <app-outstanding-task-popup
   *ngIf="popupForAddVisible"
   [(isVisible)]="popupForAddVisible"
-  [tasks]="outStandingTasksForPopup"
   (onClose)="popupForAddVisible = false"
   (onTaskSelected)="handleTaskCreated()"
+  [selectedApplicator]="selectedApplicator"
 ></app-outstanding-task-popup>
 
 <app-in-office-popup
-  [scheduler]="scheduler"
   [popupData]="popupData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
+  (onAppointmentCreated)="onRefreshEvent()"
   (onPopupClose)="isPopupInOfficeVisible = false"
+  (onAppointmentCreated)="onNewAppointmentAdded($event)"
 ></app-in-office-popup>
 
 <app-audit-log-popup
@@ -231,6 +251,6 @@
 <app-admin-calloff-notes
   [callRef]="selectedCallref"
   *ngIf="isPopopNotesVisible"
-  (onClose)="isPopopNotesVisible = false"
+  (onClose)="onNotePopupClose($event)"
   [isMainPopupVisible]="isPopopNotesVisible"
 ></app-admin-calloff-notes>

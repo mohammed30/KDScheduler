@@ -4,18 +4,27 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        completed: '#C8C8FF',
-        partComplelte: '#FFCFFF',
-        assigned: '#C8FFC8',
-        unAvailable: '#FFDCDC',
-        meeting: '#D0E1F2',
-        meeting_COSMETIC: '#D2D2DC',
-        sickAndHoliday: '#E6E6FF',
-        // -----------------------------------------------------------------------------------------------
-        rowColorInUpdatePopup: '#C8C8FF',
-        slotCompleted: '#E1E1FF',
-        slotPartComplelte: '#FFC8FF',
-        slotUnAvailable: '#FFDCDC',
+        status: {
+          completed: '#C8C8FF',
+          partComplete: '#FFCFFF',
+          assigned: '#C8FFC8',
+          unavailable: '#FFDCDC',
+          meeting: '#D0E1F2',
+          meetingCosmetic: '#D2D2DC',
+          sickAndHoliday: '#E6E6FF',
+          siteVisit: '#D2D2DC',
+          snag: '#F0E88D',
+          cosmeticCare: '#D7E5F2',
+        },
+        slot: {
+          completed: '#E1E1FF',
+          partComplete: '#FFC8FF',
+          unavailable: '#FFDCDC',
+        },
+        popup: {
+          rowColorInUpdate: '#C8C8FF',
+          rowColorForOutstanding: '#ffdcdc',
+        },
       },
     },
   },

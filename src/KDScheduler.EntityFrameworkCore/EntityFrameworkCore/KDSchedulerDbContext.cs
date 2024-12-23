@@ -10,6 +10,7 @@ using KDScheduler.Authorization.Delegation;
 using KDScheduler.Authorization.Roles;
 using KDScheduler.Authorization.Users;
 using KDScheduler.CallOffs;
+using KDScheduler.CallOffServicePath;
 using KDScheduler.Chat;
 using KDScheduler.Colour;
 using KDScheduler.Customers;
@@ -119,6 +120,7 @@ public class KDSchedulerDbContext
     public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
 
     public DbSet<VCalloff> VCalloff { get; set; }
+    public DbSet<CallOffService> CallOffService { get; set; }
     public DbSet<VSiteNotes> VSiteNotes { get; set; }
     public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
@@ -135,11 +137,17 @@ public class KDSchedulerDbContext
             entity.HasNoKey();
             entity.ToView("vcalloff");
         });
+        modelBuilder.Entity<CallOffService>(entity =>
+        {
+            entity.HasNoKey();
+            entity.Ignore(e => e.Id);
+            entity.ToView("calloff_service");
+        });
 
         modelBuilder.Entity<VSiteNotes>(entity =>
         {
-            entity.HasNoKey(); 
-            entity.ToView("vsite_notes"); 
+            entity.HasNoKey();
+            entity.ToView("vsite_notes");
         });
 
         modelBuilder.Entity<VCalloffService>(entity =>
@@ -209,6 +217,7 @@ public class KDSchedulerDbContext
         {
             p.HasIndex(e => new { e.TenantId });
             p.HasKey(x => x.Id);
+            p.Property(x => x.last_update).IsRowVersion();
         });
         modelBuilder.Entity<Plot_colours>(p =>
         {
@@ -258,11 +267,13 @@ public class KDSchedulerDbContext
         modelBuilder.Entity<Audit>(a =>
         {
             //a.HasIndex(e => new { e.TenantId });
+            a.Property(x => x.Id).HasColumnName("id");
             a.HasKey(x => x.Id);
         });
         modelBuilder.Entity<CallOff>(c =>
         {
             c.HasIndex(e => new { e.TenantId });
+            c.Property(x => x.Id).HasColumnName("id");
             c.HasKey(x => x.Id);
         });
         modelBuilder.Entity<BinaryObject>(b =>

@@ -1,4 +1,4 @@
-export interface VSiteNotesModel {
+export class VSiteNotesModel {
   staff: string;
   id: number | null;
   siteId: number | null;
@@ -8,5 +8,5 @@ export interface VSiteNotesModel {
   deleted: boolean;
   callRef: number;
   important: boolean | null;
-  isHovered?: boolean;
+  isHovered: boolean = false;
 }

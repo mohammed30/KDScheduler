@@ -1,35 +1,54 @@
 <dx-popup
   [(visible)]="isVisible"
   [title]="'Outstanding Tasks'"
-  [width]="800"
-  [height]="600"
+  [width]="'80%'"
+  [height]="'auto'"
   [closeOnOutsideClick]="true"
   (onHiding)="closePopup()"
   [closeOnOutsideClick]="true"
   [showCloseButton]="true"
 >
-  <div *ngIf="tasks.length === 0" class="text-center text-gray-500 p-4">No outstanding tasks available.</div>
+  <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
+    <div *ngIf="outStandingCallOffs.length === 0" class="text-center text-gray-500 p-4">
+      No outstanding tasks available.
+    </div>
 
-  <dx-data-grid
-    class="w-full h-full"
-    *ngIf="tasks.length > 0"
-    [dataSource]="tasks"
-    [showBorders]="true"
-    [rowAlternationEnabled]="true"
-    [columnAutoWidth]="true"
-    [hoverStateEnabled]="true"
-    (onSelectionChanged)="selectTask($event)"
-  >
-    <dxo-paging [pageSize]="10"></dxo-paging>
-    <dxo-selection mode="single"></dxo-selection>
-    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
-    <dxo-search-panel [visible]="true"></dxo-search-panel>
-    <dxo-column-fixing [enabled]="true"></dxo-column-fixing>
+    <dx-data-grid
+      width="100%"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [showColumnLines]="true"
+      [showColumnHeaders]="true"
+      [rowAlternationEnabled]="false"
+      [dataSource]="outStandingCallOffs"
+      (onRowPrepared)="onRowPrepared($event)"
+      (onSelectionChanged)="selectTask($event)"
+    >
+      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-selection mode="single"></dxo-selection>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
+      <dxo-pager [showPageSizeSelector]="true"></dxo-pager>
+      <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
 
-    <dxi-column dataField="callRef" caption="Call Ref"></dxi-column>
-    <dxi-column dataField="siteText" caption="Site"></dxi-column>
-    <dxi-column dataField="serviceDescription" caption="Service"></dxi-column>
-    <dxi-column dataField="dateScheduled" caption="Start Date" dataType="date"></dxi-column>
-    <dxi-column dataField="endDate" caption="End Date" dataType="date"></dxi-column>
-  </dx-data-grid>
+      <dxi-column dataField="callOffNo" caption="callOff No"></dxi-column>
+      <dxi-column dataField="type" caption="Type"></dxi-column>
+      <dxi-column dataField="customer" caption="Customer"></dxi-column>
+      <dxi-column dataField="site" caption="site"></dxi-column>
+      <dxi-column dataField="plots" caption="Plots"></dxi-column>
+      <dxi-column dataField="service" caption="Service"></dxi-column>
+      <dxi-column dataField="date" caption="Date" dataType="date"></dxi-column>
+    </dx-data-grid>
+  </div>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="cancelButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
 </dx-popup>
