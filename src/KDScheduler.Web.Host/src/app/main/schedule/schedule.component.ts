@@ -379,7 +379,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
 
     const task = this.currentTasks[taskIndex];
-
     const taskEndDate = task.endDate ? new Date(task.endDate) : null;
     const taskStartDate = task.dateScheduled ? new Date(task.dateScheduled) : null;
 
@@ -510,10 +509,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       ];
   }
 
-  showPopupForAddNewTask() {
-    this.popupForAddVisible = true;
-  }
-
   handleTaskCreated() {
     this.onCurrentDateChange(this.startDate);
   }
@@ -580,11 +575,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.target = cellClassName;
     const applicatorId = +cellData.groups.ownerId;
     this.selectedApplicator = this.applicators.find((x) => x.id === Number(applicatorId));
+    const canAddNewCallOff = this.checkOverlappingAppointments(cellData.startDate, cellData.endDate, applicatorId);
 
     this.contextMenuItems = [
       {
         text: 'Schedule Call Off',
-        onItemClick: () => this.showPopupForAddNewTask(),
+        onItemClick: () => this.showPopupForAddNewTask(canAddNewCallOff),
       },
       {
         text: 'Schedule In Office',
@@ -603,6 +599,14 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     ];
   }
 
+  private showPopupForAddNewTask(canAddNewCallOff: boolean): void {
+    // if (!canAddNewCallOff) {
+    //   this.notify.error('Cannot add appointment: This applicator already has a call-off allocated!', 'Error');
+    //   return;
+    // }
+    this.popupForAddVisible = true;
+  }
+
   private openInOfficeDialog(startDate: Date, ownerId: number[]): void {
     this.popupData = { startDate, type: 'In Office', ownerId: ownerId, typeId: 6, status: 6 };
     this.isPopupInOfficeVisible = true;
@@ -611,6 +615,23 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private openUnavailableDialog(startDate: Date, ownerId: number[]): void {
     this.popupData = { startDate, type: 'Unavailable', ownerId: ownerId, typeId: 10, status: 6 };
     this.isPopupInOfficeVisible = true;
+  }
+
+  private checkOverlappingAppointments(startDate: Date, endDate: Date, ownerId: number): boolean {
+    return this.appointmentsData.some((appointment: Appointment) => {
+      const existingStart = new Date(appointment.startDate).getTime();
+      const existingEnd = new Date(appointment.endDate).getTime();
+      const newStart = new Date(startDate).getTime();
+      const newEnd = new Date(endDate).getTime();
+
+      // Check if the ownerId matches and the time overlaps
+      return (
+        appointment.ownerId[0] === ownerId &&
+        ((newStart >= existingStart && newStart < existingEnd) || // New start overlaps existing
+          (newEnd > existingStart && newEnd <= existingEnd) || // New end overlaps existing
+          (newStart <= existingStart && newEnd >= existingEnd)) // New range encapsulates existing
+      );
+    });
   }
 
   onContextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent) {

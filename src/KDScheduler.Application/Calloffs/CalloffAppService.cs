@@ -49,6 +49,8 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<VCalloffService> _vCallOffServiceRepository;
     private readonly IRepository<Staff_bankholiday> _staff_bankHolidayRepository;
     private readonly IRepository<VscheduleCustomer> _VScheduleCustomerRepository;
+
+    private static ConcurrentDictionary<int, string> _customerCache = new();
     private static ConcurrentDictionary<bool, List<CallOff>> _callOffCache = new();
 
     public CallOffAppService(
@@ -1154,29 +1156,74 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         }
     }
 
-    public async Task<List<VCalloff>> GetAllOutStandingCallOffs()
+    public async Task<List<OutStandingCallOffDto>> GetAllOutStandingCallOffs()
     {
-        var query = await _VCallOffRepository
+        var callOffs = await _VCallOffRepository
             .GetAll()
             .Where(x => x.Status == 4 && x.Deleted == 0)
             .OrderByDescending(x => x.Id)
             .ToListAsync();
 
-        return query;
+        var missingCustomerIds = callOffs
+            .Select(x => x.CustomerId)
+            .Distinct()
+            .Where(customerId => !_customerCache.ContainsKey(customerId))
+            .ToList();
+
+        if (missingCustomerIds.Count != 0)
+        {
+            var missingCustomers = await _VScheduleCustomerRepository
+                .GetAll()
+                .Where(c => missingCustomerIds.Contains(c.CustomerId))
+                .ToListAsync();
+
+            foreach (var customer in missingCustomers)
+            {
+                _customerCache.TryAdd(customer.CustomerId, customer.Company ?? "");
+            }
+        }
+
+        var result = callOffs
+            .Select(x => new OutStandingCallOffDto
+            {
+                Id = x.Id,
+                CallOffNo = x.CallRef,
+                Type = GetType(x.TypeId),
+                Customer = _customerCache.TryGetValue(x.CustomerId, out var company)
+                    ? company.Trim()
+                    : "Unknown",
+                Site = x.SiteText.Trim(),
+                Plots = x.PlotDescription.Trim(),
+                Service = x.ServiceDescription.Trim(),
+                Date = x.DateScheduled,
+                Status = x.Status,
+                TypeId = x.TypeId,
+                DateScheduled = x.DateScheduled,
+                StartTime = x.StartTime,
+                EndTime = x.StartTime + (x.Duration * 0.6),
+                EndDate = x
+                    .DateScheduled.AddHours(9)
+                    .AddMinutes(x.StartTime)
+                    .AddMinutes(x.Duration / 100.0 * 480),
+            })
+            .ToList();
+
+        return result;
     }
-}
 
-internal class SortParam
-{
-    public string Selector { get; set; }
-    public bool Desc { get; set; }
-}
-
-internal enum HolidayType
-{
-    Holiday,
-    Sick,
-    Maternity,
-    Training,
-    Other,
+    private static string GetType(int typeId)
+    {
+        return typeId switch
+        {
+            (int)CallOffType.CallOff => "Call Off",
+            (int)CallOffType.Snag => "Snag",
+            (int)CallOffType.SiteVisit => "Site Visit",
+            (int)CallOffType.SnagExtra => "Snag + Extra",
+            (int)CallOffType.Meeting => "Meeting",
+            (int)CallOffType.InOffice => "In Office",
+            (int)CallOffType.SnagCallOff => "Snag CallOff",
+            (int)CallOffType.UnAvailable => "unAvailable",
+            _ => typeId.ToString(),
+        };
+    }
 }

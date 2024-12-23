@@ -3,7 +3,7 @@ import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take } from 'rxjs';
 import { appointmentUpdateModel } from '../../models/calloff-model';
-import { StatusClasses } from '../../Enums/status-color';
+import { StatusClasses } from '../../Enums/status-classes';
 
 @Component({
   selector: 'app-edit-call-off',

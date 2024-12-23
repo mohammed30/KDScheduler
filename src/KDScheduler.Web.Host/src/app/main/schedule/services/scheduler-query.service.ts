@@ -8,10 +8,10 @@ import { CustomerDataModel } from '@app/main/schedule/components/customer-summar
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 import { API_BASE_URL, AuditDto, CalloffDto, CustomerDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
-import { VCalloff, VCalloffService } from '../models/vcall-off-service-model';
+import { OutStandingCallOffDto, VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
 import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
-import { StatusClasses } from '../Enums/status-color';
+import { StatusClasses } from '../Enums/status-classes';
 import { CallOffType } from '../Enums/call-off-type';
 import { CallOffStatus } from '../Enums/call-off-status';
 
@@ -318,16 +318,8 @@ export class schedulerQueryService {
     return forkJoin([this.getCallOffServices(callRef), this.getSiteDetails(callRef)]);
   }
 
-  GetAllOutStandingCallOffs(): Observable<VCalloff[]> {
-    return this.http.get<VCalloff[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
-      map((res: any) => {
-        return res.result;
-      }),
-    );
-  }
-
-  getCustomerDetails(customerId: number): Observable<CustomerDto> {
-    return this.http.get<CustomerDto>(`${this.apiUrl}Customer/GetCustomerDetails?customerId=${customerId}`).pipe(
+  GetAllOutStandingCallOffs(): Observable<OutStandingCallOffDto[]> {
+    return this.http.get<OutStandingCallOffDto[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
       map((res: any) => {
         return res.result;
       }),

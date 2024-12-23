@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { CallOffService, moreDetailCallOffPopupParamters, SiteResult } from '../../models/callOff-models-for-detail';
 import { take } from 'rxjs';
-import { StatusClasses } from '../../Enums/status-color';
+import { StatusClasses } from '../../Enums/status-classes';
 
 @Component({
   selector: 'app-more-detail-for-callOff',

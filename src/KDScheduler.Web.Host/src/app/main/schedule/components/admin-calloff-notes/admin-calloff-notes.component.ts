@@ -115,27 +115,32 @@ export class AdminCalloffNotesComponent implements OnInit {
     }
 
     if (this.currentEditedNote) {
+      this.currentEditedNote.notes = this.newNoteText;
+      this.currentEditedNote.important = this.flagAsImportant;
       this.updateNote(this.currentEditedNote);
-    } else {
-      this._schedulerCommandService
-        .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
-        .pipe(take(1))
-        .subscribe({
-          next: () => {
-            this._schedulerCommandService.showMessageInPopup('New note added successfully!', false, false);
-            this.reloadAppointments = true;
-            this.loadNotes();
-          },
-          error: (error) => {
-            console.error('Failed to save note', error);
-            this._schedulerCommandService.showMessageInPopup('Failed to save note', true);
-          },
-          complete: () => {
-            this.clearTextBox();
-            this.closeTextEditor();
-          },
-        });
-    }
+    } else this.addNewNote();
+  }
+
+  private addNewNote() {
+    this._schedulerCommandService
+      .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommandService.showMessageInPopup('New note added successfully!', false, false);
+          this.reloadAppointments = true;
+          this.loadNotes();
+          this.isTextEditorPopupVisible = false;
+        },
+        error: (error) => {
+          console.error('Failed to save note', error);
+          this._schedulerCommandService.showMessageInPopup('Failed to save note', true);
+        },
+        complete: () => {
+          this.clearTextBox();
+          this.closeTextEditor();
+        },
+      });
   }
 
   private updateNote(note: VSiteNotesModel, isImportanceUpdate = false) {
@@ -146,11 +151,14 @@ export class AdminCalloffNotesComponent implements OnInit {
         next: () => {
           this._schedulerCommandService.showMessageInPopup('Note importance updated successfully!', false, false);
           this.loadNotes();
+          this.isTextEditorPopupVisible = false;
+          this.cdr.detectChanges();
         },
         error: (error) => {
           if (isImportanceUpdate) note.important = !note.important;
           console.error('Failed to update note importance', error);
           this._schedulerCommandService.showMessageInPopup('Failed to update note importance', true);
+          this.cdr.detectChanges();
         },
       });
   }

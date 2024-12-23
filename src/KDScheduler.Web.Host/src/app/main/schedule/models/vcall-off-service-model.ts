@@ -1,3 +1,5 @@
+import { DateTime } from 'luxon';
+
 export interface VCalloffService {
   plotRef: string;
   serviceName: string;
@@ -20,49 +22,19 @@ export interface VCalloffService {
   removed: boolean;
 }
 
-export interface VCalloff {
-  customerName: any;
-  plotDescription: string;
-  staff: string;
-  staffId: number;
-  dateScheduled: string;
-  dateComplete: string;
+export interface OutStandingCallOffDto {
+  id: number;
+  callOffNo: number;
+  type: string;
+  customer: string;
+  site: string;
+  plots: string;
+  service: string;
+  date: string | null;
   status: number;
-  siteId: number;
-  serviceDescription: string;
-  slot: number;
-  company: string;
-  siteName: string;
-  duration: number;
-  siteText: string;
-  callRef: number;
-  deleted: number;
   typeId: number;
-  indexStaffQty: number;
-  indexStaffNumber: number;
-  siteAddress1: string;
-  siteAddress2: string;
-  siteAddress3: string;
-  siteAddress4: string;
-  siteAddress5: string;
-  notesSite: string;
-  notesInternal: string;
-  notes: string;
-  notesPrice: number;
-  totalPrice: number;
+  dateScheduled: string;
+  endDate: string;
   startTime: number;
-  nextAvailable: boolean | null;
-  hideSiteNotes: boolean | null;
-  hideSpecNotes: boolean | null;
-  disableNo: boolean | null;
-  requestedBy: string;
-  createdBy: string;
-  jobNotes: string;
-  notesPartSkirting: string;
-  notesSanitary: string;
-  notesIntFrames: string;
-  notesExtFrames: string;
-  notesPrePlaster: string;
-  customerId: number;
-  aM: boolean | null;
+  endTime: number;
 }

@@ -1,62 +1,70 @@
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { tasksModel } from '../../models/tasks-model';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DateTime } from 'luxon';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { StatusClasses } from '../../Enums/status-color';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../../Enums/call-off-status';
 import { Resource } from '../../models/applicator-model';
 import { take } from 'rxjs';
+import { OutStandingCallOffDto } from '../../models/vcall-off-service-model';
+import { tasksModel } from '../../models/tasks-model';
 
 @Component({
   selector: 'app-outstanding-task-popup',
   templateUrl: './outstanding-task-popup.component.html',
   styleUrls: ['./outstanding-task-popup.component.css'],
 })
-export class OutstandingTaskPopupComponent {
-  @Input() tasks!: tasksModel[];
+export class OutstandingTaskPopupComponent implements OnInit {
   @Input() isVisible: boolean = false;
+  @Input() currentTasks: tasksModel[] = [];
+  @Input() cancellationTasks: tasksModel[] = [];
   @Input() selectedApplicator: Resource;
   @Output() onClose = new EventEmitter();
   @Output() onTaskSelected = new EventEmitter();
 
   isLoading: boolean = false;
+  outStandingCallOffs: OutStandingCallOffDto[] = [];
+  selectedCallOff: OutStandingCallOffDto = null;
+  saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.addNewCallOff());
+  cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closePopup(), 'outlined');
 
   constructor(
     private _sceduleCommand: schedulerCommandService,
     private _scedulerQuery: schedulerQueryService,
-  ) {
-    console.log('OutstandingTaskPopupComponent', this.tasks);
-  }
+  ) {}
 
-  selectTask(task: any) {
-    const selectedTask = task.selectedRowKeys[0] as tasksModel;
-    this.isLoading = true;
-    const newCallOff = new CalloffDto();
-    newCallOff.id = selectedTask.id;
-    newCallOff.typeid = selectedTask.typeId;
-    newCallOff.status = CallOffStatus.Assigned;
-    newCallOff.staff = this.selectedApplicator.text;
-    newCallOff.staffid = this.selectedApplicator.id;
-    newCallOff.endDate = DateTime.fromISO(selectedTask.dateScheduled);
-    newCallOff.startDate = DateTime.fromISO(selectedTask.dateScheduled);
-
-    this._sceduleCommand
-      .updateCallOffSchedule(newCallOff)
+  ngOnInit(): void {
+    this._scedulerQuery
+      .GetAllOutStandingCallOffs()
       .pipe(take(1))
       .subscribe({
-        next: () => {
-          this.isLoading = false;
-          this._sceduleCommand.showMessageInPopup('Task assigned successfully', false, false);
-          this.onTaskSelected.emit();
-          this.closePopup();
+        next: (res) => {
+          this.outStandingCallOffs = res;
         },
         error: (err) => {
-          this.isLoading = false;
           console.error(err);
         },
       });
+  }
+
+  private createButtonOptions(
+    text: string,
+    type: string,
+    icon: string,
+    onClick: () => void,
+    stylingMode = 'contained',
+  ) {
+    return {
+      text,
+      type,
+      stylingMode: stylingMode,
+      icon,
+      onClick,
+    };
+  }
+
+  selectTask(task: any) {
+    this.selectedCallOff = task.selectedRowKeys[0] as OutStandingCallOffDto;
   }
 
   closePopup() {
@@ -66,12 +74,46 @@ export class OutstandingTaskPopupComponent {
 
   onRowPrepared(e: any): void {
     if (e.rowType === 'data') {
-      const status = e.data.status;
-      const typeId = e.data.typeId;
-
-      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
-      colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
+      e.rowElement.classList.remove('!bg-popup-rowColorForOutstanding', '!text-black');
+      e.rowElement.classList.add('!bg-popup-rowColorForOutstanding', '!text-black');
     }
+  }
+
+  addNewCallOff() {
+    if (!this.selectedCallOff) {
+      this._sceduleCommand.showMessageInPopup('Please select a task', true, false);
+      return;
+    }
+    if (!this.selectedApplicator) {
+      this._sceduleCommand.showMessageInPopup('Please select an applicator', true, false);
+      return;
+    }
+    this._sceduleCommand.showMessageInPopup('adding new call off not compelted yet...', false, true);
+    return;
+    this.isLoading = true;
+    const newCallOff = new CalloffDto();
+    newCallOff.id = this.selectedCallOff.id;
+    newCallOff.typeid = this.selectedCallOff.typeId;
+    newCallOff.status = CallOffStatus.Assigned;
+    newCallOff.staff = this.selectedApplicator.text;
+    newCallOff.staffid = this.selectedApplicator.id;
+    newCallOff.endDate = DateTime.fromISO(this.selectedCallOff.dateScheduled);
+    newCallOff.startDate = DateTime.fromISO(this.selectedCallOff.dateScheduled);
+
+    this._sceduleCommand
+      .updateCallOffSchedule(newCallOff)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this.isLoading = false;
+          this._sceduleCommand.showMessageInPopup('CallOff assigned successfully', false, false);
+          this.onTaskSelected.emit();
+          this.closePopup();
+        },
+        error: (err) => {
+          this.isLoading = false;
+          console.error(err);
+        },
+      });
   }
 }

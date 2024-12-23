@@ -1,5 +1,5 @@
 import { Inject, Injectable, Optional } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
@@ -76,11 +76,13 @@ export class schedulerCommandService {
 
   updateSiteNote(noteId: number, note: string, important: boolean): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    const params = new HttpParams()
+      .set('noteId', noteId.toString())
+      .set('note', note)
+      .set('important', important.toString());
+
     return this.http
-      .put(
-        `${this.apiUrl}Site_notes/UpdateSiteNote?noteId=${noteId}&note=${encodeURIComponent(note)}&important=${important}`,
-        { headers },
-      )
+      .put(`${this.apiUrl}Site_notes/UpdateSiteNote`, null, { headers, params })
       .pipe(map((res: any) => res.result));
   }
 
