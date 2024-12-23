@@ -19,8 +19,8 @@ export class schedulerCommandService {
     return this.http.post(`${this.apiUrl}Calloff/CreateOrEdit`, payload);
   }
 
-  deleteCalloff(calloffId: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}Calloff/Delete?Id=${calloffId}`);
+  deleteCalloff(calloffId: number, isRemove: boolean): Observable<any> {
+    return this.http.delete(`${this.apiUrl}Calloff/Delete?Id=${calloffId}&isRemove=${isRemove}`);
   }
 
   getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {

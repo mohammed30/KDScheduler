@@ -14,6 +14,7 @@ import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { moreDetailCallOffPopupParamters } from './models/callOff-models-for-detail';
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -47,6 +48,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   highlightedCallOff: Appointment | null = null;
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
   currentDate: Date = new Date('2021-02-08T00:00:00.000Z');
+  disabled = true;
+  groups: string[];
+  contextMenuItems = [];
+  selectedCallref: number;
+  isPopopNotesVisible = false;
+  crossScrollingEnabled = false;
+  isPopupAuditLogVisible = false;
+  target: string = appointmentClassName;
+  isPopupUpdateVisible = false;
+  selectedApplicator: Resource;
+  isPopupEditMeetingVisible = false;
+  appointmentSelectedToUpdate = new appointmentUpdateModel();
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
   constructor(
@@ -417,6 +430,44 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     return hour >= 18 && hour < 22;
   }
 
+  onAppointmentDragEnd(e: any) {
+    const updatedAppointment = e.itemData as Appointment;
+
+    // Calculate the duration in minutes
+    const startDate = new Date(updatedAppointment.startDate);
+    const endDate = new Date(updatedAppointment.endDate);
+    const duration = (endDate.getTime() - startDate.getTime()) / (1000 * 60);
+
+    // Format the start time in 'HH:mm' format
+    const startHours = startDate.getUTCHours().toString().padStart(2, '0');
+    const startMinutes = startDate.getUTCMinutes().toString().padStart(2, '0');
+    const startTime = `${startHours}:${startMinutes}`;
+
+    // Populate the DTO
+    // const updateCallOffDto = new CalloffDto();
+    // updateCallOffDto.duration = duration;
+    // updateCallOffDto.start_time = +startTime;
+    // updateCallOffDto.id = updatedAppointment.id;
+    // updateCallOffDto.endDate = updatedAppointment.endDate;
+    // updateCallOffDto.callref = updatedAppointment.callref;
+    // updateCallOffDto.startDate = updatedAppointment.startDate;
+
+    // this.schedulerCommandService.updateCallOffSchedule(updateCallOffDto).subscribe({
+    //   next: (response) => {
+    //     this.notify.success('Appointment updated successfully', 'Success');
+    //     console.log('Appointment updated successfully', response);
+    //   },
+    //   error: (error) => {
+    //     console.error('Error updating appointment:', error);
+    //     this.notify.error('Failed to update appointment:', 'Error');
+    //   },
+    // });
+  }
+
+  onAppointmentUpdating(e: any) {
+    e.newData = { ...e.newData, ...e.updatedFields };
+  }
+
   onTaskDragStart(e: DxDraggableTypes.DragStartEvent) {
     e.itemData = e.fromData;
   }
@@ -447,14 +498,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   //------------------------------ Context Appointment Menu ------------------------------
-  disabled = true;
-  groups: string[];
-  contextMenuItems = [];
-  selectedCallref: number;
-  isPopopNotesVisible = false;
-  crossScrollingEnabled = false;
-  isPopupAuditLogVisible = false;
-  target: string = appointmentClassName;
+
   onAppointmentContextMenu({ appointmentData }: DxSchedulerTypes.AppointmentContextMenuEvent) {
     this.disabled = false;
     this.target = appointmentClassName;
@@ -499,6 +543,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
           onItemClick: () => this.deleteAppointment(appointmentElement),
         },
         {
+          text: 'Remove',
+          icon: 'dx-icon-trash',
+          onItemClick: () => this.deleteAppointment(appointmentElement, true),
+        },
+        {
           text: appointmentElement.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
           icon: appointmentElement.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
           onItemClick: () => {
@@ -513,9 +562,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.onCurrentDateChange(this.startDate);
   }
 
-  isPopupUpdateVisible = false;
-  isPopupEditMeetingVisible = false;
-  appointmentSelectedToUpdate = new appointmentUpdateModel();
   private updateAppointment(appointmentData: Appointment): void {
     this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
     if (appointmentData.typeId === 5) this.isPopupEditMeetingVisible = true;
@@ -540,26 +586,26 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     } as appointmentUpdateModel;
   }
 
-  private deleteAppointment(appointmentData: Appointment) {
+  private deleteAppointment(appointmentData: Appointment, isRemove = false) {
     this.message.confirm(
-      `Are you sure you want to delete this '${appointmentData.text}' appointment?`,
-      'Delete',
+      `Are you sure you want to ${isRemove ? 'Remove' : 'Delete'} this '${appointmentData.text}' appointment?`,
+      `${isRemove ? 'Remove' : 'Delete'} Appointment`,
       (result) => {
         if (result) {
           this.isAppointmentFeched = false;
           this.schedulerCommandService
-            .deleteCalloff(appointmentData.id)
+            .deleteCalloff(appointmentData.id, isRemove)
             .pipe(
               take(1),
               finalize(() => (this.isAppointmentFeched = true)),
             )
             .subscribe({
               next: () => {
-                this.scheduler.instance.deleteAppointment(appointmentData);
-                this.notify.success('Appointment deleted successfully', 'Success');
+                this.notify.success(`Appointment ${isRemove ? 'Remove' : 'Delete'} successfully', 'Success`);
+                this.onRefreshEvent();
               },
               error: (error) => {
-                this.notify.error('Failed to delete appointment:', 'Error');
+                this.notify.error(`Failed to ${isRemove ? 'Remove' : 'Delete'} appointment:`, 'Error');
                 console.error('Failed to delete appointment:', error);
               },
             });
@@ -569,7 +615,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   //------------------------------ Context Cell Menu ------------------------------
-  selectedApplicator: Resource;
   onCellContextMenu({ cellData }: DxSchedulerTypes.CellContextMenuEvent): void {
     this.disabled = false;
     this.target = cellClassName;
@@ -640,5 +685,24 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   ngOnDestroy(): void {
     this.scheduler.instance.dispose();
+    this.applicators = [];
+    this.outStandingTasks = [];
+    this.cancellationTasks = [];
+    this.currentTasks = [];
+    this.cancellTasks = [];
+    this.customerList = [];
+    this.popupData = null;
+    this.draggingGroupName = 'tasksGroup';
+    this.appointmentsData = [];
+    this.accordionData = [];
+    this.isPopupInOfficeVisible = false;
+    this.outStandingTasksForPopup = [];
+    this.highlightedCallOff = null;
+    this.currentDate = new Date('2021-02-08T00:00:00.000Z');
+    this.isPopupDetailforSelectedTaskVisible = false;
+    this.selectedAppointment = null;
+    this.isPopupUpdateVisible = false;
+    this.isPopupEditMeetingVisible = false;
+    this.appointmentSelectedToUpdate = new appointmentUpdateModel();
   }
 }

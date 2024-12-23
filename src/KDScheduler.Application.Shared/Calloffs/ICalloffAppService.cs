@@ -16,7 +16,7 @@ namespace KDScheduler.Calloffs
 
         Task CreateOrEdit(CreateOrEditCalloffDto input);
 
-        Task Delete(int Id);
+        Task Delete(int Id, bool isRemove);
 
         Task<List<VCalloffDto>> GetCancellationCallOffs();
 

@@ -217,6 +217,7 @@ public class KDSchedulerDbContext
         {
             p.HasIndex(e => new { e.TenantId });
             p.HasKey(x => x.Id);
+            p.Property(x => x.last_update).IsRowVersion();
         });
         modelBuilder.Entity<Plot_colours>(p =>
         {

@@ -42,7 +42,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<VCalloff> _VCallOffRepository;
     private readonly IRepository<Reminders> _reminderRepository;
-    private readonly IRepository<VSiteNotes> _vsiteNotesRepository;
+    private readonly IRepository<VSiteNotes> _VsiteNotesRepository;
     private readonly IRepository<Plot_service> _plot_serviceRepository;
     private readonly IRepository<Staff_holiday> _Staff_holidayRepository;
     private readonly IRepository<CallOffService> _callOffServiceRepository;
@@ -77,7 +77,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         _callOffRepository = callOffRepository;
         _reminderRepository = reminderRepository;
         _VCallOffRepository = vCallOffRepository;
-        _vsiteNotesRepository = vsiteNotesRepository;
+        _VsiteNotesRepository = vsiteNotesRepository;
         _plot_serviceRepository = plot_serviceRepository;
         _Staff_holidayRepository = staff_holidayRepository;
         _vCallOffServiceRepository = vCallOffServiceRepository;
@@ -307,99 +307,190 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Delete)]
-    public virtual async Task Delete(int Id)
+    public virtual async Task Delete(int Id, bool isRemove)
+    {
+        if (isRemove)
+        {
+            await ChangeCallOffToOutStandingTasks(Id);
+        }
+        else
+        {
+            await DeleteNoteAndUnavailable(Id);
+        }
+    }
+
+    private async Task DeleteNoteAndUnavailable(int Id)
     {
         // 1- update callOf table
         var callOff = await _callOffRepository.FirstOrDefaultAsync(Id);
-        string staff = callOff.staff.Trim();
-        int staffId = callOff.staffid;
         if (callOff is not null)
         {
-            callOff.status = 0;
+            string staff = callOff.staff.Trim();
+            int staffId = callOff.staffid;
+            callOff.status = (int)CallOffStatus.UnAssigned;
             callOff.deleted = 1;
             callOff.staffid = 0;
             callOff.staff = string.Empty;
-        }
-        await _callOffRepository.UpdateAsync(callOff);
 
-        // 2- update audit table
-        var customer = await _VCallOffRepository
-            .GetAll()
-            .FirstOrDefaultAsync(x => x.CallRef == callOff.callref);
-        var auditModel = new Audit
-        {
-            siteid = callOff.siteid,
-            plotid = 0,
-            customerid = customer is not null ? customer.CustomerId : 0,
-            callref = callOff.callref,
-            description = $"Deleted CALLOFF Ref: {callOff.callref} Against {staff}",
-            type = 1,
-            fullname = callOff.created_by,
-            staffid = staffId,
-            date = DateTime.Now,
-            fulldescription = "",
-        };
-        await _auditRepository.InsertAsync(auditModel);
+            await _callOffRepository.UpdateAsync(callOff);
 
-        // 3- update plot service
-        var plotService = await _plot_serviceRepository
-            .GetAll()
-            .FirstOrDefaultAsync(x => x.callref == callOff.callref);
-        if (plotService is not null)
-        {
-            plotService.status = 0;
-            await _plot_serviceRepository.UpdateAsync(plotService);
-        }
-        var checkAndUpdatePlotService = await _plot_serviceRepository
-            .GetAll()
-            .Where(x => x.status == 0 && x.callref > 0)
-            .ToListAsync();
-        foreach (var item in checkAndUpdatePlotService)
-        {
-            item.callref = 0;
-            item.assigned = string.Empty;
-            await _plot_serviceRepository.UpdateAsync(item);
-        }
+            // 2- update audit table
+            var customer = await _VCallOffRepository.FirstOrDefaultAsync(x =>
+                x.CallRef == callOff.callref
+            );
+            var auditModel = new Audit
+            {
+                siteid = callOff.siteid,
+                plotid = 0,
+                customerid = customer is not null ? customer.CustomerId : 0,
+                callref = callOff.callref,
+                description = $"Deleted CALLOFF Ref: {callOff.callref} Against {staff}",
+                type = 1,
+                fullname = callOff.created_by,
+                staffid = staffId,
+                date = DateTime.Now,
+                fulldescription = "",
+            };
+            await _auditRepository.InsertAsync(auditModel);
 
-        // 4- update callOff
-        var updateCallOffsNotDeleted = await _callOffRepository
-            .GetAll()
-            .Where(x => x.deleted == 0 && x.callref == callOff.callref)
-            .ToListAsync();
-        foreach (var item in updateCallOffsNotDeleted)
-        {
-            item.index_staff_qty = 0;
-            await _callOffRepository.UpdateAsync(item);
-        }
+            // 3- update plot service
+            var plotService = await _plot_serviceRepository.FirstOrDefaultAsync(x =>
+                x.callref == callOff.callref
+            );
+            if (plotService is not null)
+            {
+                plotService.status = 0;
+                plotService.last_update = null;
+                await _plot_serviceRepository.UpdateAsync(plotService);
+            }
+            var checkAndUpdatePlotService = await _plot_serviceRepository
+                .GetAll()
+                .Where(x => x.status == 0 && x.callref > 0)
+                .ToListAsync();
+            foreach (var item in checkAndUpdatePlotService)
+            {
+                item.callref = 0;
+                item.assigned = string.Empty;
+                item.last_update = null;
+                await _plot_serviceRepository.UpdateAsync(item);
+            }
 
-        // 5- update site
-        var site = await _siteRepository.GetAll().FirstOrDefaultAsync(x => x.id == callOff.siteid);
-        var completePercentage = await CalculateCompleteSite(site.id);
-        if (site is not null)
-        {
-            site.status = 0;
-            site.complete = (int)completePercentage;
-            await _siteRepository.UpdateAsync(site);
-        }
+            // 4- update callOff
+            var updateCallOffsNotDeleted = await _callOffRepository
+                .GetAll()
+                .Where(x => x.deleted == 0 && x.callref == callOff.callref)
+                .ToListAsync();
+            foreach (var item in updateCallOffsNotDeleted)
+            {
+                item.index_staff_qty = 0;
+                await _callOffRepository.UpdateAsync(item);
+            }
 
-        // 6 - update reminder
-        var reminder = await _reminderRepository
-            .GetAll()
-            .FirstOrDefaultAsync(x => x.reference == callOff.callref);
-        if (reminder is not null)
-        {
-            reminder.deleted = true;
-            await _reminderRepository.UpdateAsync(reminder);
-        }
-
-        try
-        {
             await CurrentUnitOfWork.SaveChangesAsync();
+
+            // 5- update site
+            var site = await _siteRepository.FirstOrDefaultAsync(x => x.id == callOff.siteid);
+
+            if (site is not null)
+            {
+                var completePercentage = await CalculateCompleteSite(site.id);
+                site.status = 0;
+                site.complete = (int)completePercentage;
+                await _siteRepository.UpdateAsync(site);
+            }
+
+            // 6 - update reminder
+            var reminder = await _reminderRepository.FirstOrDefaultAsync(x =>
+                x.reference == callOff.callref
+            );
+            if (reminder is not null)
+            {
+                reminder.deleted = true;
+                await _reminderRepository.UpdateAsync(reminder);
+            }
         }
-        catch (Exception ex)
+        await CurrentUnitOfWork.SaveChangesAsync();
+    }
+
+    private async Task ChangeCallOffToOutStandingTasks(int Id)
+    {
+        CallOff callOff = await _callOffRepository.FirstOrDefaultAsync(Id);
+
+        if (callOff is not null)
         {
-            throw;
+            var staff = callOff.staff;
+            var staffId = callOff.staffid;
+            callOff.staffid = 0;
+            callOff.staff = string.Empty;
+            callOff.status = (int)CallOffStatus.PartAssigned;
+            await _callOffRepository.UpdateAsync(callOff);
+
+            // 2- update audit table
+            var customer = await _VCallOffRepository.FirstOrDefaultAsync(x =>
+                x.CallRef == callOff.callref
+            );
+            var auditModel = new Audit
+            {
+                type = 1,
+                plotid = 0,
+                staffid = staffId,
+                date = DateTime.Now,
+                fulldescription = null,
+                siteid = callOff.siteid,
+                callref = callOff.callref,
+                fullname = callOff.created_by,
+                customerid = customer is not null ? customer.CustomerId : 0,
+                description = $"Remove CALLOFF Ref: {callOff.callref} Against {staff}",
+            };
+            await _auditRepository.InsertAsync(auditModel);
+
+            // 3- plot_service
+            var plotServices = await _plot_serviceRepository
+                .GetAll()
+                .Where(x => x.callref == callOff.callref)
+                .ToListAsync();
+            foreach (var plotService in plotServices)
+            {
+                plotService.last_update = null;
+                plotService.status = (int)CallOffStatus.PartAssigned;
+                await _plot_serviceRepository.UpdateAsync(plotService);
+            }
+            var plotServices2 = await _plot_serviceRepository
+                .GetAll()
+                .Where(x => x.status == 0 && x.callref > 0)
+                .ToListAsync();
+            foreach (var item in plotServices2)
+            {
+                item.callref = 0;
+                item.assigned = string.Empty;
+                await _plot_serviceRepository.UpdateAsync(item);
+            }
+
+            // 4- update callOff
+            var updateCallOffsNotDeleted = await _callOffRepository
+                .GetAll()
+                .Where(x => x.callref == callOff.callref)
+                .ToListAsync();
+            foreach (var item in updateCallOffsNotDeleted)
+            {
+                item.index_staff_qty++;
+                await _callOffRepository.UpdateAsync(item);
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            // 5- update site
+            var site = await _siteRepository.FirstOrDefaultAsync(x => x.id == callOff.siteid);
+            var completePercentage = await CalculateCompleteSite(site.id);
+            if (site is not null)
+            {
+                site.status = 0;
+                site.complete = (int)completePercentage;
+                await _siteRepository.UpdateAsync(site);
+            }
         }
+
+        await CurrentUnitOfWork.SaveChangesAsync();
     }
 
     private async Task<double> CalculateCompleteSite(int siteId)
@@ -502,12 +593,12 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
         return MapToCalloffDto(callOff, startDateTime, endDateTime);
     }
 
-    private string GetStaffName(IEnumerable<Staff> allStaff, long? staffId)
+    private static string GetStaffName(IEnumerable<Staff> allStaff, long? staffId)
     {
         return allStaff.FirstOrDefault(x => x.Id == staffId)?.fullname?.Trim();
     }
 
-    private void PopulateCallOffFields(
+    private static void PopulateCallOffFields(
         CallOff callOff,
         CalloffDto model,
         int lastCallRef,
@@ -1061,7 +1152,7 @@ public class CallOffAppService : KDSchedulerAppServiceBase, ICallOffAppService
 
     public async Task<List<VSiteNotes>> GetVSiteNotes(int callRef)
     {
-        var query = await _vsiteNotesRepository
+        var query = await _VsiteNotesRepository
             .GetAll()
             .Where(x => x.CallRef == callRef)
             .OrderByDescending(x => x.Important)

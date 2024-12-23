@@ -48,9 +48,19 @@
                 (currentDateChange)="onCurrentDateChange($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
+                (onAppointmentUpdating)="onAppointmentUpdating($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
               >
+                <dxo-editing
+                  [allowDragging]="true"
+                  [allowResizing]="true"
+                  [allowUpdating]="true"
+                  [allowMoveShape]="true"
+                  [allowResizeShape]="true"
+                  [allowTaskUpdating]="true"
+                ></dxo-editing>
+
                 <!-- Week View -->
                 <dxi-view
                   name="Week View"
@@ -90,6 +100,7 @@
                   [onAdd]="onAppointmentAdd"
                   [group]="draggingGroupName"
                   [onRemove]="onAppointmentRemove"
+                  [onDragEnd]="onAppointmentDragEnd"
                 ></dxo-appointment-dragging>
 
                 <!-- Resources -->
