@@ -130,7 +130,7 @@ public class VCalloff : Entity
     public string NotesPrePlaster { get; set; }
 
     [Column("customerid")]
-    public int CustomerId { get; set; }
+    public int? CustomerId { get; set; }
 
     [Column("AM")]
     public bool? AM { get; set; }

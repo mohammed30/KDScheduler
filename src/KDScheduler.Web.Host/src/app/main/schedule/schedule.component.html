@@ -165,7 +165,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full h-full">
+                  <dx-scroll-view class="w-full max-h-[35rem] overflow-y-auto">
                     <dx-draggable
                       id="task-list"
                       data="dropArea"
@@ -176,21 +176,20 @@
                         [clone]="true"
                         [data]="task"
                         [autoScroll]="true"
-                        class="item dx-card"
                         [group]="draggingGroupName"
                         (click)="onTaskClick(task)"
                         *ngFor="let task of section.tasks"
                         (onDragEnd)="onItemDragEnd($event)"
                         (onDragStart)="onItemDragStart($event)"
+                        class="item dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
                       >
-                        <div class="relative">
-                          <span
-                            [title]="task.text"
-                            class="block truncate text-ellipsis whitespace-nowrap overflow-hidden"
-                          >
-                            {{ task.text }}
-                          </span>
-                        </div>
+                        <img [src]="getTaskIcon(task)" alt="Task Icon" class="w-6" />
+                        <span
+                          [title]="task.text"
+                          class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2"
+                        >
+                          {{ task.text }}
+                        </span>
                       </dx-draggable>
                     </dx-draggable>
                   </dx-scroll-view>

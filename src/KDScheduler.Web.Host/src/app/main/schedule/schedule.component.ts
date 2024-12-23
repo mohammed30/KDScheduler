@@ -14,8 +14,9 @@ import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { moreDetailCallOffPopupParamters } from './models/callOff-models-for-detail';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { CallOffType } from './Enums/call-off-type';
 
+const defaultDate = '2021-02-08T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
 
@@ -26,41 +27,51 @@ const appointmentClassName = '.dx-scheduler-appointment';
 })
 export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   @Output() onTaskSelected = new EventEmitter<number>();
-  endDate: Date;
-  startDate: Date;
+  @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
+
+  // Constants
+  readonly draggingGroupName = 'tasksGroup';
+  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
+
+  // State Variables
   isFullScreen = false;
   popupForAddVisible = false;
-  selectedTask: CalloffModel;
+  isPopopNotesVisible = false;
   isAppointmentFeched = false;
+  isPopupUpdateVisible = false;
+  isPopupAuditLogVisible = false;
+  isPopupInOfficeVisible = false;
+  isPopupEditMeetingVisible = false;
+  isPopupDetailforSelectedTaskVisible = false;
+
+  // Data Variables
+  endDate!: Date;
+  startDate!: Date;
+  groups: string[] = [];
+  selectedCallref!: number;
   currentView = 'Week View';
+  selectedTask!: CalloffModel;
   applicators: Resource[] = [];
+  selectedApplicator!: Resource;
+  contextMenuItems: any[] = [];
   outStandingTasks: Task[] = [];
   cancellationTasks: Task[] = [];
-  currentTasks: tasksModel[] = [];
   cancellTasks: tasksModel[] = [];
-  customerList: customerListModel[];
-  popupData: PopupInOffecDataModel;
-  draggingGroupName = 'tasksGroup';
+  currentTasks: tasksModel[] = [];
+  popupData!: PopupInOffecDataModel;
+  customerList!: customerListModel[];
   appointmentsData: Appointment[] = [];
   accordionData: accordionModel[] = [];
-  isPopupInOfficeVisible: boolean = false;
+  currentDate: Date = new Date(defaultDate);
   outStandingTasksForPopup: tasksModel[] = [];
   highlightedCallOff: Appointment | null = null;
-  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
-  currentDate: Date = new Date('2021-02-08T00:00:00.000Z');
-  disabled = true;
-  groups: string[];
-  contextMenuItems = [];
-  selectedCallref: number;
-  isPopopNotesVisible = false;
-  crossScrollingEnabled = false;
-  isPopupAuditLogVisible = false;
-  target: string = appointmentClassName;
-  isPopupUpdateVisible = false;
-  selectedApplicator: Resource;
-  isPopupEditMeetingVisible = false;
+  selectedAppointment: moreDetailCallOffPopupParamters = null;
   appointmentSelectedToUpdate = new appointmentUpdateModel();
-  @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
+
+  // Component's Configurations
+  disabled = true;
+  crossScrollingEnabled = false;
+  target = appointmentClassName;
 
   constructor(
     injector: Injector,
@@ -85,6 +96,19 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         return '../../../assets/icons/applicator-contracts-mgr.svg';
       default:
         return '../../../assets/icons/applicator-standerd.svg';
+    }
+  }
+
+  getTaskIcon(task: Task): string {
+    const currentTask = this.currentTasks.find((x) => x.id === task.id);
+    if (!currentTask) return '../../../assets/icons/screwdriver-svgrepo-com.svg';
+    const taskTypeId = currentTask?.typeId;
+    switch (taskTypeId) {
+      case CallOffType.Meeting || CallOffType.SiteVisit:
+        return '../../../assets/icons/employee-svgrepo-com.svg';
+
+      default:
+        return '../../../assets/icons/screwdriver-svgrepo-com.svg';
     }
   }
 
@@ -309,8 +333,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
   }
 
-  isPopupDetailforSelectedTaskVisible = false;
-  selectedAppointment: moreDetailCallOffPopupParamters = null;
   openPopupDetailforSelectedTask(data: Appointment): void {
     const isInOffice = data.typeId === 6 && data.status === 6;
     const isUnavailable = data.typeId === 10 && data.status === 6;
@@ -692,7 +714,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.cancellTasks = [];
     this.customerList = [];
     this.popupData = null;
-    this.draggingGroupName = 'tasksGroup';
     this.appointmentsData = [];
     this.accordionData = [];
     this.isPopupInOfficeVisible = false;
