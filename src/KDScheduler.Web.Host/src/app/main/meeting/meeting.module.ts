@@ -7,6 +7,7 @@ import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 import { MaterialModule } from '@app/shared/modules/material.module';
 @NgModule({
   declarations: [MeetingPageComponent],
-  imports: [AppSharedModule, MeetingPageRoutingModule, DevExtreemModule, MaterialModule,],
+  imports: [AppSharedModule, MeetingPageRoutingModule,AdminSharedModule, DevExtreemModule],
 })
 export class MeetingPageModule {}
+ 

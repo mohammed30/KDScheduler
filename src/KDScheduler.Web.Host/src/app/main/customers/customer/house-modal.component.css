@@ -27,8 +27,9 @@ body {
     flex-direction: column;
     padding: 5px;
     width:25%;
-   height: 500px;
-    background: #f8f9fa;
+   height: 560px;
+   margin-left: 17px;
+   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     overflow: auto;
     margin-top: 20px ;
     margin-bottom: 20px;
@@ -37,10 +38,10 @@ body {
 
   .right-section {
     flex: 2;
-    
     width:75%;
     padding: 10px;   
   }
+  
 h1 {
     text-align: center;
     color: #333;
@@ -85,12 +86,12 @@ td {
     padding: 10px;
     text-align: left;
 }
-
 th {
-    background: #007bff;
-    color: #ffffff;;
+  background: #F1F1F2 !important;
 }
+
 tr{
+  border: 1px solid #ddd;
     height: 6px;
 }
 .buttons {
@@ -117,48 +118,107 @@ tr{
     text-align: left;
     font-size: 14px;
   }
-  
+    
   .reminder-table th {
-    background: #2196f3;
-    color: #ffffff;
+    background: #F1F1F2 !important;
   }
   
-  .reminder-table tr:nth-child(even) {
-    background-color: #f2f2f2;
+  .reminder-table tr{
+    border: 1px solid #ddd;
   }
   .custom-header {
-    background: #007bff;
-    color: #ffffff;
+   
     text-align: center;
     padding: 10px;
+}
+.home-icon {
+  width: 35px;
+  height: 35px;
 }
 .popup-overlay {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
   display: flex;
-  justify-content: center;
   align-items: center;
-  z-index: 2000;
+  justify-content: center;
+  z-index: 1000;
 }
 
 .popup-content {
-  background: #fff;
-  padding: 20px;
+  background: #fff; /* White background */
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  width: 300px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* Soft shadow */
+  padding: 2rem;
+  width: 400px;
   text-align: center;
 }
 
-.popup-buttons {
-  margin-top: 10px;
-  display: flex;
-  justify-content: space-between;
+/* Title Style */
+.popup-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 1.5rem;
 }
 
+/* Input Field */
+.popup-input {
+  width: 100%;
+  padding: 0.75rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  outline: none;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.3s ease;
+}
+
+.popup-input:focus {
+  border-color: #007bff; /* Highlight input when focused */
+}
+
+/* Button Container */
+.popup-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* Save Button */
+.popup-save {
+  background-color: #007bff;
+  color: white;
+  padding: 0.6rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.popup-save:hover {
+  background-color: #0056b3; /* Darker blue on hover */
+}
+
+/* Cancel Button */
+.popup-cancel {
+  background-color: #f8f9fa;
+  color: #333;
+  padding: 0.6rem 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.popup-cancel:hover {
+  background-color: #e2e6ea; /* Light gray on hover */
+}
 
 
