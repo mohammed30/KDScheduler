@@ -136,47 +136,7 @@ Derby</textarea> -->
       </div>
     </div>
 </div>
-  <!-- <table>
-    <thead>
-      <tr>
-        <th>Contact</th>
-        <th>Position</th>
-        <th>Phone</th>
-        <th>FAX</th>
-        <th>Email</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Steve Spencer (SM)</td>
-        <td></td>
-        <td>07787 666 241</td>
-        <td></td>
-        <td>steve.spenceravant.co.uk</td>
-      </tr>
-      <tr>
-        <td>Kevin</td>
-        <td></td>
-        <td>07877 735 721</td>
-        <td></td>
-        <td></td>
-      </tr>
-      <tr>
-        <td>Mark</td>
-        <td></td>
-        <td>07741 168 837</td>
-        <td></td>
-        <td></td>
-      </tr>
-      <tr>
-        <td>Steve Alcock (ASM)</td>
-        <td></td>
-        <td>07826 944 811</td>
-        <td></td>
-        <td></td>
-      </tr>
-    </tbody>
-  </table> -->
+
 
  <div name="grid">
   <dx-data-grid
@@ -203,11 +163,7 @@ Derby</textarea> -->
   <div class="contacts-section">
   <div>
  
-    <!-- <dx-load-indicator
-    visaible=loadIndicatorVisible
-    id="large-indicator"
- 
-  > -->
+
     <dx-data-grid
     id="MainGrid"
 
@@ -219,10 +175,13 @@ Derby</textarea> -->
   [showBorders]="true"
   [columnAutoWidth]="true"
   [columnHidingEnabled]="true"
- 
-  (onRowPrepared)="onRowPrepared($event)"
+  
   (onContextMenuPreparing)="onContextMenuPreparing($event)"
+  (onCellClick)="onCellClick($event)"
+  (onCellPrepared)="onCellPrepared($event)"
+  (onRowPrepared)="onRowPrepared($event)"
   [allowColumnResizing]="true">
+   <!-- (onRowPrepared)="onRowPrepared($event)" -->
   <dxo-scrolling rowRenderingMode="virtual"> </dxo-scrolling>
   <dxo-paging [pageSize]="10"> </dxo-paging>
   <dxo-pager
@@ -234,23 +193,6 @@ Derby</textarea> -->
     [showNavigationButtons]="true"
   >
   </dxo-pager>
-  <!-- (onRowPrepared)="onRowPrepared($event)" -->
-  <!-- (onContentReady)="onContentReady($event)" -->
-    <!-- [dataSource]="plotDataSource"
-    [showBorders]="true"
-    [columnAutoWidth]="true"
-    [columnHidingEnabled]="true"
-    [allowColumnResizing]="true"
-    [showBorders]="true"
-    (onCellClick)="handleCellClick($event)"
-    (onCellPrepared)="onCellPrepared($event)"> -->
-   
-    <!-- <dxo-paging [pageSize]="10"></dxo-paging> -->
-    <!-- Column Definitions with Custom Templates for Color Coding -->
-    <!-- <dxi-column dataField="plot_ref" caption="Plot Number"></dxi-column>
-    <dxi-column dataField="house_name" caption="House Type" ></dxi-column> -->
-  
-
     <dxo-toolbar>
       <dxi-item location="before">
         <div *dxTemplate>
@@ -267,11 +209,12 @@ Derby</textarea> -->
           width="130" > </dx-button>
         </div>
       </dxi-item>
-      <!-- <dxi-item location="before">
+      <dxi-item location="before">
         <div *dxTemplate>
-          <dx-button icon="refresh" > </dx-button>
+          <dx-button  text="Show Leagend"
+          width="130" > </dx-button>
         </div>
-      </dxi-item> -->
+      </dxi-item>
     </dxo-toolbar>
   </dx-data-grid>
   <dx-load-panel
@@ -290,20 +233,19 @@ Derby</textarea> -->
   [width]="200"
   (onItemClick)="onContextMenuItemClick($event)">
 </dx-context-menu>
-  <dx-popup
-  [(visible)]="isPopupVisible"
-  [width]="500"
-  [height]="400"
-  [showTitle]="true"
-  title="Cell Details"
-  [dragEnabled]="true"
-  [closeOnOutsideClick]="true"
+<dx-popup
+[(visible)]="isPopupVisible"
+[width]="400"
+[height]="300"
+[showTitle]="true"
+title="Cell Details"
+[closeOnOutsideClick]="true"
 >
-  <div *ngIf="popupData">
-    <p><strong>Column:</strong> {{ popupData.column }}</p>
-    <p><strong>Row:</strong> {{ popupData.row }}</p>
-    <p><strong>Value:</strong> {{ popupData.value }}</p>
-  </div>
+<div *dxTemplate="let data of 'content'">
+  <p><strong>Callref:</strong> {{ popupData?.Callref }}</p>
+  <p><strong>plot_description:</strong> {{ popupData?.plot_description }}</p>
+  <p><strong>service_description:</strong> {{ popupData?.service_description }}</p>
+</div>
 </dx-popup>
   </div>
 </div>
@@ -312,18 +254,8 @@ Derby</textarea> -->
   <div class=".notecontainer" style="display: flex;
     gap: 10px;">
   <div class="child left-child">
-  <!-- Site Notes Section -->
   <div class="site-notes">
     <h2>Site Notes</h2>
-    <!-- <textarea readonly>
-LADS TO SEND - PHIL & SCOTT TAYLOR
-GREEN TEAM
-MUST NOT SEND LEWIS ALONZO 18/12/2020
-
-DO NOT TOUCH INTERNAL ON PLOT 25 & 37 AS ANOTHER CONTRACTOR DID THE INTERNALS TO OUR EXTERNALS
-
-Face Masks MUST be worn around all offices / signing in & out & where unable to socially distance.
-    </textarea> -->
     <dx-text-area
     [value]="gridDataSource[0]?.notes_site?.trim() || ''"
     [inputAttr]="{ 'aria-label': 'Notes' }">
@@ -331,7 +263,6 @@ Face Masks MUST be worn around all offices / signing in & out & where unable to 
   </div>
 </div>
 <div class="child  right-child">
-  <!-- Tabbed Section -->
   <div class="tabbed-section">
     <div class="tabs">
       <button

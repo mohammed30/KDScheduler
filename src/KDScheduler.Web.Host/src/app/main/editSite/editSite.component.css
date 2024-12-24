@@ -892,3 +892,33 @@ table tbody tr:nth-child(even) {
   color: #666;
   margin-left: 5px; /* Space between input and subtext */
 }
+.clicked-cell {
+  background-color: yellow !important;
+}
+.highlight-cell {
+  background-color: lightgreen !important;
+  font-weight: bold;
+}
+.cell-selected {
+  background-color: lightblue !important;
+  border: 2px solid blue !important;
+}
+.highlighted-cell {
+  background-color: yellow; /* Highlight color */
+}
+::ng-deep .cell-selected {
+  background-color: lightgreen;
+}
+
+::ng-deep .dx-datagrid {
+  user-select: none;
+}
+
+::ng-deep .selected-data{
+  margin-top: 10px;
+  overflow-y: scroll;
+  max-height: 200px;
+}
+.dx-popup .dx-overlay-content {
+  border-radius: 10px;
+}

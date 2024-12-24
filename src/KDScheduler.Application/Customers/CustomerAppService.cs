@@ -518,6 +518,80 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetHouseForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetCalloffDetails(string calloffid)
+    {
+        if (!int.TryParse(calloffid, out int inCalloffid))
+        {
+            throw new ArgumentException("Invalid calloff ID", nameof(calloffid));
+        }
+
+        // Query the repository
+        var filteredCalloff = await _calloffRepository
+            .GetAll()
+            .Where(x => x.callref == inCalloffid && x.deleted == 0)
+            .ToListAsync();
+
+        if (filteredCalloff == null || !filteredCalloff.Any())
+        {
+            return new PagedResultDto<GetCalloffForViewDto>(0, new List<GetCalloffForViewDto>());
+        }
+
+        // Map the filtered data to the DTO
+        var results = filteredCalloff.Select(o => new GetCalloffForViewDto
+        {
+            Calloff = new CalloffDto
+            {
+          
+                siteid = o.siteid,
+                deleted = o.deleted,
+                plot_description = o.plot_description,
+                staff = o.staff,
+                staffid = o.staffid,
+                datescheduled = o.datescheduled,
+                datecomplete = o.datecomplete,
+                status = o.status,
+                service_description = o.service_description,
+                slot = o.slot,
+                datescheduledend = o.datescheduledend,
+                duration = o.duration,
+                start_time = o.start_time,
+                sitetext = o.sitetext,
+                callref = o.callref,
+                notes = o.notes,
+                typeid = o.typeid,
+                index_staff_qty = o.index_staff_qty,
+                index_staff_number = o.index_staff_number,
+                index_days_qty = o.index_days_qty,
+                index_days_number = o.index_days_number,
+                notesprice = o.notesprice,
+                totalprice = o.totalprice,
+                next_available = o.next_available,
+                hide_site_notes = o.hide_site_notes,
+                hide_spec_notes = o.hide_spec_notes,
+                reminder = o.reminder,
+                Reminder_Notes = o.Reminder_Notes,
+                Reminder_Repeat = o.Reminder_Repeat,
+                date_created = o.date_created,
+                requested_by = o.requested_by,
+                created_by = o.created_by,
+                note_count = o.note_count,
+                colours = o.colours,
+                job_notes = o.job_notes,
+                AM = o.AM,
+                ftc_staffid = o.ftc_staffid,
+                ftc_duration = o.ftc_duration,
+                ftc_start_time = o.ftc_start_time,
+                ftc_datescheduled = o.ftc_datescheduled,
+                ftc_status = o.ftc_status,
+           
+                
+            }
+        }).ToList();
+
+
+        return new PagedResultDto<GetCalloffForViewDto>(results.Count, results);
+    }
+
     public virtual async Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);

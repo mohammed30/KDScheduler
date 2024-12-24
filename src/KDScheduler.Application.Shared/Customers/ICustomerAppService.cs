@@ -4,6 +4,7 @@ using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
+using KDScheduler.CallOffs.Dtos;
 using KDScheduler.Customers.Dtos;
 using KDScheduler.Dto;
 using KDScheduler.Houses.Dtos;
@@ -26,6 +27,7 @@ namespace KDScheduler.Customers
         Task<PagedResultDto<GetHouseForViewDto>> GetHouseDetails(string siteId);
         Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId);
         Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(string siteId);
+        Task<PagedResultDto<GetCalloffForViewDto>> GetCalloffDetails(string calloffid);
         Task<List<dynamic>> GetGridDetails(string siteId);
         //Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(string siteId, string strpageNumber, string strpageSize);
  

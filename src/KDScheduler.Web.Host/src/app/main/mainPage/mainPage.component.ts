@@ -165,6 +165,7 @@ onGoButtonClick(): void {
   }
 }
     searchCustomers(companyName: string, siteName: string, calloff: string): void {
+        debugger;
         this.isLoading = true;
         this._customerService
             .SearchCustomers(companyName, siteName, calloff)

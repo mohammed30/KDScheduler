@@ -190,6 +190,20 @@ GetHouseDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
+GetCalloffDetails(calloffid: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetCalloffDetails`;
+  let params = new HttpParams()
+    .set('calloffid', calloffid)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
+  return this.http.get(url, options);
+}
 GetPloteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetPloteDetails`;
   let params = new HttpParams()
@@ -255,13 +269,17 @@ export class PriorityEntity {
   
     contact: string;
   
-    // Hotel_Class: string;
-  
-    // City: string;
-  
-    // Price: number;
-  
-    // Images: Array<any>;
+  }
+  export class CellInfo{
+    cellElement?: HTMLElement;
+    rowIndex!: Number;
+    columnIndex!: Number;
   }
   
+  export class SelectedRange {
+    startRowIndex ?: Number;
+    endRowIndex ?: Number;
+    startColumnIndex ?: Number;
+    endColumnIndex ?: Number;
+  }
   
