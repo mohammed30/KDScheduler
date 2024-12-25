@@ -132,7 +132,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           // this.GetGridDetails(siteId);
           // this.GetGridDetails(siteId, defaultPageNumber, defaultPageSize);
           // this.GetGridDetailsPaging(siteId, defaultPageNumber, defaultPageSize);
-          this.GetCalloffDetails('64882');
+          // this.GetCalloffDetails('64882');
           this.GetHouseDetails(siteId);
           this.GetSiteContact(siteId);
         } else {
@@ -403,21 +403,42 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         }
       });
     }
+    getPopupBackgroundColor(): string {
+      debugger; 
+      switch (this.popupData?.status) {
+        case '0':
+          return 'yellow';
+        case '10':
+          return 'green';
+        case 'In Progress':
+          return 'blue';
+        case 'Cancelled':
+          return 'red';
+        default:
+          return 'white'; // Default color
+      }
+    }
     onCellClick(e: CellClickEvent): void {
       if (e.rowType !== "data") return;
-
-      this.popupData = {
-        Callref: 123,
-        plot_description: 'Plot 1',
-        service_description: 'Service 1',
-        datescheduled: '2021-09-01',
-        Assinto: 'John Doe',
-        status: 'Pending',
-
-      };
+      if (e.column.dataField !== "plot_ref" && e.column.dataField !== "house_name") {
+        debugger;
+        const cellValue = this.extractSecondValue(e.displayValue);
+        this.GetCalloffDetails(cellValue);
+        console.log(this.CalloffDataSource, "this.CalloffDataSource");
     
-      // Show the popup
-      this.isPopupVisible = true;
+        // Create a new object for popupData to trigger Angular's change detection
+        this.popupData = {
+          Callref: this.CalloffDataSource[0]?.callref,
+          plot_description: this.CalloffDataSource[0]?.plot_description,
+          service_description: this.CalloffDataSource[0]?.service_description,
+          datescheduled: this.CalloffDataSource[0]?.datescheduled,
+          Assinto: this.CalloffDataSource[0]?.assinto,
+          status: this.CalloffDataSource[0]?.status,
+        };
+    
+        // Show the popup
+        this.isPopupVisible = true;
+      }
       if (e.event && e.event.ctrlKey && !e.event.shiftKey) {
         // Toggle selection with Ctrl + Click
         const cellElement = e.cellElement;

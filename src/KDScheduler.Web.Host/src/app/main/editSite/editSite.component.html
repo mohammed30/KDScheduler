@@ -235,16 +235,20 @@ Derby</textarea> -->
 </dx-context-menu>
 <dx-popup
 [(visible)]="isPopupVisible"
-[width]="400"
+[width]="500"
 [height]="300"
-[showTitle]="true"
+[showTitle]="false"
 title="Cell Details"
 [closeOnOutsideClick]="true"
+[style.backgroundColor]="getPopupBackgroundColor()"
 >
 <div *dxTemplate="let data of 'content'">
-  <p><strong>Callref:</strong> {{ popupData?.Callref }}</p>
-  <p><strong>plot_description:</strong> {{ popupData?.plot_description }}</p>
-  <p><strong>service_description:</strong> {{ popupData?.service_description }}</p>
+  <p><strong>CalloffRef:</strong> {{ popupData?.Callref }}</p>
+  <p><strong>Plots:</strong> {{ popupData?.plot_description }}</p>
+  <p><strong>Services:</strong> {{ popupData?.service_description }}</p>
+  <p><strong>Scheduled Date:</strong> {{ popupData?.datescheduled }}</p>
+  <p><strong>Assiggned to:</strong> {{ popupData?.service_description }}</p>
+  <p><strong>Status:</strong> {{ popupData?.status }}</p>
 </div>
 </dx-popup>
   </div>
