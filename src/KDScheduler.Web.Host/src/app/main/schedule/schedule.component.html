@@ -42,8 +42,8 @@
                 [showCurrentTimeIndicator]="false"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
-                [views]="['Week View', 'Day View', 'Month View']"
                 (onCellContextMenu)="onCellContextMenu($event)"
+                [views]="['Week View', 'Day View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 (currentDateChange)="onCurrentDateChange($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
@@ -132,6 +132,22 @@
                     dinner: !isWeekend(dataCell.startDate) && isDinner(dataCell.startDate),
                   }"
                 ></div>
+
+                <div *dxTemplate="let appointment of 'appointmentTemplate'" class="relative p-2 rounded shadow-md">
+                  <div class="font-semibold text-gray-800">{{ appointment.text }}</div>
+                  <div class="text-sm text-gray-600 truncate" title="{{ appointment.sitetext }}">
+                    {{ appointment.sitetext }}
+                  </div>
+                  <div class="text-xs text-gray-500">
+                    {{ appointment.startDate | date: 'shortTime' }} - {{ appointment.endDate | date: 'shortTime' }}
+                  </div>
+                  <div
+                    *ngIf="appointment.note_count > 0"
+                    class="badge-note-count absolute top-1 right-1 w-5 h-5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold"
+                  >
+                    {{ appointment.note_count }}
+                  </div>
+                </div>
               </dx-scheduler>
 
               <dx-context-menu
@@ -256,3 +272,10 @@
   (onClose)="onNotePopupClose($event)"
   [isMainPopupVisible]="isPopopNotesVisible"
 ></app-admin-calloff-notes>
+
+<app-EditSnag
+  *ngIf="isPopForEditSnag"
+  [isPopupVisible]="isPopForEditSnag"
+  (onClose)="isPopForEditSnag = false"
+  [callOffData]="appointmentSelectedToUpdate"
+></app-EditSnag>

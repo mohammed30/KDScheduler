@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { appointmentUpdateModel } from '../../models/calloff-model';
 
 @Component({
@@ -6,7 +6,7 @@ import { appointmentUpdateModel } from '../../models/calloff-model';
   templateUrl: './edit-meeting-call-off.component.html',
   styleUrls: ['./edit-meeting-call-off.component.css'],
 })
-export class EditMeetingCallOffComponent {
+export class EditMeetingCallOffComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter();
   @Input() callOffData: appointmentUpdateModel;
@@ -54,11 +54,17 @@ export class EditMeetingCallOffComponent {
   };
 
   callOffTypes = [
-    { id: 8, text: 'Task' },
-    { id: 6, text: '"MEETING' },
+    { id: 6, text: 'MEETING' },
+    { id: 8, text: 'CUSTOMER CARE' },
     { id: 7, text: 'COSMETIC REPAIRS' },
   ];
+
   constructor() {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    console.log(this.callOffData);
+    console.log(changes);
+  }
 
   updateEndTime(): void {
     const durationInMinutes = (this.callOffData.percentageOfDay / 100) * 10 * 60;

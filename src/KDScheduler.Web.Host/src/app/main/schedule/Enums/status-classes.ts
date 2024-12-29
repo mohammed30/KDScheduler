@@ -7,6 +7,7 @@ export enum StatusClasses {
   Completed = '!bg-status-completed !text-black',
   PartComplete = '!bg-status-partComplete !text-black',
   Snag = '!bg-status-snag !text-black',
+  SnageAppointment = '!bg-status-snagAppointment !text-black',
   SiteVisit = '!bg-status-siteVisit !text-black',
   Default = '!bg-purple-500 !text-white',
   SickAndHoliday = '!bg-status-sickAndHoliday !text-black',

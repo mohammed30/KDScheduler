@@ -1,4 +1,8 @@
 export interface CalloffModel {
+  notesprice: number;
+  hide_spec_notes: boolean;
+  hide_site_notes: boolean;
+  am: boolean;
   id: number;
   text: string;
   notes: string;
@@ -25,6 +29,7 @@ export interface CalloffModel {
 }
 
 export class Appointment {
+  am: boolean;
   id: number;
   text: string;
   notes: string;
@@ -42,21 +47,32 @@ export class Appointment {
   description: string;
   borderColor: string;
   ftcStatus: number;
+  notesprice: number;
   createdBy: string;
+  totalprice: number;
+  hide_site_notes: boolean;
+  hide_spec_notes: boolean;
 }
 
 export class appointmentUpdateModel {
   date: Date;
   site: string;
+  endDate: Date;
   typeId: number;
+  startDate: Date;
   callRef: number;
   jobNotes: string;
-  otherJobs: string;
-  requestBy: string;
   noOfStaff: number;
-  startDate: Date;
-  endDate: Date;
+  requestBy: string;
+  otherJobs: string;
   otherPrice: number = 0;
   percentageOfDay: number;
   fitToCancellation: boolean;
+  duration: any;
+  title: any;
+  hideSiteNotes: any;
+  plots: any;
+  hideSpecificationNotes: any;
+  applicatorPrice: any;
+  am: boolean;
 }

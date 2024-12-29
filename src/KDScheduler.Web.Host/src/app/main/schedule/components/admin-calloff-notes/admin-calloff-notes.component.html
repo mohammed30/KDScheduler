@@ -20,10 +20,10 @@
         ></dx-check-box>
       </div>
 
-      <div *ngIf="isDataLoaded; else loadingTemplate">
+      <div *ngIf="isDataLoaded; else loadingTemplate" class="space-y-3">
         <div
           *ngFor="let note of filteredNotes"
-          class="note-card border p-3 rounded-lg space-y-4"
+          class="note-card border p-3 rounded-lg !space-y-4"
           [ngClass]="{
             'border-gray-400 bg-gray-200': note.deleted,
             'border-gray-300 bg-white': !note.deleted,

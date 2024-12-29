@@ -1,6 +1,6 @@
 <dx-popup
   class="p-4"
-  [width]="400"
+  [width]="450"
   [height]="'auto'"
   [dragEnabled]="true"
   [visible]="isVisible"
@@ -9,18 +9,25 @@
   [closeOnOutsideClick]="true"
   [title]="popupData.type + ' Settings'"
 >
-  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
-    <div class="flex flex-col space-y-2">
-      <ng-container *ngFor="let option of availabilityOptions">
-        <label class="flex items-center">
-          <input type="radio" name="availability" [value]="option.value" [(ngModel)]="selectedOption" class="mr-2" />
-          {{ option.label }}
-        </label>
-      </ng-container>
-    </div>
+  <!-- Popup Content -->
+  <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-50 rounded-lg space-y-6">
+    <!-- Title -->
+    <h3 class="text-lg font-semibold text-gray-700 mb-2">Configure Availability</h3>
+
+    <dx-radio-group
+      [items]="availabilityOptions"
+      [(value)]="selectedOption"
+      valueExpr="value"
+      displayExpr="label"
+    ></dx-radio-group>
   </div>
 
-  <dx-load-indicator [visible]="isDataSaved"></dx-load-indicator>
+  <!-- Loading Indicator -->
+  <div class="flex justify-center mt-4" *ngIf="isDataSaved">
+    <dx-load-indicator [visible]="true"></dx-load-indicator>
+  </div>
+
+  <!-- Toolbar Buttons -->
   <dxi-toolbar-item
     widget="dxButton"
     toolbar="bottom"

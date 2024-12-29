@@ -47,8 +47,8 @@ export class schedulerQueryService {
 
           return result.map((task) => ({
             id: task.id,
+            am: task.am,
             borderColor: '',
-            text: task.text,
             notes: task.notes,
             status: task.status,
             siteid: task.siteid,
@@ -59,11 +59,16 @@ export class schedulerQueryService {
             duration: task.duration,
             createdBy: task.created_by,
             ftcStatus: task.ftc_status,
+            totalprice: task.totalprice,
             note_count: task.note_count,
             requestedBy: task.requested_by,
+            hide_site_notes: task.hide_site_notes,
+            hide_spec_notes: task.hide_spec_notes,
+            description: task.service_description,
+            notesprice: task.notesprice,
             endDate: new Date(task.endDate),
             startDate: new Date(task.startDate),
-            description: task.service_description,
+            text: task.typeid !== CallOffType.Snag ? `${task.text}\n${task.sitetext}` : task.text,
           }));
         }),
       );
@@ -211,17 +216,22 @@ export class schedulerQueryService {
         if (typeId === CallOffType.CallOff) return StatusClasses.Assigned;
         if (typeId === CallOffType.Snag) return StatusClasses.AssignedWithBorder;
         return StatusClasses.Meeting;
+
       case CallOffStatus.Completed:
+        if (typeId === CallOffType.Snag) return StatusClasses.SnageAppointment;
         if (typeId === CallOffType.Meeting) return StatusClasses.MeetingCosmetic;
         if (typeId === CallOffType.SickAndHoliday) return StatusClasses.SickAndHoliday;
         return StatusClasses.Completed;
+
       case CallOffStatus.PartComplete:
         return StatusClasses.PartComplete;
+
       case CallOffStatus.PartAssigned:
         if (typeId === CallOffType.Snag) return StatusClasses.Snag;
         if ([CallOffType.SiteVisit, CallOffType.SnagExtra, CallOffType.SnagCallOff].includes(typeId))
           return StatusClasses.SiteVisit;
         return StatusClasses.Assigned;
+
       default:
         return StatusClasses.Default;
     }

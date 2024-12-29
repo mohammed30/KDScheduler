@@ -56,6 +56,10 @@ export class InOfficePopupComponent {
   }
 
   onSave(): void {
+    if (this.selectedOption === 'available') {
+      this.onCancel();
+      return;
+    }
     this.isDataSaved = true;
     const model = new CalloffDto();
     model.sitetext = '    ';
@@ -94,14 +98,15 @@ export class InOfficePopupComponent {
       .createNewCallOff(model)
       .pipe(take(1))
       .subscribe({
-        next: (response: CalloffModel) => {
+        next: (response: CalloffDto) => {
           this.isDataSaved = false;
           this.onAppointmentCreated.emit({
+            am: response.am,
             id: response.id,
             text: response.text,
             notes: response.notes,
-            startDate: DateTime.fromISO(response.startDate).toJSDate(),
-            endDate: DateTime.fromISO(response.endDate).toJSDate(),
+            endDate: DateTime.fromISO(response.endDate.toString()).toJSDate(),
+            startDate: DateTime.fromISO(response.startDate.toString()).toJSDate(),
             status: response.status,
             siteid: response.siteid,
             typeId: response.typeid,
@@ -109,12 +114,16 @@ export class InOfficePopupComponent {
             duration: response.duration,
             sitetext: response.sitetext,
             ownerId: [response.staffid],
-            note_count: response.note_count,
-            requestedBy: response.requested_by,
-            description: response.plot_description,
             borderColor: response.colours,
             ftcStatus: response.ftc_status,
             createdBy: response.created_by,
+            note_count: response.note_count,
+            totalprice: response.totalprice,
+            requestedBy: response.requested_by,
+            description: response.plot_description,
+            hide_site_notes: response.hide_site_notes,
+            hide_spec_notes: response.hide_spec_notes,
+            notesprice: response.notesprice,
           });
           this.isVisible = false;
           this.onPopupClose.emit();

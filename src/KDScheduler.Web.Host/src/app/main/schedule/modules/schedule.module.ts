@@ -17,10 +17,12 @@ import { EditMeetingCallOffComponent } from '../components/edit-meeting-call-off
 import { AdminCalloffNotesComponent } from '../components/admin-calloff-notes/admin-calloff-notes.component';
 import { CallOffServiceProxy } from '@shared/service-proxies/service-proxies';
 import { MoreDetailForCallOffComponent } from '../components/more-detail-for-callOff/more-detail-for-callOff.component';
+import { EditSnagComponent } from '../components/EditSnag/EditSnag.component';
 
 @NgModule({
   providers: [schedulerQueryService, schedulerCommandService, CallOffServiceProxy],
   declarations: [
+    EditSnagComponent,
     ScheduleComponent,
     EditCallOffComponent,
     InOfficePopupComponent,
