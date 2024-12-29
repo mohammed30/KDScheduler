@@ -35,6 +35,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   // State Variables
   isFullScreen = false;
+  isPopForEditSnag = false;
   popupForAddVisible = false;
   isPopopNotesVisible = false;
   isAppointmentFeched = false;
@@ -113,9 +114,9 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onRefreshEvent() {
+    this.onCurrentDateChange(this.currentDate);
     this.getTasks();
     this.getApplicators();
-    this.onCurrentDateChange(this.currentDate);
   }
 
   onNotePopupClose(reloadAppointments: boolean) {
@@ -229,8 +230,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
-        console.log('Tasks:', tasks);
         this.appointmentsData = [...tasks];
+        this.cdr.detectChanges();
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
           if (task) {
@@ -344,14 +345,17 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onAppointmentRendered(e: any): void {
-    if (!e.appointmentData) return;
+    const appointment = e.targetedAppointmentData || e.appointmentData;
+    if (!appointment) return;
 
-    const { status, typeId, callref, note_count } = e.appointmentData;
+    const { status, typeId, callref, note_count } = appointment;
 
+    // Add data-callref attribute
     if (callref) {
       e.appointmentElement.setAttribute('data-callref', callref);
     }
 
+    // Reset custom classes
     e.appointmentElement.classList.remove(
       '!bg-completed',
       '!bg-partComplelte',
@@ -362,9 +366,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       '!text-black',
     );
 
+    // Apply status-based classes
     const colorClasses = this.schedulerQueryService.getStatusColor(status, typeId);
     colorClasses.split(' ').forEach((cls) => e.appointmentElement.classList.add(cls));
 
+    // Add note count badge
     if (note_count != null && note_count > 0) {
       let badge = e.appointmentElement.querySelector('.badge-note-count');
       if (!badge) {
@@ -586,8 +592,17 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   private updateAppointment(appointmentData: Appointment): void {
     this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
-    if (appointmentData.typeId === 5) this.isPopupEditMeetingVisible = true;
-    else this.isPopupUpdateVisible = true;
+    if (appointmentData.typeId === CallOffType.Meeting) {
+      this.isPopupEditMeetingVisible = true;
+    } else if (
+      appointmentData.typeId === CallOffType.Snag ||
+      appointmentData.typeId === CallOffType.SnagExtra ||
+      appointmentData.typeId === CallOffType.Extra
+    ) {
+      this.isPopForEditSnag = true;
+    } else {
+      this.isPopupUpdateVisible = true;
+    }
   }
 
   private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
@@ -605,6 +620,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       noOfStaff: appointmentData.ownerId?.length || 0,
       startDate: appointmentData.startDate,
       endDate: appointmentData.endDate,
+      duration: appointmentData.duration,
+      hideSiteNotes: appointmentData.hide_site_notes,
+      hideSpecificationNotes: appointmentData.hide_spec_notes,
+      applicatorPrice: appointmentData.totalprice,
+      am: appointmentData.am,
     } as appointmentUpdateModel;
   }
 

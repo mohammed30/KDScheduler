@@ -43,7 +43,6 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   ngOnChanges(changes: any) {
     if (changes.taskIndex && !changes.taskIndex.isFirstChange()) {
       const index = changes.taskIndex.currentValue;
-      console.log(`Received taskIndex: ${index}`);
       this.filteredOutstandingTasks.splice(index, 1);
     }
   }

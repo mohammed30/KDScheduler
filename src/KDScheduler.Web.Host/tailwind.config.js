@@ -14,6 +14,7 @@ module.exports = {
           sickAndHoliday: '#E6E6FF',
           siteVisit: '#D2D2DC',
           snag: '#F0E88D',
+          snagAppointment: '#e9e9ff',
           cosmeticCare: '#D7E5F2',
         },
         slot: {

@@ -27,9 +27,9 @@ export class schedulerCommandService {
     return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/GetCallOffForEdit?Id=${Id}`);
   }
 
-  createNewCallOff(payload: CreateOrEditCalloffDto): Observable<CalloffModel> {
+  createNewCallOff(payload: CreateOrEditCalloffDto): Observable<CalloffDto> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    return this.http.post<CalloffModel>(`${this.apiUrl}Calloff/CreateNewCallOff`, payload, { headers }).pipe(
+    return this.http.post<any>(`${this.apiUrl}Calloff/CreateNewCallOff`, payload, { headers }).pipe(
       map((res: any) => res.result),
       catchError((error: any) => {
         const errorMessage = this.getErrorMessage(error);
@@ -122,5 +122,21 @@ export class schedulerCommandService {
         at: 'center top',
       },
     });
+  }
+
+  updateSnagCallOff(payload: CalloffDto): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateSnagCallOff`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, payload, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off Snag:', error);
+        return throwError(() => new Error('Failed to update call-off Snag.'));
+      }),
+    );
   }
 }

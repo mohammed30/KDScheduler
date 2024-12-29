@@ -8,4 +8,5 @@ export enum CallOffType {
   SickAndHoliday = 7,
   SnagCallOff = 9,
   UnAvailable = 10,
+  Extra = 11,
 }
