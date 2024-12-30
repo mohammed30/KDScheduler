@@ -26,11 +26,7 @@ using KDScheduler.Sites;
 using KDScheduler.Sites.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Stripe;
-using System.Dynamic;
-using KDScheduler.Calloffs;
-using KDScheduler.VCallOff;
-using Microsoft.Data.SqlClient;
+using KDScheduler.CallOffs.Dtos;
 
 namespace KDScheduler.Customers;
 
