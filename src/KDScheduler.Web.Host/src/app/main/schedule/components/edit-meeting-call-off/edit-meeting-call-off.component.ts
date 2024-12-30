@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { appointmentUpdateModel } from '../../models/calloff-model';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
 
 @Component({
   selector: 'app-edit-meeting-call-off',
@@ -11,9 +11,10 @@ import { take } from 'rxjs';
 })
 export class EditMeetingCallOffComponent {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter();
+  @Output() onClose = new EventEmitter<boolean>();
   @Input() callOffData: appointmentUpdateModel;
 
+  isSaving: boolean = false;
   constructor(private _schedulerCommand: schedulerCommandService) {}
 
   get startHour(): number {
@@ -42,10 +43,7 @@ export class EditMeetingCallOffComponent {
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => {
-      this.isPopupVisible = false;
-      this.onClose.emit();
-    },
+    onClick: () => this.closePopup(false),
   };
 
   saveButtonOptions = {
@@ -71,7 +69,13 @@ export class EditMeetingCallOffComponent {
     this.callOffData.endDate = endDate;
   }
 
+  closePopup(refreshData: boolean): void {
+    this.isPopupVisible = false;
+    this.onClose.emit(refreshData);
+  }
+
   saveCallOff() {
+    this.isSaving = true;
     const model = new CalloffDto();
     model.am = this.callOffData.am;
 
@@ -97,12 +101,14 @@ export class EditMeetingCallOffComponent {
 
     this._schedulerCommand
       .updateSnagCallOff(model)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => (this.isSaving = false)),
+      )
       .subscribe({
         next: () => {
           this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
-          this.isPopupVisible = false;
-          this.onClose.emit();
+          this.closePopup(true);
         },
         error: (error) => {
           console.error('Failed to update snag', error);
