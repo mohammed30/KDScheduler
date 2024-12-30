@@ -8,6 +8,7 @@ module.exports = {
           completed: '#C8C8FF',
           partComplete: '#FFCFFF',
           assigned: '#C8FFC8',
+          assignedSnag: '#e6ffe6',
           unavailable: '#FFDCDC',
           meeting: '#D0E1F2',
           meetingCosmetic: '#D2D2DC',

@@ -14,6 +14,7 @@ import { CallOffService, SiteResult } from '../models/callOff-models-for-detail'
 import { StatusClasses } from '../Enums/status-classes';
 import { CallOffType } from '../Enums/call-off-type';
 import { CallOffStatus } from '../Enums/call-off-status';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class schedulerQueryService {
@@ -65,9 +66,14 @@ export class schedulerQueryService {
             hide_site_notes: task.hide_site_notes,
             hide_spec_notes: task.hide_spec_notes,
             description: task.service_description,
+            datescheduled: DateTime.fromISO(task.datescheduled),
             notesprice: task.notesprice,
             endDate: new Date(task.endDate),
             startDate: new Date(task.startDate),
+            job_notes: task.job_notes,
+            next_available: task.next_available,
+            plot_description: task.plot_description.trim(),
+            index_staff_qty: task.index_staff_qty,
             text: task.typeid !== CallOffType.Snag ? `${task.text}\n${task.sitetext}` : task.text,
           }));
         }),
@@ -200,41 +206,74 @@ export class schedulerQueryService {
       case CallOffType.SnagCallOff:
         return 'Snag CallOff';
       case CallOffType.UnAvailable:
-        return 'unAvailable';
+        return 'UnAvailable';
       default:
         return typeId.toString();
     }
   }
 
-  getStatusColor(status: number, typeId?: number): string {
+  getStatusColor(status: number, typeId?: number, index_staff_qty?: number): string {
+    const baseClass = this.getBaseStatusClass(status, typeId);
+    const borderClass = index_staff_qty && index_staff_qty > 1 ? '!border !border-red-600' : '';
+    return `${baseClass} ${borderClass}`.trim();
+  }
+
+  private getBaseStatusClass(status: number, typeId?: number): string {
     switch (status) {
       case 5:
         return StatusClasses.Default;
+
       case CallOffStatus.Assigned:
-        if (typeId === CallOffType.UnAvailable) return StatusClasses.Unavailable;
-        if (typeId === CallOffType.SiteVisit) return StatusClasses.MeetingCosmetic;
-        if (typeId === CallOffType.CallOff) return StatusClasses.Assigned;
-        if (typeId === CallOffType.Snag) return StatusClasses.AssignedWithBorder;
-        return StatusClasses.Meeting;
+        return this.getAssignedStatusClass(typeId);
 
       case CallOffStatus.Completed:
-        if (typeId === CallOffType.Snag) return StatusClasses.SnageAppointment;
-        if (typeId === CallOffType.Meeting) return StatusClasses.MeetingCosmetic;
-        if (typeId === CallOffType.SickAndHoliday) return StatusClasses.SickAndHoliday;
-        return StatusClasses.Completed;
+        return this.getCompletedStatusClass(typeId);
 
       case CallOffStatus.PartComplete:
         return StatusClasses.PartComplete;
 
       case CallOffStatus.PartAssigned:
-        if (typeId === CallOffType.Snag) return StatusClasses.Snag;
-        if ([CallOffType.SiteVisit, CallOffType.SnagExtra, CallOffType.SnagCallOff].includes(typeId))
-          return StatusClasses.SiteVisit;
-        return StatusClasses.Assigned;
+        return this.getPartAssignedStatusClass(typeId);
 
       default:
         return StatusClasses.Default;
     }
+  }
+
+  private getAssignedStatusClass(typeId?: number): string {
+    const statusClassMap: Record<number, string> = {
+      [CallOffType.UnAvailable]: StatusClasses.Unavailable,
+      [CallOffType.SiteVisit]: StatusClasses.MeetingCosmetic,
+      [CallOffType.Snag]: StatusClasses.AssignedSnag,
+      [CallOffType.SnagExtra]: StatusClasses.AssignedSnag,
+      [CallOffType.Extra]: StatusClasses.AssignedSnag,
+      [CallOffType.Meeting]: StatusClasses.Meeting,
+      [CallOffType.InOffice]: StatusClasses.InOffice,
+    };
+
+    return statusClassMap[typeId ?? -1] ?? StatusClasses.Assigned;
+  }
+
+  private getCompletedStatusClass(typeId?: number): string {
+    const completedStatusClassMap: Record<number, string> = {
+      [CallOffType.Snag]: StatusClasses.CompleteSnag,
+      [CallOffType.SnagExtra]: StatusClasses.CompleteSnag,
+      [CallOffType.Extra]: StatusClasses.CompleteSnag,
+      [CallOffType.Meeting]: StatusClasses.MeetingCosmetic,
+      [CallOffType.SickAndHoliday]: StatusClasses.SickAndHoliday,
+    };
+
+    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.Completed;
+  }
+
+  private getPartAssignedStatusClass(typeId?: number): string {
+    if (typeId === CallOffType.Snag) {
+      return StatusClasses.Snag;
+    }
+    if ([CallOffType.SiteVisit, CallOffType.SnagExtra, CallOffType.SnagCallOff].includes(typeId)) {
+      return StatusClasses.SiteVisit;
+    }
+    return StatusClasses.Assigned;
   }
 
   getDeletedCalloffs(

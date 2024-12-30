@@ -15,6 +15,8 @@ import { Appointment, appointmentUpdateModel, CalloffModel } from './models/call
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { moreDetailCallOffPopupParamters } from './models/callOff-models-for-detail';
 import { CallOffType } from './Enums/call-off-type';
+import { CallOffStatus } from './Enums/call-off-status';
+import { StatusClasses } from './Enums/status-classes';
 
 const defaultDate = '2021-02-08T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
@@ -231,7 +233,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
         this.appointmentsData = [...tasks];
-        this.cdr.detectChanges();
+        console.log(this.appointmentsData);
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
           if (task) {
@@ -335,11 +337,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   openPopupDetailforSelectedTask(data: Appointment): void {
-    const isInOffice = data.typeId === 6 && data.status === 6;
-    const isUnavailable = data.typeId === 10 && data.status === 6;
-    const isSickAndHoliday = data.typeId === 7 && data.status === 10;
+    const isInOffice = data.typeId === CallOffType.InOffice && data.status === CallOffStatus.Assigned;
+    const isUnavailable = data.typeId === CallOffType.UnAvailable && data.status === CallOffStatus.Assigned;
+    const isSickAndHoliday = data.typeId === CallOffType.SickAndHoliday && data.status === CallOffStatus.Completed;
     if (isUnavailable || isInOffice || isSickAndHoliday) return;
-    const color = this.schedulerQueryService.getStatusColor(data.status, data.typeId);
+
+    const color = this.schedulerQueryService.getStatusColor(data.status, data.typeId, data.index_staff_qty);
     this.selectedAppointment = { color: color, appointment: data };
     this.isPopupDetailforSelectedTaskVisible = true;
   }
@@ -348,26 +351,15 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const appointment = e.targetedAppointmentData || e.appointmentData;
     if (!appointment) return;
 
-    const { status, typeId, callref, note_count } = appointment;
+    const { status, typeId, callref, note_count, index_staff_qty } = appointment;
 
     // Add data-callref attribute
     if (callref) {
       e.appointmentElement.setAttribute('data-callref', callref);
     }
 
-    // Reset custom classes
-    e.appointmentElement.classList.remove(
-      '!bg-completed',
-      '!bg-partComplelte',
-      '!bg-assigned',
-      '!bg-purple-500',
-      '!bg-meeting',
-      '!text-white',
-      '!text-black',
-    );
-
-    // Apply status-based classes
-    const colorClasses = this.schedulerQueryService.getStatusColor(status, typeId);
+    e.appointmentElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
+    const colorClasses = this.schedulerQueryService.getStatusColor(status, typeId, index_staff_qty);
     colorClasses.split(' ').forEach((cls) => e.appointmentElement.classList.add(cls));
 
     // Add note count badge
@@ -571,7 +563,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
           onItemClick: () => this.deleteAppointment(appointmentElement),
         },
         {
-          text: 'Remove',
+          text: 'Remove From Calendar',
           icon: 'dx-icon-trash',
           onItemClick: () => this.deleteAppointment(appointmentElement, true),
         },
@@ -608,24 +600,33 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
     return {
       otherPrice: 0,
-      fitToCancellation: false,
+      fitToCancellation: appointmentData.next_available,
       typeId: appointmentData.typeId,
       date: appointmentData.startDate,
       callRef: appointmentData.callref,
       site: appointmentData.sitetext.trim(),
-      jobNotes: appointmentData.description.trim(),
+      jobNotes: appointmentData.job_notes?.trim(),
       percentageOfDay: appointmentData.duration,
-      otherJobs: appointmentData.notes.trim(),
+      otherJobs: appointmentData.notes?.trim(),
       requestBy: appointmentData.requestedBy.trim(),
-      noOfStaff: appointmentData.ownerId?.length || 0,
+      noOfStaff: appointmentData.index_staff_qty,
       startDate: appointmentData.startDate,
+      datescheduled: appointmentData.datescheduled,
       endDate: appointmentData.endDate,
       duration: appointmentData.duration,
       hideSiteNotes: appointmentData.hide_site_notes,
       hideSpecificationNotes: appointmentData.hide_spec_notes,
       applicatorPrice: appointmentData.totalprice,
       am: appointmentData.am,
+      title: appointmentData.description.trim(),
+      plots: appointmentData.plot_description,
+      status: appointmentData.status,
     } as appointmentUpdateModel;
+  }
+
+  onCloseSnagePopup(event: boolean) {
+    this.isPopForEditSnag = false;
+    if (event) this.onRefreshEvent();
   }
 
   private deleteAppointment(appointmentData: Appointment, isRemove = false) {
