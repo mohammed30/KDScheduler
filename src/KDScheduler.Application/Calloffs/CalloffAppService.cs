@@ -1270,7 +1270,7 @@ public class CallOffAppService(
             nameof(model.next_available)
         );
         AddColumnIfChanged(callOff.notes?.Trim(), model.notes?.Trim(), nameof(model.notes));
-        AddColumnIfChanged(callOff.start_time, model.start_time, nameof(model.start_time));
+        //AddColumnIfChanged(callOff.start_time, model.start_time, nameof(model.start_time));
 
         return updatedColumns;
     }

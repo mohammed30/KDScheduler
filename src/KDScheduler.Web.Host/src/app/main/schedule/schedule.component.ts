@@ -630,6 +630,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     if (event) this.onRefreshEvent();
   }
 
+  onClosePopupEditMeeting(event: boolean) {
+    this.isPopupEditMeetingVisible = false;
+    if (event) this.onRefreshEvent();
+  }
+
   private deleteAppointment(appointmentData: Appointment, isRemove = false) {
     this.message.confirm(
       `Are you sure you want to ${isRemove ? 'Remove' : 'Delete'} this '${appointmentData.text}' appointment?`,
