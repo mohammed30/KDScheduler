@@ -842,6 +842,7 @@ public class CallOffAppService(
         foreach (var callOff in callOffs)
         {
             int taskDurationMinutes = (int)(callOff.duration / 100.0 * totalWorkingMinutes);
+            TimeSpan startTimeOffset = TimeSpan.FromMinutes(callOff.start_time);
 
             DateTime startDateTime =
                 result
@@ -849,7 +850,8 @@ public class CallOffAppService(
                         r.staffid == callOff.staffid
                         && r.StartDate.Date == callOff.datescheduled.Date
                     )
-                    ?.EndDate ?? callOff.datescheduled.Date.Add(workingStartTime);
+                    ?.EndDate
+                ?? callOff.datescheduled.Date.Add(workingStartTime).Add(startTimeOffset);
 
             DateTime endDateTime = startDateTime.AddMinutes(taskDurationMinutes);
             string description = GetHolidayText(callOff, bankHoliday, staffHoliday);
@@ -870,6 +872,7 @@ public class CallOffAppService(
                     callref = callOff.callref,
                     sitetext = callOff.sitetext,
                     duration = callOff.duration,
+                    start_time = callOff.start_time,
                     note_count = callOff.note_count,
                     ftc_status = callOff.ftc_status,
                     created_by = callOff.created_by,
@@ -878,10 +881,10 @@ public class CallOffAppService(
                     datescheduled = callOff.datescheduled,
                     requested_by = callOff.requested_by,
                     job_notes = callOff.job_notes?.Trim(),
+                    next_available = callOff.next_available,
                     index_staff_qty = callOff.index_staff_qty,
                     hide_site_notes = callOff.hide_site_notes,
                     hide_spec_notes = callOff.hide_spec_notes,
-                    next_available = callOff.next_available,
                     plot_description = callOff.plot_description.Trim(),
                     Text = GetDescriptionForTasks(callOff, description),
                     service_description = callOff.service_description.Trim(),
@@ -1179,208 +1182,151 @@ public class CallOffAppService(
             .FirstOrDefault();
     }
 
-    public async Task UpdateCallOffSchedule(CalloffDto model)
-    {
-        try
-        {
-            var callOff = await callOffRepository.FirstOrDefaultAsync(x => x.Id == model.Id);
-            if (callOff != null)
-            {
-                callOff.status = model.status;
-                await callOffRepository.UpdateAsync(callOff);
-            }
-
-            // 2. Update PlotService table
-            var plotService = await plot_serviceRepository.FirstOrDefaultAsync(ps =>
-                ps.callref == callOff.callref
-            );
-            if (plotService != null)
-            {
-                plotService.status = model.status;
-                plotService.assigned = model.staff;
-                plotService.assignedid = model.staffid;
-                plotService.scheduled = model.datescheduled;
-                await plot_serviceRepository.UpdateAsync(plotService);
-            }
-
-            // 3. Insert into Audit table
-            var customer = await vCallOffRepository.FirstOrDefaultAsync(x =>
-                x.CallRef == callOff.callref
-            );
-            var allStaff = await staffRepository.GetAll().ToListAsync();
-            var createdByName = GetStaffName(allStaff, AbpSession.UserId) ?? "admin";
-            var auditEntry = new Audit
-            {
-                date = DateTime.Now,
-                type = callOff.typeid,
-                fulldescription = null,
-                plotid = plotService is not null ? plotService.Id : 0,
-                siteid = callOff.siteid,
-                staffid = callOff.staffid,
-                callref = callOff.callref,
-                fullname = createdByName,
-                customerid = customer is not null ? customer.CustomerId ?? 0 : 0,
-                description =
-                    $"Assigned CALLOFF Ref: {callOff.callref} To {callOff.staff} On {callOff.datescheduled}",
-            };
-            await auditRepository.InsertAsync(auditEntry);
-
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
-        catch (Exception ex)
-        {
-            throw new Exception("Error updating job scheduler", ex);
-        }
-    }
-
     public async Task UpdateSnagCallOff(CalloffDto model)
     {
         var callOff = await callOffRepository.FirstOrDefaultAsync(c =>
             c.callref == model.callref && c.callref > 0
         );
 
-        if (callOff != null)
+        if (callOff == null)
+            return;
+
+        var changes = new List<string>();
+        var updatedColumns = GetUpdatedColumns(callOff, model);
+        TrackChanges(callOff, model, changes, updatedColumns);
+
+        if (changes.Count != 0)
         {
-            var changes = new List<string>();
-            var updatedColumns = new List<string>();
-
-            if (callOff.requested_by.Trim() != model.requested_by)
-                updatedColumns.Add(nameof(model.requested_by));
-
-            if (callOff.datescheduled != model.datescheduled)
-                updatedColumns.Add(nameof(model.datescheduled));
-
-            if (callOff.service_description.Trim() != model.service_description)
-                updatedColumns.Add(nameof(model.service_description));
-
-            if (callOff.notesprice != model.notesprice)
-                updatedColumns.Add(nameof(model.notesprice));
-
-            if (callOff.totalprice != model.totalprice)
-                updatedColumns.Add(nameof(model.totalprice));
-
-            if (callOff.hide_site_notes != model.hide_site_notes)
-                updatedColumns.Add(nameof(model.hide_site_notes));
-
-            if (callOff.hide_spec_notes != model.hide_spec_notes)
-                updatedColumns.Add(nameof(model.hide_spec_notes));
-
-            if (callOff.job_notes.Trim() != model.job_notes)
-                updatedColumns.Add(nameof(model.job_notes));
-
-            if (callOff.typeid != model.typeid)
-                updatedColumns.Add(nameof(model.typeid));
-
-            if (callOff.plot_description.Trim() != model.plot_description)
-                updatedColumns.Add(nameof(model.plot_description));
-
-            if (callOff.sitetext.Trim() != model.sitetext)
-                updatedColumns.Add(nameof(model.sitetext));
-
-            if (callOff.job_notes?.Trim() != model.job_notes)
-                updatedColumns.Add(nameof(model.notes));
-
-            if (callOff.duration != model.duration)
-                updatedColumns.Add(nameof(model.duration));
-
-            if (callOff.index_staff_qty != model.index_staff_qty)
-                updatedColumns.Add(nameof(model.index_staff_qty));
-
-            if (callOff.status != model.status)
-                updatedColumns.Add(nameof(model.status));
-
-            if (callOff.next_available != model.next_available)
-                updatedColumns.Add(nameof(model.next_available));
-
-            TrackChanges(callOff, model, changes, updatedColumns);
-
-            if (callOff.status != model.status)
-                callOff.status = model.status;
-
-            if (callOff.typeid != model.typeid)
-                callOff.typeid = model.typeid;
-
-            if (callOff.duration != model.duration)
-                callOff.duration = model.duration;
-
-            if (callOff.sitetext.Trim() != model.sitetext)
-                callOff.sitetext = model.sitetext;
-
-            if (callOff.job_notes.Trim() != model.job_notes)
-                callOff.job_notes = model.job_notes;
-
-            if (callOff.notesprice != model.notesprice)
-                callOff.notesprice = model.notesprice;
-
-            if (callOff.totalprice != model.totalprice)
-                callOff.totalprice = model.totalprice;
-
-            if (callOff.requested_by.Trim() != model.requested_by)
-                callOff.requested_by = model.requested_by;
-
-            if (callOff.datescheduled != model.datescheduled)
-                callOff.datescheduled = model.datescheduled;
-
-            if (callOff.next_available != model.next_available)
-                callOff.next_available = model.next_available;
-
-            if (callOff.index_staff_qty != model.index_staff_qty)
-                callOff.index_staff_qty = model.index_staff_qty;
-
-            if (callOff.hide_site_notes != model.hide_site_notes)
-                callOff.hide_site_notes = model.hide_site_notes;
-
-            if (callOff.hide_spec_notes != model.hide_spec_notes)
-                callOff.hide_spec_notes = model.hide_spec_notes;
-
-            if (callOff.job_notes.Trim() != model.job_notes)
-                callOff.plot_description = model.plot_description;
-
-            if (callOff.service_description.Trim() != model.service_description)
-                callOff.service_description = model.service_description;
+            ApplyUpdates(callOff, model, updatedColumns);
             await callOffRepository.UpdateAsync(callOff);
 
-            var plot = await plot_serviceRepository.FirstOrDefaultAsync(x =>
-                x.callref == model.callref
-            );
-            var customer = await vCallOffRepository.FirstOrDefaultAsync(x =>
-                x.CallRef == model.callref
-            );
-            var allStaff = await staffRepository.GetAll().ToListAsync();
-            var createdByName = GetStaffName(allStaff, AbpSession.UserId) ?? "admin";
-            var auditEntry = new Audit
-            {
-                siteid = callOff.siteid,
-                plotid = plot?.plotid ?? 0,
-                customerid = customer?.CustomerId ?? 0,
-                callref = model.callref,
-                description = $"Edit Snag: {callOff.callref}",
-                type = model.typeid,
-                fullname = createdByName,
-                staffid = callOff.staffid,
-                date = DateTime.Now,
-                fulldescription = string.Join(Environment.NewLine, changes),
-            };
+            await DeleteUnnecessaryCallOff(model);
+            await CreateAuditEntry(callOff, model, changes);
 
-            await auditRepository.InsertAsync(auditEntry);
+            try
+            {
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message);
+            }
+        }
+    }
+
+    private static List<string> GetUpdatedColumns(CallOff callOff, CalloffDto model)
+    {
+        var updatedColumns = new List<string>();
+
+        void AddColumnIfChanged<T>(T original, T updated, string columnName)
+        {
+            if (!EqualityComparer<T>.Default.Equals(original, updated))
+            {
+                updatedColumns.Add(columnName);
+            }
         }
 
-        // Delete unnecessary callOff
+        AddColumnIfChanged(
+            callOff.requested_by.Trim(),
+            model.requested_by.Trim(),
+            nameof(model.requested_by)
+        );
+        AddColumnIfChanged(callOff.datescheduled, model.datescheduled, nameof(model.datescheduled));
+        AddColumnIfChanged(
+            callOff.service_description.Trim(),
+            model.service_description,
+            nameof(model.service_description)
+        );
+        AddColumnIfChanged(callOff.notesprice, model.notesprice, nameof(model.notesprice));
+        AddColumnIfChanged(callOff.totalprice, model.totalprice, nameof(model.totalprice));
+        AddColumnIfChanged(
+            callOff.hide_site_notes,
+            model.hide_site_notes,
+            nameof(model.hide_site_notes)
+        );
+        AddColumnIfChanged(
+            callOff.hide_spec_notes,
+            model.hide_spec_notes,
+            nameof(model.hide_spec_notes)
+        );
+        AddColumnIfChanged(callOff.job_notes.Trim(), model.job_notes, nameof(model.job_notes));
+        AddColumnIfChanged(callOff.typeid, model.typeid, nameof(model.typeid));
+        AddColumnIfChanged(
+            callOff.plot_description.Trim(),
+            model.plot_description.Trim(),
+            nameof(model.plot_description)
+        );
+        AddColumnIfChanged(callOff.sitetext.Trim(), model.sitetext, nameof(model.sitetext));
+        AddColumnIfChanged(callOff.duration, model.duration, nameof(model.duration));
+        AddColumnIfChanged(
+            callOff.index_staff_qty,
+            model.index_staff_qty,
+            nameof(model.index_staff_qty)
+        );
+        AddColumnIfChanged(callOff.status, model.status, nameof(model.status));
+        AddColumnIfChanged(
+            callOff.next_available,
+            model.next_available,
+            nameof(model.next_available)
+        );
+        AddColumnIfChanged(callOff.notes?.Trim(), model.notes?.Trim(), nameof(model.notes));
+        AddColumnIfChanged(callOff.start_time, model.start_time, nameof(model.start_time));
+
+        return updatedColumns;
+    }
+
+    private static void ApplyUpdates(CallOff callOff, CalloffDto model, List<string> updatedColumns)
+    {
+        foreach (var columnName in updatedColumns)
+        {
+            var callOffProperty = typeof(CallOff).GetProperty(columnName);
+            var modelProperty = typeof(CalloffDto).GetProperty(columnName);
+
+            if (callOffProperty != null && modelProperty != null)
+            {
+                var newValue = modelProperty.GetValue(model);
+                callOffProperty.SetValue(callOff, newValue);
+            }
+        }
+    }
+
+    private async Task CreateAuditEntry(CallOff callOff, CalloffDto model, List<string> changes)
+    {
+        var plot = await plot_serviceRepository.FirstOrDefaultAsync(x =>
+            x.callref == model.callref
+        );
+        var customer = await vCallOffRepository.FirstOrDefaultAsync(x =>
+            x.CallRef == model.callref
+        );
+        var allStaff = await staffRepository.GetAll().ToListAsync();
+        var createdByName = GetStaffName(allStaff, AbpSession.UserId) ?? "admin";
+
+        var auditEntry = new Audit
+        {
+            siteid = callOff.siteid,
+            plotid = plot?.plotid ?? 0,
+            customerid = customer?.CustomerId ?? 0,
+            callref = model.callref,
+            description = $"Edit Snag: {callOff.callref}",
+            type = model.typeid,
+            fullname = createdByName,
+            staffid = callOff.staffid,
+            date = DateTime.Now,
+            fulldescription = string.Join(Environment.NewLine, changes),
+        };
+
+        await auditRepository.InsertAsync(auditEntry);
+    }
+
+    private async Task DeleteUnnecessaryCallOff(CalloffDto model)
+    {
         var callOffToDelete = await callOffRepository.FirstOrDefaultAsync(c =>
             c.index_staff_number > c.index_staff_qty && c.callref == model.callref && c.callref > 0
         );
+
         if (callOffToDelete != null)
         {
             await callOffRepository.DeleteAsync(callOffToDelete);
-        }
-
-        try
-        {
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
-        catch (Exception ex)
-        {
-            throw;
         }
     }
 

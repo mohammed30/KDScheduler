@@ -1,6 +1,7 @@
 import { DateTime } from '@node_modules/@types/luxon';
 
 export interface CalloffModel {
+  start_time: number;
   job_notes: string;
   notesprice: number;
   hide_spec_notes: boolean;
@@ -55,13 +56,14 @@ export class Appointment {
   notesprice: number;
   createdBy: string;
   totalprice: number;
-  hide_site_notes: boolean;
-  hide_spec_notes: boolean;
   job_notes: string = '';
-  plot_description: string = '';
   index_staff_qty: number;
   next_available: boolean;
   datescheduled: DateTime;
+  hide_site_notes: boolean;
+  hide_spec_notes: boolean;
+  plot_description: string = '';
+  start_time: number;
 }
 
 export class appointmentUpdateModel {
@@ -79,12 +81,14 @@ export class appointmentUpdateModel {
   otherPrice: number = 0;
   percentageOfDay: number;
   fitToCancellation: boolean;
-  duration: any;
-  title: any;
-  hideSiteNotes: any;
-  plots: any;
+  duration: number;
+  title: string;
+  hideSiteNotes: boolean;
+  plots: string;
   hideSpecificationNotes: any;
   applicatorPrice: any;
   am: boolean;
   status: number;
+  notes: string;
+  start_time: number;
 }

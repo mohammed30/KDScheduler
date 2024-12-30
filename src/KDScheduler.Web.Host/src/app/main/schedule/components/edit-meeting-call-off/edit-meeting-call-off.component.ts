@@ -1,15 +1,20 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { appointmentUpdateModel } from '../../models/calloff-model';
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { schedulerCommandService } from '../../services/scheduler-command.service';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-edit-meeting-call-off',
   templateUrl: './edit-meeting-call-off.component.html',
   styleUrls: ['./edit-meeting-call-off.component.css'],
 })
-export class EditMeetingCallOffComponent implements OnChanges {
+export class EditMeetingCallOffComponent {
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter();
   @Input() callOffData: appointmentUpdateModel;
+
+  constructor(private _schedulerCommand: schedulerCommandService) {}
 
   get startHour(): number {
     return this.callOffData.startDate.getHours();
@@ -54,17 +59,10 @@ export class EditMeetingCallOffComponent implements OnChanges {
   };
 
   callOffTypes = [
-    { id: 6, text: 'MEETING' },
-    { id: 8, text: 'CUSTOMER CARE' },
-    { id: 7, text: 'COSMETIC REPAIRS' },
+    { id: 'MEETING', text: 'MEETING' },
+    { id: 'CUSTOMER CARE', text: 'CUSTOMER CARE' },
+    { id: 'COSMETIC REPAIRS', text: 'COSMETIC REPAIRS' },
   ];
-
-  constructor() {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    console.log(this.callOffData);
-    console.log(changes);
-  }
 
   updateEndTime(): void {
     const durationInMinutes = (this.callOffData.percentageOfDay / 100) * 10 * 60;
@@ -74,8 +72,42 @@ export class EditMeetingCallOffComponent implements OnChanges {
   }
 
   saveCallOff() {
-    // Save logic
-    console.log(this.callOffData);
-    this.onClose.emit();
+    const model = new CalloffDto();
+    model.am = this.callOffData.am;
+
+    model.notes = this.callOffData.notes;
+    model.status = this.callOffData.status;
+    model.sitetext = this.callOffData.site;
+    model.typeid = this.callOffData.typeId;
+    model.callref = this.callOffData.callRef;
+    model.duration = this.callOffData.duration;
+    model.job_notes = this.callOffData.jobNotes;
+    model.plot_description = this.callOffData.plots;
+    model.requested_by = this.callOffData.requestBy;
+    model.index_staff_qty = this.callOffData.noOfStaff;
+    model.service_description = this.callOffData.title;
+    model.totalprice = this.callOffData.applicatorPrice;
+    model.datescheduled = this.callOffData.datescheduled;
+    model.hide_site_notes = this.callOffData.hideSiteNotes;
+    model.next_available = this.callOffData.fitToCancellation;
+    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
+    model.start_time =
+      this.callOffData.startDate.getHours() * 3 +
+      Math.floor(this.callOffData.startDate.getMinutes() / this.callOffData.duration);
+
+    this._schedulerCommand
+      .updateSnagCallOff(model)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
+          this.isPopupVisible = false;
+          this.onClose.emit();
+        },
+        error: (error) => {
+          console.error('Failed to update snag', error);
+          this._schedulerCommand.showMessageInPopup('Failed to update snag', true);
+        },
+      });
   }
 }
