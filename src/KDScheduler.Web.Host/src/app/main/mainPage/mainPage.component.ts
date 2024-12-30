@@ -12,6 +12,7 @@ import { DxTextBoxComponent } from 'devextreme-angular';
 import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
 import { AddHouseUnderCustomerModalComponent } from '../add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
 import { DeferBlockBehavior } from '@node_modules/@angular/core/testing';
+import { cp } from 'fs';
 
 @Component({
     templateUrl: './mainPage.component.html',
@@ -21,6 +22,8 @@ import { DeferBlockBehavior } from '@node_modules/@angular/core/testing';
 })
 export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy, AfterViewInit {
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
+    @ViewChild('SearchBoxSite', { static: false }) txtSearchBoxSite: DxTextBoxComponent;
+    @ViewChild('SearchBoxCalloff', { static: false }) txtSearchBoxCalloff: DxTextBoxComponent;
     @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
     @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
 
@@ -152,20 +155,24 @@ onEditSiteButtonClick(e: any): void {
 }
 
 onGoButtonClick(): void {
-  if (this.txtSearchBoxCompany.value) {
-      const searchBoxValue = this.txtSearchBoxCompany.value;
-      this.searchCustomers(searchBoxValue, '', '');
+    if (this.txtSearchBoxCompany.value || this.txtSearchBoxSite.value || this.txtSearchBoxCalloff.value) {
+        const SearchBoxCompany = this.txtSearchBoxCompany.value;
+        const searchBoxSite = this.txtSearchBoxSite.value;
+        const searchBoxCalloff = this.txtSearchBoxCalloff.value;
+        this.searchCustomers(SearchBoxCompany, searchBoxSite,searchBoxCalloff);
   } else {
-      this.notify.warn('Search box is empty. Please enter a value.');
+      this.notify.warn('Search box(s) is empty. Please enter a value.');
   }
 }
     searchCustomers(companyName: string, siteName: string, calloff: string): void {
+        debugger;
         this.isLoading = true;
         this._customerService
-            .SearchCustomers(companyName, siteName, calloff)
+            .SearchCustomersGen(companyName, siteName, calloff)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (response) => {
+                 console.log('Search results:', response.body.result.items);
                     this.dataSource = this.createDataSource(response.body.result.items, 'customer');
                 },
                 error: (err) => {

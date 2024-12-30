@@ -5750,7 +5750,9 @@
   .dx-list-select-all.dx-state-focused
   .dx-radiobutton
   .dx-radiobutton-icon::after {
-  background-color: rgba(255, 255, 255, 0.1);
+    background-color:red;
+
+  /* background-color: rgba(255, 255, 255, 0.1); */
   transform: scale(1);
 }
 .dx-list.dx-list-select-decorator-enabled
@@ -5766,7 +5768,8 @@
 }
 .dx-list.dx-list-select-decorator-enabled .dx-list-item.dx-state-focused .dx-checkbox .dx-checkbox-icon::after,
 .dx-list.dx-list-select-decorator-enabled .dx-list-select-all.dx-state-focused .dx-checkbox .dx-checkbox-icon::after {
-  background-color: rgba(255, 255, 255, 0.1);
+  /* background-color: rgba(255, 255, 255, 0.1); */
+  background-color:red;
   transform: scale(1);
 }
 .dx-list.dx-list-select-decorator-enabled
@@ -5785,29 +5788,37 @@
   .dx-list-select-all.dx-state-focused
   .dx-checkbox.dx-checkbox-indeterminate
   .dx-checkbox-icon::after {
-  background-color: rgba(3, 169, 244, 0.1);
+  /* background-color: rgba(3, 169, 244, 0.1); */
+  background-color: green;
   transform: scale(1);
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
-  background-color: rgba(110, 110, 128, 0.5);
-  color: #fff;
+  /* background-color: rgba(110, 110, 128, 0.5);
+  color: #fff; */
+  background-color: blueviolet;
+  color: #7c3333;
 }
 .dx-list:not(.dx-list-select-decorator-enabled)
   .dx-list-item.dx-list-item-selected.dx-state-hover:not(.dx-state-focused) {
   /* background-color: rgba(110, 110, 128, 0.35); */
   /* color: #fff; */
+  background-color: blueviolet;
+  color: #7c3333;
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  background-color: blueviolet;
+  color: #7c3333;
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused.dx-list-item-selected {
-  background-color: rgba(110, 110, 128, 0.4);
-  color: #fff;
+  /* background-color: rgba(110, 110, 128, 0.4);
+  color: #fff; */
+  background-color: blueviolet;
+  color: #7c3333;
 }
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-active,
 .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-active .dx-list-slide-item-content {
-  background-color: #656577;
+  /* background-color: #656577; */
+  background-color:red;
 }
 .dx-list-group:not(.dx-list-group-collapsed):not(:last-child) {
   padding-bottom: 4px;
@@ -5871,12 +5882,16 @@
 }
 .dx-list-item.dx-state-active,
 .dx-list-item.dx-state-hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  /* background-color: rgba(255, 255, 255, 0.05);
+  color: #fff; */
+  background-color: blueviolet;
+  color: #7c3333;
 }
 .dx-list-item.dx-state-active .dx-list-switchable-delete-button-inner-wrapper,
 .dx-list-item.dx-state-hover .dx-list-switchable-delete-button-inner-wrapper {
-  background-color: rgba(255, 255, 255, 0.05);
+  /* background-color: rgba(255, 255, 255, 0.05); */
+  background-color: blueviolet;
+  /* color: #7c3333; */
 }
 .dx-list-item:first-of-type {
   border-top: none;

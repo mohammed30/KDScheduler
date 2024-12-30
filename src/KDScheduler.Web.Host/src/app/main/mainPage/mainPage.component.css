@@ -69,7 +69,7 @@
   .customer-header {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 5px;
     margin-bottom: 15px;
     background-color: #f1f1f1;
     border-radius: 5px;
@@ -100,14 +100,14 @@
   }
   
   .customer-header button {
-    background-color: #4b7bec;
+    background-color: #337ab7;
     color: white;
     padding: 10px 15px;
     border: none;
     border-radius: 5px;
     cursor: pointer;
     margin-left: 5px;
-    height: 35px;
+    height: 30px;
     width: 125px;
 
   }
@@ -141,7 +141,7 @@
   
   .progress-bar span {
     display: block;
-    background-color: #4b7bec;
+    background-color: #337ab7;
     height: 100%;
     border-radius: 10px;
   }
@@ -163,7 +163,7 @@
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 5px;
   }
   
   /* Top Section: Search Fields */
@@ -178,7 +178,7 @@
   }
   
   .search-button {
-    background-color: #4b7bec;
+    background-color: #337ab7;
     color: white;
     border: none;
     padding: 10px;
@@ -186,9 +186,19 @@
     border-radius: 5px 0 0 5px;
     cursor: pointer;
   }
-  
+  .grid-button{
+    background-color: #337ab7;
+    color: white;
+    padding: 5px 15px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-left: 5px;
+    height: 30px;
+    width: 100px;
+  }
   .go-button {
-    background-color: #4b7bec;
+    background-color: #337ab7;
     color: white;
     border: none;
     padding: 10px 15px;
@@ -220,7 +230,7 @@
   .customer-item {
     display: flex;
     align-items: center;
-    padding: 10px;
+    /* padding: 10px; */
     background-color: #f9f9f9;
     border-radius: 5px;
     cursor: pointer;
@@ -228,7 +238,7 @@
   }
   
   .customer-item.active {
-    background-color:#034efc;
+    background-color:#03fcb1;
     color: white;
     /* rgba(51, 122, 183, .7) */
   }
@@ -494,7 +504,31 @@
 /* Style for the Complete Indicator */
 .complete-indicator {
   width: 50px;
-  height: 20px;
+  /* height: 20px; */
   margin: auto; /* Centers the div */
   border-radius: 5px;
 }
+.ListBoxContainer {
+  
+  display: table;
+    width: 100%;
+}
+
+.div30 {
+
+  padding-left: 5px;
+  display: table-cell;
+  /* background: green; */
+  white-space: nowrap;
+}
+
+.div70 {
+  display: table-cell;
+  width: 100%;
+  align-content: center;
+
+  /* background: red; */
+}
+::ng-deep .grid-cell-vertical-align {  
+  vertical-align: middle !important;  
+}  
