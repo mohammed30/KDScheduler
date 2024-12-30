@@ -21,11 +21,11 @@ import { RouterModule } from '@angular/router';
                       loadChildren: () => import('./schedule/modules/schedule.module').then((m) => m.ScheduleModule),
                       data: { permission: 'Pages.Calloff' },
                     },
-                      {
-                          path: 'customers/customer',
-                          loadChildren: () => import('./customers/customer/customer.module').then(m => m.CustomerModule),
-                          data: { permission: 'Pages.Customer' }
-                      },
+                      // {
+                      //     path: 'customers/customer',
+                      //     loadChildren: () => import('./customers/customer/customer.module').then(m => m.CustomerModule),
+                      //     data: { permission: 'Pages.Customer' }
+                      // },
                   
                       
                       {
@@ -42,10 +42,10 @@ import { RouterModule } from '@angular/router';
                       },
                 
                     
-                    {
-                      path: 'meeting',
-                      loadChildren: () => import('./meeting/meeting.module').then((m) => m.MeetingPageModule),
-                    },
+                    // {
+                    //   path: 'meeting',
+                    //   loadChildren: () => import('./meeting/meeting.module').then((m) => m.MeetingPageModule),
+                    // },
 
                     {
                         path: 'colour/colours',

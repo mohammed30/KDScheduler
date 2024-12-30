@@ -19,6 +19,7 @@ import { CellClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme
 
 
 
+
 @Component({
     templateUrl: './editSite.component.html',
     styleUrls: ['./editSite.component.css'],
@@ -34,7 +35,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     Cdata: GridData[] = [];
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
-
+    isMeatingPopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     GetCustomersDataSource: any;
@@ -69,7 +70,19 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     InactiveCustomersFilter: boolean = false;
     CompleteSiteFilter: boolean = false;
     isLoading: boolean = true;
- 
+    parentCallOffData = {
+      noOfStaff: 2,
+      site: 'Main Office',
+      requestBy: 'Jane Doe',
+      typeId: 6,
+      jobNotes: 'Important meeting',
+      percentageOfDay: 50,
+      date: new Date(),
+      startDate: new Date(),
+      endDate: null,
+      otherJobs: '',
+      fitToCancellation: false,
+    };
     siteId: string = '';
     items = [{
       text: 'Add New Plot',
@@ -195,7 +208,13 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     // Return the original value if not empty
     return rowData[columnName];
   }
-
+  ShowVisit(){
+    
+  }
+  ShowMeating(){
+    this.isMeatingPopupVisible = true;  
+  }
+  
     combineColumns() {
       // Static columns for plot_ref and house_name
       this.staticColumns = [

@@ -11,6 +11,7 @@ import { CallOffServiceProxy, CreateOrEditCalloffDto, GetCalloffForEditOutput } 
     styleUrls: ['./meeting.component.css'], 
     providers: [ MeetingAppServiceProxy,CallOffServiceProxy ],
     animations: [appModuleAnimation()],
+    selector: 'app-meeting-page'
 })
 export class MeetingPageComponent extends AppComponentBase implements OnInit{
   @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;

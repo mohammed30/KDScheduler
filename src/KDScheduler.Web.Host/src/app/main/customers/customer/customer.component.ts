@@ -1,5 +1,5 @@
 ﻿import { AppConsts } from '@shared/AppConsts';
-import { Component, Injector, ViewEncapsulation, ViewChild, OnInit } from '@angular/core';
+import { Component, Injector, ViewEncapsulation, ViewChild, OnInit, Type } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CustomerServiceProxy, CustomerDto } from '@shared/service-proxies/service-proxies';
 import { NotifyService } from 'abp-ng2-module';
@@ -23,6 +23,7 @@ import { finalize } from 'rxjs';
   styleUrls: ['./customer.component.css'],
   encapsulation: ViewEncapsulation.None,
   animations: [appModuleAnimation()],
+  selector: 'app-customer',
 })
 export class CustomerComponent extends AppComponentBase {
   @ViewChild('createOrEditCustomerModal', { static: true })
@@ -54,6 +55,7 @@ export class CustomerComponent extends AppComponentBase {
   minstatusFilterEmpty: number;
   faxFilter = '';
   deletedFilter = 0;
+  static createOrEditCustomerModal: any[] | Type<any>;
 
   constructor(
     injector: Injector,
