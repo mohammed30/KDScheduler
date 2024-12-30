@@ -276,6 +276,6 @@
 <app-EditSnag
   *ngIf="isPopForEditSnag"
   [isPopupVisible]="isPopForEditSnag"
-  (onClose)="isPopForEditSnag = false"
+  (onClose)="onCloseSnagePopup($event)"
   [callOffData]="appointmentSelectedToUpdate"
 ></app-EditSnag>

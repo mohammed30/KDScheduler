@@ -46,9 +46,9 @@
     <dx-button
       id="expandButton"
       [stylingMode]="'contained'"
-      [type]="'default'"
       [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
-      [elementAttr]="{ class: 'bg-blue-500 text-white px-4 py-2 rounded' }"
+      [elementAttr]="{ class: '!bg-orange-600 !text-white hover:!bg-orange-700 !px-4 py-2 !rounded' }"
+      class=""
       (onClick)="isFullScreen.emit()"
       [icon]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"
     ></dx-button>

@@ -4,6 +4,8 @@ import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { CallOffType } from '../../Enums/call-off-type';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { take } from 'rxjs';
+import { DateTime } from 'luxon';
 
 @Component({
   selector: 'app-EditSnag',
@@ -12,12 +14,14 @@ import { CalloffDto } from '@shared/service-proxies/service-proxies';
 })
 export class EditSnagComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter();
+  @Output() onClose = new EventEmitter<boolean>();
   @Input() callOffData: appointmentUpdateModel;
+
+  isSaving: boolean = false;
 
   callOffTypes = [
     { id: CallOffType.Snag, text: 'Snag' },
-    { id: CallOffType.Extra, text: 'Extra' },
+    { id: CallOffType.Extra, text: 'Extras' },
     { id: CallOffType.SnagExtra, text: 'Snag + Extra' },
   ];
   constructor(
@@ -29,49 +33,31 @@ export class EditSnagComponent implements OnChanges {
     console.log(this.callOffData);
   }
 
-  onTypeChanged(event: any): void {
-    console.log('Selected Type:', event.value);
-    console.log('callOffData.typeId:', this.callOffData.typeId);
-  }
-
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => {
-      this.isPopupVisible = false;
-      this.onClose.emit();
-    },
+    onClick: () => this.closePopup(false),
   };
 
   saveButtonOptions = {
-    icon: 'check',
     stylingMode: 'contained',
     text: 'Save',
     type: 'success',
-    onClick: () => {
-      this.save();
-    },
+    onClick: () => this.save(),
+    icon: () => (this.isSaving ? 'spinner' : 'check'),
   };
 
-  cancel(): void {
+  closePopup(refreshData: boolean): void {
     this.isPopupVisible = false;
+    this.onClose.emit(refreshData);
   }
 
   save(): void {
-    console.log('Save Data:', {
-      site: this.callOffData.site,
-      title: this.callOffData.title,
-      jobNotes: this.callOffData.jobNotes,
-      duration: this.callOffData.duration,
-      otherJobs: this.callOffData.otherJobs,
-      requestBy: this.callOffData.requestBy,
-      targetDate: this.callOffData.startDate,
-      staffNumber: this.callOffData.noOfStaff,
-      hideSiteNotes: this.callOffData.hideSiteNotes,
-      fitIntoCancellation: this.callOffData.fitToCancellation,
-    });
+    if (this.isSaving) return;
+
+    this.isSaving = true;
     const model = new CalloffDto();
     model.sitetext = this.callOffData.site;
     model.callref = this.callOffData.callRef;
@@ -79,17 +65,37 @@ export class EditSnagComponent implements OnChanges {
     model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
     model.am = this.callOffData.am;
     model.typeid = this.callOffData.typeId;
-    this.isPopupVisible = false;
+    model.service_description = this.callOffData.title;
+    model.job_notes = this.callOffData.jobNotes;
+    model.plot_description = this.callOffData.plots;
+    model.index_staff_qty = this.callOffData.noOfStaff;
+    model.next_available = this.callOffData.fitToCancellation;
+    model.status = this.callOffData.status;
+    model.requested_by = this.callOffData.requestBy;
+    model.totalprice = this.callOffData.applicatorPrice;
+    model.datescheduled = this.callOffData.datescheduled;
+    model.duration = this.callOffData.duration;
+
+    this._schedulerCommand
+      .updateSnagCallOff(model)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
+          this.closePopup(true);
+        },
+        error: (error) => {
+          this.isSaving = false;
+          console.error('Failed to update snag', error);
+          this._schedulerCommand.showMessageInPopup('Failed to update snag', true);
+        },
+        complete: () => {
+          this.isSaving = false;
+        },
+      });
   }
 
   getType(typeId: number) {
     return this._schedulerQuery.getType(typeId);
-  }
-
-  updateEndTime(): void {
-    const durationInMinutes = (this.callOffData.percentageOfDay / 100) * 10 * 60;
-    const endDate = new Date(this.callOffData.startDate);
-    endDate.setMinutes(endDate.getMinutes() + durationInMinutes);
-    this.callOffData.endDate = endDate;
   }
 }

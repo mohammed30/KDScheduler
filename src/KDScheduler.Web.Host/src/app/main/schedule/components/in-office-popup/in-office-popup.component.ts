@@ -124,6 +124,11 @@ export class InOfficePopupComponent {
             hide_site_notes: response.hide_site_notes,
             hide_spec_notes: response.hide_spec_notes,
             notesprice: response.notesprice,
+            index_staff_qty: response.index_staff_qty,
+            job_notes: response.job_notes,
+            plot_description: response.plot_description,
+            next_available: response.next_available,
+            datescheduled: DateTime.fromISO(response.datescheduled.toString()),
           });
           this.isVisible = false;
           this.onPopupClose.emit();

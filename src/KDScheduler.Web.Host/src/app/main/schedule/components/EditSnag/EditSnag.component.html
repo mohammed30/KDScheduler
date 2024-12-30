@@ -1,10 +1,11 @@
 <dx-popup
-  [width]="600"
-  [height]="750"
+  [width]="800"
+  [height]="700"
   [showTitle]="true"
   [dragEnabled]="true"
   [showCloseButton]="true"
-  [closeOnOutsideClick]="true"
+  (onHidden)="closePopup(false)"
+  [closeOnOutsideClick]="isSaving == false"
   [(visible)]="isPopupVisible"
   titleTemplate="titleTemplate"
 >
@@ -16,14 +17,13 @@
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg space-y-6">
     <!-- Staff & Type Selection -->
     <div class="grid grid-cols-2 items-center gap-4">
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2">
         <label class="block font-semibold text-gray-700">No. of Staff</label>
         <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="false"></dx-number-box>
       </div>
       <dx-radio-group
         [items]="callOffTypes"
         [(value)]="callOffData.typeId"
-        (onValueChanged)="onTypeChanged($event)"
         valueExpr="id"
         displayExpr="text"
       ></dx-radio-group>
@@ -31,7 +31,7 @@
 
     <!-- Request By & AM -->
     <div class="grid grid-cols-2 items-center gap-4">
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2">
         <label class="block font-semibold text-gray-700">Request By</label>
         <dx-text-box class="w-full" [(value)]="callOffData.requestBy"></dx-text-box>
       </div>
@@ -41,7 +41,7 @@
     <!-- Site Address -->
     <div>
       <label class="block font-semibold text-gray-700">Site</label>
-      <dx-text-box [(value)]="callOffData.site"></dx-text-box>
+      <dx-text-area [(value)]="callOffData.site" [height]="60" [readOnly]="true"></dx-text-area>
     </div>
 
     <!-- Plots -->
@@ -54,15 +54,11 @@
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">Duration (% of day)</label>
-        <dx-number-box
-          [(value)]="callOffData.duration"
-          [showSpinButtons]="true"
-          (onValueChanged)="updateEndTime()"
-        ></dx-number-box>
+        <dx-number-box [(value)]="callOffData.duration" [showSpinButtons]="true"></dx-number-box>
       </div>
       <div>
         <label class="block font-semibold text-gray-700">Target Date</label>
-        <dx-date-box [(value)]="callOffData.startDate" displayFormat="dd/MM/yyyy"></dx-date-box>
+        <dx-date-box [(value)]="callOffData.datescheduled" displayFormat="dd/MM/yyyy"></dx-date-box>
       </div>
     </div>
 
@@ -122,6 +118,7 @@
     widget="dxButton"
     toolbar="bottom"
     location="after"
+    [disabled]="isSaving"
     [options]="saveButtonOptions"
   ></dxi-toolbar-item>
 </dx-popup>
