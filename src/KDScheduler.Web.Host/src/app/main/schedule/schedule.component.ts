@@ -233,7 +233,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
         this.appointmentsData = [...tasks];
-        console.log(this.appointmentsData);
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
           if (task) {
@@ -600,27 +599,29 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
     return {
       otherPrice: 0,
-      fitToCancellation: appointmentData.next_available,
+      am: appointmentData.am,
+      start_time: appointmentData.start_time,
+      status: appointmentData.status,
       typeId: appointmentData.typeId,
       date: appointmentData.startDate,
       callRef: appointmentData.callref,
-      site: appointmentData.sitetext.trim(),
-      jobNotes: appointmentData.job_notes?.trim(),
-      percentageOfDay: appointmentData.duration,
-      otherJobs: appointmentData.notes?.trim(),
-      requestBy: appointmentData.requestedBy.trim(),
-      noOfStaff: appointmentData.index_staff_qty,
-      startDate: appointmentData.startDate,
-      datescheduled: appointmentData.datescheduled,
       endDate: appointmentData.endDate,
       duration: appointmentData.duration,
-      hideSiteNotes: appointmentData.hide_site_notes,
-      hideSpecificationNotes: appointmentData.hide_spec_notes,
-      applicatorPrice: appointmentData.totalprice,
-      am: appointmentData.am,
+      notes: appointmentData.notes?.trim(),
+      startDate: appointmentData.startDate,
+      site: appointmentData.sitetext.trim(),
+      otherJobs: appointmentData.notes?.trim(),
+      percentageOfDay: appointmentData.duration,
       title: appointmentData.description.trim(),
-      plots: appointmentData.plot_description,
-      status: appointmentData.status,
+      noOfStaff: appointmentData.index_staff_qty,
+      jobNotes: appointmentData.job_notes?.trim(),
+      applicatorPrice: appointmentData.totalprice,
+      datescheduled: appointmentData.datescheduled,
+      requestBy: appointmentData.requestedBy.trim(),
+      hideSiteNotes: appointmentData.hide_site_notes,
+      plots: appointmentData.plot_description.trim(),
+      fitToCancellation: appointmentData.next_available,
+      hideSpecificationNotes: appointmentData.hide_spec_notes,
     } as appointmentUpdateModel;
   }
 

@@ -1,18 +1,17 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { appointmentUpdateModel } from '../../models/calloff-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { CallOffType } from '../../Enums/call-off-type';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { take } from 'rxjs';
-import { DateTime } from 'luxon';
 
 @Component({
   selector: 'app-EditSnag',
   templateUrl: './EditSnag.component.html',
   styleUrls: ['./EditSnag.component.css'],
 })
-export class EditSnagComponent implements OnChanges {
+export class EditSnagComponent {
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<boolean>();
   @Input() callOffData: appointmentUpdateModel;
@@ -28,10 +27,6 @@ export class EditSnagComponent implements OnChanges {
     private _schedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
   ) {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    console.log(this.callOffData);
-  }
 
   closeButtonOptions = {
     text: 'Close',
@@ -59,22 +54,22 @@ export class EditSnagComponent implements OnChanges {
 
     this.isSaving = true;
     const model = new CalloffDto();
-    model.sitetext = this.callOffData.site;
-    model.callref = this.callOffData.callRef;
-    model.hide_site_notes = this.callOffData.hideSiteNotes;
-    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
     model.am = this.callOffData.am;
+    model.sitetext = this.callOffData.site;
     model.typeid = this.callOffData.typeId;
-    model.service_description = this.callOffData.title;
+    model.status = this.callOffData.status;
+    model.callref = this.callOffData.callRef;
+    model.duration = this.callOffData.duration;
     model.job_notes = this.callOffData.jobNotes;
     model.plot_description = this.callOffData.plots;
-    model.index_staff_qty = this.callOffData.noOfStaff;
-    model.next_available = this.callOffData.fitToCancellation;
-    model.status = this.callOffData.status;
     model.requested_by = this.callOffData.requestBy;
+    model.index_staff_qty = this.callOffData.noOfStaff;
+    model.service_description = this.callOffData.title;
     model.totalprice = this.callOffData.applicatorPrice;
     model.datescheduled = this.callOffData.datescheduled;
-    model.duration = this.callOffData.duration;
+    model.hide_site_notes = this.callOffData.hideSiteNotes;
+    model.next_available = this.callOffData.fitToCancellation;
+    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
 
     this._schedulerCommand
       .updateSnagCallOff(model)

@@ -10,14 +10,15 @@
   [(visible)]="isPopupVisible"
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
-    <img src="../../../../../assets/icons/applicator-standerd.svg" alt="Edit Call-Off Icon" class="h-16" />
+    <img src="../../../../../assets/icons/applicator-standerd.svg" alt="Edit Call-Off Icon" class="h-8" />
     <h1>Edit Meeting</h1>
   </div>
+
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg space-y-4">
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">No. of Staff</label>
-        <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="true" [disabled]="true"></dx-number-box>
+        <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="true"></dx-number-box>
       </div>
       <div>
         <label class="block font-semibold text-gray-700">Address</label>
@@ -30,26 +31,33 @@
         <label class="block font-semibold text-gray-700">Request By</label>
         <dx-text-box [(value)]="callOffData.requestBy"></dx-text-box>
       </div>
+
       <div>
         <label class="block font-semibold text-gray-700">Type</label>
-        <dx-select-box [(value)]="callOffData.typeId" [items]="callOffTypes"></dx-select-box>
+        <dx-select-box
+          valueExpr="id"
+          displayExpr="text"
+          [items]="callOffTypes"
+          [(value)]="callOffData.plots"
+        ></dx-select-box>
       </div>
     </div>
 
-    <div class="">
+    <div>
       <label class="block font-semibold text-gray-700">Reason</label>
-      <dx-text-area [(value)]="callOffData.jobNotes" [height]="50"></dx-text-area>
+      <dx-text-area [(value)]="callOffData.title" [height]="50"></dx-text-area>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
       <div>
         <label class="block font-semibold text-gray-700">Duration (% of day)</label>
         <dx-number-box
-          [(value)]="callOffData.percentageOfDay"
           [showSpinButtons]="true"
           (onValueChanged)="updateEndTime()"
+          [(value)]="callOffData.percentageOfDay"
         ></dx-number-box>
       </div>
+
       <div>
         <label class="block font-semibold text-gray-700">Target Date</label>
         <dx-date-box [(value)]="callOffData.date" displayFormat="dd/MM/yyyy"></dx-date-box>
@@ -75,19 +83,20 @@
       </div>
     </div>
 
-    <div class="">
+    <div>
       <label class="block font-semibold text-gray-700">Other Jobs</label>
-      <dx-text-area [(value)]="callOffData.otherJobs" [height]="90"></dx-text-area>
+      <dx-text-area [(value)]="callOffData.notes" [height]="90"></dx-text-area>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Job Notes</label>
       <dx-text-area [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
     </div>
-  </div>
-  <div class="flex gap-2 items-center">
-    <dx-check-box [(value)]="callOffData.fitToCancellation" class=""></dx-check-box>
-    <label class="font-semibold text-gray-700">Fit into a cancellation</label>
+
+    <div class="flex items-center gap-2 mt-2">
+      <dx-check-box [(value)]="callOffData.fitToCancellation"></dx-check-box>
+      <label class="font-semibold text-gray-700">Fit into a cancellation</label>
+    </div>
   </div>
 
   <dxi-toolbar-item

@@ -4,7 +4,7 @@ import { DateTime } from 'luxon';
 import { PopupInOffecDataModel } from '../../models/popup-inOffec-data-model';
 import { take } from 'rxjs';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
-import { Appointment, CalloffModel } from '../../models/calloff-model';
+import { Appointment } from '../../models/calloff-model';
 
 @Component({
   selector: 'app-in-office-popup',
@@ -128,6 +128,7 @@ export class InOfficePopupComponent {
             job_notes: response.job_notes,
             plot_description: response.plot_description,
             next_available: response.next_available,
+            start_time: response.start_time,
             datescheduled: DateTime.fromISO(response.datescheduled.toString()),
           });
           this.isVisible = false;
