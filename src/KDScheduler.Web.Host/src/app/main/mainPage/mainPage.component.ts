@@ -168,7 +168,7 @@ onGoButtonClick(): void {
         debugger;
         this.isLoading = true;
         this._customerService
-            .SearchCustomers(companyName, siteName, calloff)
+            .SearchCustomersGen(companyName, siteName, calloff)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (response) => {

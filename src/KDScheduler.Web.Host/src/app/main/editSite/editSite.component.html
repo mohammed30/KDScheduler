@@ -1,11 +1,25 @@
 <div class="toolbar">
   <!-- Left Icons Section -->
   <div class="toolbar-icons">
-    <button class="icon-container ">
+    <!-- <button class="icon-container ">
       <img src="../../../assets/common/images/icons8-screwdriver-48add.png" alt="Add Snag/Extras">
       <span>Add Snag / Extras</span>
-    </button>
-    <button class="icon-container">
+    </button> -->
+    <!-- <dx-button height="74px"  width="70px" hint="Add Snag/Extras" text="" icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
+        <dx-button height="30px"   stylingMode="Outlined" width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
+        <dx-button height="30px"   stylingMode="Outlined"  width="70px" hint="Edit Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
+        <dx-button height="30px"  stylingMode="Outlined"  width="70px" hint="Deleted Calloffs" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
+        <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Site Visit" text=" " icon="../../../assets/common/images/worker.png"  ></dx-button>
+        <dx-button height="30px"   stylingMode="Outlined" width="70px" hint="Meeting" text=" " icon="../../../assets/common/images/Employee.png"  ></dx-button>
+        <dx-button height="30px"  stylingMode="Outlined"  width="70px" hint="House Types" text=" " icon="../../../assets/common/images/house.svg"  ></dx-button>
+       <dx-button height="30px"  stylingMode="Outlined"  width="70px" hint="Admin Notes" text=" " icon="../../../assets/common/images/Notes2.png"  ></dx-button>
+       <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Disable NO ON" text=" " icon="../../../assets/common/images/icons8-switches-100.png"  ></dx-button>
+       <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Variation Rules" text=" " icon="../../../assets/common/images/icons8-warning.png"  ></dx-button>
+       <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Audit Log" text=" " icon="../../../assets/common/images/icons8-log-40.png"  ></dx-button>
+       <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
+       <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
+
+    <!-- <button class="icon-container">
       <img src="../../../assets/common/images/icons8-screwdriver-48Edit.png" alt="Edit Snag/Extras">
       <span>Edit Snag / Extras</span>
     </button>
@@ -48,7 +62,7 @@
     <button class="icon-container">
       <img src="../../../assets/common/images/icons8-save-48.png" alt="Save">
       <span>Save</span>
-    </button>
+    </button> -->
   </div>
 
   <!-- Center Title Section -->
@@ -68,24 +82,23 @@
   </div>
 </div>
 
-<div style="display: flex;gap: 10px; padding: 10px;">
+<div style="display: flex; gap: 10px; padding: 10px;">
   <div class="child left-child"  style=" flex: 0 0 30%;">
   <div class="form-section">
     <label for="customer">Customer</label>
-    <!-- <input type="text" id="customer" placeholder="Customer Name" value={{ site.company }}> -->
+    <div>
     <dx-text-box
     [value]="gridDataSource[0]?.company?.trim() || ''">
+    <!-- #3b82f6 -->
   </dx-text-box>
+  <dx-button height="30px"  #myButton  onclick="ShowCustomer()"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" stylingMode="Outlined" type="normal"  hint="Change Customer" text="Change Customer" ></dx-button>
+</div>
     <label for="site">Site</label>
-    <!-- <textarea id="site" rows="4">Mickleover Park - Plots 1-238, 259-298, 300-303, 307-311 (20)</textarea> -->
     <dx-text-box
-     
     [value]="gridDataSource[0]?.site_name?.trim() || ''">
   </dx-text-box>
+
     <label for="address">Address</label>
-    <!-- <textarea id="address" rows="4">Etwall Road
-Mickleover
-Derby</textarea> -->
 <dx-text-box
     [value]="gridDataSource[0]?.site_address_1?.trim() || ''">
   </dx-text-box>
@@ -199,23 +212,30 @@ Derby</textarea> -->
           <dx-button
             text="Select All"
             width="130"
-          >
+            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+            type="default"
+            stylingMode="contained">
           </dx-button>
         </div>
       </dxi-item>
       <dxi-item location="before">
         <div *dxTemplate>
-          <dx-button  text="Deselect"
+          <dx-button  text="Deselect"  type="default"
+          [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+          stylingMode="contained"
           width="130" > </dx-button>
         </div>
       </dxi-item>
       <dxi-item location="before">
         <div *dxTemplate>
-          <dx-button  text="Show Leagend"
+          <dx-button  text="Show Leagend"  type="default"
+          [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+          stylingMode="contained"
           width="130" > </dx-button>
         </div>
       </dxi-item>
     </dxo-toolbar>
+  
   </dx-data-grid>
   <dx-load-panel
   [visible]="loadIndicatorVisible"
@@ -226,6 +246,7 @@ Derby</textarea> -->
   [showPane]="true"
   [showIndicator]="true"
 ></dx-load-panel>
+
 <!-- </dx-load-indicator> -->
   <dx-context-menu
   [dataSource]="items"
@@ -235,20 +256,53 @@ Derby</textarea> -->
 </dx-context-menu>
 <dx-popup
 [(visible)]="isPopupVisible"
-[width]="500"
-[height]="300"
+[width]="750"
+[height]="400"
+shading="true"
 [showTitle]="false"
+showCloseButton="true"
 title="Cell Details"
 [closeOnOutsideClick]="true"
-[style.backgroundColor]="getPopupBackgroundColor()"
+
+
 >
-<div *dxTemplate="let data of 'content'">
+<!-- <dxi-popup-toolbar-item
+widget="dxButton"
+toolbar="bottom"
+location="before"
+[options]="emailButtonOptions"
+>
+</dxi-popup-toolbar-item>
+<dxi-popup-toolbar-item
+widget="dxButton"
+toolbar="bottom"
+location="after"
+[options]="closeButtonOptions"
+>
+</dxi-popup-toolbar-item> -->
+<div [style.backgroundColor]="getPopupBackgroundColor()" *dxTemplate="let data of 'content'">
+  <div  style="padding: 10px;">
   <p><strong>CalloffRef:</strong> {{ popupData?.Callref }}</p>
+  <br>
   <p><strong>Plots:</strong> {{ popupData?.plot_description }}</p>
+  <br>
   <p><strong>Services:</strong> {{ popupData?.service_description }}</p>
+  <br>
   <p><strong>Scheduled Date:</strong> {{ popupData?.datescheduled }}</p>
-  <p><strong>Assiggned to:</strong> {{ popupData?.service_description }}</p>
-  <p><strong>Status:</strong> {{ popupData?.status }}</p>
+  <br>
+  <p><strong>Assiggned to:</strong> {{ popupData?.Assinto }}</p>
+  <br>
+  <p><strong>Status:</strong> {{ getStatusDescription(+popupData?.status) }}</p>
+<br>
+<div class="toolbarinpop">
+<dx-button  text="Edit Calloff" stylingMode="contained" type="default" ></dx-button>
+<dx-button  text="Edit/Add Notes" stylingMode="contained" type="default" ></dx-button>
+<dx-button  text="Audit Log" stylingMode="contained" type="default" ></dx-button>
+<dx-button  text="Preview Calloff" stylingMode="contained" type="default" ></dx-button>
+<dx-button  text="Email Applicator" stylingMode="contained" type="default" ></dx-button>
+<!-- <dx-button  text="Edit Site" stylingMode="contained" type="default" (onClick)="onEditSiteButtonClick(data)"></dx-button> -->
+</div>
+</div>
 </div>
 </dx-popup>
   </div>

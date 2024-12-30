@@ -32,7 +32,13 @@
             [showClearButton]="true"
             [inputAttr]="{ 'aria-label': 'Calloff' }"
           ></dx-text-box>
-          <button class="go-button" (click)="onGoButtonClick()">Go</button>
+          <!-- <button class="go-button" (click)="onGoButtonClick()">Go</button> -->
+          <dx-button
+            type="default"
+            class="button-info"
+            stylingMode="contained"
+            text="Go"
+            (onClick)="onGoButtonClick()"></dx-button>
         </div>
       </div>
 
@@ -58,47 +64,8 @@
           </div>
         </dx-radio-group>
       </div>
-      <app-add-house-modal></app-add-house-modal>
-      <app-add-houseUnderCustomer-modal></app-add-houseUnderCustomer-modal>
+    
 
-      <!-- Bottom Section: Customer List -->
-      <!-- <div class="customer-list">
-                <div class="customer-item active">
-                    <img src="user1.jpg" alt="user profile" />
-                    <div class="customer-info">
-                        <h4>Aspects Building Services Ltd</h4>
-                        <span>dania.amella</span>
-                    </div>
-                </div>
-                <div class="customer-item">
-                    <img src="user2.jpg" alt="user profile" />
-                    <div class="customer-info">
-                        <h4>Avant Homes</h4>
-                        <span>daniel.dickens</span>
-                    </div>
-                </div> -->
-      <!-- Additional customer items here -->
-      <!-- <div class="customer-list">
-            <dx-list
-            #list
-            [dataSource]="GetCustomersDataSource"
-            selectionMode="single"
-            [height]="500"
-          
-            [searchEnabled]="false"
-            searchExpr="company"
-            (onSelectionChanged)="listSelectionChanged($event)"
-            searchMode="contains">
-            <div *dxTemplate="let data of 'item'">
-              <div class="customer-item active" >
-                <div class="customer-info">
-                    <h4>{{ data.company }}</h4>
-                    <span>daniel.dickens</span>
-            </div>
-            </div>
-            </div>
-          </dx-list> -->
-      <!-- <from></from> -->
       <dx-list
         class="list"
         [dataSource]="dataSource"
@@ -109,24 +76,29 @@
         (onSelectionChanged)="listSelectionChanged($event)"
       >
         <div *dxTemplate="let item of 'item'">
-          <div>
-            <div class="hotel">
-              <div class="name" style="font-weight: bold; font-size: larger; padding: 10px">{{ item.company }}</div>
-
-              <div class="address">
-                <div>
-                  <div class="Listcontainer">
-                    <div class="limage">
-                      <img src="../../../assets/common/images/Avatar5.png" alt="user profile" />
-                    </div>
-                    <div class="ltext">
-                      {{ item.address_1 + ',  ' + item.address_2 }}
+          <div class="ListBoxContainer">
+            <div class="div30">
+              <div class="limage">
+                <img src="../../../assets/common/images/Avatar5.png" alt="user profile" />
+              </div>
+            </div>
+            <div class="div70">
+              <div class="hotel">
+                <div class="name" style="font-weight: bold; font-size: larger;">{{ item.company }}</div>
+  
+                <div class="address">
+                  <div>
+                    <div class="Listcontainer">
+                      <div class="ltext">
+                        {{ item.address_1 + ',  ' + item.address_2 }}
+                      </div>
                     </div>
                   </div>
                 </div>
+                <!-- <div class="type" [ngClass]="item.Hotel_Class.toLowerCase()"></div> -->
               </div>
-              <!-- <div class="type" [ngClass]="item.Hotel_Class.toLowerCase()"></div> -->
             </div>
+           
             <!-- <div class="price-container"> -->
 
             <!-- <div class="price">{{
@@ -140,10 +112,10 @@
   <div class="city">{{ item.key }}</div>
 </div> -->
       </dx-list>
-      <!-- <to></to> -->
-      <!-- </div> -->
-      <!-- </div> -->
+      <app-add-house-modal></app-add-house-modal>
+      <app-add-houseUnderCustomer-modal></app-add-houseUnderCustomer-modal>
     </div>
+
   </div>
 
   <div class="right-section">
@@ -163,13 +135,35 @@
             </div>
           </div>
           <div class="headerrow" style="justify-content: flex-end">
-            <button >Edit Customer</button>
+            <!-- <button >Edit Customer</button> -->
+            <dx-button
+              type="default"
+              class="button-info"
+              stylingMode="contained"
+              text="Edit Customer"
+              [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+              ></dx-button>
             <!-- <dx-button
             class="button-info"
             text="Edit Customer"
             (onClick)="showCustomersInfo()"></dx-button> -->
-            <button>Add New Site</button>
-            <button (click)="onEditHouseCustomerClick()">Edit House</button>
+            <!-- <button>Add New Site</button> -->
+            <dx-button
+            type="default"
+            class="button-info"
+            stylingMode="contained"
+            text="Add New Site"
+            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+            ></dx-button>
+            <dx-button
+            type="default"
+            class="button-info"
+            stylingMode="contained"
+            text="Edit House"
+            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+            (onClick)="onEditHouseCustomerClick()"
+            ></dx-button>
+            <!-- <button (click)="onEditHouseCustomerClick()">Edit House</button> -->
           </div>
           
         </div>
@@ -179,39 +173,7 @@
         <!-- <span>2 SIET(S)</span> -->
       </div>
 
-      <!-- <table class="site-table">
-                <thead>
-                    <tr>
-                        <th>Site Name</th>
-                        <th>Entry Date</th>
-                        <th>Completed</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Broadmead Avenue, Northampton (5)</td>
-                        <td>13/8/2021</td>
-                        <td>
-                            <div class="progress-bar">
-                                <span style="width: 80%;"></span>
-                            </div>
-                        </td>
-                        <td><button>Edit Site</button></td>
-                        <td><button>Edit House</button></td>
-                    </tr>
-                    <tr>
-                        <td>Willow Lane, Stanion (04)</td>
-                        <td>7/6/2021</td>
-                        <td>
-                            <div class="progress-bar">
-                                <span style="width: 60%;"></span>
-                            </div>
-                        </td>
-                        <td><button>Edit Site</button></td>
-                        <td><button>Edit House</button></td>
-                    </tr>
-                </tbody>
-            </table> -->
+    
       <div class="table_bx">
         <dx-data-grid
           class="thead-light"
@@ -243,7 +205,7 @@
             name="siteId"
             dataField="id"
             [width]="90"
-            [visible]="true"
+            [visible]="false"
             [allowSearch]="false"
             [allowSorting]="false"
             alignment="center"
@@ -266,15 +228,6 @@
             [allowSearch]="false"
             alignment="center"
           ></dxi-column>
-          <!-- <dxi-column
-                    caption="Complete"
-                    name="complete"
-                    [width]="180"
-                    dataField="complete"
-                    [allowSorting]="true"
-                    [allowSearch]="false"
-                    alignment="center"
-                  ></dxi-column> -->
           <dxi-column
             caption="Complete"
             cellTemplate="discountCellTemplate"
@@ -283,74 +236,16 @@
             alignment="center"
           ></dxi-column>
           <dxi-column caption="Image" class="table-image" cellTemplate="ImageCellTemplate" [width]="100" alignment="left"></dxi-column>
-          <!-- <dxi-column name="ert" [width]="130" caption="Actions">
-            <button
-              hint="Edit Site"
-     
-              text="Edit Site"
-            
-              [onClick]="onEditSiteButtonClick"
-            ></button>
-          </dxi-column> -->
-          <dxi-column name="Edit" cellTemplate="HouseButtonCellTemplate" [width]="130"></dxi-column>
-            <!-- <dxi-button
-                    stylingMode="contained"
-                    width="120"
-                    type="default"
-                      hint="Edit House"
-                      icon="edit"
-                      text="Edit House"  
-                    ></dxi-button> -->
-                    <dxi-column name="Edit2" cellTemplate="SiteButtonCellTemplate" [width]="130"></dxi-column>
-
-          <!-- <dxi-column type="buttons">
-            <dxi-button
-            text="Edit Site"
-              icon="edit"
-              stylingMode="contained"
-              [onClick]="onEditSiteButtonClickGrid"
-            ></dxi-button>
-          </dxi-column> -->
-          <div *dxTemplate="let data of 'ImageCellTemplate'">
-            <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90" height="50" />
+          <dxi-column name="Edit" cellTemplate="HouseButtonCellTemplate" alignment="center" [width]="130"></dxi-column>
+                    <dxi-column name="Edit2" cellTemplate="SiteButtonCellTemplate"  alignment="center"[width]="130"></dxi-column>
+          <div *dxTemplate="let data of 'ImageCellTemplate'" >
+            <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90"  />
           </div>
-          <div *dxTemplate="let data of 'SiteButtonCellTemplate'">
-            <button
-            (click)="onEditSiteButtonClick(data)"
-            class="btn btn-primary"
-              style="
-                background-color: #4b7bec;
-                color: white;
-                padding: 5px 15px;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                margin-left: 5px;
-                height: 35px;
-                width: 100px;
-              "
-            >
-              Edit Site
-            </button>
+          <div *dxTemplate="let data of 'SiteButtonCellTemplate'" style="height: 100%; justify-content: center; align-items: center;  display: flex;">
+            <dx-button  text="Edit Site" stylingMode="contained" type="default"  [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" (onClick)="onEditSiteButtonClick(data)"></dx-button>
           </div>
-          <div *dxTemplate="let data of 'HouseButtonCellTemplate'">
-            <button
-            class="btn btn-primary"
-            (click)="onEditHouseButtonClick()"
-              style="
-                background-color: #4b7bec;
-                color: white;
-                padding: 5px 15px;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                margin-left: 5px;
-                height: 35px;
-                width: 100px;
-              "
-            >
-              Edit House
-            </button>
+          <div *dxTemplate="let data of 'HouseButtonCellTemplate'" style="height: 100%; justify-content: center; align-items: center;  display: flex;">
+            <dx-button  text="Edit House"  type="default"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" (onClick)="onEditHouseButtonClick()"></dx-button>
           </div>
           <div *dxTemplate="let d of 'discountCellTemplate'">
             <div class="chart-cell">
@@ -368,17 +263,6 @@
                 <dxo-margin [top]="5" [bottom]="0" [left]="5"></dxo-margin>
               </dx-bullet>
             </div>
-            <!-- <dx-progress-bar            
-                        #progressBar
-                        id="progress-bar-status"
-                        width="90%"
-                        [elementAttr]="{ 'aria-label': 'Progress Bar' }"
-                        [min]="0"
-                        [max]="100"
-                        [statusFormat]="format"
-                        [value]="70"
-                      > -->
-            <!-- </dx-progress-bar> -->
           </div>
         </dx-data-grid>
       </div>
@@ -417,7 +301,7 @@
     </dxi-toolbar-item>
     <dxo-position at="bottom" my="center"   collision="fit"> 
      </dxo-position>
-     <div>hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii</div>
+     <div></div>
     <!-- <div *dxTemplate="let data of 'content'">
       <p>
         Full Name:

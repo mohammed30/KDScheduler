@@ -553,6 +553,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 service_description = o.service_description,
                 slot = o.slot,
                 datescheduledend = o.datescheduledend,
+                formatteddatescheduled = o.datescheduled.Date.ToString("dd/MM/yyyy"),
                 duration = o.duration,
                 start_time = o.start_time,
                 sitetext = o.sitetext,
@@ -1213,7 +1214,7 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
 
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
-
+    [HttpGet]
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomers(string companyName, string siteName, string calloff)
     {
         // Validate inputs

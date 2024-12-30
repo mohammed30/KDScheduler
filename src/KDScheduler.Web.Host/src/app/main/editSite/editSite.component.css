@@ -616,8 +616,9 @@ tbody tr:nth-child(even) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0px 10px;
-  background-color: #e6eff9;
+  padding: 5px 10px;
+  /* background-color: #e6eff9; */
+  background-color: #3b82f6;
   border-bottom: 1px solid #ccc;
 }
 
@@ -921,4 +922,35 @@ table tbody tr:nth-child(even) {
 }
 .dx-popup .dx-overlay-content {
   border-radius: 10px;
+}
+.popup-completed {
+  background-color: green;
+}
+.popup-pending {
+  background-color: yellow;
+}
+.popup-in-progress {
+  background-color: blue;
+}
+.popup-cancelled {
+  background-color: red;
+}
+.popup-default {
+  background-color: white;
+}
+
+
+
+
+.toolbarinpop {
+  display: flex; 
+  justify-content: left; 
+  gap: 5px; 
+  padding: 10px; 
+  border-radius: 5px; 
+}
+
+#myButton{
+  color: orange;  
+  border-color: #ffca51;  
 }

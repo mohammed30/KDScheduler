@@ -7,7 +7,7 @@ import { log } from 'console';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
-import { DxDataGridComponent, DxTextBoxComponent } from 'devextreme-angular';
+import { DxDataGridComponent, DxTextBoxComponent ,DxPopupModule, DxToolbarModule } from 'devextreme-angular';
 import { GridData, GridDataService2 } from './grid-data.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EditSiteRoutingModule } from './editSite-routing.module'; // Correct name here
@@ -16,6 +16,7 @@ import { DxoDataSourceComponent } from '@node_modules/devextreme-angular/ui/nest
 import CustomStore from 'devextreme/data/custom_store';
 import { DataSourceforGrid } from '../schedule/models/get-deleted-tasks-model';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme/ui/data_grid';
+
 
 
 @Component({
@@ -35,7 +36,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
 
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
-
+    status:string ;
     GetCustomersDataSource: any;
     trendValues: any;
     priorityEntities: PriorityEntity[];
@@ -112,7 +113,22 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         private route: ActivatedRoute
     ) {
         super(injector);
-      
+        this.emailButtonOptions = {
+          icon: 'email',
+          stylingMode: 'contained',
+          text: 'Send',
+          onClick: () => {
+            const message = "Email is sent to";
+          },
+        };
+        this.closeButtonOptions = {
+          text: 'Close',
+          stylingMode: 'outlined',
+          type: 'normal',
+          onClick: () => {
+            
+          },
+        };
     }
     highlightedCell: HTMLElement | null = null;
 
@@ -160,7 +176,9 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           )
           .toPromise();
       }
-    
+      emailButtonOptions: Record<string, unknown>;
+
+  closeButtonOptions: Record<string, unknown>;
    fillEmptyCell(columnName: string, rowData: any): string {
     if (columnName === 'house_name' && !rowData[columnName]) {
       return 'Unknown House'; // Default value for house_name
@@ -214,14 +232,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
                 const statusStyles: Record<string, string> = {
                   '0': '#FECACA',
                   '2': '#c8c8ff',
-                  '4': 'green',
+                  '4': '#FFFFC8',
                   '6': '#C8FFC8',
                   '8': '#64C864',
                   '9': '#FFC8FF',
                   '10': '#c8c8ff',
                   '11': '#85B7F2',
                   '7': '#c8c8ff',
-                  '5': 'blue',
+                  '5': '#FDC48A',
                 };
     
                 // Apply background color
@@ -381,14 +399,18 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         this.GetSiteDetails(this.currentCustomer.customer_id.toString());
     };
     extractSecondValue(displayValue: string | null | undefined): string | null {
-      // Check if displayValue is undefined, null, or does not start with '0;'
       if (typeof displayValue === 'undefined' || displayValue === null || displayValue.startsWith('0;')) {
         return null;
       }
-    
-      // Safely split the string and extract the second value
       const parts = displayValue.split(';');
       return parts.length > 1 ? parts[1] : null;
+    }
+    getStatus(displayValue: string | null | undefined): string | null {
+      if (typeof displayValue === 'undefined' || displayValue === null || displayValue.trim() === '') {
+        return null;
+      }
+      const parts = displayValue.split(';');
+      return parts.length > 0 ? parts[0] : null;
     }
     ngAfterViewInit(){
       const dataGridElement = this.dataGrid.instance.element();
@@ -403,25 +425,74 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         }
       });
     }
-    getPopupBackgroundColor(): string {
-      debugger; 
-      switch (this.popupData?.status) {
-        case '0':
-          return 'yellow';
-        case '10':
-          return 'green';
-        case 'In Progress':
-          return 'blue';
-        case 'Cancelled':
-          return 'red';
+    getStatusDescription(status: number): string {
+      switch (status) {
+        case 0:
+          return '*UnAssigned*';
+        case 2:
+          return 'Unauthorised';
+        case 4:
+          return 'UnAssigned';
+          case 5:
+            return 'Reminder';
+        case 6:
+          return 'Assigned';
+        case 7:
+          return 'Part Assigned';
+        case 8:
+          return 'Confirmed';
+        case 9:
+          return 'Part Complete';
+        case 10:
+          return 'Complete';
+        case 11:
+          return 'Complete (Split)';
         default:
-          return 'white'; // Default color
+          return 'Unknown'; // Default case
       }
     }
+    getPopupBackgroundColor(): string {
+      if (this.CalloffDataSource && this.CalloffDataSource.length > 0) {
+      switch (this.CalloffDataSource[0]?.status) {
+        case 0:
+          return '#FFC8C8';
+          case 2:
+            return '#C8FFC8';
+            case 4:
+              return '#FFFFC8';
+              case 5:
+                return '#FDC48A';
+                case 6:
+                  return '#C8FFC8';
+                  case 7:
+                    return '#C8FFC8';
+                    case 8:
+                      return '#64C864';
+                      case 9:
+                        return '#FFC8FF';
+        case 10:
+          return '#C8C8FF';
+        case 11:
+          return '#85B7F2';
+        default:
+          // return 'white'; // Default color
+          return 'green'; // Default color
+
+      }
+    }
+  }
+  ShowCustomer(){
+
+  }
     onCellClick(e: CellClickEvent): void {
       if (e.rowType !== "data") return;
       if (e.column.dataField !== "plot_ref" && e.column.dataField !== "house_name") {
         debugger;
+        if(e.displayValue!= undefined){
+        this.status = this.getStatus(e.displayValue);
+        if (this.status != '0') {
+           
+       
         const cellValue = this.extractSecondValue(e.displayValue);
         this.GetCalloffDetails(cellValue);
         console.log(this.CalloffDataSource, "this.CalloffDataSource");
@@ -431,13 +502,16 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           Callref: this.CalloffDataSource[0]?.callref,
           plot_description: this.CalloffDataSource[0]?.plot_description,
           service_description: this.CalloffDataSource[0]?.service_description,
-          datescheduled: this.CalloffDataSource[0]?.datescheduled,
-          Assinto: this.CalloffDataSource[0]?.assinto,
+          datescheduled: this.CalloffDataSource[0]?.formatteddatescheduled,
+          Assinto: this.CalloffDataSource[0]?.staff,
           status: this.CalloffDataSource[0]?.status,
         };
     
         // Show the popup
+       
+
         this.isPopupVisible = true;
+      
       }
       if (e.event && e.event.ctrlKey && !e.event.shiftKey) {
         // Toggle selection with Ctrl + Click
@@ -465,8 +539,9 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         this.isSelectionStopped = false;
         this.showSelection(e.component, this.selectedRange);
       }
+    } 
     }
-    
+  }
   
     foreachRange(selectedRange:any, func:Function) {
       this.data = [];
@@ -674,10 +749,8 @@ private mapItem(item: any): any {
     return mappedItem;
 }
   onPageChange(event: { pageIndex: number; pageSize: number }): void {
-debugger;
     const pageNumber = event.pageIndex + 1;  
     const pageSize = event.pageSize;
-  
     this.GetGridDetailsPaging(this.siteId, pageNumber.toString(), pageSize.toString());
   }
   GetHouseDetails(siteid: string) {
