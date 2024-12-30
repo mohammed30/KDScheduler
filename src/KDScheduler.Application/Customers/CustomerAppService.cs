@@ -1211,7 +1211,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
                 // other properties
             }
         }).ToList();
-
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
     [HttpGet]
