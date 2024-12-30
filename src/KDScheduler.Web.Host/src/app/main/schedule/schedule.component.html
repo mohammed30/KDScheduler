@@ -239,7 +239,7 @@
   *ngIf="isPopupEditMeetingVisible"
   [callOffData]="appointmentSelectedToUpdate"
   [isPopupVisible]="isPopupEditMeetingVisible"
-  (onClose)="isPopupEditMeetingVisible = false"
+  (onClose)="onClosePopupEditMeeting($event)"
 ></app-edit-meeting-call-off>
 
 <app-outstanding-task-popup

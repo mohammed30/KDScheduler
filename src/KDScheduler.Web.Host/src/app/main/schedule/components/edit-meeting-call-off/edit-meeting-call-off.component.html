@@ -6,7 +6,7 @@
   [showCloseButton]="true"
   [title]="'Edit Call-Off'"
   titleTemplate="titleTemplate"
-  (onHidden)="onClose.emit()"
+  (onHidden)="closePopup(false)"
   [(visible)]="isPopupVisible"
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
@@ -97,6 +97,7 @@
       <dx-check-box [(value)]="callOffData.fitToCancellation"></dx-check-box>
       <label class="font-semibold text-gray-700">Fit into a cancellation</label>
     </div>
+    <dx-load-panel [visible]="isSaving"></dx-load-panel>
   </div>
 
   <dxi-toolbar-item
@@ -109,6 +110,7 @@
     widget="dxButton"
     toolbar="bottom"
     location="after"
+    [disabled]="isSaving"
     [options]="saveButtonOptions"
   ></dxi-toolbar-item>
 </dx-popup>
