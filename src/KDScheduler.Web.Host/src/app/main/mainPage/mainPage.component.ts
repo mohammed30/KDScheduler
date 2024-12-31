@@ -13,7 +13,10 @@ import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.compo
 import { AddHouseUnderCustomerModalComponent } from '../add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
 import { DeferBlockBehavior } from '@node_modules/@angular/core/testing';
 import { cp } from 'fs';
-
+import { CreateOrEditCustomerModalComponent } from '../customers/customer/create-or-edit-customer-modal.component';
+import { Paginator } from 'primeng/paginator';
+import { Table } from 'primeng/table';
+import { CustomerComponent } from '../customers/customer/customer.component';
 @Component({
     templateUrl: './mainPage.component.html',
     styleUrls: ['./mainPage.component.css'],
@@ -26,10 +29,19 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild('SearchBoxCalloff', { static: false }) txtSearchBoxCalloff: DxTextBoxComponent;
     @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
     @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
+    @ViewChild('customerComponent', { static: false }) customerComponent: CustomerComponent;
 
+
+      @ViewChild('createOrEditCustomerModal', { static: true })
+      createOrEditCustomerModal: CreateOrEditCustomerModalComponent;
+      @ViewChild('houseModal', { static: false }) houseModal: CreateOrEditCustomerModalComponent;
+    
+      @ViewChild('dataTable', { static: true }) dataTable: Table;
+      @ViewChild('paginator', { static: true }) paginator: Paginator;
     currentCustomer: Customer | null = null;
     dataSource: DataSource;
     gridDataSource: DataSource;
+    loadCustemerVisible: boolean = false;
     popupVisible = false;
     isLoading = false;
     private destroy$ = new Subject<void>();
@@ -184,7 +196,10 @@ onGoButtonClick(): void {
                 },
             });
     }
+     ShowCustomer(){
+        this.loadCustemerVisible = true;  
 
+     }
     listSelectionChanged(e: any): void {
         if (e.addedItems && e.addedItems.length > 0) {
             this.currentCustomer = e.addedItems[0];

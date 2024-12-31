@@ -6,11 +6,11 @@
       <span>Add Snag / Extras</span>
     </button> -->
     <!-- <dx-button height="74px"  width="70px" hint="Add Snag/Extras" text="" icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
-        <dx-button height="30px"   stylingMode="Outlined" width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
+        <dx-button height="30px"   stylingMode="Outlined"  width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
         <dx-button height="30px"   stylingMode="Outlined"  width="70px" hint="Edit Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
         <dx-button height="30px"  stylingMode="Outlined"  width="70px" hint="Deleted Calloffs" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
-        <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Site Visit" text=" " icon="../../../assets/common/images/worker.png"  ></dx-button>
-        <dx-button height="30px"   stylingMode="Outlined" width="70px" hint="Meeting" text=" " icon="../../../assets/common/images/Employee.png"  ></dx-button>
+        <dx-button height="30px"  stylingMode="Outlined"  (onClick)="ShowVisit()"  width="70px" hint="Site Visit" text=" " icon="../../../assets/common/images/worker.png"  ></dx-button>
+        <dx-button height="30px"   stylingMode="Outlined" width="70px" (onClick)="ShowMeating()" hint="Meeting" text=" " icon="../../../assets/common/images/Employee.png"  ></dx-button>
         <dx-button height="30px"  stylingMode="Outlined"  width="70px" hint="House Types" text=" " icon="../../../assets/common/images/house.svg"  ></dx-button>
        <dx-button height="30px"  stylingMode="Outlined"  width="70px" hint="Admin Notes" text=" " icon="../../../assets/common/images/Notes2.png"  ></dx-button>
        <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Disable NO ON" text=" " icon="../../../assets/common/images/icons8-switches-100.png"  ></dx-button>
@@ -91,7 +91,7 @@
     [value]="gridDataSource[0]?.company?.trim() || ''">
     <!-- #3b82f6 -->
   </dx-text-box>
-  <dx-button height="30px"  #myButton  onclick="ShowCustomer()"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" stylingMode="Outlined" type="normal"  hint="Change Customer" text="Change Customer" ></dx-button>
+  <dx-button height="30px"  #myButton  (onClick)="ShowCustomer()"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" stylingMode="Outlined" type="normal"  hint="Change Customer" text="Change Customer" ></dx-button>
 </div>
     <label for="site">Site</label>
     <dx-text-box
@@ -231,7 +231,7 @@
           <dx-button  text="Show Leagend"  type="default"
           [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
           stylingMode="contained"
-          width="130" > </dx-button>
+           > </dx-button>
         </div>
       </dxi-item>
     </dxo-toolbar>
@@ -341,3 +341,25 @@ location="after"
 </div>
 
 </div>
+<dx-popup
+[(visible)]="isMeatingPopupVisible"
+[width]="750"
+
+shading="false"
+[showTitle]="true"
+showCloseButton="true"
+title="Schedule a Meeting"
+[closeOnOutsideClick]="true"
+>
+ <app-meeting-page ></app-meeting-page>
+</dx-popup>
+
+<dx-popup
+[(visible)]="loadCustemerVisible"
+shading="false"
+[showTitle]="true"
+showCloseButton="true"
+title="Custemers"
+[closeOnOutsideClick]="true">
+<app-customer></app-customer>
+</dx-popup>
