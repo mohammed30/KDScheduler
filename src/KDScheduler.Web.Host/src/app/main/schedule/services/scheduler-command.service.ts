@@ -125,7 +125,7 @@ export class schedulerCommandService {
   }
 
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
-    const url = `${this.apiUrl}Calloff/UpdateSnagCallOff`;
+    const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',

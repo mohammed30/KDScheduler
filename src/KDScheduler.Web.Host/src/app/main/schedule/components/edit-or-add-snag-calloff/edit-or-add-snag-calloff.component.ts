@@ -1,20 +1,21 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { appointmentUpdateModel } from '../../models/calloff-model';
-import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { CallOffType } from '../../Enums/call-off-type';
-import { schedulerCommandService } from '../../services/scheduler-command.service';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { take } from 'rxjs';
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { CallOffType } from '../../Enums/call-off-type';
+import { appointmentUpdateModel } from '../../models/calloff-model';
+import { schedulerCommandService } from '../../services/scheduler-command.service';
+import { schedulerQueryService } from '../../services/scheduler-query.service';
 
 @Component({
-  selector: 'app-EditSnag',
-  templateUrl: './EditSnag.component.html',
-  styleUrls: ['./EditSnag.component.css'],
+  selector: 'app-edit-or-add-snag-calloff',
+  templateUrl: './edit-or-add-snag-calloff.component.html',
+  styleUrls: ['./edit-or-add-snag-calloff.component.css'],
 })
-export class EditSnagComponent {
+export class EditOrAddSnagCalloffComponent {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<boolean>();
   @Input() callOffData: appointmentUpdateModel;
+  @Input() addNewSnag: boolean;
+  @Output() onClose = new EventEmitter<boolean>();
 
   isSaving: boolean = false;
 
@@ -55,6 +56,7 @@ export class EditSnagComponent {
     this.isSaving = true;
     const model = new CalloffDto();
     model.am = this.callOffData.am;
+    model.staffid = this.callOffData.staffId;
     model.sitetext = this.callOffData.site;
     model.typeid = this.callOffData.typeId;
     model.status = this.callOffData.status;
@@ -71,23 +73,26 @@ export class EditSnagComponent {
     model.next_available = this.callOffData.fitToCancellation;
     model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
 
-    this._schedulerCommand
-      .updateSnagCallOff(model)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
-          this.closePopup(true);
-        },
-        error: (error) => {
-          this.isSaving = false;
-          console.error('Failed to update snag', error);
-          this._schedulerCommand.showMessageInPopup('Failed to update snag', true);
-        },
-        complete: () => {
-          this.isSaving = false;
-        },
-      });
+    if (this.addNewSnag) {
+    } else {
+      this._schedulerCommand
+        .updateSnagCallOff(model)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            this.isSaving = false;
+            console.error('Failed to update snag', error);
+            this._schedulerCommand.showMessageInPopup('Failed to update snag', true);
+          },
+          complete: () => {
+            this.isSaving = false;
+          },
+        });
+    }
   }
 
   getType(typeId: number) {
