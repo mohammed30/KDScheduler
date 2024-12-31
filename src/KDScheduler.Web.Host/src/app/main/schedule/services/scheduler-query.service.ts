@@ -75,7 +75,9 @@ export class schedulerQueryService {
             start_time: task.start_time,
             plot_description: task.plot_description.trim(),
             datescheduled: DateTime.fromISO(task.datescheduled),
-            text: task.typeid !== CallOffType.Snag ? `${task.text}\n${task.sitetext}` : task.text,
+            text: ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeid)
+              ? `${task.text}\n${task.sitetext}`
+              : task.text,
           }));
         }),
       );
@@ -150,7 +152,11 @@ export class schedulerQueryService {
             dateScheduled: new Date(task.datescheduled),
             staff: task.staff?.trim(),
             status: this.getStatuses(task.status),
-            typeid: this.getType(task.typeid),
+            typeid: task.typeid === CallOffType.Meeting ? task.plot_description : this.getType(task.typeid),
+            TypeId: task.typeid,
+            Status: task.status,
+            index_staff_qty: task.index_staff_qty,
+            plot_description: task.plot_description,
           }));
         }),
       );
@@ -160,11 +166,11 @@ export class schedulerQueryService {
     switch (stause) {
       case 0:
         return 'Deleted'.toUpperCase();
-      case 10:
+      case CallOffStatus.Completed:
         return 'Completed';
-      case 9:
+      case CallOffStatus.PartComplete:
         return 'Part Complete';
-      case 6:
+      case CallOffStatus.Assigned:
         return 'Assigned';
       default:
         return stause.toString();
@@ -213,19 +219,19 @@ export class schedulerQueryService {
     }
   }
 
-  getStatusColor(status: number, typeId?: number, index_staff_qty?: number): string {
-    const baseClass = this.getBaseStatusClass(status, typeId);
+  getStatusColor(status: number, typeId?: number, index_staff_qty?: number, isCustomerPopup = false): string {
+    const baseClass = this.getBaseStatusClass(status, typeId, isCustomerPopup);
     const borderClass = index_staff_qty && index_staff_qty > 1 ? '!border !border-red-600' : '';
     return `${baseClass} ${borderClass}`.trim();
   }
 
-  private getBaseStatusClass(status: number, typeId?: number): string {
+  private getBaseStatusClass(status: number, typeId?: number, isCustomerPopup?: boolean): string {
     switch (status) {
       case 5:
         return StatusClasses.Default;
 
       case CallOffStatus.Assigned:
-        return this.getAssignedStatusClass(typeId);
+        return this.getAssignedStatusClass(typeId, isCustomerPopup);
 
       case CallOffStatus.Completed:
         return this.getCompletedStatusClass(typeId);
@@ -241,14 +247,14 @@ export class schedulerQueryService {
     }
   }
 
-  private getAssignedStatusClass(typeId?: number): string {
+  private getAssignedStatusClass(typeId?: number, isCustomerPopup?: boolean): string {
     const statusClassMap: Record<number, string> = {
       [CallOffType.UnAvailable]: StatusClasses.Unavailable,
-      [CallOffType.SiteVisit]: StatusClasses.MeetingCosmetic,
+      [CallOffType.SiteVisit]: isCustomerPopup ? StatusClasses.Assigned : StatusClasses.MeetingCosmetic,
       [CallOffType.Snag]: StatusClasses.AssignedSnag,
       [CallOffType.SnagExtra]: StatusClasses.AssignedSnag,
       [CallOffType.Extra]: StatusClasses.AssignedSnag,
-      [CallOffType.Meeting]: StatusClasses.Meeting,
+      [CallOffType.Meeting]: isCustomerPopup ? StatusClasses.Assigned : StatusClasses.Meeting,
       [CallOffType.InOffice]: StatusClasses.InOffice,
     };
 

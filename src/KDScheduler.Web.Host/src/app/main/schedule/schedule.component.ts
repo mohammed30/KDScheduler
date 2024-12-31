@@ -600,6 +600,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     return {
       otherPrice: 0,
       am: appointmentData.am,
+      staffId: appointmentData.ownerId[0],
       start_time: appointmentData.start_time,
       status: appointmentData.status,
       typeId: appointmentData.typeId,

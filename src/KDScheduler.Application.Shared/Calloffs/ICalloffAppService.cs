@@ -10,10 +10,6 @@ namespace KDScheduler.Calloffs
 {
     public interface ICallOffAppService : IApplicationService
     {
-        Task<PagedResultDto<GetCalloffForViewDto>> GetAll(GetAllCalloffInput input);
-
-        Task<GetCalloffForEditOutput> GetCallOffForEdit(EntityDto input);
-
         Task CreateOrEdit(CreateOrEditCalloffDto input);
 
         Task Delete(int Id, bool isRemove);

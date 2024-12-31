@@ -273,9 +273,10 @@
   [isMainPopupVisible]="isPopopNotesVisible"
 ></app-admin-calloff-notes>
 
-<app-EditSnag
+<app-edit-or-add-snag-calloff
+  [addNewSnag]="false"
   *ngIf="isPopForEditSnag"
   [isPopupVisible]="isPopForEditSnag"
   (onClose)="onCloseSnagePopup($event)"
   [callOffData]="appointmentSelectedToUpdate"
-></app-EditSnag>
+></app-edit-or-add-snag-calloff>
