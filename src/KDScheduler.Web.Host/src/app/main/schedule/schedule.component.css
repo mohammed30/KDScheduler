@@ -148,7 +148,7 @@
 
 /* Accordion adjustments */
 ::ng-deep #accordion {
-  height: 600px;
+  height: calc(100vh - 214px) !important;
   width: 20%;
 }
 

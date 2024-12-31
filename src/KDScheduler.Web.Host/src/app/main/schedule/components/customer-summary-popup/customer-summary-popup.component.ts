@@ -9,6 +9,9 @@ import { saveAs } from 'file-saver';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { jsPDF } from 'jspdf';
 import { Component, OnChanges, Input, ViewChild, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { StatusClasses } from '../../Enums/status-classes';
+import { CallOffType } from '../../Enums/call-off-type';
+import { CallOffStatus } from '../../Enums/call-off-status';
 
 @Component({
   selector: 'app-customer-summary',
@@ -33,7 +36,7 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   }
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
-  constructor(private schedulerQueryService: schedulerQueryService) {
+  constructor(private _scedulerQuery: schedulerQueryService) {
     this.fetchCustomerData();
   }
 
@@ -52,7 +55,7 @@ export class CustomerSummaryPopupComponent implements OnChanges {
     const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
     const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
 
-    this.schedulerQueryService
+    this._scedulerQuery
       .fetchCustomerData(this.customerId, startDateISO, endDateISO)
       .pipe(take(1))
       .subscribe({
@@ -81,7 +84,7 @@ export class CustomerSummaryPopupComponent implements OnChanges {
         options.totalValue = 0;
       }
       if (options.summaryProcess === 'calculate') {
-        if (options.value.status === 'Completed') {
+        if (options.value.Status === CallOffStatus.Completed) {
           options.totalValue += options.value.totalPrice;
         }
       }
@@ -93,26 +96,13 @@ export class CustomerSummaryPopupComponent implements OnChanges {
 
   onRowPrepared(e: any): void {
     if (e.rowType === 'data') {
-      let tailwindClass = '';
-      switch (e.data.status) {
-        case 'Completed':
-          tailwindClass = '!bg-completed';
-          break;
-        case 'Part Complete':
-          tailwindClass = '!bg-partComplelte';
-          break;
-        case 'Assigned':
-          tailwindClass = '!bg-assigned';
-          break;
-        default:
-          tailwindClass = '';
-          break;
-      }
+      const status = e.data.Status;
+      const typeId = e.data.TypeId;
+      const index_staff_qty = e.data.index_staff_qty;
 
-      if (tailwindClass) {
-        e.rowElement.classList.remove(tailwindClass);
-        e.rowElement.classList.add(...tailwindClass.split(' '));
-      }
+      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
+      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId, index_staff_qty, true);
+      colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }
 

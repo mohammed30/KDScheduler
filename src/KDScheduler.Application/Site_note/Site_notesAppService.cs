@@ -179,24 +179,28 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
     [AbpAuthorize(AppPermissions.Pages_Site_notes_Create)]
     public async Task AddNewNote(int CallRef, string note, bool important)
     {
-        var callOff = await _callOffRepository
+        var callOffs = await _callOffRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.callref == CallRef);
-        if (callOff is not null)
+            .Where(x => x.callref == CallRef)
+            .ToListAsync();
+        if (callOffs.Count != 0)
         {
             var siteNote = new Site_notes
             {
-                siteid = callOff.siteid,
-                staffid = callOff.staffid,
+                siteid = callOffs.FirstOrDefault().siteid,
+                staffid = (int)AbpSession.UserId,
                 notes = note,
-                date = callOff.datescheduled,
+                date = DateTime.Now,
                 callref = CallRef,
                 important = important,
             };
             await _site_notesRepository.InsertAsync(siteNote);
 
-            callOff.note_count++;
-            await _callOffRepository.UpdateAsync(callOff);
+            foreach (var callOff in callOffs)
+            {
+                callOff.note_count++;
+                await _callOffRepository.UpdateAsync(callOff);
+            }
             try
             {
                 await CurrentUnitOfWork.SaveChangesAsync();

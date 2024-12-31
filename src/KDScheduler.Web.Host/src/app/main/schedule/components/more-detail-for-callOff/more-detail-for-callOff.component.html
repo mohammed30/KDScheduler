@@ -1,19 +1,23 @@
 <dx-popup
   [visible]="isPopupVisible"
   [showTitle]="true"
-  [title]="'Appointment Details'"
+  [title]="selectedAppointment.appointment.text"
   [width]="'50%'"
-  [height]="'60%'"
+  [height]="'auto'"
   [closeOnOutsideClick]="true"
   (onHiding)="onClosePopup.emit(); isPopupVisible = false"
   [showCloseButton]="true"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 rounded-lg space-y-6" [ngClass]="selectedAppointment.color">
     <div class="space-y-4">
-      <div class="grid grid-cols-2 gap-6">
+      <div class="grid grid-cols-3 gap-6">
         <div class="flex items-center">
           <div class="font-bold">Customer:</div>
           <div class="ml-2">{{ siteDetails.company }}</div>
+        </div>
+        <div class="flex items-center">
+          <div class="font-bold">Call Ref:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.callref }}</div>
         </div>
         <div class="flex items-center">
           <div class="font-bold">Type:</div>
@@ -46,6 +50,21 @@
         <div class="flex items-center">
           <label class="font-bold mr-2">Date:</label>
           <span>{{ selectedAppointment.appointment.startDate | date: 'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-6">
+        <div class="flex items-center">
+          <div class="font-bold">Start Time:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.startDate | date: 'hh:mm a' }}</div>
+        </div>
+        <div class="flex items-center" *ngIf="selectedAppointment.appointment.endDate">
+          <div class="font-bold">End Time:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.endDate | date: 'hh:mm a' }}</div>
+        </div>
+        <div class="flex items-center">
+          <div class="font-bold">Duration:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.duration }}% of Day</div>
         </div>
       </div>
     </div>

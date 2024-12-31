@@ -68,6 +68,7 @@ export class Appointment {
 
 export class appointmentUpdateModel {
   date: Date;
+  staffId: number;
   site: string;
   endDate: Date;
   typeId: number;

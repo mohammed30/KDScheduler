@@ -34,6 +34,38 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   // Constants
   readonly draggingGroupName = 'tasksGroup';
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
+  schedulerViews = [
+    {
+      name: 'Week View',
+      type: 'timelineWeek',
+      startDayHour: 8,
+      endDayHour: 18,
+      cellDuration: 600,
+      intervalCount: 1,
+      firstDayOfWeek: 1,
+      groupOrientation: 'vertical',
+    },
+    {
+      name: 'Day View',
+      type: 'timelineDay',
+      startDayHour: 8,
+      endDayHour: 18,
+      cellDuration: 60,
+      intervalCount: 1,
+      firstDayOfWeek: 1,
+      groupOrientation: 'vertical',
+    },
+    {
+      name: 'Month View',
+      type: 'timelineMonth',
+      startDayHour: 8,
+      endDayHour: 18,
+      cellDuration: 60,
+      intervalCount: 1,
+      firstDayOfWeek: 1,
+      groupOrientation: 'vertical',
+    },
+  ];
 
   // State Variables
   isFullScreen = false;
@@ -314,25 +346,43 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onTaskClick(task: any) {
-    const data = this.outStandingTasksForPopup.find((x) => x.id === task.id);
-    if (data) {
-      const outStandingAppointment = new Appointment();
-      outStandingAppointment.id = data.id;
-      outStandingAppointment.text = data.callDesc;
-      outStandingAppointment.startDate = new Date(data.dateScheduled);
-      outStandingAppointment.endDate = new Date(data.endDate);
-      outStandingAppointment.callref = data.callRef;
-      outStandingAppointment.sitetext = data.siteName;
-      outStandingAppointment.description = data.serviceDescription;
-      outStandingAppointment.notes = data.notes;
-      outStandingAppointment.requestedBy = data.requestedBy;
-      outStandingAppointment.ownerId = [0];
-      outStandingAppointment.duration = data.duration;
-      outStandingAppointment.status = data.status;
-      outStandingAppointment.typeId = data.typeId;
+    const taskData = this.findTaskDataById(task.id);
 
-      this.openPopupDetailforSelectedTask(outStandingAppointment);
+    if (taskData) {
+      const appointment = this.createAppointmentFromData(taskData);
+      this.openPopupDetailforSelectedTask(appointment);
     }
+  }
+
+  private findTaskDataById(taskId: number) {
+    return this.outStandingTasksForPopup.find((x) => x.id === taskId) || this.cancellTasks.find((x) => x.id === taskId);
+  }
+
+  private createAppointmentFromData(data: tasksModel): Appointment {
+    const appointment = new Appointment();
+    appointment.id = data.id;
+    appointment.text = data.callDesc;
+    appointment.notes = data.notes;
+    appointment.text = data.callDesc;
+    appointment.status = data.status;
+    appointment.typeId = data.typeId;
+    appointment.callref = data.callRef;
+    appointment.ownerId = [data.staffId];
+    appointment.sitetext = data.siteText;
+    appointment.duration = data.duration;
+    appointment.job_notes = data.jobNotes;
+    appointment.totalprice = data.totalPrice;
+    appointment.requestedBy = data.requestedBy;
+    appointment.endDate = new Date(data.endDate);
+    appointment.next_available = data.nextAvailable;
+    appointment.hide_site_notes = data.hideSiteNotes;
+    appointment.description = data.serviceDescription;
+    appointment.index_staff_qty = data.indexStaffQty;
+    appointment.hide_spec_notes = data.hideSpecNotes;
+    appointment.plot_description = data.plotDescription;
+    appointment.startDate = new Date(data.dateScheduled);
+
+    return appointment;
   }
 
   openPopupDetailforSelectedTask(data: Appointment): void {
@@ -600,6 +650,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     return {
       otherPrice: 0,
       am: appointmentData.am,
+      staffId: appointmentData.ownerId[0],
       start_time: appointmentData.start_time,
       status: appointmentData.status,
       typeId: appointmentData.typeId,
