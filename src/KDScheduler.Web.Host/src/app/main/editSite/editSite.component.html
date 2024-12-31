@@ -91,7 +91,7 @@
     [value]="gridDataSource[0]?.company?.trim() || ''">
     <!-- #3b82f6 -->
   </dx-text-box>
-  <dx-button height="30px"  #myButton  onclick="ShowCustomer()"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" stylingMode="Outlined" type="normal"  hint="Change Customer" text="Change Customer" ></dx-button>
+  <dx-button height="30px"  #myButton  (onClick)="ShowCustomer()"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" stylingMode="Outlined" type="normal"  hint="Change Customer" text="Change Customer" ></dx-button>
 </div>
     <label for="site">Site</label>
     <dx-text-box
@@ -348,11 +348,18 @@ location="after"
 shading="false"
 [showTitle]="true"
 showCloseButton="true"
-title="Meating"
+title="Schedule a Meeting"
 [closeOnOutsideClick]="true"
-
-
 >
- <div>Meating</div> 
  <app-meeting-page ></app-meeting-page>
+</dx-popup>
+
+<dx-popup
+[(visible)]="loadCustemerVisible"
+shading="false"
+[showTitle]="true"
+showCloseButton="true"
+title="Custemers"
+[closeOnOutsideClick]="true">
+<app-customer></app-customer>
 </dx-popup>

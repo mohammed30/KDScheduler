@@ -28,6 +28,7 @@ import { finalize } from 'rxjs';
 export class CustomerComponent extends AppComponentBase {
   @ViewChild('createOrEditCustomerModal', { static: true })
   createOrEditCustomerModal: CreateOrEditCustomerModalComponent;
+  @ViewChild('houseModal', { static: false }) houseModal: CreateOrEditCustomerModalComponent;
 
   @ViewChild('dataTable', { static: true }) dataTable: Table;
   @ViewChild('paginator', { static: true }) paginator: Paginator;

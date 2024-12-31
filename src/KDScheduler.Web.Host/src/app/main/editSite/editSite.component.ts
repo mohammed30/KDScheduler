@@ -58,6 +58,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     isSelectionStopped!: boolean;
     cellInfos: CellInfo[] = [];
     loadIndicatorVisible: boolean = false;
+    loadCustemerVisible: boolean = false;
     GdataSource : DataSource;
     GdataSourcePaging : DataSource;
     highlightedValue: string | null = null;
@@ -501,7 +502,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
   }
   ShowCustomer(){
-
+    this.loadCustemerVisible = true;  
   }
     onCellClick(e: CellClickEvent): void {
       if (e.rowType !== "data") return;

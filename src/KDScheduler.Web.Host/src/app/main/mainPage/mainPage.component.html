@@ -141,6 +141,7 @@
               class="button-info"
               stylingMode="contained"
               text="Edit Customer"
+              (onClick)="ShowCustomer()" 
               [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
               ></dx-button>
             <!-- <dx-button
@@ -161,13 +162,12 @@
             stylingMode="contained"
             text="Edit House"
             [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
-            (onClick)="onEditHouseCustomerClick()"
+            
             ></dx-button>
-            <!-- <button (click)="onEditHouseCustomerClick()">Edit House</button> -->
+            <!-- (onClick)="houseModal.show(record.customer.id)" -->
           </div>
           
         </div>
-        <!-- <img src="logo.png" alt="customer logo"> -->
 
         <br />
         <!-- <span>2 SIET(S)</span> -->
@@ -245,8 +245,11 @@
             <dx-button  text="Edit Site" stylingMode="contained" type="default"  [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" (onClick)="onEditSiteButtonClick(data)"></dx-button>
           </div>
           <div *dxTemplate="let data of 'HouseButtonCellTemplate'" style="height: 100%; justify-content: center; align-items: center;  display: flex;">
-            <dx-button  text="Edit House"  type="default"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" (onClick)="onEditHouseButtonClick()"></dx-button>
+            <dx-button  text="Edit House"  type="default"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"  
+            [stylingMode]="'contained'"            
+             ></dx-button>
           </div>
+          <!-- (onClick)="houseModal.show(record.customer.id)"></dx-button> -->
           <div *dxTemplate="let d of 'discountCellTemplate'">
             <div class="chart-cell">
               <dx-bullet
@@ -329,4 +332,12 @@
   </dx-popup>
 </div>
 
-
+<dx-popup
+[(visible)]="loadCustemerVisible"
+shading="false"
+[showTitle]="true"
+showCloseButton="true"
+title="Custemers"
+[closeOnOutsideClick]="true">
+<!-- <app-customer></app-customer> -->
+</dx-popup>
