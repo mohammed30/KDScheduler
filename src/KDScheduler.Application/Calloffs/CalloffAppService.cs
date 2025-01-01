@@ -22,6 +22,7 @@ using KDScheduler.Sites;
 using KDScheduler.Staff_bankholidays;
 using KDScheduler.Staff_holidays;
 using KDScheduler.Staffs;
+using KDScheduler.Staffs.Dtos;
 using KDScheduler.VCallOff;
 using KDScheduler.VCallOffService;
 using KDScheduler.VScheduleCustomer;
@@ -293,7 +294,7 @@ public class CallOffAppService(
         }
         catch (Exception ex)
         {
-            throw;
+            throw new UserFriendlyException("Error when get all tasks", ex.Message);
         }
     }
 
@@ -655,6 +656,23 @@ public class CallOffAppService(
             _ => typeId.ToString(),
         };
     }
+
+    public async Task<List<StaffDto>> GetStaffForCallOff(int callRef)
+    {
+        var callOffs = await callOffRepository
+            .GetAll()
+            .Where(x => x.callref == callRef)
+            .Select(x => x.staffid)
+            .ToListAsync();
+
+        List<Staff> staff = await staffRepository
+            .GetAll()
+            .Where(x => callOffs.Contains(x.Id))
+            .ToListAsync();
+
+        return ObjectMapper.Map<List<StaffDto>>(staff);
+    }
+
     #endregion
 
     #region Command

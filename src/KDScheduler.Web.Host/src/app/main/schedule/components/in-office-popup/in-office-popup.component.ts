@@ -60,7 +60,26 @@ export class InOfficePopupComponent {
       this.onCancel();
       return;
     }
+
     this.isDataSaved = true;
+    const model = this.createCalloffModel();
+
+    this._scehdulerCommand
+      .checkConflictBeforeInsert(model)
+      .pipe(take(1))
+      .subscribe({
+        next: (response: string) => {
+          if (!response) {
+            this.saveCallOff(model);
+          } else {
+            this.showConflictMessage(response);
+          }
+        },
+        error: (error) => this.handleSaveError(error, 'Error while checking conflicts.'),
+      });
+  }
+
+  private createCalloffModel(): CalloffDto {
     const model = new CalloffDto();
     model.sitetext = '    ';
     model.requested_by = '   ';
@@ -71,74 +90,77 @@ export class InOfficePopupComponent {
     model.staffid = this.popupData.ownerId[0];
     model.am = this.selectedOption === 'amOnly';
     model.datescheduled = DateTime.fromJSDate(this.popupData.startDate);
-    model.duration = this.selectedOption === 'amOnly' || this.selectedOption === 'pmOnly' ? 50 : 100;
-    model.start_time = this.selectedOption === 'amOnly' ? 0 : this.selectedOption === 'pmOnly' ? 30 : 0;
-
-    this._scehdulerCommand
-      .checkConflictBeforeInsert(model)
-      .pipe(take(1))
-      .subscribe({
-        next: (response: string) => {
-          if (response === '') {
-            this.saveCallOff(model);
-          } else {
-            this._scehdulerCommand.showMessageInPopup(`There is already an '${response}' flag set for this date`, true);
-          }
-        },
-        error: (error) => {
-          this.isDataSaved = false;
-          console.error(error);
-          this._scehdulerCommand.showMessageInPopup('Error while saving the call-off.', true);
-        },
-      });
+    model.duration = this.calculateDuration();
+    model.start_time = this.calculateStartTime();
+    return model;
   }
 
-  saveCallOff(model: CalloffDto): void {
+  private calculateDuration(): number {
+    return this.selectedOption === 'amOnly' || this.selectedOption === 'pmOnly' ? 50 : 100;
+  }
+
+  private calculateStartTime(): number {
+    return this.selectedOption === 'amOnly' ? 0 : this.selectedOption === 'pmOnly' ? 30 : 0;
+  }
+
+  private showConflictMessage(response: string): void {
+    this._scehdulerCommand.showMessageInPopup(`There is already an '${response}' flag set for this date`, true);
+  }
+
+  private handleSaveError(error: any, message: string): void {
+    this.isDataSaved = false;
+    console.error(error);
+    this._scehdulerCommand.showMessageInPopup(message, true);
+  }
+
+  private saveCallOff(model: CalloffDto): void {
     this._scehdulerCommand
       .createNewCallOff(model)
       .pipe(take(1))
       .subscribe({
-        next: (response: CalloffDto) => {
-          this.isDataSaved = false;
-          this.onAppointmentCreated.emit({
-            am: response.am,
-            id: response.id,
-            text: response.text,
-            notes: response.notes,
-            endDate: DateTime.fromISO(response.endDate.toString()).toJSDate(),
-            startDate: DateTime.fromISO(response.startDate.toString()).toJSDate(),
-            status: response.status,
-            siteid: response.siteid,
-            typeId: response.typeid,
-            callref: response.callref,
-            duration: response.duration,
-            sitetext: response.sitetext,
-            ownerId: [response.staffid],
-            borderColor: response.colours,
-            ftcStatus: response.ftc_status,
-            createdBy: response.created_by,
-            note_count: response.note_count,
-            totalprice: response.totalprice,
-            requestedBy: response.requested_by,
-            description: response.plot_description,
-            hide_site_notes: response.hide_site_notes,
-            hide_spec_notes: response.hide_spec_notes,
-            notesprice: response.notesprice,
-            index_staff_qty: response.index_staff_qty,
-            job_notes: response.job_notes,
-            plot_description: response.plot_description,
-            next_available: response.next_available,
-            start_time: response.start_time,
-            datescheduled: DateTime.fromISO(response.datescheduled.toString()),
-          });
-          this.isVisible = false;
-          this.onPopupClose.emit();
-        },
-        error: (error) => {
-          this.isDataSaved = false;
-          console.error(error);
-          this._scehdulerCommand.showMessageInPopup('Error while saving the call-off.', true);
-        },
+        next: (response: CalloffDto) => this.handleSaveSuccess(response),
+        error: (error) => this.handleSaveError(error, 'Error while saving the call-off.'),
       });
+  }
+
+  private handleSaveSuccess(response: CalloffDto): void {
+    this.isDataSaved = false;
+    this.onAppointmentCreated.emit(this.mapCalloffResponseToAppointment(response));
+    this.isVisible = false;
+    this.onPopupClose.emit();
+  }
+
+  private mapCalloffResponseToAppointment(response: CalloffDto): any {
+    return {
+      am: response.am,
+      id: response.id,
+      text: response.text,
+      notes: response.notes,
+      endDate: DateTime.fromISO(response.endDate.toString()).toJSDate(),
+      startDate: DateTime.fromISO(response.startDate.toString()).toJSDate(),
+      status: response.status,
+      siteid: response.siteid,
+      typeId: response.typeid,
+      callref: response.callref,
+      duration: response.duration,
+      sitetext: response.sitetext,
+      ownerId: [response.staffid],
+      borderColor: response.colours,
+      ftcStatus: response.ftc_status,
+      createdBy: response.created_by,
+      note_count: response.note_count,
+      totalprice: response.totalprice,
+      requestedBy: response.requested_by,
+      description: response.plot_description,
+      hide_site_notes: response.hide_site_notes,
+      hide_spec_notes: response.hide_spec_notes,
+      notesprice: response.notesprice,
+      index_staff_qty: response.index_staff_qty,
+      job_notes: response.job_notes,
+      plot_description: response.plot_description,
+      next_available: response.next_available,
+      start_time: response.start_time,
+      datescheduled: DateTime.fromISO(response.datescheduled.toString()),
+    };
   }
 }

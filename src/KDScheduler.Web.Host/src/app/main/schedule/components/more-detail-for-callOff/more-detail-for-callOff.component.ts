@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { CallOffService, moreDetailCallOffPopupParamters, SiteResult } from '../../models/callOff-models-for-detail';
-import { take } from 'rxjs';
+import { forkJoin, take } from 'rxjs';
 import { StatusClasses } from '../../Enums/status-classes';
+import { StaffDto } from '@shared/service-proxies/service-proxies';
 
 @Component({
   selector: 'app-more-detail-for-callOff',
@@ -15,6 +16,7 @@ export class MoreDetailForCallOffComponent implements OnChanges {
   @Output() onClosePopup = new EventEmitter();
 
   siteDetails: SiteResult;
+  staff: StaffDto[] = [];
   calloffServices: CallOffService[];
   constructor(private _scedulerQuery: schedulerQueryService) {
     this.siteDetails = {
@@ -25,20 +27,25 @@ export class MoreDetailForCallOffComponent implements OnChanges {
     this.calloffServices = [];
   }
 
-  ngOnChanges() {
-    if (this.selectedAppointment?.appointment?.callref) {
-      this._scedulerQuery
-        .getSiteAndCalloffDetails(this.selectedAppointment.appointment.callref)
-        .pipe(take(1))
-        .subscribe({
-          next: ([calloff, site]) => {
-            this.siteDetails = site || this.siteDetails;
-            this.calloffServices = calloff || this.calloffServices;
-          },
-          error: (err) => {
-            console.error('Error fetching details:', err);
-          },
-        });
+  ngOnChanges(): void {
+    const callRef = this.selectedAppointment?.appointment?.callref;
+
+    if (callRef) {
+      forkJoin({
+        siteAndCalloff: this._scedulerQuery.getSiteAndCalloffDetails(callRef).pipe(take(1)),
+        staff: this._scedulerQuery.getStaffForCallOff(callRef).pipe(take(1)),
+      }).subscribe({
+        next: ({ siteAndCalloff, staff }) => {
+          const [calloff, site] = siteAndCalloff;
+
+          this.siteDetails = site || this.siteDetails;
+          this.calloffServices = calloff || this.calloffServices;
+          this.staff = staff;
+        },
+        error: (err) => {
+          console.error('Error fetching data:', err);
+        },
+      });
     }
   }
 

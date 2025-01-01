@@ -6,7 +6,7 @@ import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
-import { API_BASE_URL, AuditDto, CalloffDto, CustomerDto } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, AuditDto, CalloffDto, CustomerDto, StaffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
 import { OutStandingCallOffDto, VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
@@ -15,6 +15,7 @@ import { StatusClasses } from '../Enums/status-classes';
 import { CallOffType } from '../Enums/call-off-type';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { DateTime } from 'luxon';
+import { AppointmentCondition } from '../Enums/appointment-condition';
 
 @Injectable()
 export class schedulerQueryService {
@@ -202,6 +203,8 @@ export class schedulerQueryService {
         return 'Call Off';
       case CallOffType.Snag:
         return 'Snag';
+      case CallOffType.Extra:
+        return 'Extra';
       case CallOffType.SiteVisit:
         return 'Site Visit';
       case CallOffType.SnagExtra:
@@ -380,5 +383,26 @@ export class schedulerQueryService {
         return res.result;
       }),
     );
+  }
+
+  getStaffForCallOff(callRef: number): Observable<StaffDto[]> {
+    return this.http.get<StaffDto[]>(`${this.apiUrl}Calloff/GetStaffForCallOff?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getAppointmentCondition(typeId: CallOffType, status: CallOffStatus): AppointmentCondition | null {
+    if (typeId === CallOffType.InOffice && status === CallOffStatus.Assigned) {
+      return AppointmentCondition.IsInOffice;
+    }
+    if (typeId === CallOffType.UnAvailable && status === CallOffStatus.Assigned) {
+      return AppointmentCondition.IsUnavailable;
+    }
+    if (typeId === CallOffType.SickAndHoliday && status === CallOffStatus.Completed) {
+      return AppointmentCondition.IsSickAndHoliday;
+    }
+    return null;
   }
 }

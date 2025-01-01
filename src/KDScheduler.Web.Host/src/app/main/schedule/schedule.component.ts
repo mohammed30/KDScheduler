@@ -17,6 +17,7 @@ import { moreDetailCallOffPopupParamters } from './models/callOff-models-for-det
 import { CallOffType } from './Enums/call-off-type';
 import { CallOffStatus } from './Enums/call-off-status';
 import { StatusClasses } from './Enums/status-classes';
+import { AppointmentCondition } from './Enums/appointment-condition';
 
 const defaultDate = '2021-02-08T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
@@ -386,10 +387,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   openPopupDetailforSelectedTask(data: Appointment): void {
-    const isInOffice = data.typeId === CallOffType.InOffice && data.status === CallOffStatus.Assigned;
-    const isUnavailable = data.typeId === CallOffType.UnAvailable && data.status === CallOffStatus.Assigned;
-    const isSickAndHoliday = data.typeId === CallOffType.SickAndHoliday && data.status === CallOffStatus.Completed;
-    if (isUnavailable || isInOffice || isSickAndHoliday) return;
+    const conditions = this.schedulerQueryService.getAppointmentCondition(data.typeId, data.status);
+    if (conditions) {
+      const isInOffice = conditions === AppointmentCondition.IsInOffice;
+      const isUnavailable = conditions === AppointmentCondition.IsUnavailable;
+      const isSickAndHoliday = conditions === AppointmentCondition.IsSickAndHoliday;
+      if (isUnavailable || isInOffice || isSickAndHoliday) return;
+    }
 
     const color = this.schedulerQueryService.getStatusColor(data.status, data.typeId, data.index_staff_qty);
     this.selectedAppointment = { color: color, appointment: data };
@@ -399,20 +403,16 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   onAppointmentRendered(e: any): void {
     const appointment = e.targetedAppointmentData || e.appointmentData;
     if (!appointment) return;
-
     const { status, typeId, callref, note_count, index_staff_qty } = appointment;
+    const condition = this.schedulerQueryService.getAppointmentCondition(typeId, status);
 
-    // Add data-callref attribute
-    if (callref) {
-      e.appointmentElement.setAttribute('data-callref', callref);
-    }
+    if (callref) e.appointmentElement.setAttribute('data-callref', callref);
 
     e.appointmentElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
     const colorClasses = this.schedulerQueryService.getStatusColor(status, typeId, index_staff_qty);
     colorClasses.split(' ').forEach((cls) => e.appointmentElement.classList.add(cls));
 
-    // Add note count badge
-    if (note_count != null && note_count > 0) {
+    if (note_count != null && note_count > 0 && condition === null) {
       let badge = e.appointmentElement.querySelector('.badge-note-count');
       if (!badge) {
         badge = document.createElement('div');
@@ -572,26 +572,29 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.disabled = false;
     this.target = appointmentClassName;
     const scheduler = this.scheduler.instance;
-    const appointmentElement = this.appointmentsData.find((x) => x.id === appointmentData.id);
-    const isInOffice = appointmentElement.typeId === 6 && appointmentElement.status === 6;
-    const isUnavailable = appointmentElement.typeId === 10 && appointmentElement.status === 6;
-    const isSickAndHoliday = appointmentElement.typeId === 7 && appointmentElement.status === 10;
+    const element = this.appointmentsData.find((x) => x.id === appointmentData.id);
+    const conditions = this.schedulerQueryService.getAppointmentCondition(element.typeId, element.status);
 
-    if (isUnavailable || isInOffice)
-      this.contextMenuItems = [
-        {
-          text: 'Delete',
-          icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(appointmentElement),
-        },
-      ];
-    else if (isSickAndHoliday) this.contextMenuItems = [];
-    else
+    if (conditions) {
+      const isInOffice = element.typeId === CallOffType.InOffice;
+      const isUnavailable = element.typeId === CallOffType.UnAvailable;
+      const isSickAndHoliday = element.typeId === CallOffType.SickAndHoliday;
+
+      if (isInOffice || isUnavailable)
+        this.contextMenuItems = [
+          {
+            text: 'Delete',
+            icon: 'dx-icon-trash',
+            onItemClick: () => this.deleteAppointment(element),
+          },
+        ];
+      else if (isSickAndHoliday) this.contextMenuItems = [];
+    } else
       this.contextMenuItems = [
         {
           text: 'Edit',
           icon: 'dx-icon-edit',
-          onItemClick: () => this.updateAppointment(appointmentElement),
+          onItemClick: () => this.updateAppointment(element),
         },
         {
           text: 'Preview',
@@ -603,25 +606,25 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
           icon: 'dx-icon-folder',
           onItemClick: () => {
             this.isPopupAuditLogVisible = true;
-            this.selectedCallref = appointmentElement.callref;
+            this.selectedCallref = element.callref;
           },
         },
         {
           text: 'Delete',
           icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(appointmentElement),
+          onItemClick: () => this.deleteAppointment(element),
         },
         {
           text: 'Remove From Calendar',
           icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(appointmentElement, true),
+          onItemClick: () => this.deleteAppointment(element, true),
         },
         {
-          text: appointmentElement.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
-          icon: appointmentElement.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
+          text: element.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
+          icon: element.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
           onItemClick: () => {
             this.isPopopNotesVisible = true;
-            this.selectedCallref = appointmentElement.callref;
+            this.selectedCallref = element.callref;
           },
         },
       ];
