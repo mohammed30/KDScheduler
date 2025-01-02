@@ -261,3 +261,12 @@
   (onClose)="onCloseSnagePopup($event)"
   [callOffData]="appointmentSelectedToUpdate"
 ></app-edit-or-add-snag-calloff>
+
+<app-confirmation-popup
+  *ngIf="isPopupForConfirmCompelteVisiable"
+  [isVisible]="isPopupForConfirmCompelteVisiable"
+  [callRef]="selectedCallref"
+  [showPartComplete]="showPartComplete"
+  (onClose)="isPopupForConfirmCompelteVisiable = false"
+  (onConfirm)="handleConfirmation($event)"
+></app-confirmation-popup>

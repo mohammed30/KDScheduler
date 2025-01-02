@@ -139,4 +139,25 @@ export class schedulerCommandService {
       }),
     );
   }
+
+  UpdateCallOffStatus(newStatus: number, callRef: number, dateComplete: Date | null = null): Observable<any> {
+    let url = `${this.apiUrl}Calloff/UpdateCallOffStatus?newStatus=${newStatus}&callRef=${callRef}`;
+
+    if (dateComplete) {
+      url += `&dateComplete=${dateComplete.toISOString()}`;
+    }
+
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, {}, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off status:', error);
+        return throwError(() => new Error('Failed to update call-off status.'));
+      }),
+    );
+  }
 }

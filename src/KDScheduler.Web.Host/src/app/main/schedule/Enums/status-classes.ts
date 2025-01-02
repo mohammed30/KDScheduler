@@ -8,9 +8,11 @@ export enum StatusClasses {
   InOffice = '!bg-status-meeting !text-black',
   Completed = '!bg-status-completed !text-black',
   PartComplete = '!bg-status-partComplete !text-black',
-  Snag = '!bg-status-snag !text-black',
+  UnAssigned = '!bg-status-unAssigned !text-black',
   CompleteSnag = '!bg-status-snagAppointment !text-black',
   SiteVisit = '!bg-status-siteVisit !text-black',
   Default = '!bg-purple-500 !text-white',
   SickAndHoliday = '!bg-status-sickAndHoliday !text-black',
+  confirmed = '!bg-status-confirmed !text-black',
+  confirmedSnag = '!bg-status-confirmedSnag !text-black',
 }

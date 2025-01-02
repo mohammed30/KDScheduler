@@ -19,7 +19,7 @@ import { CallOffStatus } from './Enums/call-off-status';
 import { StatusClasses } from './Enums/status-classes';
 import { AppointmentCondition } from './Enums/appointment-condition';
 
-const defaultDate = '2021-02-08T00:00:00.000Z';
+const defaultDate = '2021-11-15T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
 
@@ -68,6 +68,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     },
   ];
 
+  // Popup Confirmation Complete Configurations
+  completionDate: Date;
+  isPartComplete = false;
+  showPartComplete = false;
+  isPopupForConfirmCompelteVisiable = false;
+  selectedAppointmentForUpdateStatus: Appointment;
+
   // State Variables
   isFullScreen = false;
   isPopForEditSnag = false;
@@ -79,6 +86,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   isPopupInOfficeVisible = false;
   isPopupEditMeetingVisible = false;
   isPopupDetailforSelectedTaskVisible = false;
+  popupCompletionCallback: (completionDate: Date, isPartComplete: boolean) => void;
 
   // Data Variables
   endDate!: Date;
@@ -265,6 +273,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
+        console.log('Tasks:', tasks);
         this.appointmentsData = [...tasks];
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
@@ -576,58 +585,147 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const conditions = this.schedulerQueryService.getAppointmentCondition(element.typeId, element.status);
 
     if (conditions) {
-      const isInOffice = element.typeId === CallOffType.InOffice;
-      const isUnavailable = element.typeId === CallOffType.UnAvailable;
-      const isSickAndHoliday = element.typeId === CallOffType.SickAndHoliday;
+      this.contextMenuItems = this.getConditionBasedMenu(element);
+    } else {
+      this.contextMenuItems = this.getDefaultMenuItems(element, scheduler, appointmentData);
+      this.addStatusSpecificItems(element);
+    }
+  }
 
-      if (isInOffice || isUnavailable)
-        this.contextMenuItems = [
-          {
-            text: 'Delete',
-            icon: 'dx-icon-trash',
-            onItemClick: () => this.deleteAppointment(element),
-          },
-        ];
-      else if (isSickAndHoliday) this.contextMenuItems = [];
-    } else
-      this.contextMenuItems = [
-        {
-          text: 'Edit',
-          icon: 'dx-icon-edit',
-          onItemClick: () => this.updateAppointment(element),
-        },
-        {
-          text: 'Preview',
-          icon: 'dx-icon-find',
-          onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
-        },
-        {
-          text: 'View Audit Log',
-          icon: 'dx-icon-folder',
-          onItemClick: () => {
-            this.isPopupAuditLogVisible = true;
-            this.selectedCallref = element.callref;
-          },
-        },
+  private getConditionBasedMenu(element: Appointment): any[] {
+    const isInOffice = element.typeId === CallOffType.InOffice;
+    const isUnavailable = element.typeId === CallOffType.UnAvailable;
+    const isSickAndHoliday = element.typeId === CallOffType.SickAndHoliday;
+
+    if (isInOffice || isUnavailable) {
+      return [
         {
           text: 'Delete',
           icon: 'dx-icon-trash',
           onItemClick: () => this.deleteAppointment(element),
         },
-        {
-          text: 'Remove From Calendar',
-          icon: 'dx-icon-trash',
-          onItemClick: () => this.deleteAppointment(element, true),
-        },
-        {
-          text: element.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
-          icon: element.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
-          onItemClick: () => {
-            this.isPopopNotesVisible = true;
-            this.selectedCallref = element.callref;
-          },
-        },
       ];
+    } else if (isSickAndHoliday) {
+      return [];
+    }
+
+    return [];
+  }
+
+  private getDefaultMenuItems(element: Appointment, scheduler: any, appointmentData: any): any[] {
+    return [
+      {
+        text: 'Edit',
+        icon: 'dx-icon-edit',
+        onItemClick: () => this.updateAppointment(element),
+      },
+      {
+        text: 'Preview',
+        icon: 'dx-icon-find',
+        onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
+      },
+      {
+        text: 'View Audit Log',
+        icon: 'dx-icon-folder',
+        onItemClick: () => {
+          this.isPopupAuditLogVisible = true;
+          this.selectedCallref = element.callref;
+        },
+      },
+      {
+        text: 'Delete',
+        icon: 'dx-icon-trash',
+        onItemClick: () => this.deleteAppointment(element),
+      },
+      {
+        text: 'Remove From Calendar',
+        icon: 'dx-icon-trash',
+        onItemClick: () => this.deleteAppointment(element, true),
+      },
+      {
+        text: element.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
+        icon: element.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
+        onItemClick: () => {
+          this.isPopopNotesVisible = true;
+          this.selectedCallref = element.callref;
+        },
+      },
+    ];
+  }
+
+  private addStatusSpecificItems(element: Appointment): void {
+    const statusSpecificItems: any[] = [
+      {
+        text: 'Complete',
+        icon: 'dx-icon-airplane',
+        onItemClick: () => this.updateStatus(element, CallOffStatus.Completed),
+      },
+    ];
+
+    if (element.status === CallOffStatus.Assigned) {
+      statusSpecificItems.push({
+        text: 'Confirm',
+        icon: 'dx-icon-check',
+        onItemClick: () => this.updateStatus(element, CallOffStatus.Confirmed),
+      });
+    } else if (element.status === CallOffStatus.Confirmed) {
+      statusSpecificItems.push({
+        text: 'Unconfirm',
+        icon: 'dx-icon-close',
+        onItemClick: () => this.updateStatus(element, CallOffStatus.Assigned),
+      });
+    }
+
+    const editIndex = this.contextMenuItems.findIndex((item) => item.text === 'Edit');
+
+    if (editIndex >= 0) {
+      this.contextMenuItems.splice(editIndex + 1, 0, ...statusSpecificItems);
+    } else {
+      this.contextMenuItems.push(...statusSpecificItems);
+    }
+  }
+
+  private updateStatus(element: Appointment, newStatus: CallOffStatus): void {
+    if (newStatus === CallOffStatus.Completed) {
+      this.showCompletionPopup(element);
+    } else {
+      this.executeUpdateStatus(element, newStatus);
+    }
+  }
+
+  private showCompletionPopup(element: Appointment): void {
+    this.selectedCallref = element.callref;
+    this.selectedAppointmentForUpdateStatus = element;
+    this.showPartComplete = ![CallOffType.Snag, CallOffType.SnagExtra, CallOffType.Extra].includes(element.typeId);
+
+    this.isPopupForConfirmCompelteVisiable = true;
+    this.cdr.detectChanges();
+  }
+
+  handleConfirmation(event: { completionDate: Date; isPartComplete: boolean }) {
+    const newStatus = event.isPartComplete ? CallOffStatus.PartComplete : CallOffStatus.Completed;
+    this.executeUpdateStatus(this.selectedAppointmentForUpdateStatus, newStatus, event.completionDate);
+  }
+
+  private executeUpdateStatus(element: Appointment, newStatus: CallOffStatus, completionDate?: Date): void {
+    this.isAppointmentFeched = false;
+    this.schedulerCommandService
+      .UpdateCallOffStatus(newStatus, element.callref, completionDate)
+      .pipe(
+        take(1),
+        finalize(() => (this.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        next: () => {
+          element.status = newStatus;
+          this.appointmentsData.find((x) => x.id === element.id).status = newStatus;
+          this.notify.success('Status updated successfully', 'Success');
+        },
+        error: (error) => {
+          this.notify.error('Failed to update status:', 'Error');
+          console.error('Failed to update status:', error);
+        },
+      });
   }
 
   handleTaskCreated() {

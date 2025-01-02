@@ -245,6 +245,11 @@ export class schedulerQueryService {
       case CallOffStatus.PartAssigned:
         return this.getPartAssignedStatusClass(typeId);
 
+      case CallOffStatus.Confirmed:
+        return this.getConfirmedStatusClass(typeId);
+
+      case CallOffStatus.UnAssigned:
+        return StatusClasses.UnAssigned;
       default:
         return StatusClasses.Default;
     }
@@ -276,9 +281,19 @@ export class schedulerQueryService {
     return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.Completed;
   }
 
+  private getConfirmedStatusClass(typeId?: number): string {
+    const completedStatusClassMap: Record<number, string> = {
+      [CallOffType.Snag]: StatusClasses.confirmedSnag,
+      [CallOffType.SnagExtra]: StatusClasses.confirmedSnag,
+      [CallOffType.Extra]: StatusClasses.confirmedSnag,
+    };
+
+    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.confirmed;
+  }
+
   private getPartAssignedStatusClass(typeId?: number): string {
     if (typeId === CallOffType.Snag) {
-      return StatusClasses.Snag;
+      return StatusClasses.UnAssigned;
     }
     if ([CallOffType.SiteVisit, CallOffType.SnagExtra, CallOffType.SnagCallOff].includes(typeId)) {
       return StatusClasses.SiteVisit;

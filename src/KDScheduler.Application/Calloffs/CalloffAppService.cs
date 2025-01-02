@@ -47,7 +47,7 @@ public class CallOffAppService(
     IRepository<VCalloffService> vCallOffServiceRepository,
     IRepository<Staff_bankholiday> staff_bankHolidayRepository,
     IRepository<VscheduleCustomer> vScheduleCustomerRepository,
-    IRepository<CallOffService> callOffServiceStaff_holidayRepository
+    IRepository<CallOffService> callOffServiceRepository
 ) : KDSchedulerAppServiceBase, ICallOffAppService
 {
     private static readonly ConcurrentDictionary<int, string> _customerCache = new();
@@ -556,7 +556,7 @@ public class CallOffAppService(
 
     public async Task<List<CallOffService>> GetCallOffServices(int callRef)
     {
-        return await callOffServiceStaff_holidayRepository
+        return await callOffServiceRepository
             .GetAll()
             .Where(callOff => callOff.CallRef == callRef && !callOff.Deleted)
             .ToListAsync();
@@ -1286,5 +1286,91 @@ public class CallOffAppService(
 
     private static DateTime EnsureValidDate(DateTime inputDate, DateTime minDate) =>
         inputDate < minDate ? minDate : inputDate;
+
+    public async Task UpdateCallOffStatus(int newStatus, int callRef, DateTime? dateComplete = null)
+    {
+        try
+        {
+            var callOffs = await callOffRepository
+                .GetAll()
+                .Where(x => x.callref == callRef)
+                .ToListAsync();
+            if (callOffs.Count == 0)
+                return;
+            foreach (var callOff in callOffs)
+            {
+                callOff.status = newStatus;
+                if (newStatus == (int)CallOffStatus.Completed && dateComplete is not null)
+                    callOff.datecomplete = dateComplete.Value;
+                await callOffRepository.UpdateAsync(callOff);
+            }
+            if (newStatus == (int)CallOffStatus.Completed && dateComplete is not null)
+            {
+                var site = await siteRepository.FirstOrDefaultAsync(x =>
+                    x.id == callOffs[0].siteid
+                );
+                site.status = (int)SiteStatus.Active;
+                await siteRepository.UpdateAsync(site);
+            }
+
+            var plotServices = await plot_serviceRepository
+                .GetAll()
+                .Where(x => x.callref == callRef)
+                .ToListAsync();
+            foreach (var plotService in plotServices)
+            {
+                plotService.status = newStatus;
+                await plot_serviceRepository.UpdateAsync(plotService);
+            }
+
+            var customer = await vCallOffRepository.FirstOrDefaultAsync(x => x.CallRef == callRef);
+            var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+            var createdByName = staff?.fullname.Trim() ?? "admin";
+            var newAuditEntry = new Audit
+            {
+                callref = callRef,
+                date = DateTime.Now,
+                fulldescription = null,
+                fullname = createdByName,
+                type = callOffs[0].typeid,
+                siteid = callOffs[0].siteid,
+                staffid = (int)AbpSession.UserId,
+                plotid = plotServices[0]?.Id ?? 0,
+                customerid = customer?.CustomerId ?? 0,
+                description = GetAuditDescription((CallOffStatus)newStatus, callRef, dateComplete),
+            };
+            await auditRepository.InsertAsync(newAuditEntry);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException(
+                $"Error When change Status For callRef {callRef}",
+                ex.Message
+            );
+        }
+    }
+
+    private static string GetAuditDescription(
+        CallOffStatus status,
+        int callRef,
+        DateTime? dateComplete = null
+    )
+    {
+        return status switch
+        {
+            CallOffStatus.Assigned => $"Assigned CALLOFF Ref: {callRef}",
+            CallOffStatus.Complete => $"Complete CALLOFF Ref: {callRef}",
+            CallOffStatus.Completed => $"Complete CALLOFF Ref: {callRef} on {dateComplete}",
+            CallOffStatus.UnAssigned => $"UnAssigned CALLOFF Ref: {callRef}",
+            CallOffStatus.PartComplete => $"PartComplete CALLOFF Ref: {callRef}",
+            CallOffStatus.PartAssigned => $"PartAssigned CALLOFF Ref: {callRef}",
+            CallOffStatus.UnAssignedPart => $"UnAssignedPart CALLOFF Ref: {callRef}",
+            CallOffStatus.unConfirmed => $"unConfirmed CALLOFF Ref: {callRef}",
+            CallOffStatus.Confirmed => $"Confirmed CALLOFF Ref: {callRef}",
+            _ => $"{status} CALLOFF Ref: {callRef}",
+        };
+    }
     #endregion
 }

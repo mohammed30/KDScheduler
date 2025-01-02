@@ -1,0 +1,66 @@
+<dx-popup
+  [width]="600"
+  [height]="'auto'"
+  [dragEnabled]="true"
+  [(visible)]="isVisible"
+  [showCloseButton]="true"
+  title="Confirm Completion"
+  (onHidden)="cancel.emit()"
+  [closeOnOutsideClick]="true"
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <div class="mb-4">
+      <label for="completionDate" class="block text-sm font-medium text-gray-700">Completion Date:</label>
+      <dx-date-box
+        id="completionDate"
+        [value]="defaultCompletionDate"
+        [type]="'date'"
+        [(ngModel)]="completionDate"
+        width="100%"
+      ></dx-date-box>
+    </div>
+
+    <div class="mb-4 justify-center" *ngIf="showPartComplete">
+      <dx-check-box
+        text="Part Complete Only"
+        (onValueChanged)="onValueChanged($event)"
+        [(value)]="isPartComplete"
+      ></dx-check-box>
+    </div>
+
+    <dx-data-grid
+      width="100%"
+      [showBorders]="true"
+      [columns]="gridColumns"
+      [columnAutoWidth]="true"
+      [visible]="isPartComplete"
+      [hoverStateEnabled]="true"
+      [allowColumnResizing]="true"
+      [dataSource]="callOffServices"
+      [columnResizingMode]="'widget'"
+      (onRowPrepared)="onRowPrepared($event)"
+      (onSelectionChanged)="onSelectionChanged($event)"
+    >
+      <dxo-paging [pageSize]="5"></dxo-paging>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
+      <dxo-search-panel [visible]="true"></dxo-search-panel>
+      <dxo-editing mode="cell" [allowAdding]="true"></dxo-editing>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
+      <dxo-selection selectAllMode="allPages" showCheckBoxesMode="always" mode="multiple"></dxo-selection>
+    </dx-data-grid>
+  </div>
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [disabled]="isSaving"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="canlineButtonOptions"
+  ></dxi-toolbar-item>
+</dx-popup>
