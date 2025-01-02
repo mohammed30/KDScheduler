@@ -438,7 +438,78 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetSiteContactForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetCalloffForEditOutput>> GetCallOffEdit(
+string siteId
+)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+        var filteredCallOffEdit = _calloffRepository
+            .GetAll()
+            .Where(x => x.siteid == inSiteId && x.deleted == 0);
+        var pagedAndFilteredCallOffEdit = filteredCallOffEdit;
+        var CallOffEdit =
+            from o in pagedAndFilteredCallOffEdit
+            select new
+            {
+                //o.Id,
 
+                o.plot_description,
+                o.staff,
+                o.staffid,
+                o.datescheduled,
+                o.datecomplete,
+                o.status,
+                o.siteid,
+                o.service_description,
+                o.datescheduledend,
+                o.duration,
+                o.sitetext,
+                o.callref,
+                o.deleted,
+                o.notes,
+                o.typeid,
+                o.date_created,
+                o.created_by,
+            };
+
+        var totalCount = await filteredCallOffEdit.CountAsync();
+
+        var dbList = await CallOffEdit.ToListAsync();
+        var results = new List<GetCalloffForEditOutput>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetCalloffForEditOutput()
+            {
+                Calloff = new CreateOrEditCalloffDto
+                {
+                    //id = o.Id,
+                    plot_description = o.plot_description,
+                    staff = o.staff,
+                    staffid = o.staffid,
+                    datescheduled = o.datescheduled,
+                    datecomplete = o.datecomplete,
+                    status = o.status,
+                    siteid = o.siteid,
+                    service_description = o.service_description,
+                    datescheduledend = o.datescheduledend,
+                    duration = o.duration,
+                    sitetext = o.sitetext,
+                    callref = o.callref,
+                    deleted = o.deleted,
+                    notes = o.notes,
+                    typeid = o.typeid,
+                    date_created = o.date_created,
+                    created_by = o.created_by,
+                    //id = o.Id,
+                },
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<GetCalloffForEditOutput>(totalCount, results);
+    }
     public virtual async Task<PagedResultDto<GetHouseForViewDto>> GetHouseDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
