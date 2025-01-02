@@ -1,9 +1,10 @@
 import { take } from 'rxjs';
 import { StatusClasses } from '../../Enums/status-classes';
 import { CallOffStatus } from '../../Enums/call-off-status';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'app-confirmation-popup',
@@ -17,6 +18,7 @@ export class ConfirmationPopupComponent {
 
   @Output() cancel = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<{ completionDate: Date; isPartComplete: boolean }>();
+  @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
 
   isSaving: boolean = false;
   isPartComplete: boolean = false;
@@ -26,17 +28,6 @@ export class ConfirmationPopupComponent {
   orginalCallOffServices: VCalloffService[];
 
   saveButtonOptions = {
-    text: 'Close',
-    stylingMode: 'outlined',
-    type: 'danger',
-    icon: 'close',
-    onClick: () => {
-      this.isVisible = false;
-      this.cancel.emit();
-    },
-  };
-
-  canlineButtonOptions = {
     text: 'Confirm',
     icon: 'check',
     stylingMode: 'contained',
@@ -49,6 +40,17 @@ export class ConfirmationPopupComponent {
           isPartComplete: this.isPartComplete,
         });
       }
+    },
+  };
+
+  canlineButtonOptions = {
+    text: 'Close',
+    stylingMode: 'outlined',
+    type: 'danger',
+    icon: 'close',
+    onClick: () => {
+      this.isVisible = false;
+      this.cancel.emit();
     },
   };
 
@@ -102,6 +104,7 @@ export class ConfirmationPopupComponent {
         if (existingRow) {
           existingRow.status = CallOffStatus.Completed;
           this.callOffServices = [...this.callOffServices];
+          this.dataGrid.instance.refresh();
         }
       }
     }
@@ -115,6 +118,7 @@ export class ConfirmationPopupComponent {
           const oldStatus = this.orginalCallOffServices.find((r) => r.id === unselectedRow.id).status;
           existingRow.status = oldStatus;
           this.callOffServices = [...this.callOffServices];
+          this.dataGrid.instance.refresh();
         }
       }
     }

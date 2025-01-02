@@ -699,7 +699,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.showPartComplete = ![CallOffType.Snag, CallOffType.SnagExtra, CallOffType.Extra].includes(element.typeId);
 
     this.isPopupForConfirmCompelteVisiable = true;
-    this.cdr.detectChanges();
   }
 
   handleConfirmation(event: { completionDate: Date; isPartComplete: boolean }) {
@@ -719,6 +718,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         next: () => {
           element.status = newStatus;
           this.appointmentsData.find((x) => x.id === element.id).status = newStatus;
+          this.scheduler.instance.repaint();
           this.notify.success('Status updated successfully', 'Success');
         },
         error: (error) => {

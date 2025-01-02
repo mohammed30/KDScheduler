@@ -5,8 +5,14 @@ import { EditSiteRoutingModule } from './editSite-routing.module';
 import { EditSiteComponent } from './editSite.component';
 import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 import { MaterialModule } from '@app/shared/modules/material.module';
+import { MeetingPageComponent } from '../meeting/meeting.component';
+import { CustomerComponent  } from    '../customers/customer/customer.component';
+import { CreateOrEditCustomerModalComponent } from '../customers/customer/create-or-edit-customer-modal.component';
+import { ServicesModalComponent } from '../customers/customer/services-modal.component';
+import { HouseModalComponent } from '../customers/customer/house-modal.component';
+
 @NgModule({
-  declarations: [EditSiteComponent],
+  declarations: [EditSiteComponent,MeetingPageComponent,CustomerComponent,CreateOrEditCustomerModalComponent,ServicesModalComponent,HouseModalComponent],
   imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,],
 })
 export class EditSiteModule {}
