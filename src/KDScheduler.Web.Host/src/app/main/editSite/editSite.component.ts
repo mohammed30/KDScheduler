@@ -16,6 +16,9 @@ import { DxoDataSourceComponent } from '@node_modules/devextreme-angular/ui/nest
 import CustomStore from 'devextreme/data/custom_store';
 import { DataSourceforGrid } from '../schedule/models/get-deleted-tasks-model';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme/ui/data_grid';
+import { Appointment, appointmentUpdateModel } from '../schedule/models/calloff-model';
+import { DateTime } from 'luxon';
+import { SnagPramaters } from '../schedule/models/snag-Pramaters';
 
 
 
@@ -36,9 +39,13 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
     isMeatingPopupVisible: boolean = false;
+    isEditSnagPopupVisible: boolean = false;
+
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
+    Snags : SnagPramaters;
     GetCustomersDataSource: any;
+     appointmentSelectedToUpdate = new appointmentUpdateModel();
     trendValues: any;
     priorityEntities: PriorityEntity[];
     selectionPriorityId: number;
@@ -59,6 +66,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     cellInfos: CellInfo[] = [];
     loadIndicatorVisible: boolean = false;
     loadCustemerVisible: boolean = false;
+    isPopForDeletedCallOffs: boolean = false;
+    ShowSnags: boolean = false;
     GdataSource : DataSource;
     GdataSourcePaging : DataSource;
     highlightedValue: string | null = null;
@@ -69,6 +78,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     AllFilter: boolean = true;
     ActiveCustomersFilter: boolean = false;
     InactiveCustomersFilter: boolean = false;
+    isPopForEditSnag: boolean = false;
     CompleteSiteFilter: boolean = false;
     isLoading: boolean = true;
     parentCallOffData = {
@@ -127,6 +137,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         private route: ActivatedRoute
     ) {
         super(injector);
+        this.onRefreshEvent();
         this.emailButtonOptions = {
           icon: 'email',
           stylingMode: 'contained',
@@ -215,7 +226,99 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   ShowMeating(){
     this.isMeatingPopupVisible = true;  
   }
-  
+  onRefreshEvent() {
+    // this.onCurrentDateChange(this.currentDate);
+    // this.getTasks();
+    // this.getApplicators();
+  }
+    private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
+      return {
+        am: appointmentData.am ?? false,
+        staffId: appointmentData.ownerId?.[0] ?? 10, // Default to 10 if no ownerId is provided
+        start_time: appointmentData.start_time ?? 0, // Default value if not provided
+        status: appointmentData.status ?? 5, // Default status to 5
+        typeId: appointmentData.typeId ?? 0,
+        date: appointmentData.startDate ?? null,
+        callRef: appointmentData.callref ?? 0,
+        endDate: appointmentData.endDate ?? null,
+        duration: appointmentData.duration ?? 0,
+        notes: appointmentData.notes?.trim() ?? "", // Safely trim and default to an empty string
+        startDate: appointmentData.startDate ?? null,
+        site: appointmentData.sitetext?.trim() ?? "", // Safely trim and default to an empty string
+        otherJobs: appointmentData.notes?.trim() ?? "", // Safely trim and default to an empty string
+        percentageOfDay: appointmentData.duration ?? 0, // Assuming duration represents percentage
+        title: appointmentData.description?.trim() ?? "",
+        noOfStaff: appointmentData.index_staff_qty ?? 1,
+        jobNotes: appointmentData.job_notes?.trim() ?? "",
+        applicatorPrice: 500, // Default to a fixed price; consider making it dynamic
+        datescheduled: appointmentData.datescheduled ?? null,
+        requestBy: appointmentData.requestedBy?.trim() ?? "",
+        hideSiteNotes: appointmentData.hide_site_notes ?? false,
+        plots: appointmentData.plot_description?.trim() ?? "",
+        fitToCancellation: appointmentData.next_available ?? false,
+        hideSpecificationNotes: appointmentData.hide_spec_notes ?? false,
+      } as appointmentUpdateModel;
+    }
+    showEditSnagPopup(): void {
+    this.isEditSnagPopupVisible = true;
+    this.Snags = { showSnags: false, editSnags: true, deleteSnags: false };
+  }
+    showAddSnagPopup(): void {
+      const appointmentData: Appointment = {
+        id: 0,
+        text: 'Static Appointment',
+        siteid: 1001,
+        sitetext: 'Default Site',
+        am: false,
+        ownerId: [10],
+        start_time: 9, // Example: 9 AM
+        status: 5, // Example status
+        typeId: 2, // Example typeId
+        startDate: new Date(), // Current date as default
+        callref: 12345, // Example call reference
+        endDate: new Date(new Date().getTime() + 60 * 60 * 1000), // 1 hour after startDate
+        duration: 60, // Duration in minutes
+        notes: 'Default notes',
+        datescheduled: DateTime.fromJSDate(new Date()), // Convert JS Date to DateTime
+        requestedBy: 'System', // Example requestedBy value
+        job_notes: '', // Default empty job notes
+        totalprice: 0, // Default price
+        hide_site_notes: false,
+        hide_spec_notes: false,
+        description: 'Default Description',
+        plot_description: '',
+        next_available: false,
+        index_staff_qty: 1,
+        note_count: 0,
+        borderColor: '#000000', // Default border color
+        ftcStatus: 0, // Default status
+        notesprice: 0, // Default notes price
+        createdBy: 'System', // Example creator
+
+        // datescheduled: DateTime.fromJSDate(new Date()), // Convert JS Date to DateTime
+        // requestedBy: 'System', // Example requestedBy value
+        // job_notes: '', // Default empty job notes
+        // totalprice: 0, // Default price
+        // hide_site_notes: false,
+        // hide_spec_notes: false,
+        // description: 'Default Description',
+        // plot_description: '',
+        // next_available: false,
+        // index_staff_qty: 1,
+        // note_count: 0,
+      };
+    
+      // Map the static appointment data to the update model
+      this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
+    
+      // Show the popup
+      // this.isEditSnagPopupVisible = true;
+      this.isPopForEditSnag = true;
+    }
+    onCloseSnagePopup(event: boolean) {
+      this.isPopForEditSnag = false;
+      if (event) this.onRefreshEvent();
+    }
     combineColumns() {
       // Static columns for plot_ref and house_name
       this.staticColumns = [

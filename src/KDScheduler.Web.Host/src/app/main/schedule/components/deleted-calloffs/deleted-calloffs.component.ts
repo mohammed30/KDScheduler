@@ -10,6 +10,7 @@ import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import 'jspdf-autotable';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';
+import { SnagPramaters } from '../../models/snag-Pramaters';
 
 @Component({
   selector: 'app-deleted-calloffs',
@@ -20,7 +21,7 @@ export class DeletedCalloffsComponent implements OnInit {
   @Input() isPopupVisible: boolean = false;
   @Output() closePopup = new EventEmitter();
   @Input() getDeletedCallOffs: boolean = false;
-
+  @Input() Snags: SnagPramaters| null ;
   collapsed = false;
   pageSize: number = 10;
   showAuditLogPopup = false;
@@ -38,7 +39,36 @@ export class DeletedCalloffsComponent implements OnInit {
       load: (loadOptions) => this.fetchData(loadOptions),
     });
   }
-
+  getTitle(): string {
+    if (this.Snags) {
+      if (this.Snags.deleteSnags) {
+        return 'Snag Deleted';
+      }
+      if (this.Snags.editSnags) {
+        return 'Snag Edit';
+      }
+      if (this.Snags.showSnags) {
+        return 'Show Snag';
+      }
+    }
+  
+    return this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs';
+  }
+  getTemplate(): string {
+    if (this.Snags) {
+      if (this.Snags.deleteSnags) {
+        return 'Snag Deleted';
+      }
+      if (this.Snags.editSnags) {
+        return "snagEditTemplate";
+      }
+      if (this.Snags.showSnags) {
+        return 'Show Snag';
+      }
+    }
+  
+    return "deletedTemplate";
+  }
   fetchData(loadOptions: any) {
     const pageSize = loadOptions.take || this.pageSize;
     const sort = loadOptions.sort ? JSON.stringify(loadOptions.sort) : null;
@@ -55,7 +85,7 @@ export class DeletedCalloffsComponent implements OnInit {
       )
       .toPromise();
   }
-
+  // return this.ShowSnags? : this.callOffService
   contentReady = (e: DxDataGridTypes.ContentReadyEvent) => {
     if (!this.collapsed) {
       this.collapsed = true;

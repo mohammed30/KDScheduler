@@ -618,7 +618,8 @@ tbody tr:nth-child(even) {
   justify-content: space-between;
   padding: 5px 10px;
   /* background-color: #e6eff9; */
-  background-color: #3b82f6;
+  /* background-color: #3b82f6; */
+  background-image: linear-gradient(#bcd6ff, #ffffff);
   border-bottom: 1px solid #ccc;
 }
 

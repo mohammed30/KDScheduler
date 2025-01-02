@@ -36,5 +36,6 @@ import { EditOrAddSnagCalloffComponent } from '../components/edit-or-add-snag-ca
     EditOrAddSnagCalloffComponent,
   ],
   imports: [AppSharedModule, ScheduleRoutingModule, DevExtreemModule, MaterialModule],
+  exports: [EditOrAddSnagCalloffComponent, DeletedCalloffsComponent],
 })
 export class ScheduleModule {}

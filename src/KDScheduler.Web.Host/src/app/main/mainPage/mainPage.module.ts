@@ -9,9 +9,12 @@ import { AppBsModalModule } from '@shared/common/appBsModal/app-bs-modal.module'
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { HouseModalComponent } from '../customers/customer/house-modal.component';
 import { CustomerComponent } from '../customers/customer/customer.component';
+import { EditSiteComponent } from '../editSite/editSite.component';
 
 @NgModule({
-  declarations: [MainPageComponent],
+  declarations: [MainPageComponent
+   
+  ],
   imports: [AppSharedModule, MainPageRoutingModule, DevExtreemModule, MaterialModule,AppBsModalModule ,AdminSharedModule,ModalModule.forRoot()],
 })
 export class MainPageModule {}

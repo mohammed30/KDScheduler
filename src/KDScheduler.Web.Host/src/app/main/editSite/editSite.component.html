@@ -6,8 +6,8 @@
       <span>Add Snag / Extras</span>
     </button> -->
     <!-- <dx-button height="74px"  width="70px" hint="Add Snag/Extras" text="" icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
-        <dx-button height="30px"   stylingMode="Outlined"  width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
-        <dx-button height="30px"   stylingMode="Outlined"  width="70px" hint="Edit Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
+        <dx-button height="30px"   stylingMode="Outlined"  (onClick)="showAddSnagPopup()"  width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
+        <dx-button height="30px"   stylingMode="Outlined" (onClick)="showEditSnagPopup()" width="70px" hint="Edit Snag/Extras" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
         <dx-button height="30px"  stylingMode="Outlined"  width="70px" hint="Deleted Calloffs" text=" " icon="../../../assets/common/images/Tools.png"  ></dx-button>
         <dx-button height="30px"  stylingMode="Outlined"  (onClick)="ShowVisit()"  width="70px" hint="Site Visit" text=" " icon="../../../assets/common/images/worker.png"  ></dx-button>
         <dx-button height="30px"   stylingMode="Outlined" width="70px" (onClick)="ShowMeating()" hint="Meeting" text=" " icon="../../../assets/common/images/Employee.png"  ></dx-button>
@@ -363,3 +363,16 @@ title="Customers"
 [closeOnOutsideClick]="true">
 <app-customer></app-customer>
 </dx-popup>
+<app-edit-or-add-snag-calloff
+  [addNewSnag]="false"
+  *ngIf="isPopForEditSnag"
+  [isPopupVisible]="isPopForEditSnag"
+  (onClose)="onCloseSnagePopup($event)"
+  [callOffData]="appointmentSelectedToUpdate"
+></app-edit-or-add-snag-calloff>
+<app-deleted-calloffs
+  *ngIf="isEditSnagPopupVisible"
+  [isPopupVisible]="isEditSnagPopupVisible"
+  [Snags]="Snags"
+  (onClose)="isEditSnagPopupVisible = false ">
+</app-deleted-calloffs>

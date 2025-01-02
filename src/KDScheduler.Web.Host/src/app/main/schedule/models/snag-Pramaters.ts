@@ -1,0 +1,1 @@
+export interface  SnagPramaters { showSnags: boolean; editSnags: boolean; deleteSnags:boolean; } 

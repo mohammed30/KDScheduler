@@ -7,7 +7,7 @@
   [closeOnOutsideClick]="true"
   class="rounded-lg shadow-lg"
   (onHiding)="onClosePopup()"
-  [title]="getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'"
+  [title]= "getTitle()"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
     <dx-data-grid
@@ -52,7 +52,7 @@
         cellTemplate="callRefTemplate"
       ></dxi-column>
       <dxi-column dataField="typeid" caption="Type" class="text-center" cellTemplate="typeTemplate"></dxi-column>
-      <dxi-column dataField="deleted" caption="Deleted" cellTemplate="deletedTemplate"></dxi-column>
+      <dxi-column dataField="deleted" caption="Deleted" [cellTemplate] ="getTemplate()"></dxi-column>
       <dxi-column dataField="siteText" caption="Site Text" class="truncate"></dxi-column>
 
       <div *dxTemplate="let data of 'callRefTemplate'">
@@ -65,6 +65,9 @@
 
       <div *dxTemplate="let data of 'deletedTemplate'">
         <span class="text-red-500 font-semibold">{{ data.value }}</span>
+      </div>
+      <div *dxTemplate="let data of 'snagEditTemplate'">
+        <span class="text-green-500 font-semibold">{{ data.value }}</span>
       </div>
       <dxo-master-detail [enabled]="true" template="detail"></dxo-master-detail>
       <div *dxTemplate="let data of 'detail'" class="flex flex-col p-4 bg-gray-50 rounded-lg space-y-2">
