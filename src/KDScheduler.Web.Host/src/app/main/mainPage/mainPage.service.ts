@@ -55,7 +55,7 @@ export class CustomerAppServiceProxy {
   
     return this.http.get(url, options);
   }
-  SearchCustomers(
+  SearchCustomersGen(
     companyName: string,
     siteName: string,
     calloff: string,

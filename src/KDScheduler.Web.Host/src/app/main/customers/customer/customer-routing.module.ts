@@ -1,7 +1,7 @@
 ﻿import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { CustomerComponent } from './customer.component';
-
+import { ServicesModalComponent } from './services-modal.component';
 const routes: Routes = [
   {
     path: '',

@@ -13,6 +13,7 @@ import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 })
 export class CreateOrEditCustomerModalComponent extends AppComponentBase implements OnInit {
   @ViewChild('createOrEditModal', { static: true }) modal: ModalDirective;
+  @ViewChild('houseModal', { static: false }) houseModal: CreateOrEditCustomerModalComponent;
 
   @Output() modalSave: EventEmitter<any> = new EventEmitter<any>();
 

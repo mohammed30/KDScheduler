@@ -24,7 +24,8 @@ namespace KDScheduler.Calloffs.Dtos
         public int slot { get; set; }
 
         public DateTime datescheduledend { get; set; }
-
+        public string formatteddatescheduled { get; set; }
+        
         public int duration { get; set; }
 
         public int start_time { get; set; }
