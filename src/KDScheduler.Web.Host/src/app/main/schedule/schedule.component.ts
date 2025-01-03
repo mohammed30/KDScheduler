@@ -18,6 +18,8 @@ import { CallOffType } from './Enums/call-off-type';
 import { CallOffStatus } from './Enums/call-off-status';
 import { StatusClasses } from './Enums/status-classes';
 import { AppointmentCondition } from './Enums/appointment-condition';
+import { VCalloffService } from './models/vcall-off-service-model';
+import { CompleteParams, SelectedServiceDto } from './models/selected-service-dto';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
@@ -657,7 +659,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const statusSpecificItems: any[] = [
       {
         text: 'Complete',
-        icon: 'dx-icon-airplane',
+        icon: 'dx-icon-taskcomplete',
         onItemClick: () => this.updateStatus(element, CallOffStatus.Completed),
       },
     ];
@@ -689,7 +691,14 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     if (newStatus === CallOffStatus.Completed) {
       this.showCompletionPopup(element);
     } else {
-      this.executeUpdateStatus(element, newStatus);
+      const params: CompleteParams = {
+        newStatus,
+        callRef: element.callref,
+        dateComplete: null,
+        selectedServices: [],
+      };
+
+      this.executeUpdateStatus(params);
     }
   }
 
@@ -701,28 +710,65 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.isPopupForConfirmCompelteVisiable = true;
   }
 
-  handleConfirmation(event: { completionDate: Date; isPartComplete: boolean }) {
-    const newStatus = event.isPartComplete ? CallOffStatus.PartComplete : CallOffStatus.Completed;
-    this.executeUpdateStatus(this.selectedAppointmentForUpdateStatus, newStatus, event.completionDate);
+  handleConfirmation(event: { completionDate: Date; isPartComplete: boolean; selectedServices: VCalloffService[] }) {
+    const newStatus = CallOffStatus.Completed;
+
+    if (event.selectedServices.length > 0) {
+      this.message.confirm(
+        'There are partially completed services. Complete call-off and create a separate snag call-off?',
+        'Create Snag Calloff?',
+        (result) => {
+          if (result) {
+            const selectedServices: SelectedServiceDto[] = event.selectedServices.map((service: VCalloffService) => ({
+              id: service.id,
+              qty: service.qty,
+              doneQty: service.done,
+              status: service.status,
+            }));
+
+            const params: CompleteParams = {
+              newStatus,
+              callRef: this.selectedAppointmentForUpdateStatus.callref,
+              dateComplete: event.completionDate.toISOString(),
+              selectedServices,
+            };
+
+            this.executeUpdateStatus(params);
+          }
+        },
+      );
+    } else {
+      const params: CompleteParams = {
+        newStatus,
+        callRef: this.selectedAppointmentForUpdateStatus.callref,
+        dateComplete: event.completionDate.toISOString(),
+        selectedServices: [],
+      };
+
+      this.executeUpdateStatus(params);
+    }
   }
 
-  private executeUpdateStatus(element: Appointment, newStatus: CallOffStatus, completionDate?: Date): void {
+  private executeUpdateStatus(params: CompleteParams): void {
     this.isAppointmentFeched = false;
+
     this.schedulerCommandService
-      .UpdateCallOffStatus(newStatus, element.callref, completionDate)
+      .UpdateCallOffStatus(params)
       .pipe(
         take(1),
         finalize(() => (this.isAppointmentFeched = true)),
       )
       .subscribe({
         next: () => {
-          element.status = newStatus;
-          this.appointmentsData.find((x) => x.id === element.id).status = newStatus;
-          this.scheduler.instance.repaint();
+          const element = this.appointmentsData.find((x) => x.callref === params.callRef);
+          if (element) {
+            element.status = params.newStatus;
+            this.scheduler.instance.repaint();
+          }
           this.notify.success('Status updated successfully', 'Success');
         },
         error: (error) => {
-          this.notify.error('Failed to update status:', 'Error');
+          this.notify.error('Failed to update status.', 'Error');
           console.error('Failed to update status:', error);
         },
       });

@@ -20,6 +20,7 @@ export interface VCalloffService {
   houseId: number;
   lastUpdate: string;
   removed: boolean;
+  done: number;
 }
 
 export interface OutStandingCallOffDto {

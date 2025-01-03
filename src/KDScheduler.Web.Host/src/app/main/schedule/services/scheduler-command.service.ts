@@ -5,6 +5,7 @@ import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
 import { CalloffModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
+import { CompleteParams, SelectedServiceDto } from '../models/selected-service-dto';
 
 @Injectable()
 export class schedulerCommandService {
@@ -140,20 +141,15 @@ export class schedulerCommandService {
     );
   }
 
-  UpdateCallOffStatus(newStatus: number, callRef: number, dateComplete: Date | null = null): Observable<any> {
-    let url = `${this.apiUrl}Calloff/UpdateCallOffStatus?newStatus=${newStatus}&callRef=${callRef}`;
-
-    if (dateComplete) {
-      url += `&dateComplete=${dateComplete.toISOString()}`;
-    }
-
+  UpdateCallOffStatus(completeParams: CompleteParams): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOffStatus`;
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
       }),
     };
 
-    return this.http.put<any>(url, {}, httpOptions).pipe(
+    return this.http.put<any>(url, completeParams, httpOptions).pipe(
       catchError((error: any) => {
         console.error('Error updating call-off status:', error);
         return throwError(() => new Error('Failed to update call-off status.'));

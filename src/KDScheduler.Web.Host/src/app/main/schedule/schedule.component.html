@@ -265,8 +265,8 @@
 <app-confirmation-popup
   [callRef]="selectedCallref"
   [showPartComplete]="showPartComplete"
-  (onConfirm)="handleConfirmation($event)"
+  (confirm)="handleConfirmation($event)"
   *ngIf="isPopupForConfirmCompelteVisiable"
   [isVisible]="isPopupForConfirmCompelteVisiable"
-  (onClose)="isPopupForConfirmCompelteVisiable = false"
+  (cancel)="isPopupForConfirmCompelteVisiable = false"
 ></app-confirmation-popup>

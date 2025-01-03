@@ -39,6 +39,7 @@
       [dataSource]="callOffServices"
       [columnResizingMode]="'widget'"
       (onRowPrepared)="onRowPrepared($event)"
+      (onRowUpdating)="onRowUpdating($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
     >
       <dxo-paging [pageSize]="5"></dxo-paging>
@@ -47,6 +48,7 @@
       <dxo-editing mode="cell" [allowAdding]="true"></dxo-editing>
       <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
       <dxo-selection selectAllMode="allPages" showCheckBoxesMode="always" mode="multiple"></dxo-selection>
+      <dxo-editing mode="cell" [allowUpdating]="true" [allowAdding]="true" [allowDeleting]="true"></dxo-editing>
     </dx-data-grid>
   </div>
 

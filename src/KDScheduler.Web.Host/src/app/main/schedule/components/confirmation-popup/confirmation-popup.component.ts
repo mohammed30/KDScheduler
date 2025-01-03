@@ -5,6 +5,8 @@ import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { schedulerCommandService } from '../../services/scheduler-command.service';
+import { json } from 'stream/consumers';
 
 @Component({
   selector: 'app-confirmation-popup',
@@ -17,15 +19,18 @@ export class ConfirmationPopupComponent {
   @Input() showPartComplete: boolean = false;
 
   @Output() cancel = new EventEmitter<void>();
-  @Output() confirm = new EventEmitter<{ completionDate: Date; isPartComplete: boolean }>();
-  @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
+  @Output() confirm = new EventEmitter<{
+    completionDate: Date;
+    isPartComplete: boolean;
+    selectedServices: VCalloffService[];
+  }>();
 
   isSaving: boolean = false;
+  defaultCompletionDate: Date = new Date();
   isPartComplete: boolean = false;
   completionDate: Date | null = null;
   callOffServices: VCalloffService[] = [];
-  defaultCompletionDate: Date;
-  orginalCallOffServices: VCalloffService[];
+  private orginalCallOffServices: VCalloffService[] = [];
 
   saveButtonOptions = {
     text: 'Confirm',
@@ -33,13 +38,14 @@ export class ConfirmationPopupComponent {
     stylingMode: 'contained',
     type: 'success',
     onClick: () => {
-      this.isVisible = false;
       if (this.completionDate) {
         this.confirm.emit({
           completionDate: new Date(this.completionDate),
           isPartComplete: this.isPartComplete,
+          selectedServices: this.callOffServices.filter((service) => service.removed),
         });
       }
+      this.cancel.emit();
     },
   };
 
@@ -49,22 +55,23 @@ export class ConfirmationPopupComponent {
     type: 'danger',
     icon: 'close',
     onClick: () => {
-      this.isVisible = false;
       this.cancel.emit();
     },
   };
 
   gridColumns = [
-    { dataField: 'plotRef', caption: 'Plot', allowEditing: true },
-    { dataField: 'serviceName', caption: 'Service', allowEditing: true },
-    { dataField: 'qty', caption: 'Qty', dataType: 'number', allowEditing: true },
-    { dataField: 'unitCost', caption: 'Per/m', dataType: 'number', allowEditing: true },
+    { dataField: 'plotRef', caption: 'Plot', allowEditing: false },
+    { dataField: 'serviceName', caption: 'Service', allowEditing: false },
+    { dataField: 'qty', caption: 'Qty', dataType: 'number', allowEditing: false },
+    { dataField: 'done', caption: 'Done', dataType: 'number', allowEditing: true },
+    { dataField: 'unitCost', caption: 'Per/m', dataType: 'number', allowEditing: false },
     { dataField: 'price', caption: 'Price', dataType: 'number', allowEditing: false },
   ];
 
-  constructor(private _scedulerQuery: schedulerQueryService) {
-    this.defaultCompletionDate = new Date();
-  }
+  constructor(
+    private _scedulerQuery: schedulerQueryService,
+    private _schedulerCommand: schedulerCommandService,
+  ) {}
 
   onValueChanged($event: any) {
     if (this.isPartComplete) this.loadCallOffServices();
@@ -75,9 +82,44 @@ export class ConfirmationPopupComponent {
       .getVCallOffServices(this.callRef)
       .pipe(take(1))
       .subscribe((services) => {
-        this.orginalCallOffServices = services;
-        this.callOffServices = services;
+        this.callOffServices = services.map((service) => ({ ...service, done: 0 }));
+        this.orginalCallOffServices = JSON.parse(JSON.stringify(this.callOffServices));
       });
+  }
+
+  onRowUpdating(e: any): void {
+    const updatedData = e.newData as VCalloffService;
+    const existingData = e.oldData as VCalloffService;
+
+    if ('done' in updatedData) {
+      const newDoneValue = updatedData.done;
+      const qty = existingData.qty;
+
+      if (newDoneValue < 0) {
+        this._schedulerCommand.showMessageInPopup('Invalid value: Done value cannot be negative', true);
+        updatedData.done = existingData.done;
+        return;
+      }
+
+      if (newDoneValue > qty) {
+        this._schedulerCommand.showMessageInPopup('Invalid value: Done value cannot exceed Quantity', true);
+        updatedData.done = existingData.done;
+        return;
+      }
+
+      if (newDoneValue === qty) {
+        existingData.status = CallOffStatus.Completed;
+      } else if (newDoneValue < qty) {
+        existingData.status = CallOffStatus.PartComplete;
+      }
+
+      const rowIndex = this.callOffServices.findIndex((row) => row.id === existingData.id);
+      if (rowIndex !== -1) {
+        this.callOffServices[rowIndex] = { ...existingData, ...updatedData };
+      }
+
+      this.refreshGrid();
+    }
   }
 
   onRowPrepared(e: any): void {
@@ -86,41 +128,42 @@ export class ConfirmationPopupComponent {
       const typeId = e.data.typeId;
 
       e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
+      if (e.isSelected) e.rowElement.classList.remove('dx-selection');
       const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }
 
   onSelectionChanged(e: any): void {
-    if (e.selectedRowsData.length === 0 && e.currentDeselectedRowKeys.length === 0) {
-      return;
-    }
-
+    // Handle selected rows
     if (e.selectedRowsData.length > 0) {
-      for (const row of e.selectedRowsData) {
-        const selectedRow = row as VCalloffService;
-        const existingRow = this.callOffServices.find((r) => r.id === selectedRow.id);
-
-        if (existingRow) {
+      e.selectedRowsData.forEach((row: VCalloffService) => {
+        const existingRow = this.callOffServices.find((r) => r.id === row.id);
+        if (existingRow && existingRow.done === 0) {
+          existingRow.removed = true;
+          existingRow.done = existingRow.qty;
           existingRow.status = CallOffStatus.Completed;
-          this.callOffServices = [...this.callOffServices];
-          this.dataGrid.instance.refresh();
         }
-      }
+      });
+      this.refreshGrid();
     }
 
+    // Handle deselected rows
     if (e.currentDeselectedRowKeys.length > 0) {
-      for (const row of e.currentDeselectedRowKeys) {
-        const unselectedRow = row as VCalloffService;
-        const existingRow = this.callOffServices.find((r) => r.id === unselectedRow.id);
-
-        if (existingRow) {
-          const oldStatus = this.orginalCallOffServices.find((r) => r.id === unselectedRow.id).status;
-          existingRow.status = oldStatus;
-          this.callOffServices = [...this.callOffServices];
-          this.dataGrid.instance.refresh();
+      e.currentDeselectedRowKeys.forEach((rowKey: any) => {
+        const existingRow = this.callOffServices.find((r) => r.id === rowKey.id);
+        const originalRow = this.orginalCallOffServices.find((r) => r.id === rowKey.id);
+        if (existingRow && originalRow) {
+          existingRow.removed = false;
+          existingRow.status = originalRow.status;
+          existingRow.done = originalRow.done;
         }
-      }
+      });
+      this.refreshGrid();
     }
+  }
+
+  private refreshGrid(): void {
+    this.callOffServices = [...this.callOffServices];
   }
 }
