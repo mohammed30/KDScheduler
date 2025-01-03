@@ -11,6 +11,7 @@ import 'jspdf-autotable';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import DataSource from 'devextreme/data/data_source';
 import { SnagPramaters } from '../../models/snag-Pramaters';
+import { EditSiteAppServiceProxy } from '@app/main/editSite/editSite.service';
 
 @Component({
   selector: 'app-deleted-calloffs',
@@ -29,7 +30,8 @@ export class DeletedCalloffsComponent implements OnInit {
   selectedCallRef: number | null = null;
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
 
-  constructor(private callOffService: schedulerQueryService) {}
+  constructor(private callOffService: schedulerQueryService, private EditSiteAppServiceProxy: EditSiteAppServiceProxy,
+  ) {}
 
   ngOnInit() {
     this.calloffsDataSource = new DataSource({
@@ -75,7 +77,7 @@ export class DeletedCalloffsComponent implements OnInit {
     const filter = loadOptions.filter ? JSON.stringify(loadOptions.filter) : null;
     const pageIndex = loadOptions.skip ? Math.floor(loadOptions.skip / loadOptions.take) + 1 : 1;
 
-    return this.callOffService
+    return this.Snags?  this.EditSiteAppServiceProxy.GetCallOffDelete : this.callOffService
       .getDeletedCalloffs(this.getDeletedCallOffs, pageIndex, pageSize, sort, filter)
       .pipe(
         map((response) => ({

@@ -16,10 +16,12 @@ import { NgxBootstrapDatePickerConfigService } from 'assets/ngx-bootstrap/ngx-bo
 import { SubheaderModule } from '@app/shared/common/sub-header/subheader.module';
 import { DxButtonModule, DxPopupModule, DxProgressBarModule, DxSchedulerModule ,DxTemplateModule} from 'devextreme-angular';
 import { BrowserModule } from '@angular/platform-browser';
+import { CustomerModule } from './customers/customer/customer.module';
 NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
 
 @NgModule({
   imports: [
+    CustomerModule,
     CommonModule,
     FormsModule,
     TabsModule,

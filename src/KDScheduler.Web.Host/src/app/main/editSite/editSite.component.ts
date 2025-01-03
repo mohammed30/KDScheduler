@@ -19,7 +19,7 @@ import { CellClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme
 import { Appointment, appointmentUpdateModel } from '../schedule/models/calloff-model';
 import { DateTime } from 'luxon';
 import { SnagPramaters } from '../schedule/models/snag-Pramaters';
-
+import { LazyLoadEvent } from 'primeng/api';
 
 
 
@@ -30,6 +30,7 @@ import { SnagPramaters } from '../schedule/models/snag-Pramaters';
     animations: [appModuleAnimation()],
 })
 export class EditSiteComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit {
+[x: string]: any;
   plotServiceDataSource: any[] = []; // Source for dynamic service names
   plotDataSource: any[] = []; // Data for rows in the grid
   staticColumns: any[] = []; // Static columns like plot_ref and house_name
@@ -40,7 +41,9 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
     isMeatingPopupVisible: boolean = false;
     isEditSnagPopupVisible: boolean = false;
-
+    isDeleteSnagPopupVisible: boolean = false;
+    isHouseTypesPopupVisible: boolean = false;
+    isSyteVisitsPopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     Snags : SnagPramaters;
@@ -57,7 +60,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     contextMenuItems: any[] = [];
     contextMenuTarget: string = '';
     contextMenuVisible: boolean = false;
-     MainGridDataSource:  DataSourceforGrid;
+    MainGridDataSource:  DataSourceforGrid;
+    CalloffEditDataSource: any;
     siteDataSource: any;
     data: CellInfo[] = [];
     selectedRange:SelectedRange = {};
@@ -176,6 +180,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           // this.GetCalloffDetails('64882');
           this.GetHouseDetails(siteId);
           this.GetSiteContact(siteId);
+          this.GetCallOffEdit(siteId);
+          this.GetCallOffDelete(siteId);
         } else {
           console.error('No siteId found in query parameters.');
         }
@@ -221,7 +227,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     return rowData[columnName];
   }
   ShowVisit(){
-    
+    this.isSyteVisitsPopupVisible = true;
   }
   ShowMeating(){
     this.isMeatingPopupVisible = true;  
@@ -260,9 +266,15 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       } as appointmentUpdateModel;
     }
     showEditSnagPopup(): void {
+      debugger;
     this.isEditSnagPopupVisible = true;
     this.Snags = { showSnags: false, editSnags: true, deleteSnags: false };
   }
+  showDeleteSnagPopup(): void {
+    debugger;
+  this.isDeleteSnagPopupVisible = true;
+  this.Snags = { showSnags: false, editSnags: false, deleteSnags: true };
+}
     showAddSnagPopup(): void {
       const appointmentData: Appointment = {
         id: 0,
@@ -318,6 +330,24 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     onCloseSnagePopup(event: boolean) {
       this.isPopForEditSnag = false;
       if (event) this.onRefreshEvent();
+    }
+    onCloseVisiPopup(event: boolean) {
+      this.isSyteVisitsPopupVisible = false;
+      if (event) this.onRefreshEvent();
+    }
+     closeDeleteCalloffDialog(): void {
+debugger;
+        this.isDeleteSnagPopupVisible = false;
+      }
+    onCloseEditSnagePopup(event: boolean) {
+      debugger;
+      this.isEditSnagPopupVisible = false;
+      //  if (event) this.onRefreshEvent();
+    }
+    onCloseDeleteSnagePopup(event: boolean) {
+      debugger;
+      this.isDeleteSnagPopupVisible = false;
+      // if (event) this.onRefreshEvent();
     }
     combineColumns() {
       // Static columns for plot_ref and house_name
@@ -685,7 +715,13 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     getCellValue(info:any){
       return this.dataGrid.instance.cellValue(info.rowIndex, info.columnIndex);
     }
-  
+    getCustomer(event?: LazyLoadEvent) {
+      if (this.primengTableHelper.shouldResetPaging(event)) {
+        this.paginator.changePage(0);
+        if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
+          return;
+        }
+      }}
     showSelection(component:any, selectedRange:SelectedRange) {
       const selectedCells = component.element().querySelectorAll(".cell-selected");
       //Remove previously selected cells
@@ -802,6 +838,34 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   hideLoadPanel() {
     this.loadingVisible = false;
   }
+  GetCallOffEdit(siteid: string) {
+    this._EditSiteAppServiceProxy
+        .GetCallOffEdit(siteid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                console.log(itemsArray, "GetCallOffEdit");
+                this.CalloffEditDataSource = itemsArray.map((item) => item.calloff);
+                console.log(this.CalloffEditDataSource, "this.CalloffEditDataSource");
+            },
+        });
+  }
+  GetCallOffDelete(siteid: string) {
+    this._EditSiteAppServiceProxy
+        .GetCallOffDelete(siteid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                console.log(itemsArray, "GetCallOffDelete");
+                this.CalloffEditDataSource = itemsArray.map((item) => item.calloff);
+                console.log(this.CalloffEditDataSource, "this.CalloffDeleteDataSource");
+            },
+        });
+  }
+     
+ 
   GetGridDetails(siteId: string): void {
     this.loadIndicatorVisible = true;
   

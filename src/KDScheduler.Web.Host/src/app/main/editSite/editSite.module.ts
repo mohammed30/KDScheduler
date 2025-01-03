@@ -11,9 +11,18 @@ import { CreateOrEditCustomerModalComponent } from '../customers/customer/create
 import { ServicesModalComponent } from '../customers/customer/services-modal.component';
 import { HouseModalComponent } from '../customers/customer/house-modal.component';
 import { ScheduleModule } from '../schedule/modules/schedule.module';
+import { custom } from '@node_modules/devextreme/ui/dialog';
+import { CustomerRoutingModule } from '../customers/customer/customer-routing.module';
+import { CustomerModule } from '../customers/customer/customer.module';
+import { MeetingPageModule } from '../meeting/meeting.module';
+import { EditOrAddVisitComponent } from './edit-or-add-visit/edit-or-add-visit.component';
+// import { addHouseUnderCustomeremodule } from '../add-houseUnderCustomer-modal/add-houseUnderCustomere.module';
+// import { AddHouseModule } from '../add-house-modal/add-house.module';
+// import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
+
 
 @NgModule({
-  declarations: [EditSiteComponent,MeetingPageComponent,CustomerComponent,CreateOrEditCustomerModalComponent,ServicesModalComponent,HouseModalComponent],
-  imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,ScheduleModule],
+  declarations: [EditSiteComponent,EditOrAddVisitComponent],
+  imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule, ScheduleModule,CustomerRoutingModule,CustomerModule,MeetingPageModule],
 })
 export class EditSiteModule {}

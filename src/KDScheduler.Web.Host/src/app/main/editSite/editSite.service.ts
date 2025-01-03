@@ -130,6 +130,34 @@ export class EditSiteAppServiceProxy {
   getPriorityEntities(): PriorityEntity[] {
     return priorityEntities;
   }
+  GetCallOffEdit(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetCallOffEdit`;
+    let params = new HttpParams()
+      .set('siteid', siteid)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
+  GetCallOffDelete(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetCallOffDelete`;
+    let params = new HttpParams()
+      .set('siteid', siteid)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
   GetGridDetails(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetGridDetails`;
     let params = new HttpParams()

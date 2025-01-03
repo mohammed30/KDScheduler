@@ -40,8 +40,8 @@ import { ExcelColumnSelectionModalComponent } from './excel-column-selection/exc
 import { AbpDateTimePickerComponent } from './timing/abp-datetime-picker/abp-datetime-picker.component';
 import { AbpDateRangePickerComponent } from './timing/abp-date-range-picker/abp-date-range-picker.component';
 import { add } from 'ngx-bootstrap/chronos';
-import { AddHouseModalComponent } from '@app/main/add-house-modal/add-house-modal.component';
-import { AddHouseUnderCustomerModalComponent } from '@app/main/add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
+// import { AddHouseModalComponent } from '@app/main/add-house-modal/add-house-modal.component';
+// import { AddHouseUnderCustomerModalComponent } from '@app/main/add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
 
 @NgModule({
   imports: [
@@ -77,8 +77,8 @@ import { AddHouseUnderCustomerModalComponent } from '@app/main/add-houseUnderCus
     ExcelColumnSelectionModalComponent,
     AbpDateTimePickerComponent,
     AbpDateRangePickerComponent,
-    AddHouseModalComponent,
-    AddHouseUnderCustomerModalComponent,
+    // AddHouseModalComponent,
+    // AddHouseUnderCustomerModalComponent,
   ],
   exports: [
     TimeZoneComboComponent,
@@ -92,8 +92,8 @@ import { AddHouseUnderCustomerModalComponent } from '@app/main/add-houseUnderCus
     ExcelColumnSelectionModalComponent,
     AbpDateTimePickerComponent,
     AbpDateRangePickerComponent,
-    AddHouseModalComponent,
-    AddHouseUnderCustomerModalComponent,
+    // AddHouseModalComponent,
+    // AddHouseUnderCustomerModalComponent,
   ],
   providers: [
     DateTimeService,

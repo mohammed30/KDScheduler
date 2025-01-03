@@ -12,5 +12,6 @@ import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 @NgModule({
   declarations: [CustomerComponent, CreateOrEditCustomerModalComponent,HouseModalComponent,ServicesModalComponent],
   imports: [AppSharedModule, CustomerRoutingModule, AdminSharedModule,DevExtreemModule],
+  exports: [CustomerComponent, CreateOrEditCustomerModalComponent,HouseModalComponent,ServicesModalComponent],
 })
 export class CustomerModule {}
