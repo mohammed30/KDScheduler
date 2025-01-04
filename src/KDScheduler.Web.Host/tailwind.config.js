@@ -19,6 +19,7 @@ module.exports = {
           cosmeticCare: '#D7E5F2',
           confirmed: '#66c966',
           confirmedSnag: '#65f065',
+          default: '#85b7f2',
         },
         slot: {
           completed: '#E1E1FF',

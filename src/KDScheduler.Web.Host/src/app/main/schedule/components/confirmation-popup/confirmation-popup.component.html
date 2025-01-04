@@ -8,61 +8,74 @@
   (onHidden)="cancel.emit()"
   [closeOnOutsideClick]="true"
 >
-  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
-    <div class="mb-4">
-      <label for="completionDate" class="block text-sm font-medium text-gray-700">Completion Date:</label>
+  <!-- Popup Content -->
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-gray-50 rounded-lg">
+    <!-- Completion Date -->
+    <div class="mb-6">
+      <label for="completionDate" class="block text-lg font-medium text-gray-700">Completion Date:</label>
       <dx-date-box
         id="completionDate"
-        [value]="defaultCompletionDate"
+        width="50%"
         [type]="'date'"
+        [required]="true"
         [(ngModel)]="completionDate"
-        width="100%"
+        class="mt-2"
       ></dx-date-box>
     </div>
 
-    <div class="mb-4 justify-center" *ngIf="showPartComplete">
+    <!-- Part Complete Checkbox -->
+    <div *ngIf="showPartComplete" class="mb-6">
       <dx-check-box
         text="Part Complete Only"
-        (onValueChanged)="onValueChanged($event)"
         [(value)]="isPartComplete"
+        (onValueChanged)="onValueChanged()"
       ></dx-check-box>
     </div>
 
-    <dx-data-grid
-      width="100%"
-      [showBorders]="true"
-      [columns]="gridColumns"
-      [columnAutoWidth]="true"
-      [visible]="isPartComplete"
-      [hoverStateEnabled]="true"
-      [allowColumnResizing]="true"
-      [dataSource]="callOffServices"
-      [columnResizingMode]="'widget'"
-      (onRowPrepared)="onRowPrepared($event)"
-      (onRowUpdating)="onRowUpdating($event)"
-      (onSelectionChanged)="onSelectionChanged($event)"
-    >
-      <dxo-paging [pageSize]="5"></dxo-paging>
-      <dxo-load-panel [enabled]="true"></dxo-load-panel>
-      <dxo-search-panel [visible]="true"></dxo-search-panel>
-      <dxo-editing mode="cell" [allowAdding]="true"></dxo-editing>
-      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
-      <dxo-selection selectAllMode="allPages" showCheckBoxesMode="always" mode="multiple"></dxo-selection>
-      <dxo-editing mode="cell" [allowUpdating]="true" [allowAdding]="true" [allowDeleting]="true"></dxo-editing>
-    </dx-data-grid>
+    <!-- Data Grid -->
+    <div *ngIf="isPartComplete" class="overflow-hidden">
+      <dx-data-grid
+        width="100%"
+        [showBorders]="true"
+        [columns]="gridColumns"
+        [columnAutoWidth]="true"
+        [hoverStateEnabled]="true"
+        [allowColumnResizing]="true"
+        [dataSource]="callOffServices"
+        [columnResizingMode]="'widget'"
+        (onExporting)="onExporting($event)"
+        (onRowPrepared)="onRowPrepared($event)"
+        (onRowUpdating)="onRowUpdating($event)"
+        (onSelectionChanged)="onSelectionChanged($event)"
+      >
+        <dxo-paging [pageSize]="5"></dxo-paging>
+        <dxo-load-panel [enabled]="true"></dxo-load-panel>
+        <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+        <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
+        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
+        <dxo-selection selectAllMode="allPages" showCheckBoxesMode="always" mode="multiple"></dxo-selection>
+        <dxo-export
+          [enabled]="true"
+          [formats]="['xlsx', 'pdf']"
+          [fileName]="'Plot Services For CallRef - ' + callRef"
+          [allowExportSelectedData]="true"
+          (onExporting)="onExporting($event)"
+        ></dxo-export>
+      </dx-data-grid>
+    </div>
   </div>
 
   <dxi-toolbar-item
     widget="dxButton"
     toolbar="bottom"
     location="after"
-    [disabled]="isSaving"
-    [options]="saveButtonOptions"
+    [options]="cancellationButtonOptions"
   ></dxi-toolbar-item>
   <dxi-toolbar-item
     widget="dxButton"
     toolbar="bottom"
     location="after"
-    [options]="canlineButtonOptions"
+    [disabled]="!isConfirming"
+    [options]="saveButtonOptions"
   ></dxi-toolbar-item>
 </dx-popup>

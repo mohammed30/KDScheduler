@@ -4,9 +4,14 @@ import { CallOffStatus } from '../../Enums/call-off-status';
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
-import { json } from 'stream/consumers';
+import { exportDataGrid } from 'devextreme/excel_exporter';
+import { Workbook } from 'exceljs';
+import { saveAs } from 'file-saver';
+import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
+import { jsPDF } from 'jspdf';
+import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DateTime } from 'luxon';
 
 @Component({
   selector: 'app-confirmation-popup',
@@ -25,31 +30,22 @@ export class ConfirmationPopupComponent {
     selectedServices: VCalloffService[];
   }>();
 
-  isSaving: boolean = false;
-  defaultCompletionDate: Date = new Date();
+  isConfirming: boolean = false;
   isPartComplete: boolean = false;
-  completionDate: Date | null = null;
+  completionDate: Date = new Date();
   callOffServices: VCalloffService[] = [];
   private orginalCallOffServices: VCalloffService[] = [];
+  @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
 
   saveButtonOptions = {
     text: 'Confirm',
     icon: 'check',
-    stylingMode: 'contained',
     type: 'success',
-    onClick: () => {
-      if (this.completionDate) {
-        this.confirm.emit({
-          completionDate: new Date(this.completionDate),
-          isPartComplete: this.isPartComplete,
-          selectedServices: this.callOffServices.filter((service) => service.removed),
-        });
-      }
-      this.cancel.emit();
-    },
+    stylingMode: 'contained',
+    onClick: () => this.onSave(),
   };
 
-  canlineButtonOptions = {
+  cancellationButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
     type: 'danger',
@@ -73,8 +69,9 @@ export class ConfirmationPopupComponent {
     private _schedulerCommand: schedulerCommandService,
   ) {}
 
-  onValueChanged($event: any) {
+  onValueChanged() {
     if (this.isPartComplete) this.loadCallOffServices();
+    else this.isConfirming = true;
   }
 
   loadCallOffServices() {
@@ -82,6 +79,7 @@ export class ConfirmationPopupComponent {
       .getVCallOffServices(this.callRef)
       .pipe(take(1))
       .subscribe((services) => {
+        this.isConfirming = false;
         this.callOffServices = services.map((service) => ({ ...service, done: 0 }));
         this.orginalCallOffServices = JSON.parse(JSON.stringify(this.callOffServices));
       });
@@ -140,6 +138,7 @@ export class ConfirmationPopupComponent {
       e.selectedRowsData.forEach((row: VCalloffService) => {
         const existingRow = this.callOffServices.find((r) => r.id === row.id);
         if (existingRow && existingRow.done === 0) {
+          this.isConfirming = true;
           existingRow.removed = true;
           existingRow.done = existingRow.qty;
           existingRow.status = CallOffStatus.Completed;
@@ -155,15 +154,80 @@ export class ConfirmationPopupComponent {
         const originalRow = this.orginalCallOffServices.find((r) => r.id === rowKey.id);
         if (existingRow && originalRow) {
           existingRow.removed = false;
-          existingRow.status = originalRow.status;
           existingRow.done = originalRow.done;
+          existingRow.status = originalRow.status;
         }
       });
       this.refreshGrid();
+      const removedRows = this.callOffServices.filter((r) => r.removed);
+      if (removedRows.length === 0 && this.isPartComplete) this.isConfirming = false;
     }
   }
 
   private refreshGrid(): void {
     this.callOffServices = [...this.callOffServices];
+  }
+
+  private onSave(): void {
+    const removedRows = this.callOffServices.filter((r) => r.removed);
+    if (removedRows.length === 0 && this.isPartComplete) {
+      this._schedulerCommand.showMessageInPopup('Please select at least one Service is Completed', true);
+      return;
+    }
+
+    if (removedRows.length === this.callOffServices.length)
+      this.callOffServices.forEach((service) => {
+        service.removed = false;
+      });
+
+    if (!this.completionDate) {
+      this._schedulerCommand.showMessageInPopup('Please select a Completion Date', true);
+      return;
+    }
+
+    if (this.completionDate) {
+      this.confirm.emit({
+        isPartComplete: this.isPartComplete,
+        completionDate: new Date(this.completionDate),
+        selectedServices: this.callOffServices.filter((service) => service.removed),
+      });
+    }
+    this.cancel.emit();
+  }
+
+  onExporting(event: DxDataGridTypes.ExportingEvent): void {
+    event.cancel = true;
+    if (event.format === 'xlsx') this.exportToExcel();
+    else if (event.format === 'pdf') this.exportToPdfInNewTab();
+  }
+
+  private exportToExcel(): void {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet(`Plot Services For CallRef -  ${this.callRef}`);
+
+    exportDataGrid({
+      component: this.dataGrid.instance,
+      worksheet,
+      autoFilterEnabled: true,
+    }).then(() => {
+      workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
+        const fileName = `Plot Services For CallRef -  ${this.callRef} - ${DateTime.now().toISODate()}.xlsx`;
+        saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+      });
+    });
+  }
+
+  private exportToPdfInNewTab(): void {
+    const doc = new jsPDF({ orientation: 'landscape' });
+
+    exportDataGridToPdf({
+      indent: 5,
+      jsPDFDocument: doc,
+      component: this.dataGrid.instance,
+    }).then(() => {
+      const pdfData = doc.output('blob');
+      const pdfURL = URL.createObjectURL(pdfData);
+      const newTab = window.open(pdfURL, '_blank');
+    });
   }
 }

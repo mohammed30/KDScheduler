@@ -10,7 +10,6 @@ import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { jsPDF } from 'jspdf';
 import { Component, OnChanges, Input, ViewChild, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { StatusClasses } from '../../Enums/status-classes';
-import { CallOffType } from '../../Enums/call-off-type';
 import { CallOffStatus } from '../../Enums/call-off-status';
 
 @Component({

@@ -192,6 +192,9 @@ export class schedulerQueryService {
         return 'Completed';
       case CallOffStatus.PartComplete:
         return 'Part Complete';
+      case CallOffStatus.Confirmed:
+        return 'Confirmed';
+
       default:
         return status.toString();
     }

@@ -1387,12 +1387,13 @@ public class CallOffAppService(
         IEnumerable<SelectedServiceDto> selectedServices
     )
     {
+        selectedServices = selectedServices.Where(x => x.Status != 11).ToList();
         foreach (var selectionService in selectedServices)
         {
             var plotService = plotServices.FirstOrDefault(x => x.Id == selectionService.Id);
             if (plotService != null)
             {
-                plotService.qty = selectionService.Qty;
+                plotService.qty = selectionService.DoneQty;
                 plotService.status = selectionService.Status;
                 plotService.price = plotService.unit_cost * selectionService.DoneQty;
                 await plot_serviceRepository.UpdateAsync(plotService);
@@ -1416,6 +1417,7 @@ public class CallOffAppService(
         var notSelectedServicesClone = notSelectedServices
             .Select(service => new Plot_service
             {
+                Id = service.Id,
                 callref = service.callref,
                 qty = service.qty,
                 price = service.price,
@@ -1469,7 +1471,12 @@ public class CallOffAppService(
             // Step 5: Insert cloned services into the new call-off
             foreach (var service in notSelectedServicesClone)
             {
+                service.qty -= completeParams
+                    .SelectedServices.FirstOrDefault(x => x.Id == service.Id)
+                    .DoneQty;
+                service.price = service.unit_cost * service.qty;
                 service.callref = newCallOff.callref;
+                service.Id = 0;
                 await plot_serviceRepository.InsertAsync(service);
             }
         }

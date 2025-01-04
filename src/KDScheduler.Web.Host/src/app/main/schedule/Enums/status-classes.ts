@@ -11,7 +11,7 @@ export enum StatusClasses {
   UnAssigned = '!bg-status-unAssigned !text-black',
   CompleteSnag = '!bg-status-snagAppointment !text-black',
   SiteVisit = '!bg-status-siteVisit !text-black',
-  Default = '!bg-purple-500 !text-white',
+  Default = '!bg-status-default !text-black',
   SickAndHoliday = '!bg-status-sickAndHoliday !text-black',
   confirmed = '!bg-status-confirmed !text-black',
   confirmedSnag = '!bg-status-confirmedSnag !text-black',

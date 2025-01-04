@@ -20,6 +20,7 @@ import { StatusClasses } from './Enums/status-classes';
 import { AppointmentCondition } from './Enums/appointment-condition';
 import { VCalloffService } from './models/vcall-off-service-model';
 import { CompleteParams, SelectedServiceDto } from './models/selected-service-dto';
+import { ContextMenuItemKey, ContextMenuItemsConfig } from './Enums/ContextMenuItemKey';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
@@ -602,8 +603,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     if (isInOffice || isUnavailable) {
       return [
         {
-          text: 'Delete',
-          icon: 'dx-icon-trash',
+          ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
           onItemClick: () => this.deleteAppointment(element),
         },
       ];
@@ -615,38 +615,38 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   private getDefaultMenuItems(element: Appointment, scheduler: any, appointmentData: any): any[] {
+    const notesText = element.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes';
+    ContextMenuItemsConfig[ContextMenuItemKey.AddOrEditNotes] = {
+      text: notesText,
+      icon: element.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
+    };
+
     return [
       {
-        text: 'Edit',
-        icon: 'dx-icon-edit',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Edit],
         onItemClick: () => this.updateAppointment(element),
       },
       {
-        text: 'Preview',
-        icon: 'dx-icon-find',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Preview],
         onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
       },
       {
-        text: 'View Audit Log',
-        icon: 'dx-icon-folder',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.ViewAuditLog],
         onItemClick: () => {
           this.isPopupAuditLogVisible = true;
           this.selectedCallref = element.callref;
         },
       },
       {
-        text: 'Delete',
-        icon: 'dx-icon-trash',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
         onItemClick: () => this.deleteAppointment(element),
       },
       {
-        text: 'Remove From Calendar',
-        icon: 'dx-icon-trash',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
         onItemClick: () => this.deleteAppointment(element, true),
       },
       {
-        text: element.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes',
-        icon: element.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.AddOrEditNotes],
         onItemClick: () => {
           this.isPopopNotesVisible = true;
           this.selectedCallref = element.callref;
@@ -658,33 +658,28 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private addStatusSpecificItems(element: Appointment): void {
     const statusSpecificItems: any[] = [
       {
-        text: 'Complete',
-        icon: 'dx-icon-taskcomplete',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Complete],
         onItemClick: () => this.updateStatus(element, CallOffStatus.Completed),
       },
     ];
 
     if (element.status === CallOffStatus.Assigned) {
       statusSpecificItems.push({
-        text: 'Confirm',
-        icon: 'dx-icon-check',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Confirm],
         onItemClick: () => this.updateStatus(element, CallOffStatus.Confirmed),
       });
     } else if (element.status === CallOffStatus.Confirmed) {
       statusSpecificItems.push({
-        text: 'Unconfirm',
-        icon: 'dx-icon-close',
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Unconfirm],
         onItemClick: () => this.updateStatus(element, CallOffStatus.Assigned),
       });
     }
 
-    const editIndex = this.contextMenuItems.findIndex((item) => item.text === 'Edit');
-
-    if (editIndex >= 0) {
-      this.contextMenuItems.splice(editIndex + 1, 0, ...statusSpecificItems);
-    } else {
-      this.contextMenuItems.push(...statusSpecificItems);
-    }
+    const editIndex = this.contextMenuItems.findIndex(
+      (item) => item.text === ContextMenuItemsConfig[ContextMenuItemKey.Edit].text,
+    );
+    if (editIndex >= 0) this.contextMenuItems.splice(editIndex + 1, 0, ...statusSpecificItems);
+    else this.contextMenuItems.push(...statusSpecificItems);
   }
 
   private updateStatus(element: Appointment, newStatus: CallOffStatus): void {
@@ -693,9 +688,9 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     } else {
       const params: CompleteParams = {
         newStatus,
-        callRef: element.callref,
         dateComplete: null,
         selectedServices: [],
+        callRef: element.callref,
       };
 
       this.executeUpdateStatus(params);
@@ -705,7 +700,14 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private showCompletionPopup(element: Appointment): void {
     this.selectedCallref = element.callref;
     this.selectedAppointmentForUpdateStatus = element;
-    this.showPartComplete = ![CallOffType.Snag, CallOffType.SnagExtra, CallOffType.Extra].includes(element.typeId);
+    this.showPartComplete = ![
+      CallOffType.Snag,
+      CallOffType.Extra,
+      CallOffType.Meeting,
+      CallOffType.InOffice,
+      CallOffType.SnagExtra,
+      CallOffType.UnAvailable,
+    ].includes(element.typeId);
 
     this.isPopupForConfirmCompelteVisiable = true;
   }
@@ -728,9 +730,9 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
             const params: CompleteParams = {
               newStatus,
-              callRef: this.selectedAppointmentForUpdateStatus.callref,
-              dateComplete: event.completionDate.toISOString(),
               selectedServices,
+              dateComplete: event.completionDate.toISOString(),
+              callRef: this.selectedAppointmentForUpdateStatus.callref,
             };
 
             this.executeUpdateStatus(params);
@@ -740,9 +742,9 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     } else {
       const params: CompleteParams = {
         newStatus,
-        callRef: this.selectedAppointmentForUpdateStatus.callref,
-        dateComplete: event.completionDate.toISOString(),
         selectedServices: [],
+        dateComplete: event.completionDate.toISOString(),
+        callRef: this.selectedAppointmentForUpdateStatus.callref,
       };
 
       this.executeUpdateStatus(params);
