@@ -39,7 +39,23 @@ export class MoreDetailForCallOffComponent implements OnChanges {
           const [calloff, site] = siteAndCalloff;
 
           this.siteDetails = site || this.siteDetails;
-          this.calloffServices = calloff || this.calloffServices;
+
+          const combinedServicesMap = new Map<string, any>();
+
+          calloff.forEach((service: CallOffService) => {
+            if (!combinedServicesMap.has(service.plotRef)) {
+              combinedServicesMap.set(service.plotRef, {
+                plotRef: service.plotRef,
+                serviceName: service.serviceName || '',
+                status: service.status,
+              });
+            } else {
+              const existing = combinedServicesMap.get(service.plotRef);
+              existing.serviceName += `, ${service.serviceName}`;
+            }
+          });
+
+          this.calloffServices = Array.from(combinedServicesMap.values());
           this.staff = staff;
         },
         error: (err) => {
@@ -60,10 +76,9 @@ export class MoreDetailForCallOffComponent implements OnChanges {
   onRowPrepared(e: any): void {
     if (e.rowType === 'data') {
       const status = e.data.status;
-      const typeId = e.data.typeId;
 
       e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
+      const colorClasses = this._scedulerQuery.getStatusColor(status);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }

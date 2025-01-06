@@ -30,7 +30,7 @@ export class ConfirmationPopupComponent {
     selectedServices: VCalloffService[];
   }>();
 
-  isConfirming: boolean = false;
+  isConfirming: boolean = true;
   isPartComplete: boolean = false;
   completionDate: Date = new Date();
   callOffServices: VCalloffService[] = [];

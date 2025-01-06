@@ -276,7 +276,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
-        console.log('Tasks:', tasks);
         this.appointmentsData = [...tasks];
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
@@ -362,40 +361,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const taskData = this.findTaskDataById(task.id);
 
     if (taskData) {
-      const appointment = this.createAppointmentFromData(taskData);
+      const appointment = this.schedulerCommandService.createAppointmentFromData(taskData);
       this.openPopupDetailforSelectedTask(appointment);
     }
   }
 
   private findTaskDataById(taskId: number) {
     return this.outStandingTasksForPopup.find((x) => x.id === taskId) || this.cancellTasks.find((x) => x.id === taskId);
-  }
-
-  private createAppointmentFromData(data: tasksModel): Appointment {
-    const appointment = new Appointment();
-    appointment.id = data.id;
-    appointment.text = data.callDesc;
-    appointment.notes = data.notes;
-    appointment.text = data.callDesc;
-    appointment.status = data.status;
-    appointment.typeId = data.typeId;
-    appointment.callref = data.callRef;
-    appointment.ownerId = [data.staffId];
-    appointment.sitetext = data.siteText;
-    appointment.duration = data.duration;
-    appointment.job_notes = data.jobNotes;
-    appointment.totalprice = data.totalPrice;
-    appointment.requestedBy = data.requestedBy;
-    appointment.endDate = new Date(data.endDate);
-    appointment.next_available = data.nextAvailable;
-    appointment.hide_site_notes = data.hideSiteNotes;
-    appointment.description = data.serviceDescription;
-    appointment.index_staff_qty = data.indexStaffQty;
-    appointment.hide_spec_notes = data.hideSpecNotes;
-    appointment.plot_description = data.plotDescription;
-    appointment.startDate = new Date(data.dateScheduled);
-
-    return appointment;
   }
 
   openPopupDetailforSelectedTask(data: Appointment): void {
@@ -621,6 +593,58 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       icon: element.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
     };
 
+    const deleteSubMenu = [
+      {
+        text: 'Delete Single',
+        icon: 'dx-icon-trash',
+        onItemClick: () => this.deleteAppointment(element, false, true),
+      },
+      {
+        text: 'Delete Group',
+        icon: 'dx-icon-group',
+        onItemClick: () => this.deleteAppointment(element, false, false),
+      },
+    ];
+
+    const removeSubMenu = [
+      {
+        text: 'Remove Single',
+        icon: 'dx-icon-remove',
+        onItemClick: () => this.deleteAppointment(element, true, true),
+      },
+      {
+        text: 'Remove Group',
+        icon: 'dx-icon-group-remove',
+        onItemClick: () => this.deleteAppointment(element, true, false),
+      },
+    ];
+
+    const deleteMenuItem =
+      element.index_staff_qty > 1
+        ? {
+            text: 'Delete',
+            icon: 'dx-icon-trash', // Icon for the parent item
+            items: deleteSubMenu,
+            cssClass: 'has-submenu', // Optional: Add a CSS class for styling
+          }
+        : {
+            ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
+            onItemClick: () => this.deleteAppointment(element),
+          };
+
+    const removeMenuItem =
+      element.index_staff_qty > 1
+        ? {
+            text: 'Remove from Calendar',
+            icon: 'dx-icon-remove', // Icon for the parent item
+            items: removeSubMenu,
+            cssClass: 'has-submenu', // Optional: Add a CSS class for styling
+          }
+        : {
+            ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
+            onItemClick: () => this.deleteAppointment(element, true),
+          };
+
     return [
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.Edit],
@@ -637,14 +661,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
           this.selectedCallref = element.callref;
         },
       },
-      {
-        ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
-        onItemClick: () => this.deleteAppointment(element),
-      },
-      {
-        ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
-        onItemClick: () => this.deleteAppointment(element, true),
-      },
+      deleteMenuItem,
+      removeMenuItem,
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.AddOrEditNotes],
         onItemClick: () => {
@@ -673,6 +691,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         ...ContextMenuItemsConfig[ContextMenuItemKey.Unconfirm],
         onItemClick: () => this.updateStatus(element, CallOffStatus.Assigned),
       });
+    }
+
+    if (element.status === CallOffStatus.Completed) {
+      const completeIndex = statusSpecificItems.findIndex(
+        (item) => item.text === ContextMenuItemsConfig[ContextMenuItemKey.Complete].text,
+      );
+      if (completeIndex >= 0) statusSpecificItems.splice(completeIndex, 1);
     }
 
     const editIndex = this.contextMenuItems.findIndex(
@@ -835,7 +860,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     if (event) this.onRefreshEvent();
   }
 
-  private deleteAppointment(appointmentData: Appointment, isRemove = false) {
+  private deleteAppointment(appointmentData: Appointment, isRemove = false, isSingle = true): void {
     this.message.confirm(
       `Are you sure you want to ${isRemove ? 'Remove' : 'Delete'} this '${appointmentData.text}' appointment?`,
       `${isRemove ? 'Remove' : 'Delete'} Appointment`,
@@ -843,7 +868,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         if (result) {
           this.isAppointmentFeched = false;
           this.schedulerCommandService
-            .deleteCalloff(appointmentData.id, isRemove)
+            .deleteCalloff(appointmentData.id, appointmentData.callref, isRemove, isSingle)
             .pipe(
               take(1),
               finalize(() => (this.isAppointmentFeched = true)),

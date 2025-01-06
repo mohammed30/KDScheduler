@@ -3,9 +3,10 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
-import { CalloffModel } from '../models/calloff-model';
+import { Appointment, CalloffModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
 import { CompleteParams, SelectedServiceDto } from '../models/selected-service-dto';
+import { tasksModel } from '../models/tasks-model';
 
 @Injectable()
 export class schedulerCommandService {
@@ -20,8 +21,10 @@ export class schedulerCommandService {
     return this.http.post(`${this.apiUrl}Calloff/CreateOrEdit`, payload);
   }
 
-  deleteCalloff(calloffId: number, isRemove: boolean): Observable<any> {
-    return this.http.delete(`${this.apiUrl}Calloff/Delete?Id=${calloffId}&isRemove=${isRemove}`);
+  deleteCalloff(calloffId: number, callRef: number, isRemove: boolean, isSingle: boolean): Observable<any> {
+    return this.http.delete(
+      `${this.apiUrl}Calloff/Delete?Id=${calloffId}&isRemove=${isRemove}&isSingle=${isSingle}&callRef=${callRef}`,
+    );
   }
 
   getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {
@@ -155,5 +158,35 @@ export class schedulerCommandService {
         return throwError(() => new Error('Failed to update call-off status.'));
       }),
     );
+  }
+
+  createAppointmentFromData(data: tasksModel): Appointment {
+    const appointment = new Appointment();
+    appointment.id = data.id;
+    appointment.am = data.aM;
+    appointment.start_time = data.startTime;
+    appointment.duration = data.duration;
+    appointment.notes = data.notes;
+    appointment.text = data.callDesc;
+    appointment.text = data.callDesc;
+    appointment.status = data.status;
+    appointment.typeId = data.typeId;
+    appointment.callref = data.callRef;
+    appointment.ownerId = [data.staffId];
+    appointment.sitetext = data.siteText;
+    appointment.duration = data.duration;
+    appointment.job_notes = data.jobNotes;
+    appointment.totalprice = data.totalPrice;
+    appointment.requestedBy = data.requestedBy;
+    appointment.endDate = new Date(data.endDate);
+    appointment.next_available = data.nextAvailable;
+    appointment.hide_site_notes = data.hideSiteNotes;
+    appointment.description = data.serviceDescription;
+    appointment.index_staff_qty = data.indexStaffQty;
+    appointment.hide_spec_notes = data.hideSpecNotes;
+    appointment.plot_description = data.plotDescription;
+    appointment.startDate = new Date(data.dateScheduled);
+
+    return appointment;
   }
 }
