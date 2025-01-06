@@ -5,6 +5,7 @@ import { PopupInOffecDataModel } from '../../models/popup-inOffec-data-model';
 import { take } from 'rxjs';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { Appointment } from '../../models/calloff-model';
+import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 
 @Component({
   selector: 'app-in-office-popup',
@@ -104,13 +105,16 @@ export class InOfficePopupComponent {
   }
 
   private showConflictMessage(response: string): void {
-    this._scehdulerCommand.showMessageInPopup(`There is already an '${response}' flag set for this date`, true);
+    this._scehdulerCommand.showMessageInPopup(
+      `There is already an '${response}' flag set for this date`,
+      MessagesTypes.error,
+    );
   }
 
   private handleSaveError(error: any, message: string): void {
     this.isDataSaved = false;
     console.error(error);
-    this._scehdulerCommand.showMessageInPopup(message, true);
+    this._scehdulerCommand.showMessageInPopup(message, MessagesTypes.error);
   }
 
   private saveCallOff(model: CalloffDto): void {

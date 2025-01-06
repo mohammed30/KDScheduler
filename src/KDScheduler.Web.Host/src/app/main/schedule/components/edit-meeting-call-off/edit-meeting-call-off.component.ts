@@ -3,6 +3,7 @@ import { appointmentUpdateModel } from '../../models/calloff-model';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { finalize, take } from 'rxjs';
+import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 
 @Component({
   selector: 'app-edit-meeting-call-off',
@@ -107,12 +108,12 @@ export class EditMeetingCallOffComponent {
       )
       .subscribe({
         next: () => {
-          this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
+          this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
           this.closePopup(true);
         },
         error: (error) => {
           console.error('Failed to update snag', error);
-          this._schedulerCommand.showMessageInPopup('Failed to update snag', true);
+          this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
         },
       });
   }

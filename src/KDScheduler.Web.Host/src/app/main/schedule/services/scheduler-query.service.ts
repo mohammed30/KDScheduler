@@ -152,7 +152,7 @@ export class schedulerQueryService {
             totalPrice: task.totalprice,
             dateScheduled: new Date(task.datescheduled),
             staff: task.staff?.trim(),
-            status: this.getStatuses(task.status),
+            status: this.getCallOfStatuse(task.status),
             typeid: task.typeid === CallOffType.Meeting ? task.plot_description : this.getType(task.typeid),
             TypeId: task.typeid,
             Status: task.status,

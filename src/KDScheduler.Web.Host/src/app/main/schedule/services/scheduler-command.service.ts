@@ -3,9 +3,11 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
-import { CalloffModel } from '../models/calloff-model';
+import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
 import { CompleteParams, SelectedServiceDto } from '../models/selected-service-dto';
+import { tasksModel } from '../models/tasks-model';
+import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
 
 @Injectable()
 export class schedulerCommandService {
@@ -20,8 +22,10 @@ export class schedulerCommandService {
     return this.http.post(`${this.apiUrl}Calloff/CreateOrEdit`, payload);
   }
 
-  deleteCalloff(calloffId: number, isRemove: boolean): Observable<any> {
-    return this.http.delete(`${this.apiUrl}Calloff/Delete?Id=${calloffId}&isRemove=${isRemove}`);
+  deleteCalloff(calloffId: number, callRef: number, isRemove: boolean, isSingle: boolean): Observable<any> {
+    return this.http.delete(
+      `${this.apiUrl}Calloff/Delete?Id=${calloffId}&isRemove=${isRemove}&isSingle=${isSingle}&callRef=${callRef}`,
+    );
   }
 
   getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {
@@ -111,16 +115,23 @@ export class schedulerCommandService {
     );
   }
 
-  showMessageInPopup(message: string, isError = false, isInfo = false): void {
-    const messageType = isError ? 'error' : isInfo ? 'info' : 'success';
-
+  showMessageInPopup(message: string, messageType: MessagesTypes): void {
     notify({
       message: message,
       type: messageType,
-      displayTime: 3000,
+      displayTime: 5000,
       position: {
         my: 'center top',
         at: 'center top',
+      },
+      animation: {
+        show: {
+          type: 'fade',
+          duration: 400,
+          from: 0,
+          to: 1,
+        },
+        hide: { type: 'fade', duration: 40, to: 0 },
       },
     });
   }
@@ -155,5 +166,65 @@ export class schedulerCommandService {
         return throwError(() => new Error('Failed to update call-off status.'));
       }),
     );
+  }
+
+  createAppointmentFromData(data: tasksModel): Appointment {
+    const appointment = new Appointment();
+    appointment.id = data.id;
+    appointment.am = data.aM;
+    appointment.start_time = data.startTime;
+    appointment.duration = data.duration;
+    appointment.notes = data.notes;
+    appointment.text = data.callDesc;
+    appointment.text = data.callDesc;
+    appointment.status = data.status;
+    appointment.typeId = data.typeId;
+    appointment.callref = data.callRef;
+    appointment.ownerId = [data.staffId];
+    appointment.sitetext = data.siteText;
+    appointment.duration = data.duration;
+    appointment.job_notes = data.jobNotes;
+    appointment.totalprice = data.totalPrice;
+    appointment.requestedBy = data.requestedBy;
+    appointment.endDate = new Date(data.endDate);
+    appointment.next_available = data.nextAvailable;
+    appointment.hide_site_notes = data.hideSiteNotes;
+    appointment.description = data.serviceDescription;
+    appointment.index_staff_qty = data.indexStaffQty;
+    appointment.hide_spec_notes = data.hideSpecNotes;
+    appointment.plot_description = data.plotDescription;
+    appointment.startDate = new Date(data.dateScheduled);
+
+    return appointment;
+  }
+
+  mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
+    return {
+      otherPrice: 0,
+      am: appointmentData.am,
+      staffId: appointmentData.ownerId[0],
+      start_time: appointmentData.start_time,
+      status: appointmentData.status,
+      typeId: appointmentData.typeId,
+      date: appointmentData.startDate,
+      callRef: appointmentData.callref,
+      endDate: appointmentData.endDate,
+      duration: appointmentData.duration,
+      notes: appointmentData.notes?.trim(),
+      startDate: appointmentData.startDate,
+      site: appointmentData.sitetext.trim(),
+      otherJobs: appointmentData.notes?.trim(),
+      percentageOfDay: appointmentData.duration,
+      title: appointmentData.description.trim(),
+      noOfStaff: appointmentData.index_staff_qty,
+      jobNotes: appointmentData.job_notes?.trim(),
+      applicatorPrice: appointmentData.totalprice,
+      datescheduled: appointmentData.datescheduled,
+      requestBy: appointmentData.requestedBy.trim(),
+      hideSiteNotes: appointmentData.hide_site_notes,
+      plots: appointmentData.plot_description.trim(),
+      fitToCancellation: appointmentData.next_available,
+      hideSpecificationNotes: appointmentData.hide_spec_notes,
+    } as appointmentUpdateModel;
   }
 }

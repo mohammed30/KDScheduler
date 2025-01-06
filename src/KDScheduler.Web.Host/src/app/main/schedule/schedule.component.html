@@ -31,25 +31,26 @@
             <div [ngClass]="{ 'w-full': isFullScreen, 'w-4/5': !isFullScreen }">
               <dx-scheduler
                 width="100%"
-                height="calc(100vh - 214px)"
                 id="scheduler"
                 timeZone="UTC"
+                #schedulerElement
                 [groups]="['ownerId']"
-                [currentView]="currentView"
-                [currentDate]="currentDate"
-                [dataSource]="appointmentsData"
-                [views]="['Week View', 'Day View', 'Month View']"
                 [showAllDayPanel]="false"
+                [currentDate]="currentDate"
+                [currentView]="currentView"
+                height="calc(100vh - 214px)"
                 [crossScrollingEnabled]="true"
+                [dataSource]="appointmentsData"
                 [showCurrentTimeIndicator]="false"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
                 (onCellContextMenu)="onCellContextMenu($event)"
+                [views]="['Week View', 'Day View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 (currentDateChange)="onCurrentDateChange($event)"
-                (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
                 (onAppointmentUpdating)="onAppointmentUpdating($event)"
+                (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
               >
@@ -65,12 +66,12 @@
 
                 <!-- Views Configuration -->
                 <dxi-view
-                  *ngFor="let view of schedulerViews"
                   [name]="view.name"
                   [type]="view.type"
-                  [startDayHour]="view.startDayHour"
                   [endDayHour]="view.endDayHour"
+                  [startDayHour]="view.startDayHour"
                   [cellDuration]="view.cellDuration"
+                  *ngFor="let view of schedulerViews"
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
@@ -164,7 +165,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[37rem] overflow-y-auto">
+                  <dx-scroll-view class="w-full max-h-[calc(100% - 10%)] overflow-y-auto">
                     <dx-draggable
                       id="task-list"
                       data="dropArea"

@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Injector,
+  NgZone,
+  OnDestroy,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -21,6 +30,7 @@ import { AppointmentCondition } from './Enums/appointment-condition';
 import { VCalloffService } from './models/vcall-off-service-model';
 import { CompleteParams, SelectedServiceDto } from './models/selected-service-dto';
 import { ContextMenuItemKey, ContextMenuItemsConfig } from './Enums/ContextMenuItemKey';
+import { MessagesTypes } from './Enums/dev-extreeme-meesages';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
@@ -122,6 +132,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   constructor(
     injector: Injector,
+    private ngZone: NgZone,
     private cdr: ChangeDetectorRef,
     private schedulerQueryService: schedulerQueryService,
     private schedulerCommandService: schedulerCommandService,
@@ -276,7 +287,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
     return this.schedulerQueryService.getTasksByDateRange(startDate, endDate, this.currentView).pipe(
       tap((tasks) => {
-        console.log('Tasks:', tasks);
         this.appointmentsData = [...tasks];
         if (callRef > 0) {
           const task = tasks.find((task) => task.callref === +callRef);
@@ -304,13 +314,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.schedulerQueryService
       .getCallOffByReference(callRef)
       .pipe(
-        finalize(() => (this.isAppointmentFeched = true)),
+        finalize(() => {
+          this.ngZone.run(() => {
+            this.isAppointmentFeched = true;
+            this.cdr.detectChanges();
+          });
+        }),
         take(1),
       )
       .subscribe({
         next: (callOff) => {
           if (!callOff) {
-            this.notify.warn('CallOff not found', 'Warning');
+            this.schedulerCommandService.showMessageInPopup('CallOff not found', MessagesTypes.warning);
             return;
           }
           this.onCurrentDateChange(new Date(callOff.datescheduled), callRef);
@@ -335,15 +350,35 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         if (appointmentElement) {
           const element = appointmentElement as HTMLElement;
 
+          // Highlight the element
           element.style.border = '4px solid red';
           element.style.borderRadius = '4px';
           element.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
 
-          element.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          });
+          // Find the scheduler scroll container
+          const scrollableContent = schedulerElement.querySelector('.dx-scrollable-content') as HTMLElement;
+          if (scrollableContent) {
+            // Calculate the scroll position
+            const appointmentRect = element.getBoundingClientRect();
+            const containerRect = scrollableContent.getBoundingClientRect();
 
+            const scrollTop =
+              scrollableContent.scrollTop +
+              (appointmentRect.top - containerRect.top - containerRect.height / 2 + appointmentRect.height / 2);
+
+            // Smoothly scroll the scheduler's container
+            scrollableContent.scrollTo({
+              top: scrollTop,
+              behavior: 'smooth',
+            });
+          } else {
+            this.schedulerCommandService.showMessageInPopup(
+              'Scheduler scroll container not found.',
+              MessagesTypes.error,
+            );
+          }
+
+          // Add temporary focus class for animation
           element.classList.add('highlight-focus');
           setTimeout(() => element.classList.remove('highlight-focus'), 2000);
         } else {
@@ -362,40 +397,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const taskData = this.findTaskDataById(task.id);
 
     if (taskData) {
-      const appointment = this.createAppointmentFromData(taskData);
+      const appointment = this.schedulerCommandService.createAppointmentFromData(taskData);
       this.openPopupDetailforSelectedTask(appointment);
     }
   }
 
   private findTaskDataById(taskId: number) {
     return this.outStandingTasksForPopup.find((x) => x.id === taskId) || this.cancellTasks.find((x) => x.id === taskId);
-  }
-
-  private createAppointmentFromData(data: tasksModel): Appointment {
-    const appointment = new Appointment();
-    appointment.id = data.id;
-    appointment.text = data.callDesc;
-    appointment.notes = data.notes;
-    appointment.text = data.callDesc;
-    appointment.status = data.status;
-    appointment.typeId = data.typeId;
-    appointment.callref = data.callRef;
-    appointment.ownerId = [data.staffId];
-    appointment.sitetext = data.siteText;
-    appointment.duration = data.duration;
-    appointment.job_notes = data.jobNotes;
-    appointment.totalprice = data.totalPrice;
-    appointment.requestedBy = data.requestedBy;
-    appointment.endDate = new Date(data.endDate);
-    appointment.next_available = data.nextAvailable;
-    appointment.hide_site_notes = data.hideSiteNotes;
-    appointment.description = data.serviceDescription;
-    appointment.index_staff_qty = data.indexStaffQty;
-    appointment.hide_spec_notes = data.hideSpecNotes;
-    appointment.plot_description = data.plotDescription;
-    appointment.startDate = new Date(data.dateScheduled);
-
-    return appointment;
   }
 
   openPopupDetailforSelectedTask(data: Appointment): void {
@@ -621,6 +629,50 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       icon: element.note_count > 0 ? 'dx-icon-edit' : 'dx-icon-add',
     };
 
+    const deleteSubMenu = [
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.DeleteSingle],
+        onItemClick: () => this.deleteAppointment(element, false, true),
+      },
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.DeleteGroup],
+        onItemClick: () => this.deleteAppointment(element, false, false),
+      },
+    ];
+
+    const removeSubMenu = [
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveSingle],
+        onItemClick: () => this.deleteAppointment(element, true, true),
+      },
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveGroup],
+        onItemClick: () => this.deleteAppointment(element, true, false),
+      },
+    ];
+
+    const deleteMenuItem =
+      element.index_staff_qty > 1
+        ? {
+            ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
+            items: deleteSubMenu,
+          }
+        : {
+            ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
+            onItemClick: () => this.deleteAppointment(element),
+          };
+
+    const removeMenuItem =
+      element.index_staff_qty > 1
+        ? {
+            ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
+            items: removeSubMenu,
+          }
+        : {
+            ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
+            onItemClick: () => this.deleteAppointment(element, true),
+          };
+
     return [
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.Edit],
@@ -637,14 +689,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
           this.selectedCallref = element.callref;
         },
       },
-      {
-        ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
-        onItemClick: () => this.deleteAppointment(element),
-      },
-      {
-        ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
-        onItemClick: () => this.deleteAppointment(element, true),
-      },
+      deleteMenuItem,
+      removeMenuItem,
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.AddOrEditNotes],
         onItemClick: () => {
@@ -673,6 +719,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         ...ContextMenuItemsConfig[ContextMenuItemKey.Unconfirm],
         onItemClick: () => this.updateStatus(element, CallOffStatus.Assigned),
       });
+    }
+
+    if (element.status === CallOffStatus.Completed) {
+      const completeIndex = statusSpecificItems.findIndex(
+        (item) => item.text === ContextMenuItemsConfig[ContextMenuItemKey.Complete].text,
+      );
+      if (completeIndex >= 0) statusSpecificItems.splice(completeIndex, 1);
     }
 
     const editIndex = this.contextMenuItems.findIndex(
@@ -763,11 +816,16 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       .subscribe({
         next: () => {
           const element = this.appointmentsData.find((x) => x.callref === params.callRef);
+          const scheduler = this.scheduler.instance;
           if (element) {
             element.status = params.newStatus;
-            this.scheduler.instance.repaint();
+            this.appointmentsData = [...this.appointmentsData];
+            scheduler.repaint();
+            scheduler.scrollTo(element.startDate, { groupId: element.ownerId }, true);
+            this.getTasks();
+            this.updateAppointment(element);
+            this.schedulerCommandService.showMessageInPopup('Status updated successfully', MessagesTypes.success);
           }
-          this.notify.success('Status updated successfully', 'Success');
         },
         error: (error) => {
           this.notify.error('Failed to update status.', 'Error');
@@ -781,7 +839,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   private updateAppointment(appointmentData: Appointment): void {
-    this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
+    this.appointmentSelectedToUpdate = this.schedulerCommandService.mapAppointmentDataToModel(appointmentData);
     if (appointmentData.typeId === CallOffType.Meeting) {
       this.isPopupEditMeetingVisible = true;
     } else if (
@@ -795,36 +853,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
   }
 
-  private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
-    return {
-      otherPrice: 0,
-      am: appointmentData.am,
-      staffId: appointmentData.ownerId[0],
-      start_time: appointmentData.start_time,
-      status: appointmentData.status,
-      typeId: appointmentData.typeId,
-      date: appointmentData.startDate,
-      callRef: appointmentData.callref,
-      endDate: appointmentData.endDate,
-      duration: appointmentData.duration,
-      notes: appointmentData.notes?.trim(),
-      startDate: appointmentData.startDate,
-      site: appointmentData.sitetext.trim(),
-      otherJobs: appointmentData.notes?.trim(),
-      percentageOfDay: appointmentData.duration,
-      title: appointmentData.description.trim(),
-      noOfStaff: appointmentData.index_staff_qty,
-      jobNotes: appointmentData.job_notes?.trim(),
-      applicatorPrice: appointmentData.totalprice,
-      datescheduled: appointmentData.datescheduled,
-      requestBy: appointmentData.requestedBy.trim(),
-      hideSiteNotes: appointmentData.hide_site_notes,
-      plots: appointmentData.plot_description.trim(),
-      fitToCancellation: appointmentData.next_available,
-      hideSpecificationNotes: appointmentData.hide_spec_notes,
-    } as appointmentUpdateModel;
-  }
-
   onCloseSnagePopup(event: boolean) {
     this.isPopForEditSnag = false;
     if (event) this.onRefreshEvent();
@@ -835,7 +863,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     if (event) this.onRefreshEvent();
   }
 
-  private deleteAppointment(appointmentData: Appointment, isRemove = false) {
+  private deleteAppointment(appointmentData: Appointment, isRemove = false, isSingle = true): void {
     this.message.confirm(
       `Are you sure you want to ${isRemove ? 'Remove' : 'Delete'} this '${appointmentData.text}' appointment?`,
       `${isRemove ? 'Remove' : 'Delete'} Appointment`,
@@ -843,7 +871,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         if (result) {
           this.isAppointmentFeched = false;
           this.schedulerCommandService
-            .deleteCalloff(appointmentData.id, isRemove)
+            .deleteCalloff(appointmentData.id, appointmentData.callref, isRemove, isSingle)
             .pipe(
               take(1),
               finalize(() => (this.isAppointmentFeched = true)),
@@ -918,12 +946,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       const newStart = new Date(startDate).getTime();
       const newEnd = new Date(endDate).getTime();
 
-      // Check if the ownerId matches and the time overlaps
       return (
         appointment.ownerId[0] === ownerId &&
-        ((newStart >= existingStart && newStart < existingEnd) || // New start overlaps existing
-          (newEnd > existingStart && newEnd <= existingEnd) || // New end overlaps existing
-          (newStart <= existingStart && newEnd >= existingEnd)) // New range encapsulates existing
+        ((newStart >= existingStart && newStart < existingEnd) ||
+          (newEnd > existingStart && newEnd <= existingEnd) ||
+          (newStart <= existingStart && newEnd >= existingEnd))
       );
     });
   }

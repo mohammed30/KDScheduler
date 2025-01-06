@@ -1,4 +1,3 @@
-import { customerListModel } from './applicator-model';
 import { Appointment } from './calloff-model';
 
 export interface CallOffService {

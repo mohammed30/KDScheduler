@@ -6,6 +6,7 @@ import { confirm } from 'devextreme/ui/dialog';
 import { DateTime } from 'luxon';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
+import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 
 @Component({
   selector: 'app-admin-calloff-notes',
@@ -83,7 +84,7 @@ export class AdminCalloffNotesComponent implements OnInit {
         },
         error: (error) => {
           console.error('Failed to load notes', error);
-          this._schedulerCommandService.showMessageInPopup('Failed to load notes', true);
+          this._schedulerCommandService.showMessageInPopup('Failed to load notes', MessagesTypes.error);
         },
       });
   }
@@ -110,7 +111,7 @@ export class AdminCalloffNotesComponent implements OnInit {
 
   saveNewNote() {
     if (!this.newNoteText.trim()) {
-      this._schedulerCommandService.showMessageInPopup('Note text cannot be empty!', true);
+      this._schedulerCommandService.showMessageInPopup('Note text cannot be empty!', MessagesTypes.error);
       return;
     }
 
@@ -127,14 +128,14 @@ export class AdminCalloffNotesComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommandService.showMessageInPopup('New note added successfully!', false, false);
+          this._schedulerCommandService.showMessageInPopup('New note added successfully!', MessagesTypes.success);
           this.reloadAppointments = true;
           this.loadNotes();
           this.isTextEditorPopupVisible = false;
         },
         error: (error) => {
           console.error('Failed to save note', error);
-          this._schedulerCommandService.showMessageInPopup('Failed to save note', true);
+          this._schedulerCommandService.showMessageInPopup('Failed to save note', MessagesTypes.error);
         },
         complete: () => {
           this.clearTextBox();
@@ -149,7 +150,10 @@ export class AdminCalloffNotesComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommandService.showMessageInPopup('Note importance updated successfully!', false, false);
+          this._schedulerCommandService.showMessageInPopup(
+            'Note importance updated successfully!',
+            MessagesTypes.success,
+          );
           this.loadNotes();
           this.isTextEditorPopupVisible = false;
           this.cdr.detectChanges();
@@ -157,7 +161,7 @@ export class AdminCalloffNotesComponent implements OnInit {
         error: (error) => {
           if (isImportanceUpdate) note.important = !note.important;
           console.error('Failed to update note importance', error);
-          this._schedulerCommandService.showMessageInPopup('Failed to update note importance', true);
+          this._schedulerCommandService.showMessageInPopup('Failed to update note importance', MessagesTypes.error);
           this.cdr.detectChanges();
         },
       });
@@ -172,13 +176,13 @@ export class AdminCalloffNotesComponent implements OnInit {
           .pipe(take(1))
           .subscribe({
             next: () => {
-              this._schedulerCommandService.showMessageInPopup('Note deleted successfully!', false, false);
+              this._schedulerCommandService.showMessageInPopup('Note deleted successfully!', MessagesTypes.success);
               this.reloadAppointments = true;
               this.loadNotes();
             },
             error: (error) => {
               console.error('Failed to delete note', error);
-              this._schedulerCommandService.showMessageInPopup('Failed to delete note', true);
+              this._schedulerCommandService.showMessageInPopup('Failed to delete note', MessagesTypes.error);
             },
           });
       }

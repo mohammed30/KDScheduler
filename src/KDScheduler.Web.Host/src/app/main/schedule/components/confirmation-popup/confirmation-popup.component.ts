@@ -12,6 +12,7 @@ import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { jsPDF } from 'jspdf';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DateTime } from 'luxon';
+import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 
 @Component({
   selector: 'app-confirmation-popup',
@@ -30,7 +31,7 @@ export class ConfirmationPopupComponent {
     selectedServices: VCalloffService[];
   }>();
 
-  isConfirming: boolean = false;
+  isConfirming: boolean = true;
   isPartComplete: boolean = false;
   completionDate: Date = new Date();
   callOffServices: VCalloffService[] = [];
@@ -94,13 +95,16 @@ export class ConfirmationPopupComponent {
       const qty = existingData.qty;
 
       if (newDoneValue < 0) {
-        this._schedulerCommand.showMessageInPopup('Invalid value: Done value cannot be negative', true);
+        this._schedulerCommand.showMessageInPopup('Invalid value: Done value cannot be negative', MessagesTypes.error);
         updatedData.done = existingData.done;
         return;
       }
 
       if (newDoneValue > qty) {
-        this._schedulerCommand.showMessageInPopup('Invalid value: Done value cannot exceed Quantity', true);
+        this._schedulerCommand.showMessageInPopup(
+          'Invalid value: Done value cannot exceed Quantity',
+          MessagesTypes.error,
+        );
         updatedData.done = existingData.done;
         return;
       }
@@ -171,7 +175,7 @@ export class ConfirmationPopupComponent {
   private onSave(): void {
     const removedRows = this.callOffServices.filter((r) => r.removed);
     if (removedRows.length === 0 && this.isPartComplete) {
-      this._schedulerCommand.showMessageInPopup('Please select at least one Service is Completed', true);
+      this._schedulerCommand.showMessageInPopup('Please select at least one Service is Completed', MessagesTypes.error);
       return;
     }
 
@@ -181,7 +185,7 @@ export class ConfirmationPopupComponent {
       });
 
     if (!this.completionDate) {
-      this._schedulerCommand.showMessageInPopup('Please select a Completion Date', true);
+      this._schedulerCommand.showMessageInPopup('Please select a Completion Date', MessagesTypes.error);
       return;
     }
 

@@ -18,18 +18,19 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   @Input() outStandingTasks: Task[] = [];
   @Input() cancellationTasks: Task[] = [];
   @Input() customerList: customerListModel[] = [];
+
+  @Output() isFullScreen = new EventEmitter();
   @Output() onRefreshEvent = new EventEmitter();
   @Output() onCallOffSearch = new EventEmitter<number>();
-  @Output() isFullScreen = new EventEmitter();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
 
-  filteredOutstandingTasks: Task[] = [];
-  filteredCancellationTasks: Task[] = [];
-  searchCustomers: string;
   searchCallOffs: string;
+  searchCustomers: string;
   getDeletedCallOffs = false;
   isCustomerDialogVisible = false;
   isDeletedCalloffsVisible = false;
+  filteredOutstandingTasks: Task[] = [];
+  filteredCancellationTasks: Task[] = [];
   filteredCustomerList: customerListModel[];
   selectedCustomer: customerListModel = new customerListModel();
   @ViewChild('customerAutocomplete', { static: true }) customerAutocomplete!: DxAutocompleteComponent;

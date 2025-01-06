@@ -85,46 +85,55 @@
         </div>
       </div>
     </div>
-
     <div class="pt-4 border-t flex gap-2">
       <!-- Services Grid -->
       <div class="w-1/2">
         <div class="text-lg font-semibold mb-2">Services</div>
         <dx-data-grid
+          class="text-sm"
           [width]="'100%'"
           [height]="'auto'"
           [showBorders]="true"
           [showRowLines]="true"
-          [columnAutoWidth]="true"
+          [columnAutoWidth]="false"
           [showColumnLines]="true"
           [showColumnHeaders]="true"
-          [columnHidingEnabled]="true"
+          [columnHidingEnabled]="false"
           [dataSource]="calloffServices"
+          [scrolling]="{ mode: 'standard' }"
           (onRowPrepared)="onRowPrepared($event)"
         >
           <dxo-load-panel [enabled]="true"></dxo-load-panel>
           <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
           <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
 
-          <dxi-column dataField="plotRef" caption="Plot"></dxi-column>
-          <dxi-column dataField="serviceName" caption="Service"></dxi-column>
+          <dxi-column dataField="plotRef" caption="Plot" [width]="100"></dxi-column>
+          <dxi-column
+            dataField="serviceName"
+            caption="Service"
+            cellTemplate="serviceNameTemplate"
+            [width]="null"
+          ></dxi-column>
+          <div *dxTemplate="let data of 'serviceNameTemplate'">
+            <div class="truncate hover:tooltip" [title]="data.value">{{ data.value }}</div>
+          </div>
         </dx-data-grid>
       </div>
 
       <!-- Staff Assigned Grid -->
-      <div class="w-1/2">
+      <div class="w-1/2" *ngIf="selectedAppointment.appointment.index_staff_qty > 0">
         <div class="text-lg font-semibold mb-2">Staff Assigned</div>
         <dx-data-grid
+          class="text-sm"
           [width]="'100%'"
           [height]="'auto'"
           [dataSource]="staff"
           [showBorders]="true"
           [showRowLines]="true"
-          [columnAutoWidth]="true"
+          [columnAutoWidth]="false"
           [showColumnLines]="true"
           [showColumnHeaders]="true"
-          [columnHidingEnabled]="true"
-          [visible]="selectedAppointment.appointment.index_staff_qty > 0"
+          [columnHidingEnabled]="false"
         >
           <dxo-load-panel [enabled]="true"></dxo-load-panel>
           <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
@@ -132,7 +141,6 @@
 
           <dxi-column dataField="id" caption="Id"></dxi-column>
           <dxi-column dataField="fullname" caption="Full Name"></dxi-column>
-          <dxi-column dataField="mobile" caption="Mobile"></dxi-column>
           <dxi-column dataField="position" caption="Position"></dxi-column>
         </dx-data-grid>
       </div>
