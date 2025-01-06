@@ -210,53 +210,68 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
-
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(
-        bool AllFilter,
-        bool ActiveCustomersFilter,
-        bool InactiveCustomersFilter,
-        bool CompleteSiteFilter
-    )
+    bool AllFilter,
+    bool ActiveCustomersFilter,
+    bool InactiveCustomersFilter,
+    bool CompleteSiteFilter
+)
     {
+        // Base query for non-deleted customers
         var filteredCustomer = _customerRepository
             .GetAll()
-            .Where(x => x.deleted == false)
-            .OrderBy(x => x.company);
-        ;
-        var pagedAndFilteredCustomer = filteredCustomer;
-        var customer =
-            from o in pagedAndFilteredCustomer
-            select new
-            {
-                o.Id,
-                o.company,
-                o.address_1,
-                o.address_2,
-                o.address_3,
-                o.address_4,
-                o.address_5,
-                o.telephone,
-                o.mobile,
-                o.contact,
-                o.email,
-                o.notes,
-                o.status,
-                o.fax,
-                o.deleted,
-            };
+            .Where(x => x.deleted == false);
 
+        // Apply additional filters based on input flags
+        if (ActiveCustomersFilter)
+        {
+            filteredCustomer = filteredCustomer.Where(x => x.status == 1 || x.status == 0);
+        }
+        else if (InactiveCustomersFilter)
+        {
+            filteredCustomer = filteredCustomer.Where(x => x.status == 10);
+        }
+        else if (CompleteSiteFilter)
+        {
+            filteredCustomer = filteredCustomer.Where(x => x.status == 2);
+        }
+
+        // Apply ordering
+        filteredCustomer = filteredCustomer.OrderBy(x => x.company);
+
+        // Select the required fields
+        var customer = from o in filteredCustomer
+                       select new
+                       {
+                           o.Id,
+                           o.company,
+                           o.address_1,
+                           o.address_2,
+                           o.address_3,
+                           o.address_4,
+                           o.address_5,
+                           o.telephone,
+                           o.mobile,
+                           o.contact,
+                           o.email,
+                           o.notes,
+                           o.status,
+                           o.fax,
+                           o.deleted,
+                       };
+
+        // Get total count and list of customers
         var totalCount = await filteredCustomer.CountAsync();
-
         var dbList = await customer.ToListAsync();
-        var results = new List<GetCustomerForViewDto>();
 
+        // Map to DTOs
+        var results = new List<GetCustomerForViewDto>();
         foreach (var o in dbList)
         {
             var res = new GetCustomerForViewDto()
             {
                 Customer = new CustomerDto
                 {
-                    //id = o.Id,
                     company = o.company,
                     address_1 = o.address_1,
                     address_2 = o.address_2,
@@ -278,8 +293,79 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             results.Add(res);
         }
 
+        // Return paginated results
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
+
+    //public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(
+    //    bool AllFilter,
+    //    bool ActiveCustomersFilter,
+    //    bool InactiveCustomersFilter,
+    //    bool CompleteSiteFilter
+    //)
+    //{
+    //    var filteredCustomer = _customerRepository
+    //        .GetAll()
+    //        .Where(x => x.deleted == false && x.status ==1)
+    //        .OrderBy(x => x.company);
+    //    ;
+    //    var pagedAndFilteredCustomer = filteredCustomer;
+    //    var customer =
+    //        from o in pagedAndFilteredCustomer
+    //        select new
+    //        {
+    //            o.Id,
+    //            o.company,
+    //            o.address_1,
+    //            o.address_2,
+    //            o.address_3,
+    //            o.address_4,
+    //            o.address_5,
+    //            o.telephone,
+    //            o.mobile,
+    //            o.contact,
+    //            o.email,
+    //            o.notes,
+    //            o.status,
+    //            o.fax,
+    //            o.deleted,
+    //        };
+
+    //    var totalCount = await filteredCustomer.CountAsync();
+
+    //    var dbList = await customer.ToListAsync();
+    //    var results = new List<GetCustomerForViewDto>();
+
+    //    foreach (var o in dbList)
+    //    {
+    //        var res = new GetCustomerForViewDto()
+    //        {
+    //            Customer = new CustomerDto
+    //            {
+    //                //id = o.Id,
+    //                company = o.company,
+    //                address_1 = o.address_1,
+    //                address_2 = o.address_2,
+    //                address_3 = o.address_3,
+    //                address_4 = o.address_4,
+    //                address_5 = o.address_5,
+    //                telephone = o.telephone,
+    //                mobile = o.mobile,
+    //                contact = o.contact,
+    //                email = o.email,
+    //                notes = o.notes,
+    //                status = o.status,
+    //                fax = o.fax,
+    //                deleted = o.deleted,
+    //                CustomerId = o.Id,
+    //            },
+    //        };
+
+    //        results.Add(res);
+    //    }
+
+    //    return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
+    //}
 
     public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(
         string siteId
@@ -359,11 +445,14 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     calloff_notice = o.calloff_notice,
                     deleted = o.deleted,
                     date_start = o.date_start,
+                    formateddate_start = o.date_start == DateTime.Parse("1900-01-01T00:00:00") ? "" : o.date_start.ToString("dd/MM/yyyy"),
                     date_complete = o.date_complete,
+                    formateddate_complete = o.date_complete == DateTime.Parse("1900-01-01T00:00:00") ? "" : o.date_complete.ToString("dd/MM/yyyy"),
                     status = o.status,
                     complete = o.complete,
                     createdby = o.createdby,
                     createddate = o.createddate,
+                    formatedcreateddat = o.createddate == DateTime.Parse("1900-01-01T00:00:00") ? ""  : o.createddate.ToString("dd/MM/yyyy"),
                     disable_no = o.disable_no,
                     validation1 = o.validation1,
                     validation2 = o.validation2,
@@ -1062,182 +1151,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             return result;
         
     }
-
-    //public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceeDetails(string siteId)
-    //{
-    //    int inSiteId = Convert.ToInt32(siteId);
-    //    var filteredPlotService = _plotServiceRepository
-    //    .GetAll().Where(x => x.siteid == inSiteId && x.deleted == false);
-    //    var pagedAndFilteredPlotService = filteredPlotService;
-    //    try
-    //    {
-    //        var PlotService2 =
-    //        from o in pagedAndFilteredPlotService
-    //        select new
-    //        {
-    //            //o.Id,
-    //            o.serviceID,
-    //            o.price,
-    //            o.houseID,
-    //            o.service_name,
-    //            o.priority,
-    //            o.plotid,
-    //            o.jobid,
-    //            o.status,
-    //            o.siteid,
-    //            //o.deleted,
-    //            o.assignedid,
-    //            o.scheduled,
-    //            o.completed,
-    //            o.sell,
-    //            o.time,
-    //            o.calloffid_remove,
-    //            o.assigned,
-    //            o.callref,
-    //            o.inisitals,
-    //            //o.permetre,
-    //            o.qty,
-    //            o.unit_cost,
-    //            o.qty_complete,
-    //            //o.duplicated,
-    //            o.last_update,
-    //        };
-    //        var dbList2 = await PlotService2.ToListAsync();
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        var st = e.Message;
-    //        throw;
-    //    }
-    //    var PlotService =
-    //        from o in pagedAndFilteredPlotService
-    //        select new
-    //        {
-    //            //o.Id,
-    //            o.serviceID,
-    //            o.price,
-    //            o.houseID,
-    //            o.service_name,
-    //            o.priority,
-    //            o.plotid,
-    //            o.jobid,
-    //            o.status,
-    //            o.siteid,
-    //            //o.deleted,
-    //            o.assignedid,
-    //            o.scheduled,
-    //            o.completed,
-    //            o.sell,
-    //            o.time,
-    //            o.calloffid_remove,
-    //            o.assigned,
-    //            o.callref,
-    //            o.inisitals,
-    //            //o.permetre,
-    //            o.qty,
-    //            o.unit_cost,
-    //            o.qty_complete,
-    //            //o.duplicated,
-    //            o.last_update,
-    //        };
-    //    try
-    //    {
-    //        var totalCount2 = await filteredPlotService.CountAsync();
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        var st = e.Message;
-    //        throw;
-    //    }
-    //    var totalCount = await filteredPlotService.CountAsync();
-
-    //    var dbList = await PlotService.ToListAsync();
-    //    var results = new List<GetPlotServiceForViewDto>();
-    //    try
-    //    {
-    //        foreach (var o in dbList)
-    //        {
-    //            var res = new GetPlotServiceForViewDto()
-    //            {
-    //                PlotService = new Plot_serviceDto
-    //                {
-    //                    //id = o.Id,
-    //                    serviceID = o.serviceID,
-    //                    price = o.price,
-    //                    houseID = o.houseID,
-    //                    service_name = o.service_name,
-    //                    priority = o.priority,
-    //                    plotid = o.plotid,
-    //                    jobid = o.jobid,
-    //                    status = o.status,
-    //                    siteid = o.siteid,
-    //                    //deleted = o.deleted,
-    //                    assignedid = o.assignedid,
-    //                    scheduled = o.scheduled,
-    //                    completed = o.completed,
-    //                    sell = o.sell,
-    //                    time = o.time,
-    //                    calloffid_remove = o.calloffid_remove,
-    //                    assigned = o.assigned,
-    //                    callref = o.callref,
-    //                    inisitals = o.inisitals,
-    //                    //permetre = o.permetre,
-    //                    qty = o.qty,
-    //                    unit_cost = o.unit_cost,
-    //                    qty_complete = o.qty_complete,
-    //                    //duplicated = o.duplicated,
-    //                    //last_update = o.last_update,
-    //                },
-    //            };
-
-    //            results.Add(res);
-    //        }
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        var s = e.Message;
-    //        throw;
-    //    }
-    //    foreach (var o in dbList)
-    //    {
-    //        var res = new GetPlotServiceForViewDto()
-    //        {
-    //            PlotService = new Plot_serviceDto
-    //            {
-    //                //id = o.Id,
-    //                serviceID = o.serviceID,
-    //                price = o.price,
-    //                houseID = o.houseID,
-    //                service_name = o.service_name,
-    //                priority = o.priority,
-    //                plotid = o.plotid,
-    //                jobid = o.jobid,
-    //                status = o.status,
-    //                siteid = o.siteid,
-    //                //deleted = o.deleted,
-    //                assignedid = o.assignedid,
-    //                scheduled = o.scheduled,
-    //                completed = o.completed,
-    //                sell = o.sell,
-    //                time = o.time,
-    //                calloffid_remove = o.calloffid_remove,
-    //                assigned = o.assigned,
-    //                callref = o.callref,
-    //                inisitals = o.inisitals,
-    //                //permetre = o.permetre,
-    //                qty = o.qty,
-    //                unit_cost = o.unit_cost,
-    //                qty_complete = o.qty_complete,
-    //                //duplicated = o.duplicated,
-    //                //last_update = o.last_update,
-    //            },
-    //        };
-
-    //        results.Add(res);
-    //    }
-
-    //    return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
-    //}
 
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(
         string siteId

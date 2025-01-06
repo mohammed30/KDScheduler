@@ -266,14 +266,12 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       } as appointmentUpdateModel;
     }
     showEditSnagPopup(): void {
-      debugger;
     this.isEditSnagPopupVisible = true;
-    this.Snags = { showSnags: false, editSnags: true, deleteSnags: false };
+    this.Snags = { siteId:"444", showSnags: false, editSnags: true, deleteSnags: false };
   }
   showDeleteSnagPopup(): void {
-    debugger;
   this.isDeleteSnagPopupVisible = true;
-  this.Snags = { showSnags: false, editSnags: false, deleteSnags: true };
+  this.Snags = {siteId:"444" ,showSnags: false, editSnags: false, deleteSnags: true };
 }
     showAddSnagPopup(): void {
       const appointmentData: Appointment = {
@@ -329,8 +327,11 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
     onCloseSnagePopup(event: boolean) {
       this.isPopForEditSnag = false;
+      this.isEditSnagPopupVisible = false;
+      this.isDeleteSnagPopupVisible = false;
       if (event) this.onRefreshEvent();
     }
+
     onCloseVisiPopup(event: boolean) {
       this.isSyteVisitsPopupVisible = false;
       if (event) this.onRefreshEvent();
@@ -789,11 +790,11 @@ debugger;
                 next: (response) => {
                     const itemsArray = response.body.result.items;
                     this.gridDataSource = itemsArray.map((item) => item.site);
-                    // console.log(this.gridDataSource, "this.gridDataSource55");
+                    console.log(this.gridDataSource, "this.gridDataSource55");
                     this.tabs = [
                     { label: 'Original',content: this.gridDataSource[0]?.notes_internal,},
                     { label: 'Pre Plaster',content: this.gridDataSource[0]?.notes_preplaster,},
-                    {label: 'Ext Frames',content: this.gridDataSource[0]?.notes_ext_frames,},
+                    { label: 'Ext Frames',content: this.gridDataSource[0]?.notes_ext_frames,},
                     { label: 'Int Frames',content: this.gridDataSource[0]?.notes_int_frames,},
                     { label: 'Sanitary',content: this.gridDataSource[0]?.notes_Sanitary,},
                     { label: 'Part L Skirt',content: this.gridDataSource[0]?.notes_part_skiting,},

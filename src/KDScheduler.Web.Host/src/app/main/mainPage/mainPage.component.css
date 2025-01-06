@@ -24,6 +24,8 @@
   .right-section {
     width: 70%;
     padding: 20px;
+    position: relative;
+    height: 100%; /* Make it take the full height */
   }
   
   .customer-list {
@@ -64,6 +66,11 @@
     background-color: white;
     padding: 20px;
     border-radius: 8px;
+    position: absolute; /* Make the red-framed section absolute */
+    top: 0; /* Float it to the top */
+    left: 0;
+    right: 0;
+    margin: 0; /* Remove any margin that could push it down */
   }
   
   .customer-header {

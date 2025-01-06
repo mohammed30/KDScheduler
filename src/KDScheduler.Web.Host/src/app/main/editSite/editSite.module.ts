@@ -16,13 +16,15 @@ import { CustomerRoutingModule } from '../customers/customer/customer-routing.mo
 import { CustomerModule } from '../customers/customer/customer.module';
 import { MeetingPageModule } from '../meeting/meeting.module';
 import { EditOrAddVisitComponent } from './edit-or-add-visit/edit-or-add-visit.component';
+import { EditDeletedSnagComponent } from './components/edit-deleted-snag/edit-deleted-snag.component';
+import { AuditLogPopupComponent } from './components/audit-log-popup/audit-log-popup.component';
 // import { addHouseUnderCustomeremodule } from '../add-houseUnderCustomer-modal/add-houseUnderCustomere.module';
 // import { AddHouseModule } from '../add-house-modal/add-house.module';
 // import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
 
 
 @NgModule({
-  declarations: [EditSiteComponent,EditOrAddVisitComponent],
+  declarations: [EditSiteComponent,EditOrAddVisitComponent,EditDeletedSnagComponent,AuditLogPopupComponent],
   imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule, ScheduleModule,CustomerRoutingModule,CustomerModule,MeetingPageModule],
 })
 export class EditSiteModule {}

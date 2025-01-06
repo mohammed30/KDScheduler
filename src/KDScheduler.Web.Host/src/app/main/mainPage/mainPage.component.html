@@ -12,7 +12,6 @@
             [showClearButton]="true"
             [inputAttr]="{ 'aria-label': 'Customer' }"
           ></dx-text-box>
-          <!-- <button class="go-button" (click)="onGoButtonClick()">Go</button> -->
         </div>
         <div class="search-item">
           <dx-text-box
@@ -22,7 +21,6 @@
             [showClearButton]="true"
             [inputAttr]="{ 'aria-label': 'Site' }"
           ></dx-text-box>
-          <!-- <button class="go-button" (click)="onGoButtonClick()">Go</button> -->
         </div>
         <div class="search-item">
           <dx-text-box
@@ -32,26 +30,18 @@
             [showClearButton]="true"
             [inputAttr]="{ 'aria-label': 'Calloff' }"
           ></dx-text-box>
-          <!-- <button class="go-button" (click)="onGoButtonClick()">Go</button> -->
           <dx-button
             type="default"
             class="button-info"
             stylingMode="contained"
             text="Go"
+            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !rounded' }"
             (onClick)="onGoButtonClick()"></dx-button>
         </div>
       </div>
 
       <!-- Middle Section: Filter Options -->
       <div class="filter-section">
-        <!-- <input type="radio" name="status" id="all" checked>
-                <label for="all">All</label>
-                <input type="radio" name="status" id="active">
-                <label for="active">Active Customers</label>
-                <input type="radio" name="status" id="inactive">
-                <label for="inactive">Inactive Customers</label>
-                <input type="radio" name="status" id="complete">
-                <label for="complete">Complete Site</label> -->
 
         <dx-radio-group
           [items]="priorities"
@@ -95,30 +85,19 @@
                     </div>
                   </div>
                 </div>
-                <!-- <div class="type" [ngClass]="item.Hotel_Class.toLowerCase()"></div> -->
               </div>
             </div>
            
-            <!-- <div class="price-container"> -->
-
-            <!-- <div class="price">{{
-        item.Price | currency : "USD" : "symbol" : "1.0-0"
-      }}</div> -->
-            <!-- <div class="caption">per<br />night</div> -->
-            <!-- </div> -->
+           
           </div>
         </div>
-        <!-- <div *dxTemplate="let item of 'group'">
-  <div class="city">{{ item.key }}</div>
-</div> -->
+
       </dx-list>
-      <!-- <app-add-house-modal></app-add-house-modal>
-      <app-add-houseUnderCustomer-modal></app-add-houseUnderCustomer-modal> -->
     </div>
 
   </div>
 
-  <div class="right-section">
+  <div class="right-section" >  
     <!-- Content for the 70% width section -->
     <div class="customer-details" *ngIf="currentCustomer?.company">
       <div class="customer-header">
@@ -142,35 +121,28 @@
               stylingMode="contained"
               text="Edit Customer"
               (onClick)="ShowCustomer()" 
-              [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+              [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !rounded' }"
               ></dx-button>
-            <!-- <dx-button
-            class="button-info"
-            text="Edit Customer"
-            (onClick)="showCustomersInfo()"></dx-button> -->
-            <!-- <button>Add New Site</button> -->
             <dx-button
             type="default"
             class="button-info"
             stylingMode="contained"
             text="Add New Site"
-            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white  !rounded' }"
             ></dx-button>
             <dx-button
             type="default"
             class="button-info"
             stylingMode="contained"
             text="Edit House"
-            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
-            
+            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white  !rounded' }"
+            (onClick)="houseModal.show(2061)" 
             ></dx-button>
-            <!-- (onClick)="houseModal.show(record.customer.id)" -->
           </div>
           
         </div>
 
         <br />
-        <!-- <span>2 SIET(S)</span> -->
       </div>
 
     
@@ -242,10 +214,10 @@
             <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90"  />
           </div>
           <div *dxTemplate="let data of 'SiteButtonCellTemplate'" style="height: 100%; justify-content: center; align-items: center;  display: flex;">
-            <dx-button  text="Edit Site" stylingMode="contained" type="default"  [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }" (onClick)="onEditSiteButtonClick(data)"></dx-button>
+            <dx-button  text="Edit Site" stylingMode="contained" type="default"  [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white  !rounded' }" (onClick)="onEditSiteButtonClick(data)"></dx-button>
           </div>
           <div *dxTemplate="let data of 'HouseButtonCellTemplate'" style="height: 100%; justify-content: center; align-items: center;  display: flex;">
-            <dx-button  text="Edit House"  type="default"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"  
+            <dx-button  text="Edit House"  type="default"  (onClick)="houseModal.show(2061)"   [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white  !rounded' }"  
             [stylingMode]="'contained'"            
              ></dx-button>
           </div>
@@ -270,10 +242,11 @@
         </dx-data-grid>
       </div>
     </div>
+
+
   </div>
 
 </div>
-
 <dx-popup
 [(visible)]="loadCustemerVisible"
 shading="false"
@@ -283,3 +256,13 @@ title="Customers"
 [closeOnOutsideClick]="true">
 <app-customer></app-customer>
 </dx-popup>
+<dx-popup
+[(visible)]="loadCustemerVisible"
+shading="false"
+[showTitle]="true"
+showCloseButton="true"
+title="Customers"
+[closeOnOutsideClick]="true">
+<app-customer></app-customer>
+</dx-popup>
+<houseModal #houseModal></houseModal>

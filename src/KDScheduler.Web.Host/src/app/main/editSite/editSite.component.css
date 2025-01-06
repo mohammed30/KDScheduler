@@ -625,7 +625,8 @@ tbody tr:nth-child(even) {
 
 .toolbar-icons {
   display: flex;
-  gap: 15px;
+  gap: 5px;
+  font-size: small;
 }
 
 .icon-container {
@@ -735,49 +736,55 @@ tbody tr:nth-child(even) {
   height: 300px; /* Adjust height as needed */
 }
 
-/* Tabbed Section */
-.tabbed-section {
-  flex: 2;
-  display: flex;
-  flex-direction: column;
-}
-
+/* Updated Tabs Section */
 .tabs {
   display: flex;
-  gap: 5px;
+  justify-content: space-between; /* Distribute tabs evenly */
   background-color: #e6eff9;
-  padding: 5px;
-  border-bottom: 1px solid #ccc;
-  overflow-x: auto; /* Allow horizontal scrolling if tabs overflow */
+  padding: 0;
+  border-bottom: 2px solid #ccc; /* Stronger separation from content */
 }
 
 .tab {
-  padding: 8px 12px;
+  flex: 1; /* Each tab takes equal width */
+  padding: 10px 15px; /* Adjust spacing for better click area */
   border: 1px solid #ccc;
   border-radius: 4px 4px 0 0;
-  background-color: #f0f4f8;
+  background-color: #f9f9f9; /* Neutral light background */
+  text-align: center; /* Center-align tab text */
   cursor: pointer;
   font-size: 14px;
-  white-space: nowrap; /* Prevent wrapping */
+  font-weight: 500; /* Slightly bolder text */
+  white-space: nowrap; /* Prevent wrapping of tab labels */
+  transition: all 0.3s ease; /* Smooth hover and focus transitions */
+}
+
+.tab:hover {
+  background-color: #dce7f3; /* Highlight tab on hover */
+  color: #007acc; /* Change text color on hover */
 }
 
 .tab.active {
-  background-color: #ffffff;
-  font-weight: bold;
-  border-bottom: none;
+  background-color: #3b82f6;; /* Active tab has a white background */
+  font-weight: bold; /* Strong emphasis for the active tab */
+  color: #ffffff; /* Darker text for active tab */
+  border-bottom: 2px solid #ffffff; /* Seamless connection with content */
+  border-top: 2px solid #3b82f6; /* Highlighted top border for active tab */
 }
 
 .tab-content {
-  flex: 1;
-  padding: 10px;
+  padding: 15px; /* Adjusted padding for better spacing */
   border: 1px solid #ccc;
   border-top: none;
   background-color: #ffffff;
   overflow-y: auto;
   font-size: 14px;
   color: #333;
-  height: 250px; /* Adjust height as needed */
+  min-height: 300px; /* Set minimum height */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Light shadow for better UI */
 }
+
+
 .child {
   flex: 1; /* Make each child take equal width */
   padding: 10px;
@@ -884,7 +891,7 @@ table tbody tr:nth-child(even) {
 
 .inline-field input[type="number"],
 .inline-field input[type="text"] {
-  padding: 8px;
+  /* padding: 8px; */
   border: 1px solid #ccc;
   border-radius: 4px;
 }
@@ -892,7 +899,6 @@ table tbody tr:nth-child(even) {
 .inline-field .subtext {
   font-size: 12px;
   color: #666;
-  margin-left: 5px; /* Space between input and subtext */
 }
 .clicked-cell {
   background-color: yellow !important;
@@ -954,4 +960,26 @@ table tbody tr:nth-child(even) {
 #myButton{
   color: orange;  
   border-color: #ffca51;  
+}
+
+.CustomerContainer {
+  
+  display: table;
+    width: 100%;
+}
+
+.div30 {
+
+  padding-left: 5px;
+  display: table-cell;
+  /* background: green; */
+  white-space: nowrap;
+}
+
+.div70 {
+  display: table-cell;
+  width: 100%;
+  align-content: center;
+
+  /* background: red; */
 }
