@@ -5,6 +5,7 @@ import { CallOffType } from '../../Enums/call-off-type';
 import { appointmentUpdateModel } from '../../models/calloff-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
+import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 
 @Component({
   selector: 'app-edit-or-add-snag-calloff',
@@ -80,13 +81,13 @@ export class EditOrAddSnagCalloffComponent {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
+            this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
             this.closePopup(true);
           },
           error: (error) => {
             this.isSaving = false;
             console.error('Failed to update snag', error);
-            this._schedulerCommand.showMessageInPopup('Failed to update snag', true);
+            this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
           },
           complete: () => {
             this.isSaving = false;

@@ -1,20 +1,41 @@
 <dx-popup
   [visible]="isPopupVisible"
   [showTitle]="true"
-  [title]="'Appointment Details'"
+  [title]="selectedAppointment.appointment.text"
   [width]="'50%'"
-  [height]="'60%'"
+  [height]="'auto'"
   [closeOnOutsideClick]="true"
   (onHiding)="onClosePopup.emit(); isPopupVisible = false"
   [showCloseButton]="true"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 rounded-lg space-y-6" [ngClass]="selectedAppointment.color">
-    <div class="space-y-4">
-      <div class="grid grid-cols-2 gap-6">
+    <!-- Watermark -->
+    <div
+      class="absolute justify-center text-rose-400 text-9xl font-bold opacity-40 pointer-events-none select-none"
+      *ngIf="selectedAppointment.appointment.am"
+    >
+      AM
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10 space-y-4">
+      <div class="grid grid-cols-3 gap-4">
+        <span class="flex items-center gap-2">
+          <div class="flex items-center">
+            <div class="font-bold">Call Ref:</div>
+            <div class="ml-2">{{ selectedAppointment.appointment.callref }}</div>
+          </div>
+          <div class="flex items-center">
+            <div class="font-bold">No Of Staff:</div>
+            <div class="ml-2">{{ selectedAppointment.appointment.index_staff_qty }}</div>
+          </div>
+        </span>
+
         <div class="flex items-center">
           <div class="font-bold">Customer:</div>
           <div class="ml-2">{{ siteDetails.company }}</div>
         </div>
+
         <div class="flex items-center">
           <div class="font-bold">Type:</div>
           <div class="ml-2">
@@ -48,28 +69,81 @@
           <span>{{ selectedAppointment.appointment.startDate | date: 'dd/MM/yyyy' }}</span>
         </div>
       </div>
+
+      <div class="grid grid-cols-3 gap-6">
+        <div class="flex items-center">
+          <div class="font-bold">Start Time:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.startDate | date: 'hh:mm a' }}</div>
+        </div>
+        <div class="flex items-center" *ngIf="selectedAppointment.appointment.endDate">
+          <div class="font-bold">End Time:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.endDate | date: 'hh:mm a' }}</div>
+        </div>
+        <div class="flex items-center">
+          <div class="font-bold">Duration:</div>
+          <div class="ml-2">{{ selectedAppointment.appointment.duration }}% of Day</div>
+        </div>
+      </div>
     </div>
+    <div class="pt-4 border-t flex gap-2">
+      <!-- Services Grid -->
+      <div class="w-1/2">
+        <div class="text-lg font-semibold mb-2">Services</div>
+        <dx-data-grid
+          class="text-sm"
+          [width]="'100%'"
+          [height]="'auto'"
+          [showBorders]="true"
+          [showRowLines]="true"
+          [columnAutoWidth]="false"
+          [showColumnLines]="true"
+          [showColumnHeaders]="true"
+          [columnHidingEnabled]="false"
+          [dataSource]="calloffServices"
+          [scrolling]="{ mode: 'standard' }"
+          (onRowPrepared)="onRowPrepared($event)"
+        >
+          <dxo-load-panel [enabled]="true"></dxo-load-panel>
+          <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
+          <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
 
-    <div class="pt-4 border-t">
-      <dx-data-grid
-        [width]="'50%'"
-        [height]="'auto'"
-        [showBorders]="true"
-        [showRowLines]="true"
-        [columnAutoWidth]="true"
-        [showColumnLines]="true"
-        [showColumnHeaders]="true"
-        [columnHidingEnabled]="true"
-        [dataSource]="calloffServices"
-        (onRowPrepared)="onRowPrepared($event)"
-      >
-        <dxo-load-panel [enabled]="true"></dxo-load-panel>
-        <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
-        <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
+          <dxi-column dataField="plotRef" caption="Plot" [width]="100"></dxi-column>
+          <dxi-column
+            dataField="serviceName"
+            caption="Service"
+            cellTemplate="serviceNameTemplate"
+            [width]="null"
+          ></dxi-column>
+          <div *dxTemplate="let data of 'serviceNameTemplate'">
+            <div class="truncate hover:tooltip" [title]="data.value">{{ data.value }}</div>
+          </div>
+        </dx-data-grid>
+      </div>
 
-        <dxi-column dataField="plotRef" caption="Plot"></dxi-column>
-        <dxi-column dataField="serviceName" caption="Service"></dxi-column>
-      </dx-data-grid>
+      <!-- Staff Assigned Grid -->
+      <div class="w-1/2" *ngIf="selectedAppointment.appointment.index_staff_qty > 0">
+        <div class="text-lg font-semibold mb-2">Staff Assigned</div>
+        <dx-data-grid
+          class="text-sm"
+          [width]="'100%'"
+          [height]="'auto'"
+          [dataSource]="staff"
+          [showBorders]="true"
+          [showRowLines]="true"
+          [columnAutoWidth]="false"
+          [showColumnLines]="true"
+          [showColumnHeaders]="true"
+          [columnHidingEnabled]="false"
+        >
+          <dxo-load-panel [enabled]="true"></dxo-load-panel>
+          <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
+          <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
+
+          <dxi-column dataField="id" caption="Id"></dxi-column>
+          <dxi-column dataField="fullname" caption="Full Name"></dxi-column>
+          <dxi-column dataField="position" caption="Position"></dxi-column>
+        </dx-data-grid>
+      </div>
     </div>
   </div>
 </dx-popup>

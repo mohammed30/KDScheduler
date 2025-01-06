@@ -8,6 +8,7 @@ import { Resource } from '../../models/applicator-model';
 import { take } from 'rxjs';
 import { OutStandingCallOffDto } from '../../models/vcall-off-service-model';
 import { tasksModel } from '../../models/tasks-model';
+import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 
 @Component({
   selector: 'app-outstanding-task-popup',
@@ -81,14 +82,14 @@ export class OutstandingTaskPopupComponent implements OnInit {
 
   addNewCallOff() {
     if (!this.selectedCallOff) {
-      this._sceduleCommand.showMessageInPopup('Please select a task', true, false);
+      this._sceduleCommand.showMessageInPopup('Please select a task', MessagesTypes.error);
       return;
     }
     if (!this.selectedApplicator) {
-      this._sceduleCommand.showMessageInPopup('Please select an applicator', true, false);
+      this._sceduleCommand.showMessageInPopup('Please select an applicator', MessagesTypes.error);
       return;
     }
-    this._sceduleCommand.showMessageInPopup('adding new call off not compelted yet...', false, true);
+    this._sceduleCommand.showMessageInPopup('adding new call off not compelted yet...', MessagesTypes.error);
     return;
     this.isLoading = true;
     const newCallOff = new CalloffDto();
@@ -106,7 +107,7 @@ export class OutstandingTaskPopupComponent implements OnInit {
       .subscribe({
         next: () => {
           this.isLoading = false;
-          this._sceduleCommand.showMessageInPopup('CallOff assigned successfully', false, false);
+          this._sceduleCommand.showMessageInPopup('CallOff assigned successfully', MessagesTypes.success);
           this.onTaskSelected.emit();
           this.closePopup();
         },

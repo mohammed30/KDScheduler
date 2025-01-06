@@ -33,12 +33,14 @@
                 width="100%"
                 id="scheduler"
                 timeZone="UTC"
+                #schedulerElement
                 [groups]="['ownerId']"
-                currentView="Week View"
                 [showAllDayPanel]="false"
                 [currentDate]="currentDate"
-                [dataSource]="appointmentsData"
+                [currentView]="currentView"
+                height="calc(100vh - 214px)"
                 [crossScrollingEnabled]="true"
+                [dataSource]="appointmentsData"
                 [showCurrentTimeIndicator]="false"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
@@ -46,12 +48,13 @@
                 [views]="['Week View', 'Day View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 (currentDateChange)="onCurrentDateChange($event)"
-                (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentDeleting)="onAppointmentDeleting($event)"
                 (onAppointmentUpdating)="onAppointmentUpdating($event)"
+                (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
               >
+                <!-- Editing Options -->
                 <dxo-editing
                   [allowDragging]="true"
                   [allowResizing]="true"
@@ -61,41 +64,20 @@
                   [allowTaskUpdating]="true"
                 ></dxo-editing>
 
-                <!-- Week View -->
+                <!-- Views Configuration -->
                 <dxi-view
-                  name="Week View"
-                  type="timelineWeek"
-                  [startDayHour]="8"
-                  [endDayHour]="18"
-                  [intervalCount]="1"
-                  [firstDayOfWeek]="1"
-                  [cellDuration]="600"
-                  groupOrientation="vertical"
+                  [name]="view.name"
+                  [type]="view.type"
+                  [endDayHour]="view.endDayHour"
+                  [startDayHour]="view.startDayHour"
+                  [cellDuration]="view.cellDuration"
+                  *ngFor="let view of schedulerViews"
+                  [intervalCount]="view.intervalCount"
+                  [firstDayOfWeek]="view.firstDayOfWeek"
+                  [groupOrientation]="view.groupOrientation"
                 ></dxi-view>
 
-                <!-- Day View -->
-                <dxi-view
-                  name="Day View"
-                  type="timelineDay"
-                  [startDayHour]="8"
-                  [endDayHour]="18"
-                  [cellDuration]="60"
-                  [intervalCount]="1"
-                  [firstDayOfWeek]="1"
-                  groupOrientation="vertical"
-                ></dxi-view>
-
-                <dxi-view
-                  name="Month View"
-                  [endDayHour]="18"
-                  [startDayHour]="8"
-                  [cellDuration]="60"
-                  [intervalCount]="1"
-                  type="timelineMonth"
-                  [firstDayOfWeek]="1"
-                  groupOrientation="vertical"
-                ></dxi-view>
-
+                <!-- Appointment Dragging -->
                 <dxo-appointment-dragging
                   [onAdd]="onAppointmentAdd"
                   [group]="draggingGroupName"
@@ -106,7 +88,7 @@
                 <!-- Resources -->
                 <dxi-resource
                   fieldExpr="ownerId"
-                  [label]="'Applicators'"
+                  label="Applicators"
                   [allowMultiple]="false"
                   [useColorAsDefault]="true"
                   [dataSource]="applicators"
@@ -115,8 +97,8 @@
                 <!-- Resource Cell Template -->
                 <div
                   *dxTemplate="let employee of 'resourceCellTemplate'"
-                  [style.background]="employee.color"
                   class="resource-row flex items-center align-middle"
+                  [style.background]="employee.color"
                 >
                   <img [src]="getApplicatorIcon(employee)" alt="{{ employee.text }}" class="h-16 mr-2 rounded-full" />
                   <h3 class="font-semibold text-wrap">{{ employee.text }}</h3>
@@ -133,6 +115,7 @@
                   }"
                 ></div>
 
+                <!-- Appointment Template -->
                 <div *dxTemplate="let appointment of 'appointmentTemplate'" class="relative p-2 rounded shadow-md">
                   <div class="font-semibold text-gray-800">{{ appointment.text }}</div>
                   <div class="text-sm text-gray-600 truncate" title="{{ appointment.sitetext }}">
@@ -170,12 +153,11 @@
             <!-- Accordion -->
             <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreen">
               <dx-accordion
-                [height]="'100%'"
-                [activeStateEnabled]="true"
-                [deferRendering]="false"
                 [multiple]="false"
                 [collapsible]="true"
+                [deferRendering]="false"
                 [animationDuration]="300"
+                [activeStateEnabled]="true"
                 [dataSource]="accordionData"
               >
                 <div *dxTemplate="let section of 'title'">
@@ -280,3 +262,12 @@
   (onClose)="onCloseSnagePopup($event)"
   [callOffData]="appointmentSelectedToUpdate"
 ></app-edit-or-add-snag-calloff>
+
+<app-confirmation-popup
+  [callRef]="selectedCallref"
+  [showPartComplete]="showPartComplete"
+  (confirm)="handleConfirmation($event)"
+  *ngIf="isPopupForConfirmCompelteVisiable"
+  [isVisible]="isPopupForConfirmCompelteVisiable"
+  (cancel)="isPopupForConfirmCompelteVisiable = false"
+></app-confirmation-popup>
