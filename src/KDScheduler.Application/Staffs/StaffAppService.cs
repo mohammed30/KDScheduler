@@ -307,7 +307,7 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
     {
         try
         {
-            var staff = await _staffRepository.FirstOrDefaultAsync((int)input.Id);
+            var staff = await _staffRepository.FirstOrDefaultAsync(input.Id);
             staff.deleted = true;
             await _staffRepository.UpdateAsync(staff);
         }

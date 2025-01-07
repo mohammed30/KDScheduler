@@ -12,11 +12,7 @@ namespace KDScheduler.Calloffs
     {
         Task CreateOrEdit(CreateOrEditCalloffDto input);
 
-        Task Delete(int Id, bool isRemove);
-
-        Task<List<VCalloffDto>> GetCancellationCallOffs();
-
-        Task<List<VCalloffDto>> GetOutstandingCallOffs();
+        Task Delete(int Id, int callRef, bool isRemove, bool isSingle);
 
         Task<List<VscheduleCustomerDto>> GetCustomersByDateRange(
             DateTime startDate,

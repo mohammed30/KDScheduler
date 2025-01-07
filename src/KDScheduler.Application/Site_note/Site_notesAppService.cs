@@ -177,34 +177,49 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
     }
 
     [AbpAuthorize(AppPermissions.Pages_Site_notes_Create)]
-    public async Task AddNewNote(int CallRef, string note, bool important)
+    public async Task AddNewNoteAsync(int callRef, string note, bool important)
     {
-        var callOff = await _callOffRepository
+        var callOffs = await _callOffRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.callref == CallRef);
-        if (callOff is not null)
-        {
-            var siteNote = new Site_notes
-            {
-                siteid = callOff.siteid,
-                staffid = callOff.staffid,
-                notes = note,
-                date = callOff.datescheduled,
-                callref = CallRef,
-                important = important,
-            };
-            await _site_notesRepository.InsertAsync(siteNote);
+            .Where(x => x.callref == callRef)
+            .ToListAsync();
 
+        if (callOffs.Count == 0)
+            return;
+
+        await AddSiteNoteAsync(callOffs.First().siteid, callRef, note, important);
+        await UpdateCallOffNoteCountsAsync(callOffs);
+        try
+        {
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
+    }
+
+    private async Task AddSiteNoteAsync(int siteId, int callRef, string note, bool important)
+    {
+        var siteNote = new Site_notes
+        {
+            siteid = siteId,
+            staffid = (int)AbpSession.UserId,
+            notes = note,
+            date = DateTime.Now,
+            callref = callRef,
+            important = important,
+        };
+
+        await _site_notesRepository.InsertAsync(siteNote);
+    }
+
+    private async Task UpdateCallOffNoteCountsAsync(List<CallOff> callOffs)
+    {
+        foreach (var callOff in callOffs)
+        {
             callOff.note_count++;
             await _callOffRepository.UpdateAsync(callOff);
-            try
-            {
-                await CurrentUnitOfWork.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                throw;
-            }
         }
     }
 

@@ -18,6 +18,7 @@ import { AdminCalloffNotesComponent } from '../components/admin-calloff-notes/ad
 import { CallOffServiceProxy } from '@shared/service-proxies/service-proxies';
 import { MoreDetailForCallOffComponent } from '../components/more-detail-for-callOff/more-detail-for-callOff.component';
 import { EditOrAddSnagCalloffComponent } from '../components/edit-or-add-snag-calloff/edit-or-add-snag-calloff.component';
+import { ConfirmationPopupComponent } from '../components/confirmation-popup/confirmation-popup.component';
 
 @NgModule({
   providers: [schedulerQueryService, schedulerCommandService, CallOffServiceProxy],
@@ -28,6 +29,7 @@ import { EditOrAddSnagCalloffComponent } from '../components/edit-or-add-snag-ca
     AuditLogPopupComponent,
     DeletedCalloffsComponent,
     AdminCalloffNotesComponent,
+    ConfirmationPopupComponent,
     EditMeetingCallOffComponent,
     ScheduleSearchInputsComponent,
     MoreDetailForCallOffComponent,

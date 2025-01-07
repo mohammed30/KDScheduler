@@ -24,7 +24,7 @@
     ></dx-autocomplete>
   </div>
 
-  <div class="flex space-x-4 ml-2">
+  <div class="flex space-x-4 ml-2 m-50">
     <dx-button
       icon="trash"
       [type]="'danger'"
@@ -35,33 +35,30 @@
     ></dx-button>
 
     <dx-button
-      text="Show In Office Deleted"
       icon="trash"
-      [stylingMode]="'contained'"
       [type]="'default'"
-      [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
+      mode="contained"
+      text="Show In Office Deleted"
       (onClick)="openInOfficePopup()"
+      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
     ></dx-button>
 
     <dx-button
-      id="expandButton"
-      [stylingMode]="'contained'"
-      [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
-      [elementAttr]="{ class: '!bg-orange-600 !text-white hover:!bg-orange-700 !px-4 py-2 !rounded' }"
-      class=""
+      mode="contained"
+      type="default"
       (onClick)="isFullScreen.emit()"
-      [icon]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"
+      [icon]="isFullScreenMode ? 'square' : 'fullscreen'"
+      [text]="isFullScreenMode ? 'Full Screen' : 'Exit Full Screen'"
+      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
     ></dx-button>
 
     <dx-button
-      id="refreshButton"
-      text=""
+      text="Refresh"
       icon="refresh"
-      hint="Refresh"
-      [stylingMode]="'contained'"
+      mode="contained"
       [type]="'success'"
-      [elementAttr]="{ class: 'font-semibold py-2 px-4 rounded' }"
       (onClick)="onRefresh()"
+      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
     ></dx-button>
   </div>
 </div>

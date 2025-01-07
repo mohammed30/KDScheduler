@@ -96,36 +96,44 @@ export class EditCallOffComponent implements OnInit {
   }
 
   onSelectionChanged(e: any): void {
-    if (e.selectedRowsData.length === 0) {
+    if (e.selectedRowsData.length === 0 && e.currentDeselectedRowKeys.length === 0) {
       return;
     }
 
-    const selectedRow = e.selectedRowsData[0] as VCalloffService;
-    const existingRow = this.callOffServices.find((row) => row.id === selectedRow.id);
+    if (e.selectedRowsData.length > 0) {
+      for (const row of e.selectedRowsData) {
+        const selectedRow = row as VCalloffService;
+        const existingRow = this.callOffServices.find((r) => r.id === selectedRow.id);
 
-    if (existingRow) {
-      const previousRemovedStatus = existingRow.removed;
-      existingRow.removed = !previousRemovedStatus;
+        if (existingRow) {
+          const previousRemovedStatus = existingRow.removed;
+          existingRow.removed = true;
 
-      if (previousRemovedStatus !== existingRow.removed) {
-        this.updateTotalPrice(existingRow);
+          if (previousRemovedStatus !== existingRow.removed) {
+            this.totalPrice -= selectedRow.price;
+          }
+
+          this.callOffServices = this.callOffServices.map((r) => (r.id === selectedRow.id ? { ...existingRow } : r));
+        }
       }
-
-      this.callOffServices = this.callOffServices.map((row) =>
-        row.id === selectedRow.id ? { ...row, removed: existingRow.removed } : row,
-      );
     }
-  }
 
-  testOnchange(e: any): void {
-    console.log('testOnchange:', e);
-  }
+    if (e.currentDeselectedRowKeys.length > 0) {
+      for (const row of e.currentDeselectedRowKeys) {
+        const unselectedRow = row as VCalloffService;
+        const existingRow = this.callOffServices.find((r) => r.id === unselectedRow.id);
 
-  updateTotalPrice(selectedRow: VCalloffService): void {
-    if (selectedRow.removed) {
-      this.totalPrice -= selectedRow.price;
-    } else {
-      this.totalPrice += selectedRow.price;
+        if (existingRow) {
+          const previousRemovedStatus = existingRow.removed;
+          existingRow.removed = false;
+
+          if (previousRemovedStatus !== existingRow.removed) {
+            this.totalPrice += unselectedRow.price;
+          }
+
+          this.callOffServices = this.callOffServices.map((r) => (r.id === unselectedRow.id ? { ...existingRow } : r));
+        }
+      }
     }
   }
 }

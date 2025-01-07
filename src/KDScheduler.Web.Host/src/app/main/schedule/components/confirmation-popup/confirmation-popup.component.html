@@ -1,0 +1,81 @@
+<dx-popup
+  [width]="600"
+  [height]="'auto'"
+  [dragEnabled]="true"
+  [(visible)]="isVisible"
+  [showCloseButton]="true"
+  title="Confirm Completion"
+  (onHidden)="cancel.emit()"
+  [closeOnOutsideClick]="true"
+>
+  <!-- Popup Content -->
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-gray-50 rounded-lg">
+    <!-- Completion Date -->
+    <div class="mb-6">
+      <label for="completionDate" class="block text-lg font-medium text-gray-700">Completion Date:</label>
+      <dx-date-box
+        id="completionDate"
+        width="50%"
+        [required]="true"
+        [(ngModel)]="completionDate"
+        class="mt-2"
+        format="dd/MM/yyyy"
+      ></dx-date-box>
+    </div>
+
+    <!-- Part Complete Checkbox -->
+    <div *ngIf="showPartComplete" class="mb-6">
+      <dx-check-box
+        text="Part Complete Only"
+        [(value)]="isPartComplete"
+        (onValueChanged)="onValueChanged()"
+      ></dx-check-box>
+    </div>
+
+    <!-- Data Grid -->
+    <div *ngIf="isPartComplete" class="overflow-hidden">
+      <dx-data-grid
+        width="100%"
+        [showBorders]="true"
+        [columns]="gridColumns"
+        [columnAutoWidth]="true"
+        [hoverStateEnabled]="true"
+        [allowColumnResizing]="true"
+        [dataSource]="callOffServices"
+        [columnResizingMode]="'widget'"
+        (onExporting)="onExporting($event)"
+        (onRowPrepared)="onRowPrepared($event)"
+        (onRowUpdating)="onRowUpdating($event)"
+        (onSelectionChanged)="onSelectionChanged($event)"
+      >
+        <dxo-paging [pageSize]="5"></dxo-paging>
+        <dxo-load-panel [enabled]="true"></dxo-load-panel>
+        <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+        <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
+        <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
+        <dxo-selection selectAllMode="allPages" showCheckBoxesMode="always" mode="multiple"></dxo-selection>
+        <dxo-export
+          [enabled]="true"
+          [formats]="['xlsx', 'pdf']"
+          [fileName]="'Plot Services For CallRef - ' + callRef"
+          [allowExportSelectedData]="true"
+          (onExporting)="onExporting($event)"
+        ></dxo-export>
+      </dx-data-grid>
+    </div>
+  </div>
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="cancellationButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [disabled]="!isConfirming"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
+</dx-popup>

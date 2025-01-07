@@ -14,9 +14,12 @@ module.exports = {
           meetingCosmetic: '#D2D2DC',
           sickAndHoliday: '#E6E6FF',
           siteVisit: '#D2D2DC',
-          snag: '#F0E88D',
+          unAssigned: '#faf4b4',
           snagAppointment: '#e9e9ff',
           cosmeticCare: '#D7E5F2',
+          confirmed: '#66c966',
+          confirmedSnag: '#65f065',
+          default: '#85b7f2',
         },
         slot: {
           completed: '#E1E1FF',

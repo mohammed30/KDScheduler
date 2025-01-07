@@ -1,0 +1,31 @@
+export enum ContextMenuItemKey {
+  Edit = 'Edit',
+  Preview = 'Preview',
+  ViewAuditLog = 'ViewAuditLog',
+  Delete = 'Delete',
+  DeleteSingle = 'DeleteSingle',
+  DeleteGroup = 'DeleteGroup',
+  RemoveFromCalendar = 'RemoveFromCalendar',
+  RemoveSingle = 'RemoveSingle',
+  RemoveGroup = 'RemoveGroup',
+  AddOrEditNotes = 'AddOrEditNotes',
+  Complete = 'Complete',
+  Confirm = 'Confirm',
+  Unconfirm = 'Unconfirm',
+}
+
+export const ContextMenuItemsConfig: Record<ContextMenuItemKey, { text: string; icon: string }> = {
+  [ContextMenuItemKey.Edit]: { text: 'Edit', icon: 'dx-icon-edit' },
+  [ContextMenuItemKey.Preview]: { text: 'Preview', icon: 'dx-icon-find' },
+  [ContextMenuItemKey.ViewAuditLog]: { text: 'View Audit Log', icon: 'dx-icon-folder' },
+  [ContextMenuItemKey.Delete]: { text: 'Delete', icon: 'dx-icon-trash' },
+  [ContextMenuItemKey.DeleteSingle]: { text: 'Delete Single', icon: 'dx-icon-trash' },
+  [ContextMenuItemKey.DeleteGroup]: { text: 'Delete Group', icon: 'dx-icon-taskrejected' },
+  [ContextMenuItemKey.RemoveFromCalendar]: { text: 'Remove From Calendar', icon: 'dx-icon-deletetable' },
+  [ContextMenuItemKey.RemoveSingle]: { text: 'Remove Single', icon: 'dx-icon-deletetable' },
+  [ContextMenuItemKey.RemoveGroup]: { text: 'Remove Group', icon: 'dx-icon-taskrejected' },
+  [ContextMenuItemKey.AddOrEditNotes]: { text: '', icon: '' },
+  [ContextMenuItemKey.Complete]: { text: 'Complete', icon: 'dx-icon-taskcomplete' },
+  [ContextMenuItemKey.Confirm]: { text: 'Confirm', icon: 'dx-icon-check' },
+  [ContextMenuItemKey.Unconfirm]: { text: 'Unconfirm', icon: 'dx-icon-close' },
+};
