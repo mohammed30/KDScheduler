@@ -38,5 +38,6 @@ import { ConfirmationPopupComponent } from '../components/confirmation-popup/con
     EditOrAddSnagCalloffComponent,
   ],
   imports: [AppSharedModule, ScheduleRoutingModule, DevExtreemModule, MaterialModule],
+  exports: [EditOrAddSnagCalloffComponent, DeletedCalloffsComponent],
 })
 export class ScheduleModule {}

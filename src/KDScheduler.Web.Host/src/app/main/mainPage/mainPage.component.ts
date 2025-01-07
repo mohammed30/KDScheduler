@@ -9,8 +9,8 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 import { DxTextBoxComponent } from 'devextreme-angular';
-import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
-import { AddHouseUnderCustomerModalComponent } from '../add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
+// import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
+// import { AddHouseUnderCustomerModalComponent } from '../add-houseUnderCustomer-modal/add-houseUnderCustomer-modal.component';
 import { DeferBlockBehavior } from '@node_modules/@angular/core/testing';
 import { cp } from 'fs';
 import { CreateOrEditCustomerModalComponent } from '../customers/customer/create-or-edit-customer-modal.component';
@@ -24,12 +24,13 @@ import { CustomerComponent } from '../customers/customer/customer.component';
     animations: [appModuleAnimation()],
 })
 export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy, AfterViewInit {
+    [x: string]: any;
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild('SearchBoxSite', { static: false }) txtSearchBoxSite: DxTextBoxComponent;
     @ViewChild('SearchBoxCalloff', { static: false }) txtSearchBoxCalloff: DxTextBoxComponent;
-    @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
-    @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
-    @ViewChild('customerComponent', { static: false }) customerComponent: CustomerComponent;
+    // @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
+    // @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
+    // @ViewChild('customerComponent', { static: false }) customerComponent: CustomerComponent;
 
 
       @ViewChild('createOrEditCustomerModal', { static: true })

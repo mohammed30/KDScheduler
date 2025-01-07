@@ -41,8 +41,10 @@ namespace KDScheduler.Sites.Dtos
         public bool deleted { get; set; }
 
         public DateTime date_start { get; set; }
+        public string formateddate_start { get; set; }
 
         public DateTime date_complete { get; set; }
+        public string formateddate_complete { get; set; }
 
         public int status { get; set; }
 
@@ -52,6 +54,7 @@ namespace KDScheduler.Sites.Dtos
         public string createdddateformated { get; set; }
 
         public DateTime createddate { get; set; }
+        public string formatedcreateddat { get; set; }
 
         public bool disable_no { get; set; }
 

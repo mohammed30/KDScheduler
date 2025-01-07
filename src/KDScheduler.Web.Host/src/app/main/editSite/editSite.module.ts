@@ -10,9 +10,23 @@ import { CustomerComponent  } from    '../customers/customer/customer.component'
 import { CreateOrEditCustomerModalComponent } from '../customers/customer/create-or-edit-customer-modal.component';
 import { ServicesModalComponent } from '../customers/customer/services-modal.component';
 import { HouseModalComponent } from '../customers/customer/house-modal.component';
+import { ScheduleModule } from '../schedule/modules/schedule.module';
+import { custom } from '@node_modules/devextreme/ui/dialog';
+import { CustomerRoutingModule } from '../customers/customer/customer-routing.module';
+import { CustomerModule } from '../customers/customer/customer.module';
+import { MeetingPageModule } from '../meeting/meeting.module';
+import { EditOrAddVisitComponent } from './edit-or-add-visit/edit-or-add-visit.component';
+import { AuditLogPopupComponent } from './components/audit-log-popup/audit-log-popup.component';
+import { AddEditPlotComponent } from './components/add-new-plot/add-edit-plot.component';
+import { AddSnagComponent } from './components/add-snag/add-snag.component';
+import { EditSnagComponent } from './components/edit-deleted-snag/edit-snag.component';
+// import { addHouseUnderCustomeremodule } from '../add-houseUnderCustomer-modal/add-houseUnderCustomere.module';
+// import { AddHouseModule } from '../add-house-modal/add-house.module';
+// import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
+
 
 @NgModule({
-  declarations: [EditSiteComponent,MeetingPageComponent,CustomerComponent,CreateOrEditCustomerModalComponent,ServicesModalComponent,HouseModalComponent],
-  imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,],
+  declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent],
+  imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule],
 })
 export class EditSiteModule {}

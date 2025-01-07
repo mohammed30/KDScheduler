@@ -101,31 +101,32 @@ set endMinute(value: number) {
 getcalloff() {
     
     
-    this._CallOffServiceProxy.getCallOffForEdit(85221)
-     .subscribe((result) => {
-          this.GetCalloffForEditOutput = result;  
-   console.log(result)
+  //   this._CallOffServiceProxy.getCallOffForEdit(85221)
+  //    .subscribe((result) => {
+  //         this.GetCalloffForEditOutput = result;  
+  //  console.log(result)
 
-    this.CreateOrEditCalloffDto=result.calloff;
-    this.callOffData.callRef= this.CreateOrEditCalloffDto.callref;
-    this.callOffData.noOfStaff= 1;
-    this.callOffData.site= this.CreateOrEditCalloffDto.sitetext;
-    this.callOffData.requestBy= this.CreateOrEditCalloffDto.requested_by;
-    this.callOffData.typeId= this.CreateOrEditCalloffDto.typeid;
-    this.callOffData.jobNotes= this.CreateOrEditCalloffDto.job_notes;
-    this.callOffData.percentageOfDay= this.CreateOrEditCalloffDto.duration;
-    this.callOffData.date= new Date(this.CreateOrEditCalloffDto.date_created.toISODate());
-    this.callOffData.startDate= new Date(this.CreateOrEditCalloffDto.datescheduled.toISODate());
-    this.callOffData.endDate= new Date(this.CreateOrEditCalloffDto.datescheduled.toISODate());
+  //   this.CreateOrEditCalloffDto=result.calloff;
+  //   this.callOffData.callRef= this.CreateOrEditCalloffDto.callref;
+  //   this.callOffData.noOfStaff= 1;
+  //   this.callOffData.site= this.CreateOrEditCalloffDto.sitetext;
+  //   this.callOffData.requestBy= this.CreateOrEditCalloffDto.requested_by;
+  //   this.callOffData.typeId= this.CreateOrEditCalloffDto.typeid;
+  //   this.callOffData.jobNotes= this.CreateOrEditCalloffDto.job_notes;
+  //   this.callOffData.percentageOfDay= this.CreateOrEditCalloffDto.duration;
+  //   this.callOffData.date= new Date(this.CreateOrEditCalloffDto.date_created.toISODate());
+  //   this.callOffData.startDate= new Date(this.CreateOrEditCalloffDto.datescheduled.toISODate());
+  //   this.callOffData.endDate= new Date(this.CreateOrEditCalloffDto.datescheduled.toISODate());
 
-    this.callOffData.otherJobs= this.CreateOrEditCalloffDto.notes;
-    this.callOffData= new appointmentUpdateModel();
-    this.callOffData.fitToCancellation= false;
+  //   this.callOffData.otherJobs= this.CreateOrEditCalloffDto.notes;
+  //   this.callOffData= new appointmentUpdateModel();
+  //   this.callOffData.fitToCancellation= false;
 
-   console.log(this.callOffData)
+  //  console.log(this.callOffData)
    
 
-      });
+      // }
+    // );
   }
   updateEndTime(): void {
     const durationInMinutes = (this.callOffData.percentageOfDay / 100) * 10 * 60;

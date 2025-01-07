@@ -3287,6 +3287,7 @@ export class CallOffServiceProxy {
    * @return OK
    */
   getCallOffForEdit(id: number | undefined): Observable<GetCalloffForEditOutput> {
+    debugger; 
     let url_ = this.baseUrl + '/api/services/app/CallOff/GetCallOffForEdit?';
     if (id === null) throw new Error("The parameter 'id' cannot be null.");
     else if (id !== undefined) url_ += 'Id=' + encodeURIComponent('' + id) + '&';

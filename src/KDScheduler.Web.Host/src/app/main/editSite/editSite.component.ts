@@ -16,9 +16,12 @@ import { DxoDataSourceComponent } from '@node_modules/devextreme-angular/ui/nest
 import CustomStore from 'devextreme/data/custom_store';
 import { DataSourceforGrid } from '../schedule/models/get-deleted-tasks-model';
 import { CellClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme/ui/data_grid';
-
-
-
+import { Appointment, appointmentUpdateModel } from '../schedule/models/calloff-model';
+import { DateTime } from 'luxon';
+import { SnagPramaters } from '../schedule/models/snag-Pramaters';
+import { LazyLoadEvent } from 'primeng/api';
+import { ICON_REGISTRY_PROVIDER } from '@node_modules/@angular/material/icon';
+import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -27,6 +30,7 @@ import { CellClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme
     animations: [appModuleAnimation()],
 })
 export class EditSiteComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit {
+[x: string]: any;
   plotServiceDataSource: any[] = []; // Source for dynamic service names
   plotDataSource: any[] = []; // Data for rows in the grid
   staticColumns: any[] = []; // Static columns like plot_ref and house_name
@@ -36,9 +40,17 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
     isMeatingPopupVisible: boolean = false;
+    isAddSnagPopupVisible: boolean = false;
+    isEditSnagPopupVisible: boolean = false;
+    isDeleteSnagPopupVisible: boolean = false;
+    isHouseTypesPopupVisible: boolean = false;
+    isSyteVisitsPopupVisible: boolean = false;
+    isShowAddNewPlotPopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
+    Snags : SnagPramaters;
     GetCustomersDataSource: any;
+     appointmentSelectedToUpdate = new appointmentUpdateModel();
     trendValues: any;
     priorityEntities: PriorityEntity[];
     selectionPriorityId: number;
@@ -50,7 +62,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     contextMenuItems: any[] = [];
     contextMenuTarget: string = '';
     contextMenuVisible: boolean = false;
-     MainGridDataSource:  DataSourceforGrid;
+    MainGridDataSource:  DataSourceforGrid;
+    CalloffEditDataSource: any;
     siteDataSource: any;
     data: CellInfo[] = [];
     selectedRange:SelectedRange = {};
@@ -59,6 +72,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     cellInfos: CellInfo[] = [];
     loadIndicatorVisible: boolean = false;
     loadCustemerVisible: boolean = false;
+    isPopForDeletedCallOffs: boolean = false;
+    ShowSnags: boolean = false;
     GdataSource : DataSource;
     GdataSourcePaging : DataSource;
     highlightedValue: string | null = null;
@@ -69,6 +84,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     AllFilter: boolean = true;
     ActiveCustomersFilter: boolean = false;
     InactiveCustomersFilter: boolean = false;
+    isPopForEditSnag: boolean = false;
     CompleteSiteFilter: boolean = false;
     isLoading: boolean = true;
     parentCallOffData = {
@@ -87,15 +103,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     siteId: string = '';
     items = [{
       text: 'Add New Plot',
-      // items: [
-      //   { text: 'Facebook' },
-      //   { text: 'Twitter' }],
+      icon: 'add',
+      onItemClick: () => this.ShowAddNewPlot(),
     },
-    { text: 'Edit Plot' },
-    { text: 'Delete Plot' },
-    { text: 'Add Snag' },
-    { text: 'Edit Colors' },
-    { text: 'Audit Log' },
+    { text: 'Edit Plot',icon: 'plus',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Edit Colors' ,icon: 'edit',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAddNewPlot() },
     ];
     priorities = [
         'All',
@@ -127,6 +142,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         private route: ActivatedRoute
     ) {
         super(injector);
+        this.onRefreshEvent();
         this.emailButtonOptions = {
           icon: 'email',
           stylingMode: 'contained',
@@ -145,7 +161,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         };
     }
     highlightedCell: HTMLElement | null = null;
-
+    ShowAddNewPlot() {
+      debugger;
+      this.isShowAddNewPlotPopupVisible= true;
+    }
+    closeAddNewPlot() {
+      debugger;
+      this.isShowAddNewPlotPopupVisible = false;
+    }
     ngOnInit(): void {
       this.route.queryParams.subscribe((params) => {
         const siteId = params['siteId'];
@@ -165,6 +188,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           // this.GetCalloffDetails('64882');
           this.GetHouseDetails(siteId);
           this.GetSiteContact(siteId);
+          this.GetCallOffEdit(siteId);
+          this.GetCallOffDelete(siteId);
         } else {
           console.error('No siteId found in query parameters.');
         }
@@ -210,12 +235,139 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     return rowData[columnName];
   }
   ShowVisit(){
-    
+    this.isSyteVisitsPopupVisible = true;
   }
   ShowMeating(){
     this.isMeatingPopupVisible = true;  
   }
-  
+  onRefreshEvent() {
+    // this.onCurrentDateChange(this.currentDate);
+    // this.getTasks();
+    // this.getApplicators();
+  }
+    private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
+      return {
+        am: appointmentData.am ?? false,
+        staffId: appointmentData.ownerId?.[0] ?? 10, // Default to 10 if no ownerId is provided
+        start_time: appointmentData.start_time ?? 0, // Default value if not provided
+        status: appointmentData.status ?? 5, // Default status to 5
+        typeId: appointmentData.typeId ?? 0,
+        date: appointmentData.startDate ?? null,
+        callRef: appointmentData.callref ?? 0,
+        endDate: appointmentData.endDate ?? null,
+        duration: appointmentData.duration ?? 0,
+        notes: appointmentData.notes?.trim() ?? "", // Safely trim and default to an empty string
+        startDate: appointmentData.startDate ?? null,
+        site: appointmentData.sitetext?.trim() ?? "", // Safely trim and default to an empty string
+        otherJobs: appointmentData.notes?.trim() ?? "", // Safely trim and default to an empty string
+        percentageOfDay: appointmentData.duration ?? 0, // Assuming duration represents percentage
+        title: appointmentData.description?.trim() ?? "",
+        noOfStaff: appointmentData.index_staff_qty ?? 1,
+        jobNotes: appointmentData.job_notes?.trim() ?? "",
+        applicatorPrice: 500, // Default to a fixed price; consider making it dynamic
+        datescheduled: appointmentData.datescheduled ?? null,
+        requestBy: appointmentData.requestedBy?.trim() ?? "",
+        hideSiteNotes: appointmentData.hide_site_notes ?? false,
+        plots: appointmentData.plot_description?.trim() ?? "",
+        fitToCancellation: appointmentData.next_available ?? false,
+        hideSpecificationNotes: appointmentData.hide_spec_notes ?? false,
+      } as appointmentUpdateModel;
+    }
+    showEditSnagPopup(): void {
+      this.isEditSnagPopupVisible = true;
+
+      debugger;
+    this.Snags = { siteId:"444", showSnags: false, editSnags: true, deleteSnags: false };
+  }
+  showDeleteSnagPopup(): void {
+  this.isDeleteSnagPopupVisible = true;
+  this.Snags = {siteId:"444" ,showSnags: false, editSnags: false, deleteSnags: true };
+}
+    showAddSnagPopup() {
+      debugger;
+      this.isAddSnagPopupVisible = true;
+
+      // const appointmentData: Appointment = {
+      //   id: 0,
+      //   text: 'Static Appointment',
+      //   siteid: 1001,
+      //   sitetext: 'Default Site',
+      //   am: false,
+      //   ownerId: [10],
+      //   start_time: 9, // Example: 9 AM
+      //   status: 5, // Example status
+      //   typeId: 2, // Example typeId
+      //   startDate: new Date(), // Current date as default
+      //   callref: 12345, // Example call reference
+      //   endDate: new Date(new Date().getTime() + 60 * 60 * 1000), // 1 hour after startDate
+      //   duration: 60, // Duration in minutes
+      //   notes: 'Default notes',
+      //   datescheduled: DateTime.fromJSDate(new Date()), // Convert JS Date to DateTime
+      //   requestedBy: 'System', // Example requestedBy value
+      //   job_notes: '', // Default empty job notes
+      //   totalprice: 0, // Default price
+      //   hide_site_notes: false,
+      //   hide_spec_notes: false,
+      //   description: 'Default Description',
+      //   plot_description: '',
+      //   next_available: false,
+      //   index_staff_qty: 1,
+      //   note_count: 0,
+      //   borderColor: '#000000', // Default border color
+      //   ftcStatus: 0, // Default status
+      //   notesprice: 0, // Default notes price
+      //   createdBy: 'System', // Example creator
+
+        // datescheduled: DateTime.fromJSDate(new Date()), // Convert JS Date to DateTime
+        // requestedBy: 'System', // Example requestedBy value
+        // job_notes: '', // Default empty job notes
+        // totalprice: 0, // Default price
+        // hide_site_notes: false,
+        // hide_spec_notes: false,
+        // description: 'Default Description',
+        // plot_description: '',
+        // next_available: false,
+        // index_staff_qty: 1,
+        // note_count: 0,
+      // };
+    
+      // Map the static appointment data to the update model
+      // this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
+    
+      // Show the popup
+      // this.isEditSnagPopupVisible = true;
+      // this.isPopForEditSnag = true;
+    }
+    onCloseAddSnagPopup()
+    {
+      debugger;
+      this.isAddSnagPopupVisible = false;
+    }
+    onCloseSnagePopup(event: boolean) {
+      this.isPopForEditSnag = false;
+      this.isEditSnagPopupVisible = false;
+      this.isDeleteSnagPopupVisible = false;
+      if (event) this.onRefreshEvent();
+    }
+
+    onCloseVisiPopup(event: boolean) {
+      this.isSyteVisitsPopupVisible = false;
+      if (event) this.onRefreshEvent();
+    }
+     closeDeleteCalloffDialog(): void {
+debugger;
+        this.isDeleteSnagPopupVisible = false;
+      }
+    onCloseEditSnagePopup(event: boolean) {
+      debugger;
+      this.isEditSnagPopupVisible = false;
+      //  if (event) this.onRefreshEvent();
+    }
+    onCloseDeleteSnagePopup(event: boolean) {
+      debugger;
+      this.isDeleteSnagPopupVisible = false;
+      // if (event) this.onRefreshEvent();
+    }
     combineColumns() {
       // Static columns for plot_ref and house_name
       this.staticColumns = [
@@ -227,6 +379,99 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       // Combine static and dynamic columns
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
+    // onRowPrepared(e: any): void {
+    //   this.showLoadPanel(); // Show the loading indicator at the start
+    
+    //   try {
+    //     if (e.rowType === 'data') {
+    //       // Fetch visible columns dynamically
+    //       const visibleColumns = e.component.getVisibleColumns();
+    
+    //       visibleColumns.forEach((column) => {
+    //         const columnField = column.dataField;
+    //         const property = e.data[columnField];
+    //         const cellIndex = column.visibleIndex;
+    //         const cellElement = e.rowElement.cells[cellIndex];
+    
+    //         if (cellElement) {
+    //           // Preserve existing classes
+    //           const existingClasses = cellElement.className;
+    
+    //           if (property && typeof property === 'string' && property.includes(';')) {
+    //             const [status, callRef, date, priority] = property.split(';');
+    
+    //             // Define styles for different statuses
+    //             const statusStyles: Record<string, string> = {
+    //               '0': '#FECACA',
+    //               '2': '#c8c8ff',
+    //               '4': '#FFFFC8',
+    //               '6': '#C8FFC8',
+    //               '8': '#64C864',
+    //               '9': '#FFC8FF',
+    //               '10': '#c8c8ff',
+    //               '11': '#85B7F2',
+    //               '7': '#c8c8ff',
+    //               '5': '#FDC48A',
+    //             };
+    
+    //             // Apply background color
+    //             cellElement.style.backgroundColor = statusStyles[status] || '';
+    
+    //             // Modify content based on status
+    //             if (status === '0') {
+    //               cellElement.innerHTML = `£${callRef}`;
+    //             } else {
+    //               cellElement.innerHTML = `${callRef}`;
+    
+    //               const datePriorityContainer = document.createElement('span');
+    //               datePriorityContainer.style.cssText = `
+    //                 display: inline-flex;
+    //                 align-items: center;
+    //                 margin-left: 8px;
+    //               `;
+    
+    //               const dateSpan = document.createElement('span');
+    //               dateSpan.textContent = date;
+    //               dateSpan.style.cssText = `
+    //                 color: #808080;
+    //                 font-weight: bold;
+    //                 margin-right: 4px;
+    //               `;
+    //               datePriorityContainer.appendChild(dateSpan);
+    
+    //               const prioritySpan = document.createElement('span');
+    //               prioritySpan.textContent = priority;
+    //               prioritySpan.style.cssText = `
+    //                 color: white;
+    //                 background-color: red;
+    //                 padding: 0;
+    //                 border-radius: 50%;
+    //                 width: 14px;
+    //                 height: 14px;
+    //                 display: flex;
+    //                 align-items: center;
+    //                 justify-content: center;
+    //                 font-size: 10px;
+    //                 font-weight: bold;
+    //               `;
+    //               datePriorityContainer.appendChild(prioritySpan);
+    
+    //               cellElement.appendChild(datePriorityContainer);
+    //             }
+    //           }
+    
+    //           // Reapply the existing classes
+    //           cellElement.className = existingClasses;
+    //         }
+    //       });
+    //     }
+    //   } catch (error) {
+    //     console.error('Error processing rows:', error);
+    //   } finally {
+    //     this.loadIndicatorVisible = false; // Hide the loading indicator
+    //   }
+    // }
+    
     onRowPrepared(e: any): void {
       this.showLoadPanel(); // Show the loading indicator at the start
     
@@ -287,22 +532,25 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
                   `;
                   datePriorityContainer.appendChild(dateSpan);
     
-                  const prioritySpan = document.createElement('span');
-                  prioritySpan.textContent = priority;
-                  prioritySpan.style.cssText = `
-                    color: white;
-                    background-color: red;
-                    padding: 0;
-                    border-radius: 50%;
-                    width: 14px;
-                    height: 14px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 10px;
-                    font-weight: bold;
-                  `;
-                  datePriorityContainer.appendChild(prioritySpan);
+                  // Add prioritySpan only if priority is not empty or 0
+                  if (priority && priority !== '0') {
+                    const prioritySpan = document.createElement('span');
+                    prioritySpan.textContent = priority;
+                    prioritySpan.style.cssText = `
+                      color: white;
+                      background-color: red;
+                      padding: 0;
+                      border-radius: 50%;
+                      width: 14px;
+                      height: 14px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 10px;
+                      font-weight: bold;
+                    `;
+                    datePriorityContainer.appendChild(prioritySpan);
+                  }
     
                   cellElement.appendChild(datePriorityContainer);
                 }
@@ -323,7 +571,6 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     
     
     
-    
 
   
     
@@ -333,7 +580,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     
     onContextMenuItemClick(event: any): void {
       const action = event.itemData.action;
-  
+      this.ShowAddNewPlot();
       // if (action === 'edit') {
       //   this.editRow(this.selectedRowData);
       // } else if (action === 'delete') {
@@ -582,7 +829,13 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     getCellValue(info:any){
       return this.dataGrid.instance.cellValue(info.rowIndex, info.columnIndex);
     }
-  
+    getCustomer(event?: LazyLoadEvent) {
+      if (this.primengTableHelper.shouldResetPaging(event)) {
+        this.paginator.changePage(0);
+        if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
+          return;
+        }
+      }}
     showSelection(component:any, selectedRange:SelectedRange) {
       const selectedCells = component.element().querySelectorAll(".cell-selected");
       //Remove previously selected cells
@@ -650,11 +903,11 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
                 next: (response) => {
                     const itemsArray = response.body.result.items;
                     this.gridDataSource = itemsArray.map((item) => item.site);
-                    // console.log(this.gridDataSource, "this.gridDataSource55");
+                    console.log(this.gridDataSource, "this.gridDataSource55");
                     this.tabs = [
                     { label: 'Original',content: this.gridDataSource[0]?.notes_internal,},
                     { label: 'Pre Plaster',content: this.gridDataSource[0]?.notes_preplaster,},
-                    {label: 'Ext Frames',content: this.gridDataSource[0]?.notes_ext_frames,},
+                    { label: 'Ext Frames',content: this.gridDataSource[0]?.notes_ext_frames,},
                     { label: 'Int Frames',content: this.gridDataSource[0]?.notes_int_frames,},
                     { label: 'Sanitary',content: this.gridDataSource[0]?.notes_Sanitary,},
                     { label: 'Part L Skirt',content: this.gridDataSource[0]?.notes_part_skiting,},
@@ -699,6 +952,34 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   hideLoadPanel() {
     this.loadingVisible = false;
   }
+  GetCallOffEdit(siteid: string) {
+    this._EditSiteAppServiceProxy
+        .GetCallOffEdit(siteid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                console.log(itemsArray, "GetCallOffEdit");
+                this.CalloffEditDataSource = itemsArray.map((item) => item.calloff);
+                console.log(this.CalloffEditDataSource, "this.CalloffEditDataSource");
+            },
+        });
+  }
+  GetCallOffDelete(siteid: string) {
+    this._EditSiteAppServiceProxy
+        .GetCallOffDelete(siteid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                console.log(itemsArray, "GetCallOffDelete");
+                this.CalloffEditDataSource = itemsArray.map((item) => item.calloff);
+                console.log(this.CalloffEditDataSource, "this.CalloffDeleteDataSource");
+            },
+        });
+  }
+     
+ 
   GetGridDetails(siteId: string): void {
     this.loadIndicatorVisible = true;
   
