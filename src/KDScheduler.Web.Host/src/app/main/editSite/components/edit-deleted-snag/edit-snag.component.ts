@@ -17,14 +17,16 @@ import { get } from 'http';
 import { debug } from 'console';
 
 @Component({
-  selector: 'app-edit-deleted-snag',
-  templateUrl: './edit-deleted-snag.component.html',
-  styleUrls: ['./edit-deleted-snag.component.css'],
+  selector: 'app-edit-snag',
+  templateUrl: './edit-snag.component.html',
+  styleUrls: ['./edit-snag.component.css'],
 })
-export class EditDeletedSnagComponent implements OnInit {
-  @Input() isPopupVisible: boolean = false;
+export class EditSnagComponent implements OnInit {
+  @Input() isPopupVisible: boolean ;
+  isEditSnagPopupVisible: boolean = true;
   @Output() closePopup = new EventEmitter();
-  @Input() getDeletedCallOffs: boolean = false;
+  // @Input() getDeletedCallOffs: boolean = false;
+ 
   @Input() Snags: SnagPramaters| null ;
   collapsed = false;
   pageSize: number = 10;
@@ -46,24 +48,25 @@ export class EditDeletedSnagComponent implements OnInit {
     //   load: (loadOptions) => this.fetchData(loadOptions),
     // });
     debugger;
-    this.GetCallOffEdit(this.Snags.siteId);
-    this.GetCallOffDelete("444");
+    // this.GetCallOffEdit(this.Snags.siteId);
+    // this.GetCallOffDelete("444");
   }
   getTitle(): string {
-    if (this.Snags) {
-      if (this.Snags.deleteSnags) {
-        return 'Snag Deleted';
-      }
-      if (this.Snags.editSnags) {
-        return 'Snag Edit';
-      }
-      if (this.Snags.showSnags) {
-        return 'Show Snag';
-      }
+    // if (this.Snags) {
+    //   if (this.Snags.deleteSnags) {
+    //     return 'Snag Deleted';
+    //   }
+    //   if (this.Snags.editSnags) {
+    //     return 'Snag Edit';
+    //   }
+    //   if (this.Snags.showSnags) {
+    //     return 'Show Snag';
+    //   }
+      return 'Show Snag';
     }
   
-    return this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs';
-  }
+    // return this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs';
+  
   GetCallOffEdit(siteid: string) {
     this.EditSiteAppServiceProxy
         .GetCallOffEdit(siteid)
@@ -92,19 +95,19 @@ export class EditDeletedSnagComponent implements OnInit {
   }
      
   getTemplate(): string {
-    if (this.Snags) {
-      if (this.Snags.deleteSnags) {
-        return 'Snag Deleted';
-      }
-      if (this.Snags.editSnags) {
-        return "snagEditTemplate";
-      }
-      if (this.Snags.showSnags) {
-        return 'Show Snag';
-      }
-    }
+    // if (this.Snags) {
+    //   if (this.Snags.deleteSnags) {
+    //     return 'Snag Deleted';
+    //   }
+    //   if (this.Snags.editSnags) {
+    //     return "snagEditTemplate";
+    //   }
+    //   if (this.Snags.showSnags) {
+    //     return 'Show Snag';
+    //   }
+    // }
   
-    return "deletedTemplate";
+    return "snagEditTemplate";
   }
   fetchData(loadOptions: any) {
     const pageSize = loadOptions.take || this.pageSize;
@@ -148,6 +151,7 @@ export class EditDeletedSnagComponent implements OnInit {
       .toPromise();
   }
   // return this.ShowSnags? : this.callOffService
+  
   contentReady = (e: DxDataGridTypes.ContentReadyEvent) => {
     if (!this.collapsed) {
       this.collapsed = true;
@@ -159,15 +163,15 @@ export class EditDeletedSnagComponent implements OnInit {
     console.log('Reinstating call off:', callref);
   }
 
-  openAuditLogPopup(callRef: number): void {
-    this.selectedCallRef = callRef;
-    this.showAuditLogPopup = true;
-  }
+  // openAuditLogPopup(callRef: number): void {
+  //   this.selectedCallRef = callRef;
+  //   this.showAuditLogPopup = true;
+  // }
 
-  closeAuditLogPopup(): void {
-    this.showAuditLogPopup = false;
-    this.selectedCallRef = null;
-  }
+  // closeAuditLogPopup(): void {
+  //   this.showAuditLogPopup = false;
+  //   this.selectedCallRef = null;
+  // }
 
   onClosePopup() {
     this.closePopup.emit();
@@ -182,16 +186,16 @@ export class EditDeletedSnagComponent implements OnInit {
 
   private exportToExcel(): void {
     const workbook = new Workbook();
-    const worksheet = workbook.addWorksheet(this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs');
+    // const worksheet = workbook.addWorksheet(this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs');
 
     exportDataGrid({
       component: this.dataGrid.instance,
-      worksheet,
+      // worksheet,
       autoFilterEnabled: true,
     }).then(() => {
       workbook.xlsx.writeBuffer().then((buffer: BlobPart) => {
-        const fileName = `${this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs'} - ${DateTime.now().toISODate()}.xlsx`;
-        saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+        // const fileName = `${this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs'} - ${DateTime.now().toISODate()}.xlsx`;
+        // saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
       });
     });
   }
@@ -208,7 +212,7 @@ export class EditDeletedSnagComponent implements OnInit {
       const pdfURL = URL.createObjectURL(pdfData);
       const newTab = window.open(pdfURL, '_blank');
       if (newTab) {
-        newTab.document.title = `${this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs'} (Selected).pdf`;
+        // newTab.document.title = `${this.getDeletedCallOffs ? 'Deleted Call Offs' : 'In Office Call Offs'} (Selected).pdf`;
       }
     });
   }

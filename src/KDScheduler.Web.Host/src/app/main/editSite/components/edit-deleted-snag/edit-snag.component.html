@@ -1,4 +1,5 @@
 <dx-popup
+[(visible)]="isEditSnagPopupVisible"
   width="70%"
   [height]="700"
   [showTitle]="true"
@@ -27,7 +28,7 @@
       <dxo-export
         [enabled]="true"
         [formats]="['pdf', 'xlsx']"
-        [fileName]="getDeletedCallOffs ? 'Deleted Call-Offs' : 'In Office Deleted Call-Offs'"
+        [fileName]="'In Office Deleted Call-Offs'"
         [allowExportSelectedData]="true"
         [textContent]="{ exportTo: 'Export to', excel: 'Excel', pdf: 'PDF', selectedRows: 'Selected rows' }"
       ></dxo-export>
@@ -73,8 +74,9 @@
       <div *dxTemplate="let data of 'detail'" class="flex flex-col p-4 bg-gray-50 rounded-lg space-y-2">
         <div class="flex justify-between items-center mb-4">
           <div class="flex space-x-4">
+              <!-- (click)="openAuditLogPopup(data.data.callref)" -->
             <button
-              (click)="openAuditLogPopup(data.data.callref)"
+            
               class="bg-blue-500 text-white font-semibold py-1 px-4 rounded hover:bg-blue-600 flex items-center gap-2"
             >
               <i class="bi bi-list-ul text-white"></i>
@@ -136,8 +138,8 @@
   </div>
 </dx-popup>
 
-<app-audit-log-popup
+<!-- <app-audit-log-popup
   [showPopup]="showAuditLogPopup"
   [callRef]="selectedCallRef"
   (closePopup)="showAuditLogPopup = false"
-></app-audit-log-popup>
+></app-audit-log-popup> -->

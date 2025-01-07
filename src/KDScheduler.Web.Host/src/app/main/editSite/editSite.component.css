@@ -617,6 +617,7 @@ tbody tr:nth-child(even) {
   align-items: center;
   justify-content: space-between;
   padding: 5px 10px;
+  font-size: small;
   /* background-color: #e6eff9; */
   /* background-color: #3b82f6; */
   background-image: linear-gradient(#bcd6ff, #ffffff);
@@ -628,7 +629,9 @@ tbody tr:nth-child(even) {
   gap: 5px;
   font-size: small;
 }
-
+.toolbar-buttons {
+font-size: small;
+}
 .icon-container {
   display: flex;
   flex-direction: column;

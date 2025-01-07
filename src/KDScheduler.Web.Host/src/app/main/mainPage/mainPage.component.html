@@ -69,7 +69,7 @@
           <div class="ListBoxContainer">
             <div class="div30">
               <div class="limage">
-                <img src="../../../assets/common/images/Avatar5.png" alt="user profile" />
+                <img src="../../../assets/common/images/Aspects.jpg" alt="user profile" />
               </div>
             </div>
             <div class="div70">
@@ -186,7 +186,7 @@
             caption="Site Name"
             name="site_name"
             dataField="site_name"
-            [width]="300"
+            [width]="200"
             [allowSearch]="true"
             [allowSorting]="true"
             alignment="left-section"
@@ -194,12 +194,25 @@
           <dxi-column
             caption="Entry Date"
             name="entryDate"
-            [width]="180"
+            [width]="100"
             dataField="createdddateformated"
             [allowSorting]="true"
             [allowSearch]="false"
             alignment="center"
           ></dxi-column>
+          <dxi-column
+          caption="Last Modification"
+          [width]="135"
+          dataField=""
+          alignment="center">
+        </dxi-column>
+        <dxi-column
+        caption="Scheduled"
+        cellTemplate="discountCellTemplate"
+        [width]="100"
+        dataField="complete"
+        alignment="center">
+      </dxi-column>
           <dxi-column
             caption="Complete"
             cellTemplate="discountCellTemplate"
@@ -224,7 +237,7 @@
           <!-- (onClick)="houseModal.show(record.customer.id)"></dx-button> -->
           <div *dxTemplate="let d of 'discountCellTemplate'">
             <div class="chart-cell">
-              <dx-bullet
+              <!-- <dx-bullet
                 [showTarget]="false"
                 [showZeroLevel]="false"
                 [startScaleValue]="0"
@@ -236,7 +249,45 @@
                   <dxo-font [size]="18"></dxo-font>
                 </dxo-tooltip>
                 <dxo-margin [top]="5" [bottom]="0" [left]="5"></dxo-margin>
+              </dx-bullet> -->
+              <div
+              style="
+                position: relative;
+                display: inline-block;
+                border: 1px solid gray; /* Add gray border to indicate frame */
+                border-radius: 4px; /* Rounded corners */
+                background-color: #f0f0f0; /* Light gray background for empty portion */
+              "
+            >
+              <!-- The dx-bullet component -->
+              <dx-bullet
+                [showTarget]="false"
+                [showZeroLevel]="false"
+                [startScaleValue]="0"
+                [endScaleValue]="100"
+                [value]="d.value"
+              >
+                <dxo-size [width]="90" [height]="30"></dxo-size>
+                <dxo-tooltip [enabled]="false"></dxo-tooltip>
               </dx-bullet>
+            
+              <!-- Value displayed inside the bullet -->
+              <div
+                style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -50%);
+                  font-size: 14px;
+                  font-weight: bold;
+                  color: #000;
+                  pointer-events: none;
+                "
+              >
+                {{ d.value }}%
+              </div>
+            </div>
+            
             </div>
           </div>
         </dx-data-grid>

@@ -20,8 +20,8 @@ import { Appointment, appointmentUpdateModel } from '../schedule/models/calloff-
 import { DateTime } from 'luxon';
 import { SnagPramaters } from '../schedule/models/snag-Pramaters';
 import { LazyLoadEvent } from 'primeng/api';
-
-
+import { ICON_REGISTRY_PROVIDER } from '@node_modules/@angular/material/icon';
+import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -40,10 +40,12 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
     isMeatingPopupVisible: boolean = false;
+    isAddSnagPopupVisible: boolean = false;
     isEditSnagPopupVisible: boolean = false;
     isDeleteSnagPopupVisible: boolean = false;
     isHouseTypesPopupVisible: boolean = false;
     isSyteVisitsPopupVisible: boolean = false;
+    isShowAddNewPlotPopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     Snags : SnagPramaters;
@@ -101,15 +103,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     siteId: string = '';
     items = [{
       text: 'Add New Plot',
-      // items: [
-      //   { text: 'Facebook' },
-      //   { text: 'Twitter' }],
+      icon: 'add',
+      onItemClick: () => this.ShowAddNewPlot(),
     },
-    { text: 'Edit Plot' },
-    { text: 'Delete Plot' },
-    { text: 'Add Snag' },
-    { text: 'Edit Colors' },
-    { text: 'Audit Log' },
+    { text: 'Edit Plot',icon: 'plus',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Edit Colors' ,icon: 'edit',onItemClick: () => this.ShowAddNewPlot() },
+    { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAddNewPlot() },
     ];
     priorities = [
         'All',
@@ -160,7 +161,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         };
     }
     highlightedCell: HTMLElement | null = null;
-
+    ShowAddNewPlot() {
+      debugger;
+      this.isShowAddNewPlotPopupVisible= true;
+    }
+    closeAddNewPlot() {
+      debugger;
+      this.isShowAddNewPlotPopupVisible = false;
+    }
     ngOnInit(): void {
       this.route.queryParams.subscribe((params) => {
         const siteId = params['siteId'];
@@ -266,44 +274,49 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       } as appointmentUpdateModel;
     }
     showEditSnagPopup(): void {
-    this.isEditSnagPopupVisible = true;
+      this.isEditSnagPopupVisible = true;
+
+      debugger;
     this.Snags = { siteId:"444", showSnags: false, editSnags: true, deleteSnags: false };
   }
   showDeleteSnagPopup(): void {
   this.isDeleteSnagPopupVisible = true;
   this.Snags = {siteId:"444" ,showSnags: false, editSnags: false, deleteSnags: true };
 }
-    showAddSnagPopup(): void {
-      const appointmentData: Appointment = {
-        id: 0,
-        text: 'Static Appointment',
-        siteid: 1001,
-        sitetext: 'Default Site',
-        am: false,
-        ownerId: [10],
-        start_time: 9, // Example: 9 AM
-        status: 5, // Example status
-        typeId: 2, // Example typeId
-        startDate: new Date(), // Current date as default
-        callref: 12345, // Example call reference
-        endDate: new Date(new Date().getTime() + 60 * 60 * 1000), // 1 hour after startDate
-        duration: 60, // Duration in minutes
-        notes: 'Default notes',
-        datescheduled: DateTime.fromJSDate(new Date()), // Convert JS Date to DateTime
-        requestedBy: 'System', // Example requestedBy value
-        job_notes: '', // Default empty job notes
-        totalprice: 0, // Default price
-        hide_site_notes: false,
-        hide_spec_notes: false,
-        description: 'Default Description',
-        plot_description: '',
-        next_available: false,
-        index_staff_qty: 1,
-        note_count: 0,
-        borderColor: '#000000', // Default border color
-        ftcStatus: 0, // Default status
-        notesprice: 0, // Default notes price
-        createdBy: 'System', // Example creator
+    showAddSnagPopup() {
+      debugger;
+      this.isAddSnagPopupVisible = true;
+
+      // const appointmentData: Appointment = {
+      //   id: 0,
+      //   text: 'Static Appointment',
+      //   siteid: 1001,
+      //   sitetext: 'Default Site',
+      //   am: false,
+      //   ownerId: [10],
+      //   start_time: 9, // Example: 9 AM
+      //   status: 5, // Example status
+      //   typeId: 2, // Example typeId
+      //   startDate: new Date(), // Current date as default
+      //   callref: 12345, // Example call reference
+      //   endDate: new Date(new Date().getTime() + 60 * 60 * 1000), // 1 hour after startDate
+      //   duration: 60, // Duration in minutes
+      //   notes: 'Default notes',
+      //   datescheduled: DateTime.fromJSDate(new Date()), // Convert JS Date to DateTime
+      //   requestedBy: 'System', // Example requestedBy value
+      //   job_notes: '', // Default empty job notes
+      //   totalprice: 0, // Default price
+      //   hide_site_notes: false,
+      //   hide_spec_notes: false,
+      //   description: 'Default Description',
+      //   plot_description: '',
+      //   next_available: false,
+      //   index_staff_qty: 1,
+      //   note_count: 0,
+      //   borderColor: '#000000', // Default border color
+      //   ftcStatus: 0, // Default status
+      //   notesprice: 0, // Default notes price
+      //   createdBy: 'System', // Example creator
 
         // datescheduled: DateTime.fromJSDate(new Date()), // Convert JS Date to DateTime
         // requestedBy: 'System', // Example requestedBy value
@@ -316,14 +329,19 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         // next_available: false,
         // index_staff_qty: 1,
         // note_count: 0,
-      };
+      // };
     
       // Map the static appointment data to the update model
-      this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
+      // this.appointmentSelectedToUpdate = this.mapAppointmentDataToModel(appointmentData);
     
       // Show the popup
       // this.isEditSnagPopupVisible = true;
-      this.isPopForEditSnag = true;
+      // this.isPopForEditSnag = true;
+    }
+    onCloseAddSnagPopup()
+    {
+      debugger;
+      this.isAddSnagPopupVisible = false;
     }
     onCloseSnagePopup(event: boolean) {
       this.isPopForEditSnag = false;
@@ -361,6 +379,99 @@ debugger;
       // Combine static and dynamic columns
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
+    // onRowPrepared(e: any): void {
+    //   this.showLoadPanel(); // Show the loading indicator at the start
+    
+    //   try {
+    //     if (e.rowType === 'data') {
+    //       // Fetch visible columns dynamically
+    //       const visibleColumns = e.component.getVisibleColumns();
+    
+    //       visibleColumns.forEach((column) => {
+    //         const columnField = column.dataField;
+    //         const property = e.data[columnField];
+    //         const cellIndex = column.visibleIndex;
+    //         const cellElement = e.rowElement.cells[cellIndex];
+    
+    //         if (cellElement) {
+    //           // Preserve existing classes
+    //           const existingClasses = cellElement.className;
+    
+    //           if (property && typeof property === 'string' && property.includes(';')) {
+    //             const [status, callRef, date, priority] = property.split(';');
+    
+    //             // Define styles for different statuses
+    //             const statusStyles: Record<string, string> = {
+    //               '0': '#FECACA',
+    //               '2': '#c8c8ff',
+    //               '4': '#FFFFC8',
+    //               '6': '#C8FFC8',
+    //               '8': '#64C864',
+    //               '9': '#FFC8FF',
+    //               '10': '#c8c8ff',
+    //               '11': '#85B7F2',
+    //               '7': '#c8c8ff',
+    //               '5': '#FDC48A',
+    //             };
+    
+    //             // Apply background color
+    //             cellElement.style.backgroundColor = statusStyles[status] || '';
+    
+    //             // Modify content based on status
+    //             if (status === '0') {
+    //               cellElement.innerHTML = `£${callRef}`;
+    //             } else {
+    //               cellElement.innerHTML = `${callRef}`;
+    
+    //               const datePriorityContainer = document.createElement('span');
+    //               datePriorityContainer.style.cssText = `
+    //                 display: inline-flex;
+    //                 align-items: center;
+    //                 margin-left: 8px;
+    //               `;
+    
+    //               const dateSpan = document.createElement('span');
+    //               dateSpan.textContent = date;
+    //               dateSpan.style.cssText = `
+    //                 color: #808080;
+    //                 font-weight: bold;
+    //                 margin-right: 4px;
+    //               `;
+    //               datePriorityContainer.appendChild(dateSpan);
+    
+    //               const prioritySpan = document.createElement('span');
+    //               prioritySpan.textContent = priority;
+    //               prioritySpan.style.cssText = `
+    //                 color: white;
+    //                 background-color: red;
+    //                 padding: 0;
+    //                 border-radius: 50%;
+    //                 width: 14px;
+    //                 height: 14px;
+    //                 display: flex;
+    //                 align-items: center;
+    //                 justify-content: center;
+    //                 font-size: 10px;
+    //                 font-weight: bold;
+    //               `;
+    //               datePriorityContainer.appendChild(prioritySpan);
+    
+    //               cellElement.appendChild(datePriorityContainer);
+    //             }
+    //           }
+    
+    //           // Reapply the existing classes
+    //           cellElement.className = existingClasses;
+    //         }
+    //       });
+    //     }
+    //   } catch (error) {
+    //     console.error('Error processing rows:', error);
+    //   } finally {
+    //     this.loadIndicatorVisible = false; // Hide the loading indicator
+    //   }
+    // }
+    
     onRowPrepared(e: any): void {
       this.showLoadPanel(); // Show the loading indicator at the start
     
@@ -421,22 +532,25 @@ debugger;
                   `;
                   datePriorityContainer.appendChild(dateSpan);
     
-                  const prioritySpan = document.createElement('span');
-                  prioritySpan.textContent = priority;
-                  prioritySpan.style.cssText = `
-                    color: white;
-                    background-color: red;
-                    padding: 0;
-                    border-radius: 50%;
-                    width: 14px;
-                    height: 14px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 10px;
-                    font-weight: bold;
-                  `;
-                  datePriorityContainer.appendChild(prioritySpan);
+                  // Add prioritySpan only if priority is not empty or 0
+                  if (priority && priority !== '0') {
+                    const prioritySpan = document.createElement('span');
+                    prioritySpan.textContent = priority;
+                    prioritySpan.style.cssText = `
+                      color: white;
+                      background-color: red;
+                      padding: 0;
+                      border-radius: 50%;
+                      width: 14px;
+                      height: 14px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 10px;
+                      font-weight: bold;
+                    `;
+                    datePriorityContainer.appendChild(prioritySpan);
+                  }
     
                   cellElement.appendChild(datePriorityContainer);
                 }
@@ -457,7 +571,6 @@ debugger;
     
     
     
-    
 
   
     
@@ -467,7 +580,7 @@ debugger;
     
     onContextMenuItemClick(event: any): void {
       const action = event.itemData.action;
-  
+      this.ShowAddNewPlot();
       // if (action === 'edit') {
       //   this.editRow(this.selectedRowData);
       // } else if (action === 'delete') {

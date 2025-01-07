@@ -1,0 +1,57 @@
+<dx-popup
+  [(visible)]="isShowAddNewPlotPopupVisible"
+  [width]="800"
+  [height]="500"
+  [title]="'Add/Edit Plot'"
+  [dragEnabled]="true"
+  [showCloseButton]="true"
+  (onHidden)="closePopup(false)"
+  [closeOnOutsideClick]="false"
+>
+  <div class="popup-content">
+    <!-- Form Fields -->
+    <div class="form-group">
+      <label for="plotReference">Plot Reference:</label>
+      <dx-text-box [(value)]="plotReference" id="plotReference"></dx-text-box>
+    </div>
+
+    <div class="form-group">
+      <label for="houseType">House Type:</label>
+      <dx-select-box
+        [(value)]="houseType"
+        id="houseType"
+        [dataSource]="houseTypes"
+        displayExpr="name"
+        valueExpr="id"
+      ></dx-select-box>
+    </div>
+
+    <!-- Services Table -->
+    <dx-data-grid
+      [dataSource]="services"
+      [editing]="{ mode: 'cell', allowUpdating: true }"
+      [columns]="columns"
+      [showBorders]="true"
+      [height]="300"
+    >
+    </dx-data-grid>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <dx-button
+        text="Cancel"
+        icon="close"
+        stylingMode="contained"
+        type="danger"
+        (onClick)="onCancel()"
+      ></dx-button>
+      <dx-button
+        text="Save"
+        icon="save"
+        stylingMode="contained"
+        type="success"
+        (onClick)="onSave()"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup>

@@ -967,8 +967,15 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             notesCount = await _siteNoteRepository.GetAll()
                 .Where(c => c.callref == callRef.Value && !c.deleted)
                 .CountAsync();
+            if (notesCount != 0)
+            {
+                return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
 
-            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
+            }
+            else
+            {
+                return $"{service.status};{callRef.Value};{scheduledDate}";
+            }
         }
 
         return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
