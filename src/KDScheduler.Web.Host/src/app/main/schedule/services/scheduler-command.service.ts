@@ -5,7 +5,7 @@ import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
 import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
-import { CompleteParams, SelectedServiceDto } from '../models/selected-service-dto';
+import { CompleteParams, SelectedServiceDto, UpdateCallOffParameters } from '../models/selected-service-dto';
 import { tasksModel } from '../models/tasks-model';
 import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
 
@@ -168,6 +168,24 @@ export class schedulerCommandService {
     );
   }
 
+  UpdateCallOff(completeParams: UpdateCallOffParameters): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOff`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, completeParams, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off status:', error);
+        return throwError(() => new Error('Failed to update call-off status.'));
+      }),
+    );
+  }
+
+  //-------------------------------------------------------- mapping objects ----------------------------------------------
+
   createAppointmentFromData(data: tasksModel): Appointment {
     const appointment = new Appointment();
     appointment.id = data.id;
@@ -200,9 +218,11 @@ export class schedulerCommandService {
 
   mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
     return {
-      otherPrice: 0,
       am: appointmentData.am,
+      siteId: appointmentData.siteId,
+      colors: appointmentData.colors,
       staffId: appointmentData.ownerId[0],
+      otherPrice: appointmentData.notesprice,
       start_time: appointmentData.start_time,
       status: appointmentData.status,
       typeId: appointmentData.typeId,
@@ -227,4 +247,34 @@ export class schedulerCommandService {
       hideSpecificationNotes: appointmentData.hide_spec_notes,
     } as appointmentUpdateModel;
   }
+
+  mapAppointmentUpdateModelToCallOffDTO(callOffData: appointmentUpdateModel): CalloffDto {
+    const model = new CalloffDto();
+
+    model.am = callOffData.am;
+    model.notes = callOffData.notes;
+    model.status = callOffData.status;
+    model.sitetext = callOffData.site;
+    model.typeid = callOffData.typeId;
+    model.colours = callOffData.colors;
+    model.callref = callOffData.callRef;
+    model.duration = callOffData.duration;
+    model.job_notes = callOffData.jobNotes;
+    model.plot_description = callOffData.plots;
+    model.requested_by = callOffData.requestBy;
+    model.index_staff_qty = callOffData.noOfStaff;
+    model.service_description = callOffData.title;
+    model.totalprice = callOffData.applicatorPrice;
+    model.datescheduled = callOffData.datescheduled;
+    model.hide_site_notes = callOffData.hideSiteNotes;
+    model.next_available = callOffData.fitToCancellation;
+    model.notesprice = callOffData.otherPrice;
+    model.hide_spec_notes = callOffData.hideSpecificationNotes;
+    model.start_time =
+      callOffData.startDate.getHours() * 3 + Math.floor(callOffData.startDate.getMinutes() / callOffData.duration);
+
+    return model;
+  }
+
+  //---------------------------------------------------------------------------------------------------------------------------
 }

@@ -7,27 +7,22 @@ import { DOCUMENT } from '@angular/common';
 import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 
 @Component({
-    templateUrl: './theme8-layout.component.html',
-    selector: 'theme8-layout',
-    animations: [appModuleAnimation()],
+  templateUrl: './theme8-layout.component.html',
+  selector: 'theme8-layout',
+  animations: [appModuleAnimation()],
 })
 export class Theme8LayoutComponent extends ThemesLayoutBaseComponent implements OnInit, AfterViewInit {
-    @ViewChild('ktHeader', { static: true }) ktHeader: ElementRef;
+  @ViewChild('ktHeader', { static: true }) ktHeader: ElementRef;
 
-    remoteServiceBaseUrl: string = AppConsts.remoteServiceBaseUrl;
+  remoteServiceBaseUrl: string = AppConsts.remoteServiceBaseUrl;
 
-    constructor(
-        injector: Injector,
-        _dateTimeService: DateTimeService
-    ) {
-        super(injector, _dateTimeService);
-    }
+  constructor(injector: Injector, _dateTimeService: DateTimeService) {
+    super(injector, _dateTimeService);
+  }
 
-    ngOnInit() {
-        this.installationMode = UrlHelper.isInstallUrl(location.href);
-    }
+  ngOnInit() {
+    this.installationMode = UrlHelper.isInstallUrl(location.href);
+  }
 
-    ngAfterViewInit(): void {
-
-    }
+  ngAfterViewInit(): void {}
 }

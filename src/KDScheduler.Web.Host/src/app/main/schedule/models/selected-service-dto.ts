@@ -1,3 +1,6 @@
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { VCalloffService } from './vcall-off-service-model';
+
 export interface SelectedServiceDto {
   id: number;
   qty: number;
@@ -10,4 +13,11 @@ export interface CompleteParams {
   callRef: number;
   dateComplete: string | null;
   selectedServices: SelectedServiceDto[];
+}
+
+export class UpdateCallOffParameters {
+  input: CalloffDto;
+  reminderDate: string | null;
+  removedServices: number[];
+  updatedServices: VCalloffService[];
 }

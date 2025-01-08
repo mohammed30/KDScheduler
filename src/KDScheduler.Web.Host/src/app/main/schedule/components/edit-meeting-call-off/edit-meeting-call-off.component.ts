@@ -77,28 +77,7 @@ export class EditMeetingCallOffComponent {
 
   saveCallOff() {
     this.isSaving = true;
-    const model = new CalloffDto();
-    model.am = this.callOffData.am;
-
-    model.notes = this.callOffData.notes;
-    model.status = this.callOffData.status;
-    model.sitetext = this.callOffData.site;
-    model.typeid = this.callOffData.typeId;
-    model.callref = this.callOffData.callRef;
-    model.duration = this.callOffData.duration;
-    model.job_notes = this.callOffData.jobNotes;
-    model.plot_description = this.callOffData.plots;
-    model.requested_by = this.callOffData.requestBy;
-    model.index_staff_qty = this.callOffData.noOfStaff;
-    model.service_description = this.callOffData.title;
-    model.totalprice = this.callOffData.applicatorPrice;
-    model.datescheduled = this.callOffData.datescheduled;
-    model.hide_site_notes = this.callOffData.hideSiteNotes;
-    model.next_available = this.callOffData.fitToCancellation;
-    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
-    model.start_time =
-      this.callOffData.startDate.getHours() * 3 +
-      Math.floor(this.callOffData.startDate.getMinutes() / this.callOffData.duration);
+    const model = this._schedulerCommand.mapAppointmentUpdateModelToCallOffDTO(this.callOffData);
 
     this._schedulerCommand
       .updateSnagCallOff(model)

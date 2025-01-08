@@ -19,12 +19,12 @@ export class AppNavigationService {
         'flaticon-line-graph',
         '/app/admin/hostDashboard',
       ),
-        //new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/dashboard'),
-        new AppMenuItem('Home Page', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/mainPage'),
-        //new AppMenuItem('Edit Site', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/editSite'),
-        new AppMenuItem('Schedule', 'Pages.Tenant.Dashboard', 'flaticon-book', '/app/main/schedule'),
-        new AppMenuItem('Meeting', 'Pages.Tenant.Dashboard', 'flaticon-users', '/app/main/meeting'),
-        
+      //new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/dashboard'),
+      new AppMenuItem('Home Page', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/mainPage'),
+      //new AppMenuItem('Edit Site', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/editSite'),
+      new AppMenuItem('Schedule', 'Pages.Tenant.Dashboard', 'flaticon-book', '/app/main/schedule'),
+      new AppMenuItem('Meeting', 'Pages.Tenant.Dashboard', 'flaticon-users', '/app/main/meeting'),
+
       new AppMenuItem(
         'Saas',
         '',
@@ -36,26 +36,30 @@ export class AppNavigationService {
           new AppMenuItem('Editions', 'Pages.Editions', 'flaticon-app', '/app/admin/editions'),
         ],
       ),
-            new AppMenuItem('Customer', 'Pages.Customer', 'flaticon-user', '/app/main/customers/customer'),
-           
-            new AppMenuItem('Notifications', 'Pages.Reminders', 'flaticon-bell-1', '/app/main/reminder/reminders'),
-           
-            new AppMenuItem('Report', 'Pages.Site', 'flaticon-doc', '/app/main/sites/site'),
-           
-            new AppMenuItem(
-              'Settings',
-              '',
-              'flaticon-settings',
-              '',
-              [],
-              [
-                new AppMenuItem('Colours', 'Pages.Colours', 'flaticon-more', '/app/main/colour/colours'),
-           
-            new AppMenuItem('Services', 'Pages.Maint_service', 'flaticon-support', '/app/main/maint_services/maint_service'),
-           
-              ],
-            ),     
-           
+      new AppMenuItem('Customer', 'Pages.Customer', 'flaticon-user', '/app/main/customers/customer'),
+
+      new AppMenuItem('Reminders', 'Pages.Reminders', 'flaticon-bell-1', '/app/main/reminder/reminders'),
+
+      new AppMenuItem('Report', 'Pages.Site', 'flaticon-doc', '/app/main/sites/site'),
+
+      new AppMenuItem(
+        'Settings',
+        '',
+        'flaticon-settings',
+        '',
+        [],
+        [
+          new AppMenuItem('Colours', 'Pages.Colours', 'flaticon-more', '/app/main/colour/colours'),
+
+          new AppMenuItem(
+            'Services',
+            'Pages.Maint_service',
+            'flaticon-support',
+            '/app/main/maint_services/maint_service',
+          ),
+        ],
+      ),
+
       new AppMenuItem(
         'Administration',
         '',
