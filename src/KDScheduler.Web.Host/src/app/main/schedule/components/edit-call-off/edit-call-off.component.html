@@ -67,7 +67,7 @@
       [showBorders]="true"
       [columns]="gridColumns"
       [columnAutoWidth]="true"
-      [hoverStateEnabled]="true"
+      [hoverStateEnabled]="false"
       [allowColumnResizing]="true"
       [dataSource]="callOffServices"
       [columnResizingMode]="'widget'"
@@ -77,8 +77,8 @@
     >
       <dxo-paging [pageSize]="5"></dxo-paging>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>
-      <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
       <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+      <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
       <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
       <dxo-selection selectAllMode="allPages" showCheckBoxesMode="always" mode="multiple"></dxo-selection>
     </dx-data-grid>
@@ -93,9 +93,15 @@
         <label for="jobNotes" class="font-medium text-gray-700 mb-2 mt-4 block">Job Notes</label>
         <dx-text-area id="jobNotes" [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
         <div class="flex gap-4 mt-4 items-center">
-          <dx-button [icon]="'palette'" text="Call Off colors" (onClick)="isColorPopupVisible = true"></dx-button>
-          <label class="font-medium text-gray-700 mb-1">colors is Selected {{ callOffData.colors }}</label>
+          <dx-button
+            [icon]="'palette'"
+            class="w-[520px] m-auto"
+            text="Call Off Colors"
+            (onClick)="isColorPopupVisible = true"
+          ></dx-button>
+          <label class="font-medium text-gray-700 mb-1">Colors selected: ({{ callOffData.colors }})</label>
         </div>
+
         <div class="flex gap-4 mt-4">
           <dx-check-box [(value)]="callOffData.fitToCancellation" text="Fit into a cancellation"></dx-check-box>
           <div class="flex flex-col">

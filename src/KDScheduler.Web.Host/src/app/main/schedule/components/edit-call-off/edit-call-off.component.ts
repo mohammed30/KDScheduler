@@ -102,6 +102,10 @@ export class EditCallOffComponent implements OnChanges {
       .pipe(take(1))
       .subscribe({
         next: () => {
+          this._schedulerCommand.showMessageInPopup(
+            `Call Off ${this.callOffData.callRef} Updated Successfully`,
+            MessagesTypes.success,
+          );
           this.isPopupVisible = false;
           this.onClose.emit();
         },

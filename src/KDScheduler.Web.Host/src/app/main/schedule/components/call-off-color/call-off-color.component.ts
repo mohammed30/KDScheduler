@@ -2,7 +2,7 @@ class Color extends ColoursDto {
   selected: boolean = false;
 }
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { ColoursDto } from '@shared/service-proxies/service-proxies';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take } from 'rxjs';
@@ -12,7 +12,7 @@ import { take } from 'rxjs';
   templateUrl: './call-off-color.component.html',
   styleUrls: ['./call-off-color.component.css'],
 })
-export class CallOffColorComponent implements OnInit, OnChanges {
+export class CallOffColorComponent implements OnChanges {
   @Input() isColorPopupVisible = false;
   @Input() currentColor = '';
   @Output() onClosePopup = new EventEmitter<void>();
@@ -20,10 +20,11 @@ export class CallOffColorComponent implements OnInit, OnChanges {
 
   colours: ColoursDto[] = [];
   listOfSelectedColors: number[] = [];
-
   standardColors: Color[] = [];
   specialColors: Color[] = [];
   colorGroups = [];
+  filteredColorGroups = [];
+  searchTerm: string = '';
 
   closeButtonOptions = {
     text: 'Close',
@@ -44,16 +45,7 @@ export class CallOffColorComponent implements OnInit, OnChanges {
   constructor(private schedulerQueryService: schedulerQueryService) {}
 
   ngOnChanges(): void {
-    if (this.currentColor) {
-      this.selectInitialColors();
-    }
-  }
-
-  ngOnInit(): void {
     this.loadColors();
-    if (this.currentColor) {
-      this.selectInitialColors();
-    }
   }
 
   private loadColors(): void {
@@ -69,6 +61,10 @@ export class CallOffColorComponent implements OnInit, OnChanges {
             { title: 'Special Colours', colors: this.specialColors },
             { title: 'Standard Colours', colors: this.standardColors },
           ];
+          this.filteredColorGroups = [...this.colorGroups];
+          if (this.currentColor) {
+            this.selectInitialColors();
+          }
         },
       });
   }
@@ -97,33 +93,29 @@ export class CallOffColorComponent implements OnInit, OnChanges {
   private findAndSelectColor(colors: Color[], id: number): boolean {
     const color = colors.find((c) => c.id === id);
     if (color) {
-      this.selectColor(colors, color);
+      color.selected = true;
+      if (!this.listOfSelectedColors.includes(color.id)) this.listOfSelectedColors.push(color.id);
       return true;
     }
     return false;
   }
 
-  private selectColor(colors: Color[], selectedColor: Color): void {
-    colors.forEach((color) => (color.selected = false));
-    selectedColor.selected = true;
+  filterColors(): void {
+    const term = this.searchTerm.toLowerCase();
+    this.filteredColorGroups = this.colorGroups
+      .map((group) => ({
+        ...group,
+        colors: group.colors.filter((color) => color.colour.toLowerCase().includes(term)),
+      }))
+      .filter((group) => group.colors.length > 0);
   }
 
   onCheckboxChange(color: Color): void {
     if (color.selected) {
-      this.addColorToSelection(color.id);
+      if (!this.listOfSelectedColors.includes(color.id)) this.listOfSelectedColors.push(color.id);
     } else {
-      this.removeColorFromSelection(color.id);
+      this.listOfSelectedColors = this.listOfSelectedColors.filter((id) => id !== color.id);
     }
-  }
-
-  private addColorToSelection(colorId: number): void {
-    if (!this.listOfSelectedColors.includes(colorId)) {
-      this.listOfSelectedColors.push(colorId);
-    }
-  }
-
-  private removeColorFromSelection(colorId: number): void {
-    this.listOfSelectedColors = this.listOfSelectedColors.filter((id) => id !== colorId);
   }
 
   saveSelectedColors(): void {

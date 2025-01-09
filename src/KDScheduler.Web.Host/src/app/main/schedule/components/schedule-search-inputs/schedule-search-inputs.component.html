@@ -64,6 +64,7 @@
 </div>
 
 <app-deleted-calloffs
+  [Snags]="null"
   (closePopup)="closePopup()"
   *ngIf="isDeletedCalloffsVisible"
   [isPopupVisible]="isDeletedCalloffsVisible"

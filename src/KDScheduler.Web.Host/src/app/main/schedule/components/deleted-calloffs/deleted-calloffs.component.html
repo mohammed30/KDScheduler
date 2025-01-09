@@ -7,7 +7,7 @@
   [closeOnOutsideClick]="true"
   class="rounded-lg shadow-lg"
   (onHiding)="onClosePopup()"
-  [title]= "getTitle()"
+  [title]="getTitle()"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
     <dx-data-grid
@@ -17,6 +17,7 @@
       [columnAutoWidth]="true"
       [remoteOperations]="true"
       [rowAlternationEnabled]="true"
+      (onRowExpanding)="onRowExpanding($event)"
       [dataSource]="calloffsDataSource"
       (onExporting)="onExporting($event)"
     >
@@ -34,7 +35,6 @@
 
       <dxo-pager
         [showPageSizeSelector]="true"
-        [allowedPageSizes]="[10, 20, 50]"
         [showInfo]="true"
         [displayMode]="'full'"
         [infoText]="'Page {0} of {1} ({2} items)'"
@@ -52,7 +52,7 @@
         cellTemplate="callRefTemplate"
       ></dxi-column>
       <dxi-column dataField="typeid" caption="Type" class="text-center" cellTemplate="typeTemplate"></dxi-column>
-      <dxi-column dataField="deleted" caption="Deleted" [cellTemplate] ="getTemplate()"></dxi-column>
+      <dxi-column dataField="deleted" caption="Deleted" [cellTemplate]="getTemplate()"></dxi-column>
       <dxi-column dataField="siteText" caption="Site Text" class="truncate"></dxi-column>
 
       <div *dxTemplate="let data of 'callRefTemplate'">
@@ -82,7 +82,7 @@
             </button>
 
             <button
-              (click)="onReinstate(data.data.callref)"
+              (click)="onReinstate(data.data)"
               class="bg-green-500 text-white font-semibold py-1 px-4 rounded hover:bg-green-600 flex items-center gap-2"
             >
               <i class="bi bi-arrow-repeat text-white"></i>
@@ -124,6 +124,54 @@
               </div>
             </div>
           </div>
+
+          <dx-data-grid
+            [width]="'60%'"
+            [keyExpr]="'id'"
+            [showBorders]="true"
+            [columnAutoWidth]="true"
+            *ngIf="plotServicesData[data.data.callref]?.length > 0"
+            [dataSource]="plotServicesData[data.data.callref]"
+            [remoteOperations]="false"
+            [rowAlternationEnabled]="true"
+          >
+            <dxo-sorting mode="multiple"></dxo-sorting>
+            <dxo-paging [pageSize]="5"></dxo-paging>
+            <dxo-load-panel [enabled]="true" [showIndicator]="true" [showPane]="true"></dxo-load-panel>
+            <dxo-pager
+              [showPageSizeSelector]="true"
+              [allowedPageSizes]="[5, 10, 20]"
+              [showInfo]="true"
+              [infoText]="'Page {0} of {1} ({2} items)'"
+              [showNavigationButtons]="true"
+            ></dxo-pager>
+
+            <dxi-column
+              dataField="plotRef"
+              caption="Plot"
+              [alignment]="'center'"
+              [cssClass]="'font-medium text-gray-700'"
+            ></dxi-column>
+            <dxi-column
+              dataField="serviceName"
+              caption="Service"
+              [alignment]="'left'"
+              [cssClass]="'font-medium text-blue-600'"
+              [cellTemplate]="'serviceTemplate'"
+            ></dxi-column>
+            <dxi-column
+              dataField="qty"
+              caption="Measure"
+              [alignment]="'right'"
+              [cssClass]="'font-medium text-green-600'"
+            ></dxi-column>
+
+            <div *dxTemplate="let data of 'serviceTemplate'">
+              <span class="truncate block hover:underline" title="{{ data.value }}">
+                {{ data.value }}
+              </span>
+            </div>
+          </dx-data-grid>
         </div>
         <div class="flex flex-col">
           <span class="font-semibold text-blue-500">Description:</span>

@@ -216,4 +216,11 @@ public class ColoursAppService : KDSchedulerAppServiceBase, IColoursAppService
     {
         return await Task.FromResult(EntityExportHelper.GetEntityColumnNames<ColoursDto>());
     }
+
+    public async Task<List<ColoursDto>> GetAllColours()
+    {
+        var query = await _coloursRepository.GetAll().Where(x => !x.deleted).ToListAsync();
+        var Result = ObjectMapper.Map<List<ColoursDto>>(query);
+        return Result;
+    }
 }

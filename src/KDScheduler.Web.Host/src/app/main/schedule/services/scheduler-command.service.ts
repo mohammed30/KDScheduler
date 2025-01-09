@@ -184,6 +184,15 @@ export class schedulerCommandService {
     );
   }
 
+  reinstateCallOff(callRef: number, siteId: number, servicesDeletedIds: number[]): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    const params = new HttpParams().set('callRef', callRef.toString()).set('siteId', siteId.toString());
+
+    return this.http
+      .post(`${this.apiUrl}Calloff/ReinstateCallOff`, servicesDeletedIds, { headers, params })
+      .pipe(map((res: any) => res.result));
+  }
+
   //-------------------------------------------------------- mapping objects ----------------------------------------------
 
   createAppointmentFromData(data: tasksModel): Appointment {
