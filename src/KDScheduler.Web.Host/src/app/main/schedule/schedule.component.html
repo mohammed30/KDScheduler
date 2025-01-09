@@ -16,6 +16,7 @@
             [endDate]="endDate"
             [startDate]="startDate"
             [customerList]="customerList"
+            (onReinstateEvent)="getTasks()"
             [isFullScreenMode]="isFullScreen"
             (onRefreshEvent)="onRefreshEvent()"
             [outStandingTasks]="outStandingTasks"
@@ -38,7 +39,7 @@
                 [showAllDayPanel]="false"
                 [currentDate]="currentDate"
                 [currentView]="currentView"
-                height="calc(100vh - 214px)"
+                class="!h-[calc(100vh-214px)]"
                 [crossScrollingEnabled]="true"
                 [dataSource]="appointmentsData"
                 [showCurrentTimeIndicator]="false"
@@ -165,7 +166,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[37rem] overflow-y-auto">
+                  <dx-scroll-view class="w-full max-h-[calc(100vh-359px)] overflow-y-auto">
                     <dx-draggable
                       id="task-list"
                       data="dropArea"

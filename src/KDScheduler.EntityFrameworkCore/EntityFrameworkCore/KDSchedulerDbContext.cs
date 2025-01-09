@@ -10,6 +10,7 @@ using KDScheduler.Authorization.Delegation;
 using KDScheduler.Authorization.Roles;
 using KDScheduler.Authorization.Users;
 using KDScheduler.CallOffs;
+using KDScheduler.CalloffServiceDeleted;
 using KDScheduler.CallOffServicePath;
 using KDScheduler.Chat;
 using KDScheduler.Colour;
@@ -124,6 +125,7 @@ public class KDSchedulerDbContext
     public DbSet<VSiteNotes> VSiteNotes { get; set; }
     public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
+    public DbSet<VCalloffServiceDeleted> VCallOffServiceDeleted { get; set; }
 
     public KDSchedulerDbContext(DbContextOptions<KDSchedulerDbContext> options)
         : base(options) { }
@@ -148,6 +150,11 @@ public class KDSchedulerDbContext
         {
             entity.HasNoKey();
             entity.ToView("vsite_notes");
+        });
+        modelBuilder.Entity<VCalloffServiceDeleted>(entity =>
+        {
+            entity.HasNoKey();
+            entity.ToView("vcalloff_service_deleted");
         });
 
         modelBuilder.Entity<VCalloffService>(entity =>

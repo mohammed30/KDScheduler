@@ -21,6 +21,7 @@ export class ScheduleSearchInputsComponent implements OnChanges {
 
   @Output() isFullScreen = new EventEmitter();
   @Output() onRefreshEvent = new EventEmitter();
+  @Output() onReinstateEvent = new EventEmitter();
   @Output() onCallOffSearch = new EventEmitter<number>();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
 
@@ -84,7 +85,8 @@ export class ScheduleSearchInputsComponent implements OnChanges {
     this.filteredCustomerList = this.customerList;
   }
 
-  openDeletedPopup(): void {
+  openDeletedPopup(refreshParentComponent: boolean): void {
+    if (refreshParentComponent) this.onReinstateEvent.emit();
     this.getDeletedCallOffs = true;
     this.isDeletedCalloffsVisible = true;
   }

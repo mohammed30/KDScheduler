@@ -19,12 +19,15 @@ import { CallOffServiceProxy } from '@shared/service-proxies/service-proxies';
 import { MoreDetailForCallOffComponent } from '../components/more-detail-for-callOff/more-detail-for-callOff.component';
 import { EditOrAddSnagCalloffComponent } from '../components/edit-or-add-snag-calloff/edit-or-add-snag-calloff.component';
 import { ConfirmationPopupComponent } from '../components/confirmation-popup/confirmation-popup.component';
+import { CallOffColorComponent } from '../components/call-off-color/call-off-color.component';
+import { EditSiteAppServiceProxy } from '@app/main/editSite/editSite.service';
 
 @NgModule({
-  providers: [schedulerQueryService, schedulerCommandService, CallOffServiceProxy],
+  providers: [schedulerQueryService, schedulerCommandService, CallOffServiceProxy, EditSiteAppServiceProxy],
   declarations: [
     ScheduleComponent,
     EditCallOffComponent,
+    CallOffColorComponent,
     InOfficePopupComponent,
     AuditLogPopupComponent,
     DeletedCalloffsComponent,

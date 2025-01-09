@@ -8,91 +8,113 @@ namespace KDScheduler.Plot_service_deleteds;
 [Table("plot_service_deleted")]
 public class Plot_service_deleted : Entity, IMustHaveTenant
 {
+    [Required]
+    [Column("TenantId")]
     public int TenantId { get; set; }
 
     [Required]
-    public virtual int ServiceID { get; set; }
+    [Column("serviceID")]
+    public int ServiceID { get; set; }
 
     [Required]
-    public virtual decimal Price { get; set; }
+    [Column("price")]
+    [Range(typeof(decimal), "0", "9999999999.99")]
+    public decimal Price { get; set; }
 
     [Required]
-    public virtual int HouseId { get; set; }
+    [Column("houseID")]
+    public int HouseId { get; set; }
 
     [Required]
-    [StringLength(
-        Plot_service_deletedConsts.Maxservice_nameLength,
-        MinimumLength = Plot_service_deletedConsts.Minservice_nameLength
-    )]
-    public virtual string ServiceName { get; set; }
+    [StringLength(20, MinimumLength = 1)]
+    [Column("service_name")]
+    public string ServiceName { get; set; }
 
     [Required]
-    public virtual int priority { get; set; }
+    [Column("priority")]
+    public int Priority { get; set; }
 
     [Required]
-    public virtual int plotid { get; set; }
+    [Column("plotid")]
+    public int PlotId { get; set; }
 
     [Required]
-    public virtual int jobid { get; set; }
+    [Column("jobid")]
+    public int JobId { get; set; }
 
     [Required]
-    public virtual int status { get; set; }
+    [Column("status")]
+    public int Status { get; set; }
 
     [Required]
-    public virtual int siteid { get; set; }
+    [Column("siteid")]
+    public int SiteId { get; set; }
 
     [Required]
-    public virtual bool deleted { get; set; }
+    [Column("deleted")]
+    public bool Deleted { get; set; }
 
     [Required]
-    public virtual int assignedid { get; set; }
+    [Column("assignedid")]
+    public int AssignedId { get; set; }
 
     [Required]
-    public virtual DateTime Scheduled { get; set; }
+    [Column("scheduled")]
+    public DateTime Scheduled { get; set; }
 
     [Required]
-    public virtual DateTime Completed { get; set; }
+    [Column("completed")]
+    public DateTime Completed { get; set; }
 
     [Required]
-    public virtual decimal Sell { get; set; }
+    [Column("sell")]
+    [Range(typeof(decimal), "0", "9999999999.99")]
+    public decimal Sell { get; set; }
 
     [Required]
-    public virtual decimal Time { get; set; }
+    [Column("time")]
+    [Range(typeof(decimal), "0", "9999.99")]
+    public decimal Time { get; set; }
 
     [Required]
-    public virtual int calloffid_remove { get; set; }
+    [Column("calloffid_remove")]
+    public int CallOffIdRemove { get; set; }
 
-    [StringLength(
-        Plot_service_deletedConsts.MaxassignedLength,
-        MinimumLength = Plot_service_deletedConsts.MinassignedLength
-    )]
-    public virtual string assigned { get; set; }
-
-    [Required]
-    public virtual int callref { get; set; }
+    [Column("assigned")]
+    [StringLength(90, MinimumLength = 0)]
+    public string Assigned { get; set; } // Nullable in DB
 
     [Required]
-    [StringLength(
-        Plot_service_deletedConsts.MaxinisitalsLength,
-        MinimumLength = Plot_service_deletedConsts.MininisitalsLength
-    )]
-    public virtual string Inisitals { get; set; }
+    [Column("callref")]
+    public int CallRef { get; set; }
 
     [Required]
-    public virtual bool Permetre { get; set; }
+    [Column("inisitals")]
+    [StringLength(10, MinimumLength = 1)]
+    public string Inisitals { get; set; }
 
     [Required]
-    public virtual int Qty { get; set; }
+    [Column("permetre")]
+    public bool Permetre { get; set; }
 
     [Required]
-    public virtual decimal UnitCost { get; set; }
+    [Column("qty")]
+    public int Qty { get; set; }
 
     [Required]
-    public virtual int QtyComplete { get; set; }
+    [Column("unit_cost")]
+    [Range(typeof(decimal), "0", "9999999999.99")]
+    public decimal UnitCost { get; set; }
 
     [Required]
-    public virtual bool Duplicated { get; set; }
+    [Column("qty_complete")]
+    public int QtyComplete { get; set; }
 
     [Required]
-    public virtual int OrigId { get; set; }
+    [Column("duplicated")]
+    public bool Duplicated { get; set; }
+
+    [Required]
+    [Column("origid")]
+    public int OrigId { get; set; }
 }

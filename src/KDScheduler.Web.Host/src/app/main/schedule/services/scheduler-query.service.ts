@@ -6,7 +6,7 @@ import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
 import { CustomerDataModel } from '@app/main/schedule/components/customer-summary-popup/customer-data-model';
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
-import { API_BASE_URL, AuditDto, CalloffDto, CustomerDto, StaffDto } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, AuditDto, CalloffDto, ColoursDto, StaffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
 import { OutStandingCallOffDto, VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
@@ -16,6 +16,7 @@ import { CallOffType } from '../Enums/call-off-type';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { DateTime } from 'luxon';
 import { AppointmentCondition } from '../Enums/appointment-condition';
+import { VCalloffServiceDeleted } from '../models/vCall-off-plot-services-deleted';
 
 @Injectable()
 export class schedulerQueryService {
@@ -51,6 +52,8 @@ export class schedulerQueryService {
             id: task.id,
             am: task.am,
             borderColor: '',
+            siteId: task.siteid,
+            colors: task.colours,
             notes: task.notes,
             status: task.status,
             siteid: task.siteid,
@@ -348,6 +351,7 @@ export class schedulerQueryService {
       datescheduled: task.datescheduled,
       siteText: task.sitetext,
       deleted: 'Deleted'.toUpperCase(),
+      siteId: task.siteid,
     };
   }
 
@@ -422,5 +426,21 @@ export class schedulerQueryService {
       return AppointmentCondition.IsSickAndHoliday;
     }
     return null;
+  }
+
+  getcolores(): Observable<ColoursDto[]> {
+    return this.http.get<any>(`${this.apiUrl}Colours/GetAllColours`).pipe(
+      map((res) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getServicesDeleted(callRef: number): Observable<VCalloffServiceDeleted[]> {
+    return this.http.get<any>(`${this.apiUrl}Calloff/GetServicesDeleted?callRef=${callRef}`).pipe(
+      map((res) => {
+        return res.result;
+      }),
+    );
   }
 }

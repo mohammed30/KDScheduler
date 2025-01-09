@@ -1,59 +1,70 @@
 ﻿<div [@routerTransition]>
-  <sub-header [title]="'Available Colours Configuration' | localize" >
-    
-  </sub-header>
+  <sub-header [title]="'Available Colours Configuration' | localize"></sub-header>
 
   <div [class]="containerClass">
     <div class="card card-custom gutter-b">
       <div class="card-body">
-        <div>   
-          <div class="container1"> 
-            <div *ngFor="let record of primengTableHelper.records; let i = index" class="colour-card " [ngStyle]="{ background: getGradientColor(record.colours.rgb) }"  (click)="openColorPickerCustomize($event, record.colours)"> 
+        <div>
+          <div class="container1">
+            <div
+              *ngFor="let record of primengTableHelper.records; let i = index"
+              class="colour-card"
+              [ngStyle]="{ background: getGradientColor(record.colours.rgb) }"
+              (click)="openColorPickerCustomize($event, record.colours)"
+            >
               <div class="custom-footer" (click)="stopClick($event)">
-                  <input type="checkbox" [(ngModel)]="record.colours.special" (change)="onCheckboxChange(record)" />
-                 <input type="text" [(ngModel)]="record.colours.colour" class="color-name-input" (blur)="onInputChange(record)"/>
-              </div> 
-            </div> 
+                <input type="checkbox" [(ngModel)]="record.colours.special" (change)="onCheckboxChange(record)" />
+                <input
+                  type="text"
+                  [(ngModel)]="record.colours.colour"
+                  class="color-name-input"
+                  (blur)="onInputChange(record)"
+                />
+              </div>
             </div>
-      </div>
-      <div *ngIf="isColorPickerVisible" class="modal-overlay" (click)="closeModal()">
-        <div class="modal-content" (click)="$event.stopPropagation()">
-          <h3>Select a Color</h3>
-          <div class="color-section">
+          </div>
+        </div>
+        <div *ngIf="isColorPickerVisible" class="modal-overlay" (click)="closeModal()">
+          <div class="modal-content" (click)="$event.stopPropagation()">
+            <h3>Select a Color</h3>
+            <div class="color-section">
               <label>Basic colors:</label>
               <div class="color-grid">
-                <div *ngFor="let color of basicColors" [ngStyle]="{'background-color': color}" class="color-box1"
-                     (click)="selectColor(color)">
-                </div>
+                <div
+                  *ngFor="let color of basicColors"
+                  [ngStyle]="{ 'background-color': color }"
+                  class="color-box1"
+                  (click)="selectColor(color)"
+                ></div>
               </div>
             </div>
             <div *ngIf="customColors.length > 0" class="color-section">
               <label>Custom colors:</label>
               <div class="color-grid">
-                  <div *ngFor="let color of customColors" 
-                       [ngStyle]="{'background-color': color}" 
-                       class="color-box1"
-                       (click)="selectColor(color)">
-                  </div>
+                <div
+                  *ngFor="let color of customColors"
+                  [ngStyle]="{ 'background-color': color }"
+                  class="color-box1"
+                  (click)="selectColor(color)"
+                ></div>
               </div>
-              </div>
+            </div>
             <button (click)="openColorPicker()">Define Custom Colors</button>
             <div *ngIf="showColorPickerOverlay" (click)="closeColorPicker()">
-              <div  (click)="$event.stopPropagation()">
-                <input type="color"  id="color-picker"   #colorPicker (change)="addCustomColor(colorPicker.value); " />
+              <div (click)="$event.stopPropagation()">
+                <input type="color" id="color-picker" #colorPicker (change)="addCustomColor(colorPicker.value)" />
                 <button (click)="closeColorPicker()">Cancel</button>
                 <button (click)="UpdateCustomizeList()">Add</button>
               </div>
             </div>
-            
-            
+
             <div class="modal-buttons">
               <button (click)="applyColor()">OK</button>
               <button (click)="closeModal()">Cancel</button>
             </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-  
 </div>

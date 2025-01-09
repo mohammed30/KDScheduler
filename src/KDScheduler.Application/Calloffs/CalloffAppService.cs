@@ -8,13 +8,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
+using Abp.EntityFrameworkCore.Repositories;
 using Abp.UI;
 using KDScheduler.Audits;
 using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CallOffs.Dtos;
+using KDScheduler.CalloffServiceDeleted;
 using KDScheduler.CallOffServicePath;
+using KDScheduler.Plot_service_deleteds;
 using KDScheduler.Plot_services;
 using KDScheduler.Plots;
 using KDScheduler.Reminder;
@@ -29,6 +32,7 @@ using KDScheduler.VScheduleCustomer;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Stripe;
 
 namespace KDScheduler.CallOffs;
 
@@ -47,7 +51,9 @@ public class CallOffAppService(
     IRepository<CallOffService> callOffServiceRepository,
     IRepository<VCalloffService> vCallOffServiceRepository,
     IRepository<Staff_bankholiday> staff_bankHolidayRepository,
-    IRepository<VscheduleCustomer> vScheduleCustomerRepository
+    IRepository<VscheduleCustomer> vScheduleCustomerRepository,
+    IRepository<Plot_service_deleted> plotServiceDeletedRepository,
+    IRepository<VCalloffServiceDeleted> VCallOffServiceDeletedRepository
 ) : KDSchedulerAppServiceBase, ICallOffAppService
 {
     private readonly SemaphoreSlim semaphoreSlim = new(1);
@@ -385,7 +391,7 @@ public class CallOffAppService(
         return result;
     }
 
-    public async Task<PaginatedResult<CallOff>> GetDeletedCallOffsPaginated(
+    public async Task<PaginatedResult<CalloffDto>> GetDeletedCallOffsPaginated(
         int page,
         int pageSize,
         bool getDeletedCallOffs,
@@ -394,9 +400,9 @@ public class CallOffAppService(
     )
     {
         if (page < 1)
-            throw new ArgumentException("Page number must be greater than 0.", nameof(page));
+            throw new UserFriendlyException("Page number must be greater than 0.", nameof(page));
         if (pageSize < 0)
-            throw new ArgumentException("Page size cannot be negative.", nameof(pageSize));
+            throw new UserFriendlyException("Page size cannot be negative.", nameof(pageSize));
 
         if (!_callOffCache.TryGetValue(getDeletedCallOffs, out var cachedData))
         {
@@ -423,8 +429,19 @@ public class CallOffAppService(
 
         var totalCount = filteredData.Count;
         var data = filteredData.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        var result = ObjectMapper.Map<List<CalloffDto>>(data);
 
-        return new PaginatedResult<CallOff> { TotalCount = totalCount, Data = data };
+        return new PaginatedResult<CalloffDto> { TotalCount = totalCount, Data = result };
+    }
+
+    public async Task<List<VCalloffServiceDeleted>> GetServicesDeleted(int callRef)
+    {
+        var query = await VCallOffServiceDeletedRepository
+            .GetAll()
+            .Where(x => x.CallRef == callRef)
+            .ToListAsync();
+
+        return query;
     }
 
     private static List<CallOff> ApplyFilter(List<CallOff> query, string filter)
@@ -679,7 +696,7 @@ public class CallOffAppService(
 
     #region Command
 
-    #region UpdateSnagAndMeetingCallOff
+    #region Update Snag And Meeting CallOff
     [AbpAuthorize(AppPermissions.Pages_Calloff_Edit)]
     public async Task UpdateSnagAndMeetingCallOff(CalloffDto model)
     {
@@ -776,6 +793,7 @@ public class CallOffAppService(
             model.job_notes.Trim(),
             nameof(model.job_notes)
         );
+        AddColumnIfChanged(callOff.AM, model.AM, nameof(model.AM));
         //AddColumnIfChanged(callOff.start_time, model.start_time, nameof(model.start_time));
 
         return updatedColumns;
@@ -813,7 +831,8 @@ public class CallOffAppService(
             plotid = plot?.plotid ?? 0,
             customerid = customer?.CustomerId ?? 0,
             callref = model.callref,
-            description = $"Edit Snag: {callOff.callref}",
+            description =
+                $"Edit {GetEnumDescription((CallOffType)callOff.typeid)}: {callOff.callref}",
             type = model.typeid,
             fullname = createdByName,
             staffid = (int)AbpSession.UserId,
@@ -1262,7 +1281,6 @@ public class CallOffAppService(
 
     #endregion
 
-
     #region Update CallOff Status
     public async Task UpdateCallOffStatus(CompleteParams parameters)
     {
@@ -1600,5 +1618,358 @@ public class CallOffAppService(
     }
     #endregion
 
+    #region Update CallOff
+
+    public async Task UpdateCallOff(UpdateCallOffParameters model)
+    {
+        try
+        {
+            await HandleReminder(model.Input.callref, model.ReminderDate, model.Input.sitetext);
+            await UpdatePlotServices(model);
+            await UpdateCallOffDetails(model.Input, model.RemovedServices);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException(
+                $"this error when update callOff {model.Input.callref} Error : {ex.Message}"
+            );
+        }
+    }
+
+    private async Task HandleReminder(int callRef, DateTime? reminderDate, string siteText)
+    {
+        if (reminderDate == null)
+        {
+            var remindersForDelete = await reminderRepository
+                .GetAll()
+                .Where(x => x.reference == callRef && x.type == "Cancel")
+                .ToListAsync();
+
+            foreach (var reminder in remindersForDelete)
+                await reminderRepository.DeleteAsync(reminder);
+        }
+        else
+        {
+            var reminder = new Reminders
+            {
+                type = "Cancel",
+                repeat = false,
+                reference = callRef,
+                date = reminderDate.Value,
+                description = siteText.Trim(),
+            };
+            await reminderRepository.InsertAsync(reminder);
+        }
+    }
+
+    private async Task UpdatePlotServices(UpdateCallOffParameters model)
+    {
+        var customer = await vCallOffRepository.FirstOrDefaultAsync(x =>
+            x.CallRef == model.Input.callref
+        );
+        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+        var createdByName = staff?.fullname.Trim() ?? "admin";
+
+        await RemovePlotServicesAsync(
+            model.RemovedServices,
+            model.Input.callref,
+            customer?.CustomerId ?? 0,
+            createdByName
+        );
+        await UpdatePlotServicesAsync(
+            model.UpdatedServices,
+            model.Input.callref,
+            customer?.CustomerId ?? 0,
+            createdByName
+        );
+    }
+
+    private async Task RemovePlotServicesAsync(
+        List<int> removedServiceIds,
+        int callRef,
+        int customerId,
+        string createdByName
+    )
+    {
+        foreach (var removedId in removedServiceIds)
+        {
+            var plotService = await plot_serviceRepository.FirstOrDefaultAsync(ps =>
+                ps.Id == removedId
+            );
+            if (plotService != null)
+            {
+                // Update plotService to reflect removal
+                plotService.callref = 0;
+                plotService.status = 0;
+                plotService.assigned = " ";
+                await plot_serviceRepository.UpdateAsync(plotService);
+
+                // Add audit record for removal
+                var auditRecord = new Audit
+                {
+                    siteid = plotService.siteid,
+                    plotid = plotService.Id,
+                    customerid = customerId,
+                    callref = callRef,
+                    description = $"Removed {plotService.service_name} from Calloff {callRef}",
+                    type = 15,
+                    fullname = createdByName,
+                    staffid = (int)AbpSession.UserId,
+                    date = DateTime.Now,
+                };
+
+                await auditRepository.InsertAsync(auditRecord);
+            }
+        }
+    }
+
+    private async Task UpdatePlotServicesAsync(
+        List<VCalloffService> updatedServices,
+        int callRef,
+        int customerId,
+        string createdByName
+    )
+    {
+        foreach (var updatedService in updatedServices)
+        {
+            var plotService = await plot_serviceRepository.FirstOrDefaultAsync(ps =>
+                ps.Id == updatedService.Id
+            );
+
+            if (plotService != null)
+            {
+                var changes = TrackChanges(plotService, updatedService);
+
+                plotService.qty = updatedService.Qty;
+                plotService.unit_cost = updatedService.UnitCost;
+                await plot_serviceRepository.UpdateAsync(plotService);
+
+                if (changes.Count != 0)
+                {
+                    var auditRecord = new Audit
+                    {
+                        siteid = plotService.siteid,
+                        plotid = plotService.Id,
+                        customerid = customerId,
+                        callref = callRef,
+                        description =
+                            $"Updated {plotService.service_name}: {string.Join(", ", changes)}",
+                        type = 16,
+                        fullname = createdByName,
+                        staffid = (int)AbpSession.UserId,
+                        date = DateTime.Now,
+                    };
+
+                    await auditRepository.InsertAsync(auditRecord);
+                }
+            }
+        }
+    }
+
+    private List<string> TrackChanges(Plot_service plotService, VCalloffService updatedService)
+    {
+        var updatedColumns = GetUpdatedColumns(plotService, updatedService);
+        var changes = new List<string>();
+
+        foreach (var columnName in updatedColumns)
+        {
+            var plotProperty = typeof(Plot_service).GetProperty(columnName);
+            var updatedProperty = typeof(VCalloffService).GetProperty(columnName);
+
+            if (plotProperty != null && updatedProperty != null)
+            {
+                var oldValue = plotProperty.GetValue(plotService);
+                var newValue = updatedProperty.GetValue(updatedService);
+
+                if (!Equals(oldValue, newValue))
+                {
+                    changes.Add($"{columnName} changed from '{oldValue}' to '{newValue}'");
+                }
+            }
+        }
+
+        return changes;
+    }
+
+    private static List<string> GetUpdatedColumns(
+        Plot_service plotService,
+        VCalloffService updatedService
+    )
+    {
+        var updatedColumns = new List<string>();
+
+        void AddColumnIfChanged<T>(T original, T updated, string columnName)
+        {
+            if (!EqualityComparer<T>.Default.Equals(original, updated))
+            {
+                updatedColumns.Add(columnName);
+            }
+        }
+
+        AddColumnIfChanged(plotService.qty, updatedService.Qty, nameof(plotService.qty));
+        AddColumnIfChanged(
+            plotService.unit_cost,
+            updatedService.UnitCost,
+            nameof(plotService.unit_cost)
+        );
+
+        return updatedColumns;
+    }
+
+    private async Task UpdateCallOffDetails(CalloffDto input, List<int> removedServices)
+    {
+        var callOffs = await callOffRepository
+            .GetAll()
+            .Where(c => c.callref == input.callref && c.callref != 0)
+            .ToListAsync();
+
+        if (callOffs.Count == 0)
+            return;
+
+        var changes = new List<string>();
+        var updatedColumns = GetUpdatedColumns(callOffs.FirstOrDefault(), input);
+        TrackChanges(callOffs.FirstOrDefault(), input, changes, updatedColumns);
+
+        var plotServices = await plot_serviceRepository
+            .GetAll()
+            .Where(x => removedServices.Contains(x.Id))
+            .ToListAsync();
+        foreach (var plotService in plotServices)
+        {
+            var changeDescription =
+                $"Delete Plot: {plotService.plotid}, Service: {plotService.service_name}, "
+                + $"Qty: {plotService.qty}, Unit Cost: {plotService.unit_cost:F2}";
+            changes.Add(changeDescription);
+        }
+
+        foreach (var callOff in callOffs)
+        {
+            callOff.requested_by = input.requested_by.Trim();
+            callOff.notes = input.notes.Trim();
+            callOff.job_notes = input.job_notes.Trim();
+            callOff.notesprice = input.notesprice;
+            callOff.totalprice = input.totalprice;
+            callOff.duration = input.duration;
+            callOff.next_available = input.next_available;
+            callOff.index_staff_qty = input.index_staff_qty;
+            callOff.colours = input.colours;
+            callOff.AM = input.AM;
+
+            await callOffRepository.UpdateAsync(callOff);
+        }
+
+        if (changes.Count > 0)
+        {
+            await CreateAuditEntry(callOffs.FirstOrDefault(), input, changes);
+        }
+    }
+
+    #endregion
+
+    #region Reinstate Call Off
+    public async Task ReinstateCallOff(int callRef, int siteId, List<int> servicesDeletedIds)
+    {
+        var callOffs = callOffRepository.GetAll().Where(c => c.callref == callRef).ToList();
+        if (callOffs.Count == 0)
+        {
+            throw new UserFriendlyException($"No CallOffs found for CallRef {callRef}.");
+        }
+
+        var customer = await vCallOffRepository.FirstOrDefaultAsync(x => x.CallRef == callRef);
+        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+        var createdByName = staff?.fullname.Trim() ?? "admin";
+
+        await UpdateCallOffs(callOffs, siteId);
+        await ProcessDeletedServices(callRef, servicesDeletedIds);
+        await CreateAuditEntry(callRef, siteId, customer?.CustomerId ?? 0, createdByName);
+
+        await CurrentUnitOfWork.SaveChangesAsync();
+    }
+
+    private async Task UpdateCallOffs(IEnumerable<CallOff> callOffs, int siteId)
+    {
+        foreach (var callOff in callOffs)
+        {
+            callOff.deleted = 0;
+            callOff.status = (int)CallOffStatus.PartAssigned;
+            callOff.siteid = siteId;
+            await callOffRepository.UpdateAsync(callOff);
+
+            if (_callOffCache.TryGetValue(true, out var cachedData))
+            {
+                var cachedCallOff = cachedData.FirstOrDefault(c => c.callref == callOff.callref);
+                if (cachedCallOff != null)
+                {
+                    cachedData.Remove(cachedCallOff);
+                }
+                else if (_callOffCache.TryGetValue(false, out var cachedInOfficeData))
+                {
+                    var cachedInOfficeCallOff = cachedInOfficeData.FirstOrDefault(c =>
+                        c.callref == callOff.callref
+                    );
+                    if (cachedInOfficeCallOff != null)
+                    {
+                        cachedData.Remove(cachedInOfficeCallOff);
+                    }
+                }
+            }
+        }
+    }
+
+    private async Task ProcessDeletedServices(int callRef, List<int> servicesDeletedIds)
+    {
+        foreach (var id in servicesDeletedIds)
+        {
+            var plotService = await plot_serviceRepository.FirstOrDefaultAsync(x => x.Id == id);
+            if (plotService != null)
+            {
+                plotService.status = 4;
+                plotService.callref = callRef;
+                await plot_serviceRepository.UpdateAsync(plotService);
+            }
+
+            try
+            {
+                var deletedService = await plotServiceDeletedRepository.FirstOrDefaultAsync(x =>
+                    x.Id == id
+                );
+                if (deletedService != null)
+                {
+                    await plotServiceDeletedRepository.DeleteAsync(deletedService);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+    }
+
+    private async Task CreateAuditEntry(
+        int callRef,
+        int siteId,
+        int customerId,
+        string createdByName
+    )
+    {
+        var auditEntry = new Audit
+        {
+            siteid = siteId,
+            plotid = 0,
+            customerid = customerId,
+            callref = callRef,
+            description = $"Reinstated CALLOFF Ref: {callRef}",
+            type = 1,
+            fullname = createdByName,
+            staffid = (int)AbpSession.UserId,
+            date = DateTime.Now,
+            fulldescription = null,
+        };
+
+        await auditRepository.InsertAsync(auditEntry);
+    }
+    #endregion
     #endregion
 }
