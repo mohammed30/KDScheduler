@@ -37,7 +37,7 @@ public class Plot_service_deletedAppService
                 e =>
                     false
                     || e.ServiceName.Contains(input.Filter)
-                    || e.assigned.Contains(input.Filter)
+                    || e.Assigned.Contains(input.Filter)
                     || e.Inisitals.Contains(input.Filter)
             )
             .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
@@ -52,29 +52,29 @@ public class Plot_service_deletedAppService
                 !string.IsNullOrWhiteSpace(input.service_nameFilter),
                 e => e.ServiceName.Contains(input.service_nameFilter)
             )
-            .WhereIf(input.MinpriorityFilter != null, e => e.priority >= input.MinpriorityFilter)
-            .WhereIf(input.MaxpriorityFilter != null, e => e.priority <= input.MaxpriorityFilter)
-            .WhereIf(input.MinplotidFilter != null, e => e.plotid >= input.MinplotidFilter)
-            .WhereIf(input.MaxplotidFilter != null, e => e.plotid <= input.MaxplotidFilter)
-            .WhereIf(input.MinjobidFilter != null, e => e.jobid >= input.MinjobidFilter)
-            .WhereIf(input.MaxjobidFilter != null, e => e.jobid <= input.MaxjobidFilter)
-            .WhereIf(input.MinstatusFilter != null, e => e.status >= input.MinstatusFilter)
-            .WhereIf(input.MaxstatusFilter != null, e => e.status <= input.MaxstatusFilter)
-            .WhereIf(input.MinsiteidFilter != null, e => e.siteid >= input.MinsiteidFilter)
-            .WhereIf(input.MaxsiteidFilter != null, e => e.siteid <= input.MaxsiteidFilter)
+            .WhereIf(input.MinpriorityFilter != null, e => e.Priority >= input.MinpriorityFilter)
+            .WhereIf(input.MaxpriorityFilter != null, e => e.Priority <= input.MaxpriorityFilter)
+            .WhereIf(input.MinplotidFilter != null, e => e.PlotId >= input.MinplotidFilter)
+            .WhereIf(input.MaxplotidFilter != null, e => e.PlotId <= input.MaxplotidFilter)
+            .WhereIf(input.MinjobidFilter != null, e => e.JobId >= input.MinjobidFilter)
+            .WhereIf(input.MaxjobidFilter != null, e => e.JobId <= input.MaxjobidFilter)
+            .WhereIf(input.MinstatusFilter != null, e => e.Status >= input.MinstatusFilter)
+            .WhereIf(input.MaxstatusFilter != null, e => e.Status <= input.MaxstatusFilter)
+            .WhereIf(input.MinsiteidFilter != null, e => e.SiteId >= input.MinsiteidFilter)
+            .WhereIf(input.MaxsiteidFilter != null, e => e.SiteId <= input.MaxsiteidFilter)
             .WhereIf(
                 input.deletedFilter.HasValue && input.deletedFilter > -1,
                 e =>
-                    (input.deletedFilter == 1 && e.deleted)
-                    || (input.deletedFilter == 0 && !e.deleted)
+                    (input.deletedFilter == 1 && e.Deleted)
+                    || (input.deletedFilter == 0 && !e.Deleted)
             )
             .WhereIf(
                 input.MinassignedidFilter != null,
-                e => e.assignedid >= input.MinassignedidFilter
+                e => e.AssignedId >= input.MinassignedidFilter
             )
             .WhereIf(
                 input.MaxassignedidFilter != null,
-                e => e.assignedid <= input.MaxassignedidFilter
+                e => e.AssignedId <= input.MaxassignedidFilter
             )
             .WhereIf(input.MinscheduledFilter != null, e => e.Scheduled >= input.MinscheduledFilter)
             .WhereIf(input.MaxscheduledFilter != null, e => e.Scheduled <= input.MaxscheduledFilter)
@@ -86,18 +86,18 @@ public class Plot_service_deletedAppService
             .WhereIf(input.MaxtimeFilter != null, e => e.Time <= input.MaxtimeFilter)
             .WhereIf(
                 input.Mincalloffid_removeFilter != null,
-                e => e.calloffid_remove >= input.Mincalloffid_removeFilter
+                e => e.CallOffIdRemove >= input.Mincalloffid_removeFilter
             )
             .WhereIf(
                 input.Maxcalloffid_removeFilter != null,
-                e => e.calloffid_remove <= input.Maxcalloffid_removeFilter
+                e => e.CallOffIdRemove <= input.Maxcalloffid_removeFilter
             )
             .WhereIf(
                 !string.IsNullOrWhiteSpace(input.assignedFilter),
-                e => e.assigned.Contains(input.assignedFilter)
+                e => e.Assigned.Contains(input.assignedFilter)
             )
-            .WhereIf(input.MincallrefFilter != null, e => e.callref >= input.MincallrefFilter)
-            .WhereIf(input.MaxcallrefFilter != null, e => e.callref <= input.MaxcallrefFilter)
+            .WhereIf(input.MincallrefFilter != null, e => e.CallRef >= input.MincallrefFilter)
+            .WhereIf(input.MaxcallrefFilter != null, e => e.CallRef <= input.MaxcallrefFilter)
             .WhereIf(
                 !string.IsNullOrWhiteSpace(input.inisitalsFilter),
                 e => e.Inisitals.Contains(input.inisitalsFilter)
@@ -142,20 +142,20 @@ public class Plot_service_deletedAppService
                 o.Price,
                 o.HouseId,
                 o.ServiceName,
-                o.priority,
-                o.plotid,
-                o.jobid,
-                o.status,
-                o.siteid,
-                o.deleted,
-                o.assignedid,
+                o.Priority,
+                o.PlotId,
+                o.JobId,
+                o.Status,
+                o.SiteId,
+                o.Deleted,
+                o.AssignedId,
                 o.Scheduled,
                 o.Completed,
                 o.Sell,
                 o.Time,
-                o.calloffid_remove,
-                o.assigned,
-                o.callref,
+                o.CallOffIdRemove,
+                o.Assigned,
+                o.CallRef,
                 o.Inisitals,
                 o.Permetre,
                 o.Qty,
@@ -181,20 +181,20 @@ public class Plot_service_deletedAppService
                     price = o.Price,
                     houseID = o.HouseId,
                     service_name = o.ServiceName,
-                    priority = o.priority,
-                    plotid = o.plotid,
-                    jobid = o.jobid,
-                    status = o.status,
-                    siteid = o.siteid,
-                    deleted = o.deleted,
-                    assignedid = o.assignedid,
+                    priority = o.Priority,
+                    plotid = o.PlotId,
+                    jobid = o.JobId,
+                    status = o.Status,
+                    siteid = o.SiteId,
+                    deleted = o.Deleted,
+                    assignedid = o.AssignedId,
                     scheduled = o.Scheduled,
                     completed = o.Completed,
                     sell = o.Sell,
                     time = o.Time,
-                    calloffid_remove = o.calloffid_remove,
-                    assigned = o.assigned,
-                    callref = o.callref,
+                    calloffid_remove = o.CallOffIdRemove,
+                    assigned = o.Assigned,
+                    callref = o.CallRef,
                     inisitals = o.Inisitals,
                     permetre = o.Permetre,
                     qty = o.Qty,

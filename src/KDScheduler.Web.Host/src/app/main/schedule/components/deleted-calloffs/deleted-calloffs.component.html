@@ -73,21 +73,37 @@
       <div *dxTemplate="let data of 'detail'" class="flex flex-col p-4 bg-gray-50 rounded-lg space-y-2">
         <div class="flex justify-between items-center mb-4">
           <div class="flex space-x-4">
-            <button
-              (click)="openAuditLogPopup(data.data.callref)"
-              class="bg-blue-500 text-white font-semibold py-1 px-4 rounded hover:bg-blue-600 flex items-center gap-2"
-            >
-              <i class="bi bi-list-ul text-white"></i>
-              Audit Log
-            </button>
+            <dx-button
+              text="Audit Log"
+              type="default"
+              icon="bulletlist"
+              stylingMode="contained"
+              class="bg-blue-500 hover:bg-blue-600 shadow-md text-white font-semibold rounded"
+              [height]="40"
+              [width]="140"
+              (onClick)="openAuditLogPopup(data.data.callref)"
+            ></dx-button>
 
-            <button
-              (click)="onReinstate(data.data)"
-              class="bg-green-500 text-white font-semibold py-1 px-4 rounded hover:bg-green-600 flex items-center gap-2"
+            <dx-button
+              [text]="isReinstateing ? '' : 'Reinstate'"
+              [height]="40"
+              [width]="140"
+              [disabled]="isReinstateing"
+              (onClick)="onReinstateClick(data.data)"
+              [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+              stylingMode="contained"
+              type="success"
             >
-              <i class="bi bi-arrow-repeat text-white"></i>
-              Reinstate
-            </button>
+              <div *dxTemplate="let data of 'content'" class="flex items-center gap-4">
+                <dx-load-indicator
+                  *ngIf="isReinstateing"
+                  [visible]="isReinstateing"
+                  class="w-5 h-5 m-2"
+                ></dx-load-indicator>
+                <i *ngIf="!isReinstateing" class="dx-icon-redo"></i>
+                <span *ngIf="!isReinstateing">Reinstate</span>
+              </div>
+            </dx-button>
           </div>
         </div>
         <div class="flex flex-col space-y-4">

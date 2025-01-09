@@ -1930,12 +1930,19 @@ public class CallOffAppService(
                 await plot_serviceRepository.UpdateAsync(plotService);
             }
 
-            var deletedService = await plotServiceDeletedRepository.FirstOrDefaultAsync(x =>
-                x.Id == id
-            );
-            if (deletedService != null)
+            try
             {
-                await plotServiceDeletedRepository.DeleteAsync(deletedService);
+                var deletedService = await plotServiceDeletedRepository.FirstOrDefaultAsync(x =>
+                    x.Id == id
+                );
+                if (deletedService != null)
+                {
+                    await plotServiceDeletedRepository.DeleteAsync(deletedService);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw;
             }
         }
     }

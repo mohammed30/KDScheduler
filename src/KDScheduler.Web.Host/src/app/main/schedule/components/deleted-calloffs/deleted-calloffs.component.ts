@@ -16,6 +16,7 @@ import { VCalloffServiceDeleted } from '../../models/vCall-off-plot-services-del
 import { getDeletedTasksModel } from '../../models/get-deleted-tasks-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { CallOffType } from '../../Enums/call-off-type';
 
 @Component({
   selector: 'app-deleted-calloffs',
@@ -24,7 +25,7 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 })
 export class DeletedCalloffsComponent implements OnInit {
   @Input() isPopupVisible: boolean = false;
-  @Output() closePopup = new EventEmitter();
+  @Output() closePopup = new EventEmitter<boolean>();
   @Input() getDeletedCallOffs: boolean = false;
   @Input() Snags: SnagPramaters | null;
   collapsed = false;
@@ -34,6 +35,8 @@ export class DeletedCalloffsComponent implements OnInit {
   calloffsDataSource: DataSource;
   selectedCallRef: number | null = null;
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
+  isReinstateing: boolean = false;
+  refreshParentComponent = false;
 
   constructor(
     private _schedulerQuery: schedulerQueryService,
@@ -118,34 +121,40 @@ export class DeletedCalloffsComponent implements OnInit {
       });
   }
 
-  onReinstate(event: any) {
+  onReinstateClick(event: any): void {
+    this.isReinstateing = true; // Show loader
+
     const data = event as getDeletedTasksModel;
     const serviceDeletedIds = this.plotServicesData[data.callref].map((x) => x.id);
+
     this._schedulerCommand
       .reinstateCallOff(data.callref, data.siteId, serviceDeletedIds)
       .pipe(take(1))
       .subscribe({
         next: () => {
+          this.isReinstateing = false;
           this._schedulerCommand.showMessageInPopup(
             `Call Off ${data.callref} Reinstated Successfully`,
             MessagesTypes.success,
           );
+
           this.calloffsDataSource = new DataSource({
             paginate: true,
             key: 'callref',
             pageSize: this.pageSize,
             load: (loadOptions) => this.fetchData(loadOptions),
           });
+          this.refreshParentComponent = true;
         },
         error: (err) => {
-          console.log(err);
+          this.isReinstateing = false;
+          console.error(err);
           this._schedulerCommand.showMessageInPopup(
-            `this error ${err.message} when Reinstated Call Off ${data.callref}`,
+            `This error ${err.message} occurred when reinstating Call Off ${data.callref}`,
             MessagesTypes.error,
           );
         },
       });
-    console.log(data);
   }
 
   openAuditLogPopup(callRef: number): void {
@@ -159,7 +168,7 @@ export class DeletedCalloffsComponent implements OnInit {
   }
 
   onClosePopup() {
-    this.closePopup.emit();
+    this.closePopup.emit(this.refreshParentComponent);
     this.isPopupVisible = false;
   }
 
