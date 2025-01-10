@@ -4,7 +4,7 @@
   [showTitle]="true"
   [dragEnabled]="true"
   [showCloseButton]="true"
-  (onHidden)="onClose.emit()"
+  (onHidden)="closePopup()"
   titleTemplate="titleTemplate"
   [(visible)]="isPopupVisible"
 >
@@ -94,12 +94,25 @@
         <dx-text-area id="jobNotes" [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
         <div class="flex gap-4 mt-4 items-center">
           <dx-button
+            [height]="45"
+            [width]="'30%'"
+            type="success"
+            text="Colors"
             [icon]="'palette'"
-            class="w-[520px] m-auto"
-            text="Call Off Colors"
+            stylingMode="outlined"
             (onClick)="isColorPopupVisible = true"
+            [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
           ></dx-button>
-          <label class="font-medium text-gray-700 mb-1">Colors selected: ({{ callOffData.colors }})</label>
+
+          <div class="flex gap-2 items-center w-7/10 overflow-x-auto whitespace-nowrap border rounded p-2">
+            <dx-button
+              *ngFor="let color of colours"
+              class="w-8 h-8 shadow-md rounded border p-0"
+              [stylingMode]="'text'"
+              [elementAttr]="{ style: 'background: ' + getGradientColor(color.rgb) }"
+              [hint]="color.colour"
+            ></dx-button>
+          </div>
         </div>
 
         <div class="flex gap-4 mt-4">

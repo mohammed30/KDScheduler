@@ -39,11 +39,9 @@ export class schedulerQueryService {
       .pipe(map((res: any) => res.result));
   }
 
-  getTasksByDateRange(startDate: string, endDate: string, currentView: string): Observable<Appointment[]> {
+  getTasksByDateRange(startDate: string, endDate: string): Observable<Appointment[]> {
     return this.http
-      .get<
-        any[]
-      >(`${this.apiUrl}Calloff/GetAllCalloffsByDateRange?startDate=${startDate}&endDate=${endDate}&currentView=${currentView}`)
+      .get<any[]>(`${this.apiUrl}Calloff/GetAllCalloffsByDateRange?start=${startDate}&endDate=${endDate}`)
       .pipe(
         map((res: any) => {
           const result = res.result as CalloffModel[];

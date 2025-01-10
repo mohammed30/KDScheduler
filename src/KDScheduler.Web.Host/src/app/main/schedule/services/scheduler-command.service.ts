@@ -257,6 +257,35 @@ export class schedulerCommandService {
     } as appointmentUpdateModel;
   }
 
+  mapModelToAppointmentData(appointmentUpdateModel: appointmentUpdateModel): Appointment {
+    return {
+      am: appointmentUpdateModel.am,
+      siteId: appointmentUpdateModel.siteId,
+      colors: appointmentUpdateModel.colors,
+      ownerId: [appointmentUpdateModel.staffId],
+      notesprice: appointmentUpdateModel.otherPrice,
+      start_time: appointmentUpdateModel.start_time,
+      status: appointmentUpdateModel.status,
+      typeId: appointmentUpdateModel.typeId,
+      startDate: appointmentUpdateModel.date,
+      callref: appointmentUpdateModel.callRef,
+      endDate: appointmentUpdateModel.endDate,
+      duration: appointmentUpdateModel.duration,
+      notes: appointmentUpdateModel.notes?.trim(),
+      sitetext: appointmentUpdateModel.site?.trim(),
+      description: appointmentUpdateModel.title?.trim(),
+      index_staff_qty: appointmentUpdateModel.noOfStaff,
+      job_notes: appointmentUpdateModel.jobNotes?.trim(),
+      totalprice: appointmentUpdateModel.applicatorPrice,
+      datescheduled: appointmentUpdateModel.datescheduled,
+      requestedBy: appointmentUpdateModel.requestBy?.trim(),
+      hide_site_notes: appointmentUpdateModel.hideSiteNotes,
+      plot_description: appointmentUpdateModel.plots?.trim(),
+      next_available: appointmentUpdateModel.fitToCancellation,
+      hide_spec_notes: appointmentUpdateModel.hideSpecificationNotes,
+    } as Appointment;
+  }
+
   mapAppointmentUpdateModelToCallOffDTO(callOffData: appointmentUpdateModel): CalloffDto {
     const model = new CalloffDto();
 
@@ -279,8 +308,12 @@ export class schedulerCommandService {
     model.next_available = callOffData.fitToCancellation;
     model.notesprice = callOffData.otherPrice;
     model.hide_spec_notes = callOffData.hideSpecificationNotes;
-    model.start_time =
-      callOffData.startDate.getHours() * 3 + Math.floor(callOffData.startDate.getMinutes() / callOffData.duration);
+
+    const baseStartHour = 8;
+    const hoursDifference = callOffData.startDate.getHours() - baseStartHour;
+    const minutesDifference = callOffData.startDate.getMinutes();
+
+    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
 
     return model;
   }

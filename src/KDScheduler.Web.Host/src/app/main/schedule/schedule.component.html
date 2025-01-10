@@ -205,9 +205,9 @@
 </div>
 
 <app-edit-call-off
-  *ngIf="isPopupUpdateVisible"
-  [isPopupVisible]="isPopupUpdateVisible"
-  (onClose)="isPopupUpdateVisible = false"
+  *ngIf="isPopupEditCallOffVisible"
+  [isPopupVisible]="isPopupEditCallOffVisible"
+  (onClose)="onCloseEditCallOffPopup($event)"
   [callOffData]="appointmentSelectedToUpdate"
 ></app-edit-call-off>
 
