@@ -680,7 +680,7 @@ public class CallOffAppService(
     #region Command
 
     #region UpdateSnagAndMeetingCallOff
-    [AbpAuthorize(AppPermissions.Pages_Calloff_Edit)]
+    //[AbpAuthorize(AppPermissions.Pages_Calloff_Edit)]
     public async Task UpdateSnagAndMeetingCallOff(CalloffDto model)
     {
         var callOffs = await callOffRepository
@@ -970,7 +970,7 @@ public class CallOffAppService(
         return completedPercentage;
     }
 
-    [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
+    //[AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
     public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
     {
         var callOff = ObjectMapper.Map<CallOff>(model);
@@ -997,6 +997,7 @@ public class CallOffAppService(
         }
 
         await SaveCallOffAsync(callOff);
+        await CurrentUnitOfWork.SaveChangesAsync();
 
         var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
 

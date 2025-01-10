@@ -31,7 +31,19 @@ export class schedulerCommandService {
   getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {
     return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/GetCallOffForEdit?Id=${Id}`);
   }
-
+  createNewSnag(payload: CalloffDto): Observable<CalloffDto> {
+    const url = `${this.apiUrl}Calloff/CreateNewCallOff`;
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+  
+    return this.http.post<CalloffDto>(url, payload, { headers }).pipe(
+      map((res: any) => res.result),
+      catchError((error: any) => {
+        const errorMessage = this.getErrorMessage(error);
+        console.error('Error creating new snag:', error);
+        return throwError(() => new Error(errorMessage));
+      })
+    );
+  }
   createNewCallOff(payload: CreateOrEditCalloffDto): Observable<CalloffDto> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.post<any>(`${this.apiUrl}Calloff/CreateNewCallOff`, payload, { headers }).pipe(
@@ -137,6 +149,7 @@ export class schedulerCommandService {
   }
 
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
+    debugger;
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
     const httpOptions = {
       headers: new HttpHeaders({

@@ -11,7 +11,7 @@
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
     <img src="../../../../../assets/icons/screwdriver-svgrepo-com.svg" alt="Popup Icon" class="h-8" />
-    <h1>{{ addNewSnag ? 'Add New Snag' : 'Edit New Snag' }}</h1>
+    <h1> Schedule A Site Visit</h1>
   </div>
 
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg space-y-6">
@@ -19,7 +19,7 @@
     <div class="grid grid-cols-2 items-center gap-4">
       <div class="flex items-center gap-2">
         <label class="block font-semibold text-gray-700">No. of Staff</label>
-        <!-- <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="false"></dx-number-box> -->
+        <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="false"></dx-number-box>
       </div>
       <!-- <dx-radio-group
         [items]="callOffTypes"
@@ -33,78 +33,78 @@
     <div class="grid grid-cols-2 items-center gap-4">
       <div class="flex items-center gap-2">
         <label class="block font-semibold text-gray-700">Request By</label>
-        <!-- <dx-text-box class="w-full" [(value)]="callOffData.requestBy"></dx-text-box> -->
+        <dx-text-box class="w-full" [(value)]="callOffData.requestBy"></dx-text-box>
       </div>
-      <!-- <dx-check-box [(value)]="callOffData.am" text="AM"></dx-check-box> -->
+      <dx-check-box [(value)]="callOffData.am" text="AM"></dx-check-box>
     </div>
 
     <!-- Site Address -->
     <div>
       <label class="block font-semibold text-gray-700">Site</label>
-      <!-- <dx-text-area [(value)]="callOffData.site" [height]="60" [readOnly]="true"></dx-text-area> -->
+      <dx-text-area [(value)]="callOffData.site" [height]="60" [readOnly]="true"></dx-text-area>
     </div>
 
     <!-- Plots -->
     <div>
       <label class="block font-semibold text-gray-700">Plots</label>
-      <!-- <dx-text-box [(value)]="callOffData.plots"></dx-text-box> -->
+      <dx-text-box [(value)]="callOffData.plots"></dx-text-box>
     </div>
 
     <!-- Duration & Target Date -->
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">Duration (% of day)</label>
-        <!-- <dx-number-box [(value)]="callOffData.duration" [showSpinButtons]="true"></dx-number-box> -->
+        <dx-number-box [(value)]="callOffData.duration" [showSpinButtons]="true"></dx-number-box>
       </div>
       <div>
         <label class="block font-semibold text-gray-700">Target Date</label>
-        <!-- <dx-date-box [(value)]="callOffData.datescheduled" displayFormat="dd/MM/yyyy"></dx-date-box> -->
+        <dx-date-box [(value)]="callOffData.datescheduled" displayFormat="dd/MM/yyyy"></dx-date-box>
       </div>
     </div>
 
     <!-- Title -->
     <div>
       <label class="block font-semibold text-gray-700">Title</label>
-      <!-- <dx-text-box [(value)]="callOffData.title"></dx-text-box> -->
+      <dx-text-box [(value)]="callOffData.title"></dx-text-box>
     </div>
 
     <!-- Other Jobs -->
     <div>
       <label class="block font-semibold text-gray-700">Other Jobs</label>
-      <!-- <dx-text-area [(value)]="callOffData.otherJobs" [height]="60"></dx-text-area> -->
+      <dx-text-area [(value)]="callOffData.otherJobs" [height]="60"></dx-text-area>
     </div>
 
     <!-- Job Notes -->
     <div>
       <label class="block font-semibold text-gray-700">Job Notes</label>
-      <!-- <dx-text-area [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area> -->
+      <dx-text-area [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
     </div>
 
     <!-- Applicator Price -->
     <div class="flex justify-end items-center gap-2">
       <label class="block font-semibold text-gray-700">Applicator Price - Other</label>
-      <!-- <dx-number-box [(value)]="callOffData.applicatorPrice"></dx-number-box> -->
+      <dx-number-box [(value)]="callOffData.applicatorPrice"></dx-number-box>
     </div>
 
     <!-- Options -->
     <div class="space-y-4">
       <!-- Fit into Cancellation -->
       <div class="flex items-center gap-2">
-        <!-- <dx-check-box [(value)]="callOffData.fitToCancellation"></dx-check-box> -->
+        <dx-check-box [(value)]="callOffData.fitToCancellation"></dx-check-box>
         <label class="font-semibold text-gray-700">Fit into a cancellation</label>
       </div>
 
       <!-- Site Notes & Specification Notes -->
-      <div class="flex items-center gap-4">
+      <!-- <div class="flex items-center gap-4">
         <div class="flex items-center gap-2">
-          <!-- <dx-check-box [(value)]="callOffData.hideSiteNotes"></dx-check-box> -->
+          <dx-check-box [(value)]="callOffData.hideSiteNotes"></dx-check-box>
           <label class="font-semibold text-gray-700">Hide Site Notes</label>
         </div>
         <div class="flex items-center gap-2">
-          <!-- <dx-check-box [(value)]="callOffData.hideSpecificationNotes"></dx-check-box> -->
+          <dx-check-box [(value)]="callOffData.hideSpecificationNotes"></dx-check-box>
           <label class="font-semibold text-gray-700">Hide Specification Notes</label>
         </div>
-      </div>
+      </div> -->
     </div>
     <dx-load-panel [visible]="isSaving"></dx-load-panel>
   </div>

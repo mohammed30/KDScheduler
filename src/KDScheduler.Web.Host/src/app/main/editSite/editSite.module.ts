@@ -20,13 +20,11 @@ import { AuditLogPopupComponent } from './components/audit-log-popup/audit-log-p
 import { AddEditPlotComponent } from './components/add-new-plot/add-edit-plot.component';
 import { AddSnagComponent } from './components/add-snag/add-snag.component';
 import { EditSnagComponent } from './components/edit-deleted-snag/edit-snag.component';
-// import { addHouseUnderCustomeremodule } from '../add-houseUnderCustomer-modal/add-houseUnderCustomere.module';
-// import { AddHouseModule } from '../add-house-modal/add-house.module';
-// import { AddHouseModalComponent } from '../add-house-modal/add-house-modal.component';
+import { AuditLogSitePopupComponent } from './components/audit-log-site-popup/audit-log-site-popup.component';
 
 
 @NgModule({
-  declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent],
-  imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule],
+  declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent,AuditLogSitePopupComponent],
+  imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule,ScheduleModule],
 })
 export class EditSiteModule {}

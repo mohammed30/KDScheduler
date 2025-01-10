@@ -28,6 +28,7 @@ using KDScheduler.Sites.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using KDScheduler.CallOffs.Dtos;
+using Abp.UI;
 
 namespace KDScheduler.Customers;
 
@@ -42,6 +43,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<Plot> _plotRepository;
     private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
     private readonly IRepository<Site_Contacts.Site_Contact> _siteContactRepository;
+    private readonly IRepository<Staffs.Staff> _staffRepository;
+    
     private readonly ICustomerExcelExporter _customerExcelExporter;
 
     public CustomerAppService(
@@ -53,6 +56,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
         IRepository<Site_Contacts.Site_Contact> siteContactRepository,
+        IRepository<Staffs.Staff> staffRepository,
         ICustomerExcelExporter customerExcelExporter
     )
     {
@@ -64,6 +68,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
         _plotServiceRepository = plotServiceRepository;
+        _staffRepository = staffRepository;
         _customerExcelExporter = customerExcelExporter;
     }
 
@@ -527,12 +532,111 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetSiteContactForViewDto>(totalCount, results);
     }
+
+
+    
+        [HttpPost]
+        public virtual async Task ToggleDisableNo([FromBody] ToggleDisableInput input)
+
+    {
+        // Validate and parse SiteId
+        if (string.IsNullOrWhiteSpace(input.SiteId))
+        {
+            throw new ArgumentException("SiteId cannot be null or empty.", nameof(input.SiteId));
+        }
+
+        if (!int.TryParse(input.SiteId, out int inSiteId))
+        {
+            throw new ArgumentException("SiteId must be a valid integer.", nameof(input.SiteId));
+        }
+
+        // Find the site record
+        var siteToUpdate = await _siteRepository
+            .GetAll()
+            .FirstOrDefaultAsync(x => x.id == inSiteId && !x.deleted);
+
+        // Check if the site exists
+        if (siteToUpdate == null)
+        {
+            throw new UserFriendlyException($"No site found with SiteId: {inSiteId}");
+        }
+
+        // Toggle the disable_no field
+        siteToUpdate.disable_no = !siteToUpdate.disable_no;
+
+        // Save changes to the database
+        await _siteRepository.UpdateAsync(siteToUpdate);
+        await CurrentUnitOfWork.SaveChangesAsync();
+    }
+
+    public class ToggleDisableInput
+    {
+        public string SiteId { get; set; }
+    }
+    public virtual async Task<PagedResultDto<GetCalloffForEditOutput>> GetAuditLogForSite(string siteId)
+    {
+        // Validate and convert the siteId to integer
+        if (!int.TryParse(siteId, out int inSiteId))
+        {
+            throw new ArgumentException("SiteId must be a valid integer.", nameof(siteId));
+        }
+
+        // Query the data using the specified relationships and conditions
+        var filteredAuditLog = from siteNotes in _siteNoteRepository.GetAll()
+                               join staff in _staffRepository.GetAll() on siteNotes.staffid equals staff.Id into staffJoin
+                               from staffData in staffJoin.DefaultIfEmpty()
+                               where siteNotes.siteid == inSiteId && !siteNotes.deleted
+                               select new
+                               {
+                                   staff = staffData.fullname,
+                                   siteNotes.Id,
+                                   siteNotes.siteid,
+                                   siteNotes.notes,
+                                   siteNotes.staffid,
+                                   siteNotes.date,
+                                   siteNotes.deleted,
+                                   siteNotes.callref,
+                                   siteNotes.important
+                               };
+
+        // Count total results
+        var totalCount = await filteredAuditLog.CountAsync();
+
+        // Fetch and map data into a list
+        var dbList = await filteredAuditLog.ToListAsync();
+        var results = new List<GetCalloffForEditOutput>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetCalloffForEditOutput()
+            {
+                Calloff = new CreateOrEditCalloffDto
+                {
+                    staff = o.staff,
+                    staffid = o.staffid,
+                    notes = o.notes,
+                    siteid = o.siteid,
+                    callref = o.callref,
+                    date_created = o.date,
+                    //deleted = o.deleted,
+                    //important = o.important,
+                    // Additional fields can be populated here as required
+                }
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<GetCalloffForEditOutput>(totalCount, results);
+    }
+
     public virtual async Task<PagedResultDto<GetCalloffForEditOutput>> GetCallOffEdit(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
         var filteredCallOffEdit = _calloffRepository
             .GetAll()
-            .Where(x => x.siteid == inSiteId && x.typeid!=0);
+            .Where(x => x.siteid == inSiteId && x.typeid != 0)
+            .OrderByDescending(x => x.callref);
         var pagedAndFilteredCallOffEdit = filteredCallOffEdit;
         var CallOffEdit =
             from o in pagedAndFilteredCallOffEdit
@@ -597,12 +701,23 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetCalloffForEditOutput>(totalCount, results);
     }
+    public virtual bool getDisabledOnOffStatus(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+        var DisabledOnOffStatus = _siteRepository
+            .GetAll()
+            .Where(x => x.id == inSiteId && x.deleted == false).FirstOrDefault();
+        return DisabledOnOffStatus.disable_no;
+    }
     public virtual async Task<PagedResultDto<GetCalloffForEditOutput>> GetCallOffDelete(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
         var filteredCallOffEdit = _calloffRepository
-            .GetAll()
-            .Where(x => x.siteid == inSiteId && x.typeid != 0 && x.deleted == 0);
+         .GetAll()
+         .Where(x => x.siteid == inSiteId && x.deleted == 1)
+         .OrderByDescending(x => x.callref) // Order by callref descending
+         .ThenByDescending(x => x.Id)      // Then order by id descending
+         .Take(150);                       // Take the top 150 records
         var pagedAndFilteredCallOffEdit = filteredCallOffEdit;
         var CallOffEdit =
             from o in pagedAndFilteredCallOffEdit

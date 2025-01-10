@@ -22,6 +22,7 @@ import { SnagPramaters } from '../schedule/models/snag-Pramaters';
 import { LazyLoadEvent } from 'primeng/api';
 import { ICON_REGISTRY_PROVIDER } from '@node_modules/@angular/material/icon';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
+import dxButton from '@node_modules/devextreme/ui/button';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -39,6 +40,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     Cdata: GridData[] = [];
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
+    @ViewChild('DisableOnOff') DisableOnOff: dxButton;
     isMeatingPopupVisible: boolean = false;
     isAddSnagPopupVisible: boolean = false;
     isEditSnagPopupVisible: boolean = false;
@@ -46,6 +48,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     isHouseTypesPopupVisible: boolean = false;
     isSyteVisitsPopupVisible: boolean = false;
     isShowAddNewPlotPopupVisible: boolean = false;
+    isAuditLogPopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     Snags : SnagPramaters;
@@ -162,19 +165,19 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
     highlightedCell: HTMLElement | null = null;
     ShowAddNewPlot() {
-      debugger;
       this.isShowAddNewPlotPopupVisible= true;
     }
     closeAddNewPlot() {
-      debugger;
       this.isShowAddNewPlotPopupVisible = false;
+    }
+    showAuditLogPopup() {
+      this.isAuditLogPopupVisible = true;
     }
     ngOnInit(): void {
       this.route.queryParams.subscribe((params) => {
         const siteId = params['siteId'];
         this.siteId = siteId; 
         if (siteId) {
-          // console.log('Site ID:', siteId);
           this.MainGridDataSource = new DataSourceforGrid();
           this.MainGridDataSource.key = 'plot_ref';
           this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
@@ -188,8 +191,10 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           // this.GetCalloffDetails('64882');
           this.GetHouseDetails(siteId);
           this.GetSiteContact(siteId);
-          this.GetCallOffEdit(siteId);
-          this.GetCallOffDelete(siteId);
+         var  e =  this.getDisabledOnOffStatus(siteId);
+         console.log(e, "e");
+          // this.GetCallOffEdit(siteId);
+          // this.GetCallOffDelete(siteId);
         } else {
           console.error('No siteId found in query parameters.');
         }
@@ -275,16 +280,23 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
     showEditSnagPopup(): void {
       this.isEditSnagPopupVisible = true;
-
-      debugger;
-    this.Snags = { siteId:"444", showSnags: false, editSnags: true, deleteSnags: false };
+      this.Snags = { siteId:this.siteId , showSnags: false, editSnags: true, deleteSnags: false };
   }
   showDeleteSnagPopup(): void {
   this.isDeleteSnagPopupVisible = true;
-  this.Snags = {siteId:"444" ,showSnags: false, editSnags: false, deleteSnags: true };
+  this.Snags = {siteId:this.siteId  ,showSnags: false, editSnags: false, deleteSnags: true };
+}
+closePopup(refreshData: boolean): void {
+  this.isPopupVisible = false;
+  this.onClose.emit(refreshData);
+}
+onCloseEditSnagPopup() {
+  this.isEditSnagPopupVisible = false;
+}
+onCloseDeleteSnagPopup() {
+  this.isDeleteSnagPopupVisible = false;
 }
     showAddSnagPopup() {
-      debugger;
       this.isAddSnagPopupVisible = true;
 
       // const appointmentData: Appointment = {
@@ -340,16 +352,41 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
     onCloseAddSnagPopup()
     {
-      debugger;
       this.isAddSnagPopupVisible = false;
     }
-    onCloseSnagePopup(event: boolean) {
-      this.isPopForEditSnag = false;
-      this.isEditSnagPopupVisible = false;
-      this.isDeleteSnagPopupVisible = false;
-      if (event) this.onRefreshEvent();
-    }
+ loadToggleDisabled(): void {
+  if (this.this.gridDataSource[0]?.disabled === 'True') {
+    this.isDisabled = !this.isDisabled;
 
+    // Update the button text based on the new state
+    this.buttonText = this.isDisabled ? 'Disable NO OFF' : 'Disable NO ON';
+
+
+
+    // this.DisableOnOff.instance. = 'Enable';
+    return;
+  }
+ }
+
+    toggleDisabled(): void {
+      debugger;
+      this.isDisabled = !this.isDisabled;
+
+      // Update the button text based on the new state
+      this.buttonText = this.isDisabled ? 'Disable NO OFF' : 'Disable NO ON';
+      const siteId = "444"; // Replace with the actual site ID
+       // Replace with "Off" to toggle off
+      this._EditSiteAppServiceProxy.ToggleDisableOn(siteId).subscribe({
+        next: (response) => {
+          console.log('Toggle successful:', response);
+          // Optionally, update the UI or notify the user of success here
+        },
+        error: (err) => {
+          console.error('Error toggling disable status:', err);
+          // Optionally, display an error message to the user
+        },
+      });
+    }
     onCloseVisiPopup(event: boolean) {
       this.isSyteVisitsPopupVisible = false;
       if (event) this.onRefreshEvent();
@@ -359,14 +396,9 @@ debugger;
         this.isDeleteSnagPopupVisible = false;
       }
     onCloseEditSnagePopup(event: boolean) {
-      debugger;
       this.isEditSnagPopupVisible = false;
-      //  if (event) this.onRefreshEvent();
     }
     onCloseDeleteSnagePopup(event: boolean) {
-      debugger;
-      this.isDeleteSnagPopupVisible = false;
-      // if (event) this.onRefreshEvent();
     }
     combineColumns() {
       // Static columns for plot_ref and house_name
@@ -607,40 +639,6 @@ debugger;
     
     }
    
-    // onContentReady(e: any): void {
-    //   try {
-    //     // Get all rows and columns of the grid
-    //     const rows = e.component.getVisibleRows();
-    //     const columns = e.component.getVisibleColumns();
-     
-    //     rows.forEach((row: any) => {
-    //       if (row.rowType === 'data') {
-    //         columns.forEach((column: any) => {
-    //           const cellIndex = column.visibleIndex;
-    //           const cellElement = e.element.querySelectorAll(`.dx-row[data-row-index="${row.rowIndex}"] td`)[cellIndex];
-    
-    //           if (cellElement) {
-    //             // Access the cell content
-    //             const cellValue = cellElement.textContent?.trim();
-    
-    //             // Apply color based on the cell value
-    //             if (!cellValue || cellValue === '') {
-    //               // Empty cell: Set background color to red
-    //               cellElement.style.backgroundColor = 'red';
-    //             } else {
-    //               // Non-empty cell: Set background color to green
-    //               cellElement.style.backgroundColor = 'green';
-    //             }
-    //           }
-    //         });
-    //       }
-    //     });
-    //   } catch (error) {
-    //     console.error('Error updating cell colors:', error);
-    //   }
-    //   e.component.repaint();  
-    // }
-    
     
     
     
@@ -904,6 +902,14 @@ debugger;
                     const itemsArray = response.body.result.items;
                     this.gridDataSource = itemsArray.map((item) => item.site);
                     console.log(this.gridDataSource, "this.gridDataSource55");
+                    if (this.gridDataSource[0]?.disabled === 'True') {
+                      this.isDisabled = true;
+                      this.buttonText = 'Disable NO ON';
+                    }
+                    else {
+                      this.isDisabled = false;
+                      this.buttonText = 'Disable NO OFF';
+                    }
                     this.tabs = [
                     { label: 'Original',content: this.gridDataSource[0]?.notes_internal,},
                     { label: 'Pre Plaster',content: this.gridDataSource[0]?.notes_preplaster,},
@@ -936,6 +942,21 @@ debugger;
               },
           });
   }
+  getDisabledOnOffStatus(siteid: string) {
+    this._EditSiteAppServiceProxy
+        .getDisabledOnOffStatus(siteid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                // console.log(itemsArray, "itemsArrayGetSiteContact");
+                console.log(itemsArray, "this.Sitedfgdfgdg");
+
+                // this.SiteContactDataSource 
+                // const Disable = itemsArray.map((item) => item);
+            },
+        });
+}
   onShown() {
     setTimeout(() => {
       this.loadingVisible = false;

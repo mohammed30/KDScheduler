@@ -2,31 +2,59 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { take } from 'rxjs';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { EditSiteAppServiceProxy } from '../../editSite.service';
-// import { CallOffType } from '../../Enums/call-off-type';
-// import { appointmentUpdateModel } from '../../models/calloff-model';
-// import { schedulerCommandService } from '../../services/scheduler-command.service';
-// import { schedulerQueryService } from '../../services/scheduler-query.service';
-
+import { CallOffType } from '@app/main/schedule/Enums/call-off-type';
+import { appointmentUpdateModel } from '../../models/calloff-model';
+import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
+import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
+import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
+import { DateTime } from 'luxon';
 @Component({
   selector: 'app-add-snag',
   templateUrl: './add-snag.component.html',
   styleUrls: ['./add-snag.component.css'],
+   providers: [schedulerCommandService]
+
 })
 export class AddSnagComponent {
+  addNewSnag: boolean = true;
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<boolean>();
   isAddSnagPopupVisible : boolean = true;
-  // @Input() callOffData: appointmentUpdateModel;
-  // @Input() addNewSnag: boolean;
-
+    @Input() callOffData: appointmentUpdateModel = {
+      date: new Date(),
+      staffId: 1,
+      site: '444',
+      endDate: new Date(),
+      typeId: 1,
+      startDate: new Date(),
+      datescheduled: DateTime.fromJSDate(new Date()),
+      callRef: 100,
+      jobNotes: '',
+      noOfStaff: 1,
+      requestBy: '',
+      otherJobs: '',
+      otherPrice: 0,
+      percentageOfDay: 0,
+      fitToCancellation: false,
+      duration: 0,
+      title: '',
+      hideSiteNotes: false,
+      plots: '',
+      hideSpecificationNotes: false,
+      applicatorPrice: 0,
+      am: false,
+      status: 1,
+      notes: '',
+      start_time: 0,
+    };
+    
   isSaving: boolean = false;
-
-  // callOffTypes = [
-  //   { id: CallOffType.Snag, text: 'Snag' },
-  //   { id: CallOffType.Extra, text: 'Extras' },
-  //   { id: CallOffType.SnagExtra, text: 'Snag + Extra' },
-  // ];
-  constructor(
+  callOffTypes = [
+    { id: CallOffType.Snag, text: 'Snag' },
+    { id: CallOffType.Extra, text: 'Extras' },
+    { id: CallOffType.SnagExtra, text: 'Snag + Extra' },
+  ];
+  constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
      ) {}
 
@@ -37,7 +65,6 @@ export class AddSnagComponent {
     icon: 'close',
     onClick: () => this.closePopup(false),
   };
-
   saveButtonOptions = {
     stylingMode: 'contained',
     text: 'Save',
@@ -45,7 +72,6 @@ export class AddSnagComponent {
     onClick: () => this.save(),
     icon: () => (this.isSaving ? 'spinner' : 'check'),
   };
-
   closePopup(refreshData: boolean): void {
     this.isPopupVisible = false;
     this.onClose.emit(refreshData);
@@ -53,50 +79,68 @@ export class AddSnagComponent {
 
   save(): void {
     if (this.isSaving) return;
+    this.isSaving = true;
+    const model = new CalloffDto();
+    model.am = this.callOffData.am;
+    model.staffid = this.callOffData.staffId;
+    model.sitetext = this.callOffData.site;
+    model.typeid = this.callOffData.typeId;
+    model.status = this.callOffData.status;
+    model.callref = this.callOffData.callRef;
+    model.duration = this.callOffData.duration;
+    model.job_notes = this.callOffData.jobNotes;
+    model.plot_description = this.callOffData.plots;
+    model.requested_by = this.callOffData.requestBy;
+    model.index_staff_qty = this.callOffData.noOfStaff;
+    model.service_description = this.callOffData.title;
+    model.totalprice = this.callOffData.applicatorPrice;
+    model.datescheduled = this.callOffData.datescheduled;
+    model.hide_site_notes = this.callOffData.hideSiteNotes;
+    model.next_available = this.callOffData.fitToCancellation;
+    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
+    
+  debugger; 
+if (this.addNewSnag) {
+  this._EditSiteAppServiceProxy
+  .SaveNewCallOff(model)
+  .pipe(take(1))
+  .subscribe({
+    next: () => {
+      this._schedulerCommand.showMessageInPopup('Snag added successfully', MessagesTypes.success);
+      this.closePopup(true);
+    },
+    error: (error) => {
+      this.isSaving = false;
+      console.error('Failed to added snag', error);
+      this._schedulerCommand.showMessageInPopup('Failed to added snag', MessagesTypes.error);
+    },
+    complete: () => {
+      this.isSaving = false;
+    },
+  });
 
-    // this.isSaving = true;
-    // const model = new CalloffDto();
-    // model.am = this.callOffData.am;
-    // model.staffid = this.callOffData.staffId;
-    // model.sitetext = this.callOffData.site;
-    // model.typeid = this.callOffData.typeId;
-    // model.status = this.callOffData.status;
-    // model.callref = this.callOffData.callRef;
-    // model.duration = this.callOffData.duration;
-    // model.job_notes = this.callOffData.jobNotes;
-    // model.plot_description = this.callOffData.plots;
-    // model.requested_by = this.callOffData.requestBy;
-    // model.index_staff_qty = this.callOffData.noOfStaff;
-    // model.service_description = this.callOffData.title;
-    // model.totalprice = this.callOffData.applicatorPrice;
-    // model.datescheduled = this.callOffData.datescheduled;
-    // model.hide_site_notes = this.callOffData.hideSiteNotes;
-    // model.next_available = this.callOffData.fitToCancellation;
-    // model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
-
-    // if (this.addNewSnag) {
-    // } else {
-    //   this._schedulerCommand
-    //     .updateSnagCallOff(model)
-    //     .pipe(take(1))
-    //     .subscribe({
-    //       next: () => {
-    //         this._schedulerCommand.showMessageInPopup('Snag updated successfully', false, false);
-    //         this.closePopup(true);
-    //       },
-    //       error: (error) => {
-    //         this.isSaving = false;
-    //         console.error('Failed to update snag', error);
-    //         this._schedulerCommand.showMessageInPopup('Failed to update snag', true);
-    //       },
-    //       complete: () => {
-    //         this.isSaving = false;
-    //       },
-    //     });
-    // }
+    } else {
+      this._schedulerCommand
+        .updateSnagCallOff(model)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            this.isSaving = false;
+            console.error('Failed to update snag', error);
+            this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+          },
+          complete: () => {
+            this.isSaving = false;
+          },
+        });
+    }
   }
 
-  // getType(typeId: number) {
-  //   return this._schedulerQuery.getType(typeId);
-  // }
+  getType(typeId: number) {
+    return this._EditSiteAppServiceProxy.getCallOfStatuse(typeId);
+  }
 }

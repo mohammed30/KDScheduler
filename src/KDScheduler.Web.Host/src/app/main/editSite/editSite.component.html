@@ -69,13 +69,17 @@
       icon="../../../assets/common/images/Notes2.png"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
-      height="30px"
-      stylingMode="Outlined"
-      hint="Disable NO ON"
-      text="Disable NO ON"
-      icon="../../../assets/common/images/icons8-switches-100.png"
-    ></dx-button>
+  #DisableOnOff
+  class="toolbar-buttons"
+  height="30px"
+  stylingMode="Outlined"
+  [hint]="isDisabled ? 'Disable NO OFF' : 'Disable NO ON'"
+  [text]="buttonText"
+  icon="../../../assets/common/images/icons8-switches-100.png"
+  [style.backgroundColor]="isDisabled ? 'red' : 'green'"
+  (onClick)="toggleDisabled()"
+>
+</dx-button>
     <dx-button
     class="toolbar-buttons"
       height="30px"
@@ -91,6 +95,7 @@
       hint="Audit Log"
       text="Audit Log"
       icon="../../../assets/common/images/icons8-log-40.png"
+      (onClick)="showAuditLogPopup()"
     ></dx-button>
     <dx-button
     class="toolbar-buttons"
@@ -451,7 +456,6 @@ location="after"
 </dx-popup>
 <dx-popup [(visible)]="isHouseTypesPopupVisible">
   <servicesModal></servicesModal>
-  <!-- <app-add-house-modal></app-add-house-modal> -->
 </dx-popup>
 <dx-popup
   [(visible)]="loadCustemerVisible"
@@ -463,44 +467,16 @@ location="after"
 >
   <app-customer></app-customer>
 </dx-popup>
-<!-- <app-edit-or-add-snag-calloff
-  [addNewSnag]="false"
-  *ngIf="isPopForEditSnag"
-  [isPopupVisible]="isPopForEditSnag"
-  (onClose)="onCloseSnagePopup($event)"
-  [callOffData]="appointmentSelectedToUpdate"
-></app-edit-or-add-snag-calloff> -->
-
-<!-- 
-<app-edit-deleted-snag
-  *ngIf="isPopForEditSnag"
-  [isPopupVisible]="isPopForEditSnag"
-  (onClose)="onCloseSnagePopup($event)"
-></app-edit-deleted-snag>
-<app-edit-deleted-snag
-  *ngIf="isDeleteSnagPopupVisible"
-  [isPopupVisible]="isDeleteSnagPopupVisible"
-  (onClose)="onCloseSnagePopup($event)"
-></app-edit-deleted-snag> -->
 <app-edit-or-add-visit
   *ngIf="isSyteVisitsPopupVisible"
   [isPopupVisible]="isSyteVisitsPopupVisible"
   (onClose)="onCloseVisiPopup($event)"
 ></app-edit-or-add-visit>
-<!-- <app-deleted-calloffs
-  *ngIf="isEditSnagPopupVisible"
-  [isPopupVisible]="isEditSnagPopupVisible"
-  [Snags]="Snags"
-  (onClose)="onCloseEditSnagePopup($event)">
-</app-deleted-calloffs> -->
-<!-- <app-deleted-calloffs
-  *ngIf="isDeleteSnagPopupVisible"
-  [isPopupVisible]="isDeleteSnagPopupVisible"
-  [Snags]="Snags"
-  (onClose)="closeDeleteCalloffDialog()"
-></app-deleted-calloffs> -->
+
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 <houseModal #houseModal></houseModal>
 <app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
 <app-add-snag *ngIf="isAddSnagPopupVisible" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
-<app-edit-snag *ngIf="isEditSnagPopupVisible"   [Snags]="Snags" isPopupVisible]="isEditSnagPopupVisible"(onClose)="onCloseEditSnagPopup()"></app-edit-snag>
+<app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
+<app-edit-snag *ngIf="isDeleteSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseDeleteSnagPopup()"></app-edit-snag>
+<audit-log-site-popup *ngIf="isAuditLogPopupVisible"  (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>

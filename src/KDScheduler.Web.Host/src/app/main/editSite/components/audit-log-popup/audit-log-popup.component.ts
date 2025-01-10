@@ -4,6 +4,7 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { take } from 'rxjs';
 import { AuditDto } from '@shared/service-proxies/service-proxies';
 import { editQueryService } from '../../services/editSite-query.service';
+import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 
 @Component({
   selector: 'app-audit-log-popup',
@@ -13,13 +14,14 @@ import { editQueryService } from '../../services/editSite-query.service';
 export class AuditLogPopupComponent implements OnChanges {
   @Input() showPopup = false;
   @Input() callRef: number;
+//  callRef =11731;
   @Output() closePopup = new EventEmitter();
-
+debugger; 
   isLoading = false;
   dataSource: AuditDto[] = [];
 
-  constructor(private schedulerquery: editQueryService) {}
-
+  constructor(private schedulerquery: schedulerQueryService) {}
+  
   ngOnChanges(): void {
     this.isLoading = true;
     if (this.callRef) {
