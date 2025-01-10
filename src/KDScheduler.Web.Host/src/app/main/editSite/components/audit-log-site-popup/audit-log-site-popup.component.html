@@ -3,11 +3,11 @@
   [height]="600"
   [showTitle]="true"
   [dragEnabled]="true"
-  [(visible)]="showPopup"
+  [(visible)]="isAuditLogPopupVisible"
   [showCloseButton]="true"
-  [closeOnOutsideClick]="true"
+  [closeOnOutsideClick]="false"
   [title]="'Audit Log Event Viewer'"
-  (onHidden)="closeAuditLogPopup()"
+  (onHidden)="closePopup(false)"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg overflow-auto h-full">
     <dx-data-grid
@@ -23,7 +23,7 @@
       <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
       <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
 
-      <dxi-column dataField="description" caption="Event Description"></dxi-column>
+      <dxi-column dataField="notes" caption="Event Description"></dxi-column>
       <dxi-column caption="" cellTemplate="cellTemplate"></dxi-column>
       <div *dxTemplate="let data of 'cellTemplate'">
         <button
@@ -35,8 +35,8 @@
         </button>
       </div>
 
-      <dxi-column dataField="fullname" caption="Actioned By"></dxi-column>
-      <dxi-column dataField="date" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
+      <dxi-column dataField="staff" caption="Actioned By"></dxi-column>
+      <dxi-column dataField="date_created" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
     </dx-data-grid>
   </div>
 </dx-popup>
@@ -56,4 +56,10 @@
       {{ fullDescription }}
     </div>
   </div>
+  <!-- <dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="closeButtonOptions"
+></dxi-toolbar-item> -->
 </dx-popup>

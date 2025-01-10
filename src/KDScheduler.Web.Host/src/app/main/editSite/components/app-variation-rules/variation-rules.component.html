@@ -1,0 +1,77 @@
+<dx-popup
+  [(visible)]="isVariationRulesPopupVisible"
+  [width]="800"
+  [height]="600"
+  [title]="'Variation Rules'"
+  [dragEnabled]="true"
+  (onHidden)="closePopup(false)"
+  [closeOnOutsideClick]="false"
+  [showCloseButton]="true"
+>
+<div class="popup-content">
+    <dx-data-grid
+      [dataSource]="variationRules"
+      [showBorders]="true"
+    >
+      <dxi-column dataField="category" [caption]="'Variation List'" [allowEditing]="false"></dxi-column>
+      <dxi-column
+        dataField="signed"
+        [cellTemplate]="'checkboxTemplate'"
+        [caption]="'Signed Delivery Ticket'"
+        [width]="150"
+      ></dxi-column>
+      <dxi-column
+        dataField="agent"
+        [cellTemplate]="'checkboxTemplate'"
+        [caption]="'Site Instruction from Agent'"
+        [width]="200"
+      ></dxi-column>
+      <dxi-column
+        dataField="van"
+        [cellTemplate]="'checkboxTemplate'"
+        [caption]="'Site Instruction in Van'"
+        [width]="180"
+      ></dxi-column>
+      <dxi-column
+        dataField="authority"
+        [cellTemplate]="'checkboxTemplate'"
+        [caption]="'QS Authority'"
+        [width]="150"
+      ></dxi-column>
+    </dx-data-grid>
+
+    <div class="footer">
+      <dx-select-box
+        [items]="qsLimits"
+        [(value)]="selectedQsLimit"
+        placeholder="Set QS Limit"
+      ></dx-select-box>
+
+      <dx-button
+        text="Cancel"
+        icon="close"
+        stylingMode="contained"
+        [type]="'danger'"
+        (onClick)="cancel()"
+      ></dx-button>
+
+      <dx-button
+        text="Save"
+        icon="save"
+        stylingMode="contained"
+        [type]="'success'"
+        (onClick)="save()"
+      ></dx-button>
+    </div>
+  </div>
+
+  <ng-template #checkboxTemplate let-data>
+    <dx-check-box [(value)]="data.row.data[data.column.dataField]"></dx-check-box>
+  </ng-template>
+</dx-popup>
+
+<dx-button
+  text="Show Variation Rules"
+  stylingMode="contained"
+  (onClick)="showPopup()"
+></dx-button>

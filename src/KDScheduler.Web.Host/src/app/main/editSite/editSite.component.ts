@@ -48,7 +48,9 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     isHouseTypesPopupVisible: boolean = false;
     isSyteVisitsPopupVisible: boolean = false;
     isShowAddNewPlotPopupVisible: boolean = false;
+    isVariationRulesPopupVisible: boolean = false;
     isAuditLogPopupVisible: boolean = false;
+    isAdminSiteNotesPopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     Snags : SnagPramaters;
@@ -171,7 +173,21 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       this.isShowAddNewPlotPopupVisible = false;
     }
     showAuditLogPopup() {
+    debugger;
       this.isAuditLogPopupVisible = true;
+    }
+    onCloseAuditLogPopup() {
+      this.isAuditLogPopupVisible = false;
+    }
+    onCloseVariationRulesPopup() {
+      this.isVariationRulesPopupVisible = false;
+    }
+     
+    showAdminSiteNotesPopup() {
+      this.isAdminSiteNotesPopupVisible = true;
+    }
+    onCloseAdminSiteNotesPopup() {
+      this.isAdminSiteNotesPopupVisible = false;
     }
     ngOnInit(): void {
       this.route.queryParams.subscribe((params) => {
@@ -353,6 +369,9 @@ onCloseDeleteSnagPopup() {
     onCloseAddSnagPopup()
     {
       this.isAddSnagPopupVisible = false;
+    }
+    showVariationRulesPopup() {
+      this.isVariationRulesPopupVisible = true;
     }
  loadToggleDisabled(): void {
   if (this.this.gridDataSource[0]?.disabled === 'True') {

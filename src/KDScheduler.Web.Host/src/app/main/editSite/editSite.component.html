@@ -67,6 +67,7 @@
       hint="Admin Notes"
       text="Admin Notes"
       icon="../../../assets/common/images/Notes2.png"
+      (onClick)="showAdminSiteNotesPopup()"
     ></dx-button>
     <dx-button
   #DisableOnOff
@@ -87,6 +88,7 @@
       hint="Variation Rules"
       text="Variation Rules"
       icon="../../../assets/common/images/icons8-warning.png"
+      (onClick)="showVariationRulesPopup()"
     ></dx-button>
     <dx-button
     class="toolbar-buttons"
@@ -480,3 +482,5 @@ location="after"
 <app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
 <app-edit-snag *ngIf="isDeleteSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseDeleteSnagPopup()"></app-edit-snag>
 <audit-log-site-popup *ngIf="isAuditLogPopupVisible"  (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>
+<app-variation-rules *ngIf="isVariationRulesPopupVisible"  (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
+<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible"  (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>

@@ -21,10 +21,12 @@ import { AddEditPlotComponent } from './components/add-new-plot/add-edit-plot.co
 import { AddSnagComponent } from './components/add-snag/add-snag.component';
 import { EditSnagComponent } from './components/edit-deleted-snag/edit-snag.component';
 import { AuditLogSitePopupComponent } from './components/audit-log-site-popup/audit-log-site-popup.component';
+import { VariationRulesComponent } from './components/app-variation-rules/variation-rules.component';
+import { AdminSiteNotesComponent } from './components/Admin-site-notes/admin-site-notes.component';
 
 
 @NgModule({
-  declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent,AuditLogSitePopupComponent],
+  declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent,AuditLogSitePopupComponent,VariationRulesComponent,AdminSiteNotesComponent],
   imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule,ScheduleModule],
 })
 export class EditSiteModule {}

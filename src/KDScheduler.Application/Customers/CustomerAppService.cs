@@ -533,9 +533,34 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetSiteContactForViewDto>(totalCount, results);
     }
 
+    public async Task<List<VSiteNotes>> GetSiteAdminNotes(string siteId)
+    {
+        int parsedSiteId = int.Parse(siteId); // Convert siteId to int
+        //int callRef = 0; // As per your SQL query
 
-    
-        [HttpPost]
+        var query = await (from note in _siteNoteRepository.GetAll()
+                           join staff in _staffRepository.GetAll()
+                           on note.staffid equals staff.Id into staffGroup
+                           from staff in staffGroup.DefaultIfEmpty()
+                           where note.siteid == parsedSiteId
+                           orderby note.important descending, note.Id descending
+                           select new VSiteNotes
+                           {
+                               Id = note.Id,
+                               SiteId = note.siteid,
+                               Notes = note.notes,
+                               StaffId = note.staffid,
+                               Staff = staff.fullname, // Joined staff name
+                               Date = note.date,
+                               Deleted = note.deleted,
+                               CallRef = note.callref,
+                               Important = note.important
+                           }).ToListAsync();
+
+        return query;
+    }
+
+    [HttpPost]
         public virtual async Task ToggleDisableNo([FromBody] ToggleDisableInput input)
 
     {

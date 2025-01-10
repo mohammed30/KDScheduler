@@ -5,6 +5,8 @@ import { environment } from 'environments/environment';
 import { API_BASE_URL, CalloffDto,  } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../schedule/Enums/call-off-status';
 import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
+import { VSiteNotesModel } from '../schedule/models/vsite-notes-model';
+import { VCalloffService } from '../schedule/models/vcall-off-service-model';
 
 @Injectable()
 export class EditSiteAppServiceProxy {
@@ -159,7 +161,7 @@ export class EditSiteAppServiceProxy {
   // }
   
   GetAuditLogForSite(siteid: string): Observable<any> {
-    const url = `${this.baseUrl}/api/services/app/Customer/GetCallOffDelete`;
+    const url = `${this.baseUrl}/api/services/app/Customer/GetAuditLogForSite`;
     let params = new HttpParams()
       .set('siteid', siteid)
     const options = {
@@ -172,7 +174,13 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
-
+  // getSiteNotes(sitid: string): Observable<VSiteNotesModel[]> {
+  //   return this.http.get<VCalloffService[]>(`${this.apiUrl}CallOff/GetVSiteNotes?callRef=${sitid}`).pipe(
+  //     map((res: any) => {
+  //       return res.result;
+  //     }),
+  //   );
+  // }
   ToggleDisableOn(siteId: string): Observable<any> {
     debugger;
     const url = `${this.baseUrl}/api/services/app/Customer/ToggleDisableNo`;
