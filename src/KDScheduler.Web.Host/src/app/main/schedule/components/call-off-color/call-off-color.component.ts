@@ -79,7 +79,10 @@ export class CallOffColorComponent implements OnChanges {
   }
 
   private selectInitialColors(): void {
-    const colorList = this.currentColor.split(',').map((color) => color.trim());
+    const colorList = this.currentColor
+      .trim()
+      .split(',')
+      .map((color) => color.trim());
 
     colorList.forEach((colorId) => {
       const id = +colorId;

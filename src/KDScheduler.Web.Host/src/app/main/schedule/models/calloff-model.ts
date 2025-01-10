@@ -51,7 +51,6 @@ export class Appointment {
   note_count: number;
   requestedBy: string;
   description: string;
-  borderColor: string;
   ftcStatus: number;
   notesprice: number;
   createdBy: string;

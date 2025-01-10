@@ -2,11 +2,11 @@ import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, Simp
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take, takeLast } from 'rxjs';
-import { appointmentUpdateModel } from '../../models/calloff-model';
+import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
 import { StatusClasses } from '../../Enums/status-classes';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { CalloffDto, ColoursDto } from '@shared/service-proxies/service-proxies';
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
 import { error } from 'console';
 
@@ -17,23 +17,22 @@ import { error } from 'console';
 })
 export class EditCallOffComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter();
+  @Output() onClose = new EventEmitter<Appointment>();
   @Input() callOffData: appointmentUpdateModel;
 
   callOffServices: VCalloffService[] = [];
   updatedService: VCalloffService[] = [];
   isColorPopupVisible: boolean = false;
   reminderDate: Date | null;
+  dataUpdated: Appointment;
+  colours: ColoursDto[];
 
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => {
-      this.isPopupVisible = false;
-      this.onClose.emit();
-    },
+    onClick: () => this.closePopup(),
   };
 
   saveButtonOptions = {
@@ -68,8 +67,29 @@ export class EditCallOffComponent implements OnChanges {
     private _scedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
   ) {}
+
   ngOnChanges(): void {
     this.loadCallOffServices();
+    if (this.callOffData.colors.trim()) this.loadColors();
+  }
+
+  private loadColors(): void {
+    this._scedulerQuery
+      .getcolores()
+      .pipe(take(1))
+      .subscribe({
+        next: (res) => {
+          const colorList = this.callOffData.colors
+            .trim()
+            .split(',')
+            .map((color) => color.trim());
+
+          this.colours = res.filter((color) => colorList.includes(color.id.toString()));
+        },
+        error: (err) => {
+          console.error('Error loading colors:', err);
+        },
+      });
   }
 
   loadCallOffServices() {
@@ -82,6 +102,7 @@ export class EditCallOffComponent implements OnChanges {
           service.removed = false;
         });
         this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
+        this.dataUpdated = this._schedulerCommand.mapModelToAppointmentData(this.callOffData);
       });
   }
 
@@ -106,13 +127,18 @@ export class EditCallOffComponent implements OnChanges {
             `Call Off ${this.callOffData.callRef} Updated Successfully`,
             MessagesTypes.success,
           );
-          this.isPopupVisible = false;
-          this.onClose.emit();
+          this.dataUpdated = this._schedulerCommand.mapModelToAppointmentData(this.callOffData);
+          this.closePopup();
         },
         error: (err) => {
           console.error(err);
         },
       });
+  }
+
+  closePopup() {
+    this.isPopupVisible = false;
+    this.onClose.emit(this.dataUpdated);
   }
 
   onRowPrepared(e: any): void {
@@ -205,5 +231,12 @@ export class EditCallOffComponent implements OnChanges {
     } else {
       this.callOffData.colors = '';
     }
+  }
+
+  getGradientColor(decimal: number): string {
+    const B = Math.floor(decimal / (256 * 256));
+    const G = Math.floor((decimal - B * 256 * 256) / 256);
+    const R = decimal - B * 256 * 256 - G * 256;
+    return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
   }
 }
