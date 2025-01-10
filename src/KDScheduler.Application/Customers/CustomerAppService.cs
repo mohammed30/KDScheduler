@@ -535,10 +535,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
     public async Task<List<VSiteNotes>> GetSiteAdminNotes(string siteId)
     {
-        int parsedSiteId = int.Parse(siteId); // Convert siteId to int
-        //int callRef = 0; // As per your SQL query
-
-        var query = await (from note in _siteNoteRepository.GetAll()
+        int parsedSiteId = int.Parse(siteId); 
+         var query = await (from note in _siteNoteRepository.GetAll()
                            join staff in _staffRepository.GetAll()
                            on note.staffid equals staff.Id into staffGroup
                            from staff in staffGroup.DefaultIfEmpty()
@@ -550,13 +548,12 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                                SiteId = note.siteid,
                                Notes = note.notes,
                                StaffId = note.staffid,
-                               Staff = staff.fullname, // Joined staff name
+                               Staff = staff.fullname, 
                                Date = note.date,
                                Deleted = note.deleted,
                                CallRef = note.callref,
                                Important = note.important
                            }).ToListAsync();
-
         return query;
     }
 
