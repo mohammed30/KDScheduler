@@ -135,7 +135,6 @@
               </dx-scheduler>
 
               <dx-context-menu
-                [width]="200"
                 [target]="target"
                 [disabled]="disabled"
                 [items]="contextMenuItems"
@@ -146,6 +145,7 @@
                     <div *ngIf="e.color" class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
                     <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
                     <span class="flex-1">{{ e.text }}</span>
+                    <i *ngIf="e.items?.length" class="dx-icon-chevronright ml-2"></i>
                   </div>
                 </div>
               </dx-context-menu>
@@ -211,19 +211,27 @@
   [callOffData]="appointmentSelectedToUpdate"
 ></app-edit-call-off>
 
+<app-edit-meeting-call-off
+  *ngIf="isPopupEditMeetingVisible"
+  [callOffData]="appointmentSelectedToUpdate"
+  [isPopupVisible]="isPopupEditMeetingVisible"
+  (onClose)="onCloseEditCallOffPopup($event)"
+></app-edit-meeting-call-off>
+
+<app-edit-or-add-snag-calloff
+  [addNewSnag]="false"
+  *ngIf="isPopForEditSnag"
+  [isPopupVisible]="isPopForEditSnag"
+  (onClose)="onCloseEditCallOffPopup($event)"
+  [callOffData]="appointmentSelectedToUpdate"
+></app-edit-or-add-snag-calloff>
+
 <app-more-detail-for-callOff
   *ngIf="isPopupDetailforSelectedTaskVisible"
   [selectedAppointment]="selectedAppointment"
   [isPopupVisible]="isPopupDetailforSelectedTaskVisible"
   (onClosePopup)="isPopupDetailforSelectedTaskVisible = false; selectedAppointment = null"
 ></app-more-detail-for-callOff>
-
-<app-edit-meeting-call-off
-  *ngIf="isPopupEditMeetingVisible"
-  [callOffData]="appointmentSelectedToUpdate"
-  [isPopupVisible]="isPopupEditMeetingVisible"
-  (onClose)="onClosePopupEditMeeting($event)"
-></app-edit-meeting-call-off>
 
 <app-outstanding-task-popup
   *ngIf="popupForAddVisible"
@@ -255,14 +263,6 @@
   (onClose)="onNotePopupClose($event)"
   [isMainPopupVisible]="isPopopNotesVisible"
 ></app-admin-calloff-notes>
-
-<app-edit-or-add-snag-calloff
-  [addNewSnag]="false"
-  *ngIf="isPopForEditSnag"
-  [isPopupVisible]="isPopForEditSnag"
-  (onClose)="onCloseSnagePopup($event)"
-  [callOffData]="appointmentSelectedToUpdate"
-></app-edit-or-add-snag-calloff>
 
 <app-confirmation-popup
   [callRef]="selectedCallref"

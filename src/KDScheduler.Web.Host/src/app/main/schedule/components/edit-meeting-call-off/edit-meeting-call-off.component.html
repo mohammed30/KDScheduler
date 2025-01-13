@@ -6,7 +6,7 @@
   [showCloseButton]="true"
   [title]="'Edit Call-Off'"
   titleTemplate="titleTemplate"
-  (onHidden)="closePopup(false)"
+  (onHidden)="closePopup()"
   [(visible)]="isPopupVisible"
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
@@ -18,18 +18,18 @@
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">No. of Staff</label>
-        <dx-number-box [(value)]="callOffData.noOfStaff" [showSpinButtons]="true"></dx-number-box>
+        <dx-number-box [(value)]="callOffData.index_staff_qty" [showSpinButtons]="true"></dx-number-box>
       </div>
       <div>
         <label class="block font-semibold text-gray-700">Address</label>
-        <dx-text-box [(value)]="callOffData.site"></dx-text-box>
+        <dx-text-box [(value)]="callOffData.sitetext"></dx-text-box>
       </div>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">Request By</label>
-        <dx-text-box [(value)]="callOffData.requestBy"></dx-text-box>
+        <dx-text-box [(value)]="callOffData.requestedBy"></dx-text-box>
       </div>
 
       <div>
@@ -38,14 +38,14 @@
           valueExpr="id"
           displayExpr="text"
           [items]="callOffTypes"
-          [(value)]="callOffData.plots"
+          [(value)]="callOffData.plot_description"
         ></dx-select-box>
       </div>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Reason</label>
-      <dx-text-area [(value)]="callOffData.title" [height]="50"></dx-text-area>
+      <dx-text-area [(value)]="callOffData.description" [height]="50"></dx-text-area>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
@@ -54,33 +54,27 @@
         <dx-number-box
           [showSpinButtons]="true"
           (onValueChanged)="updateEndTime()"
-          [(value)]="callOffData.percentageOfDay"
+          [(value)]="callOffData.duration"
         ></dx-number-box>
       </div>
 
       <div>
         <label class="block font-semibold text-gray-700">Target Date</label>
-        <dx-date-box [(value)]="callOffData.date" displayFormat="dd/MM/yyyy"></dx-date-box>
+        <dx-date-box [(value)]="callOffData.datescheduled" displayFormat="dd/MM/yyyy"></dx-date-box>
       </div>
     </div>
 
     <div class="grid grid-cols-4 gap-4">
-      <div>
-        <label class="block font-semibold text-gray-700">Start Time (Hour)</label>
-        <dx-number-box [(value)]="startHour" [showSpinButtons]="true" [min]="8" [max]="18"></dx-number-box>
-      </div>
-      <div>
-        <label class="block font-semibold text-gray-700">Start Time (Minute)</label>
-        <dx-number-box [(value)]="startMinute" [showSpinButtons]="true" [min]="0" [max]="59"></dx-number-box>
-      </div>
-      <div>
-        <label class="block font-semibold text-gray-700">End Time (Hour)</label>
-        <dx-number-box [(value)]="endHour" [showSpinButtons]="true" [disabled]="true"></dx-number-box>
-      </div>
-      <div>
-        <label class="block font-semibold text-gray-700">End Time (Minute)</label>
-        <dx-number-box [(value)]="endMinute" [showSpinButtons]="true" [disabled]="true"></dx-number-box>
-      </div>
+      <!-- Start and End Time Select Boxes -->
+      <dx-select-box [(value)]="startHour" [items]="hours" label="Start Time (Hour)"></dx-select-box>
+      <dx-select-box [(value)]="startMinute" [items]="minutes" label="Start Time (Minute)"></dx-select-box>
+      <dx-select-box [(value)]="endHour" [items]="hours" [disabled]="true" label="End Time (Hour)"></dx-select-box>
+      <dx-select-box
+        [(value)]="endMinute"
+        [items]="minutes"
+        [disabled]="true"
+        label="End Time (Minute)"
+      ></dx-select-box>
     </div>
 
     <div>
@@ -90,11 +84,11 @@
 
     <div>
       <label class="block font-semibold text-gray-700">Job Notes</label>
-      <dx-text-area [(value)]="callOffData.jobNotes" [height]="90"></dx-text-area>
+      <dx-text-area [(value)]="callOffData.job_notes" [height]="90"></dx-text-area>
     </div>
 
     <div class="flex items-center gap-2 mt-2">
-      <dx-check-box [(value)]="callOffData.fitToCancellation"></dx-check-box>
+      <dx-check-box [(value)]="callOffData.next_available"></dx-check-box>
       <label class="font-semibold text-gray-700">Fit into a cancellation</label>
     </div>
     <dx-load-panel [visible]="isSaving"></dx-load-panel>

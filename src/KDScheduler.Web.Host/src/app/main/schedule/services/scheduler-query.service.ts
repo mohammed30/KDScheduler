@@ -290,19 +290,21 @@ export class schedulerQueryService {
       [CallOffType.Snag]: StatusClasses.confirmedSnag,
       [CallOffType.SnagExtra]: StatusClasses.confirmedSnag,
       [CallOffType.Extra]: StatusClasses.confirmedSnag,
+      [CallOffType.Meeting]: StatusClasses.Meeting,
     };
 
     return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.confirmed;
   }
 
   private getPartAssignedStatusClass(typeId?: number): string {
-    if (typeId === CallOffType.Snag) {
-      return StatusClasses.UnAssigned;
-    }
-    if ([CallOffType.SiteVisit, CallOffType.SnagExtra, CallOffType.SnagCallOff].includes(typeId)) {
-      return StatusClasses.SiteVisit;
-    }
-    return StatusClasses.Assigned;
+    const completedStatusClassMap: Record<number, string> = {
+      [CallOffType.SiteVisit]: StatusClasses.SiteVisit,
+      [CallOffType.SnagExtra]: StatusClasses.SiteVisit,
+      [CallOffType.SnagCallOff]: StatusClasses.SiteVisit,
+      [CallOffType.Snag]: StatusClasses.UnAssigned,
+      [CallOffType.UnAvailable]: StatusClasses.Unavailable,
+    };
+    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.Assigned;
   }
 
   getDeletedCalloffs(

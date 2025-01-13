@@ -13,7 +13,6 @@ using KDScheduler.Audits;
 using KDScheduler.Authorization;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
-using KDScheduler.CallOffs.Dtos;
 using KDScheduler.CalloffServiceDeleted;
 using KDScheduler.CallOffServicePath;
 using KDScheduler.Plot_service_deleteds;
@@ -105,7 +104,9 @@ public class CallOffAppService(
                 PlotDescription = vCallOff.PlotDescription.Trim(),
                 DateScheduled = vCallOff.DateScheduled.AddHours(9),
                 ServiceDescription = vCallOff.ServiceDescription.Trim(),
-                CallDesc = vCallOff.CallRef + "-" + vCallOff.SiteText.Trim(),
+                CallDesc = vCallOff.TypeId == (int)CallOffType.UnAvailable
+                ? vCallOff.CallRef + " - " + "UnAvailable"
+                :  vCallOff.CallRef + " - " + vCallOff.SiteText.Trim(),
                 EndDate = vCallOff
                     .DateScheduled.AddHours(9)
                     .AddMinutes(vCallOff.StartTime)
@@ -214,6 +215,8 @@ public class CallOffAppService(
                 + defaultStartTime
                 + TimeSpan.FromMinutes(callOff.start_time * 10);
 
+            List<(CallOff callOff, DateTime endDatetime)> crossSlotCallOff = [];
+            DateTime endDateTime = new();
             while (totalTaskDurationInMinutes > 0)
             {
                 int currentDayAvailableMinutes =
@@ -222,33 +225,50 @@ public class CallOffAppService(
 
                 if (totalTaskDurationInMinutes <= currentDayAvailableMinutes)
                 {
-                    var endDateTime = currentStartDateTime.AddMinutes(totalTaskDurationInMinutes);
-                    result.Add(
-                        CreateCallOffDto(
-                            callOff,
-                            currentStartDateTime,
-                            endDateTime,
-                            bankHolidays,
-                            staffHolidays
-                        )
-                    );
+                    endDateTime = currentStartDateTime.AddMinutes(totalTaskDurationInMinutes);
+                    if (crossSlotCallOff.Count == 0)
+                        result.Add(
+                            CreateCallOffDto(
+                                callOff,
+                                currentStartDateTime,
+                                endDateTime,
+                                bankHolidays,
+                                staffHolidays
+                            )
+                        );
+                    crossSlotCallOff.Add((callOff, endDateTime));
                     break;
                 }
 
                 var endOfDay =
                     currentStartDateTime.Date + defaultStartTime + TimeSpan.FromMinutes(10 * 60);
-                result.Add(
-                    CreateCallOffDto(
-                        callOff,
-                        currentStartDateTime,
-                        endOfDay,
-                        bankHolidays,
-                        staffHolidays
-                    )
-                );
+                if (crossSlotCallOff.Count == 0)
+                    result.Add(
+                        CreateCallOffDto(
+                            callOff,
+                            currentStartDateTime,
+                            endOfDay,
+                            bankHolidays,
+                            staffHolidays
+                        )
+                    );
 
                 totalTaskDurationInMinutes -= currentDayAvailableMinutes;
                 currentStartDateTime = endOfDay.Date.AddDays(1) + new TimeSpan(8, 0, 0);
+                crossSlotCallOff.Add((callOff, endDateTime));
+            }
+
+            //if collection count > 1
+            // start date time from collection item 1, and end date time from collection item (count -1)
+            if (crossSlotCallOff.Count > 1)
+            {
+                var callOfUpdated = result.FirstOrDefault(x =>
+                    x.Id == crossSlotCallOff[0].callOff.Id
+                );
+                if (callOfUpdated is not null)
+                {
+                    callOfUpdated.EndDate = crossSlotCallOff[^1].endDatetime;
+                }
             }
         }
 
@@ -302,7 +322,7 @@ public class CallOffAppService(
             Id = callOff.Id,
             AM = callOff.AM,
             EndDate = endDateTime,
-            notes = callOff.notes,
+            notes = callOff.notes?.Trim(),
             status = callOff.status,
             typeid = callOff.typeid,
             siteid = callOff.siteid,
@@ -310,7 +330,7 @@ public class CallOffAppService(
             colours = callOff.colours,
             staffid = callOff.staffid,
             callref = callOff.callref,
-            sitetext = callOff.sitetext,
+            sitetext = callOff.sitetext?.Trim(),
             duration = callOff.duration,
             start_time = callOff.start_time,
             note_count = callOff.note_count,
