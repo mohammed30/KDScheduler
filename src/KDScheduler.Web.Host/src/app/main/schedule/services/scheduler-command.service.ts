@@ -3,11 +3,13 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
-import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
+import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
-import { CompleteParams, SelectedServiceDto, UpdateCallOffParameters } from '../models/selected-service-dto';
+import { CompleteParams, UpdateCallOffParameters } from '../models/selected-service-dto';
 import { tasksModel } from '../models/tasks-model';
 import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
+import { CallOffType } from '../Enums/call-off-type';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class schedulerCommandService {
@@ -298,15 +300,15 @@ export class schedulerCommandService {
     model.callref = callOffData.callRef;
     model.duration = callOffData.duration;
     model.job_notes = callOffData.jobNotes;
-    model.plot_description = callOffData.plots;
+    model.notesprice = callOffData.otherPrice;
     model.requested_by = callOffData.requestBy;
-    model.index_staff_qty = callOffData.noOfStaff;
+    model.plot_description = callOffData.plots;
     model.service_description = callOffData.title;
+    model.index_staff_qty = callOffData.noOfStaff;
     model.totalprice = callOffData.applicatorPrice;
     model.datescheduled = callOffData.datescheduled;
     model.hide_site_notes = callOffData.hideSiteNotes;
     model.next_available = callOffData.fitToCancellation;
-    model.notesprice = callOffData.otherPrice;
     model.hide_spec_notes = callOffData.hideSpecificationNotes;
 
     const baseStartHour = 8;
@@ -314,6 +316,43 @@ export class schedulerCommandService {
     const minutesDifference = callOffData.startDate.getMinutes();
 
     model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
+
+    return model;
+  }
+
+  mapCalloffToAppointment(task: Appointment): CalloffDto {
+    const model = new CalloffDto();
+    model.id = task.id;
+    model.am = task.am;
+    model.colours = task.colors;
+    model.notes = task.notes;
+    model.status = task.status;
+    model.siteid = task.siteid;
+    model.typeid = task.typeId;
+    model.callref = task.callref;
+    model.duration = task.duration;
+    model.sitetext = task.sitetext;
+    model.staffid = task.ownerId[0];
+    model.created_by = task.createdBy;
+    model.ftc_status = task.ftcStatus;
+    model.totalprice = task.totalprice;
+    model.job_notes = task.job_notes;
+    model.note_count = task.note_count;
+    model.start_time = task.start_time;
+    model.notesprice = task.notesprice;
+    model.requested_by = task.requestedBy;
+    model.datescheduled = task.datescheduled;
+    model.next_available = task.next_available;
+    model.index_staff_qty = task.index_staff_qty;
+    model.hide_site_notes = task.hide_site_notes;
+    model.hide_spec_notes = task.hide_spec_notes;
+    model.service_description = task.description;
+    model.endDate = DateTime.fromJSDate(task.endDate);
+    model.startDate = DateTime.fromJSDate(task.startDate);
+    model.plot_description = task.plot_description.trim();
+    model.text = ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeId)
+      ? `${task.text}\n${task.sitetext}`
+      : task.text;
 
     return model;
   }

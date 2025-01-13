@@ -18,14 +18,14 @@ import { error } from 'console';
 export class EditCallOffComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<Appointment>();
-  @Input() callOffData: appointmentUpdateModel;
+  @Input() callOffData: Appointment;
 
   callOffServices: VCalloffService[] = [];
   updatedService: VCalloffService[] = [];
   isColorPopupVisible: boolean = false;
   reminderDate: Date | null;
-  dataUpdated: Appointment;
   colours: ColoursDto[];
+  isSaving = false;
 
   closeButtonOptions = {
     text: 'Close',
@@ -94,7 +94,7 @@ export class EditCallOffComponent implements OnChanges {
 
   loadCallOffServices() {
     this._scedulerQuery
-      .getVCallOffServices(this.callOffData.callRef)
+      .getVCallOffServices(this.callOffData.callref)
       .pipe(take(1))
       .subscribe((services) => {
         this.callOffServices = services;
@@ -102,21 +102,23 @@ export class EditCallOffComponent implements OnChanges {
           service.removed = false;
         });
         this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
-        this.dataUpdated = this._schedulerCommand.mapModelToAppointmentData(this.callOffData);
       });
   }
 
   updateTotal() {
-    return this.totalPrice + this.callOffData.otherPrice;
+    return this.totalPrice + this.callOffData.notesprice;
   }
 
   saveCallOff() {
+    if (this.isSaving) return;
+
+    this.isSaving = true;
     const model = new UpdateCallOffParameters();
     if (this.reminderDate) model.reminderDate = this.reminderDate.toISOString();
     else model.reminderDate = null;
     model.updatedServices = this.updatedService;
     model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
-    model.input = this._schedulerCommand.mapAppointmentUpdateModelToCallOffDTO(this.callOffData);
+    model.input = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
 
     this._schedulerCommand
       .UpdateCallOff(model)
@@ -124,21 +126,23 @@ export class EditCallOffComponent implements OnChanges {
       .subscribe({
         next: () => {
           this._schedulerCommand.showMessageInPopup(
-            `Call Off ${this.callOffData.callRef} Updated Successfully`,
+            `Call Off ${this.callOffData.callref} Updated Successfully`,
             MessagesTypes.success,
           );
-          this.dataUpdated = this._schedulerCommand.mapModelToAppointmentData(this.callOffData);
+
+          this.isSaving = false;
           this.closePopup();
         },
         error: (err) => {
           console.error(err);
+          this.isSaving = false;
         },
       });
   }
 
   closePopup() {
     this.isPopupVisible = false;
-    this.onClose.emit(this.dataUpdated);
+    this.onClose.emit(this.callOffData);
   }
 
   onRowPrepared(e: any): void {

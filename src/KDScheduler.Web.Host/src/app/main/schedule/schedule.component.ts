@@ -123,7 +123,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   outStandingTasksForPopup: tasksModel[] = [];
   highlightedCallOff: Appointment | null = null;
   selectedAppointment: moreDetailCallOffPopupParamters = null;
-  appointmentSelectedToUpdate = new appointmentUpdateModel();
+  appointmentSelectedToUpdate = new Appointment();
 
   // Component's Configurations
   disabled = true;
@@ -595,9 +595,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const element = this.appointmentsData.find((x) => x.id === appointmentData.id);
     const conditions = this._schedulerQueryService.getAppointmentCondition(element.typeId, element.status);
 
-    if (conditions) {
-      this.contextMenuItems = this.getConditionBasedMenu(element);
-    } else {
+    if (conditions) this.contextMenuItems = this.getConditionBasedMenu(element);
+    else {
       this.contextMenuItems = this.getDefaultMenuItems(element, scheduler, appointmentData);
       this.addStatusSpecificItems(element);
     }
@@ -608,16 +607,14 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const isUnavailable = element.typeId === CallOffType.UnAvailable;
     const isSickAndHoliday = element.typeId === CallOffType.SickAndHoliday;
 
-    if (isInOffice || isUnavailable) {
+    if (isInOffice || isUnavailable)
       return [
         {
           ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
           onItemClick: () => this.deleteAppointment(element),
         },
       ];
-    } else if (isSickAndHoliday) {
-      return [];
-    }
+    else if (isSickAndHoliday) return [];
 
     return [];
   }
@@ -736,9 +733,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   private updateStatus(element: Appointment, newStatus: CallOffStatus): void {
-    if (newStatus === CallOffStatus.Completed) {
-      this.showCompletionPopup(element);
-    } else {
+    if (newStatus === CallOffStatus.Completed) this.showCompletionPopup(element);
+    else {
       const params: CompleteParams = {
         newStatus,
         dateComplete: null,
@@ -815,16 +811,21 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       )
       .subscribe({
         next: () => {
+          const index = this.appointmentsData.findIndex((x) => x.callref === params.callRef);
           const element = this.appointmentsData.find((x) => x.callref === params.callRef);
-          const scheduler = this.scheduler.instance;
-          if (element) {
+
+          if (index !== -1 && element) {
             element.status = params.newStatus;
-            this.appointmentsData = [...this.appointmentsData];
-            scheduler.repaint();
-            scheduler.scrollTo(element.startDate, { groupId: element.ownerId }, true);
-            this.getTasks();
-            this.updateAppointment(element);
-            this._schedulerCommandService.showMessageInPopup('Status updated successfully', MessagesTypes.success);
+            this.appointmentsData[index] = element;
+            if (params.newStatus === CallOffStatus.Completed) {
+              this.getTasks();
+              this.updateAppointment(element);
+            }
+            this.scheduler.instance.updateAppointment(element, element);
+            this._schedulerCommandService.showMessageInPopup(
+              `Status updated for call off ${params.callRef} successfully`,
+              MessagesTypes.success,
+            );
           }
         },
         error: (error) => {
@@ -839,7 +840,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   private updateAppointment(appointmentData: Appointment): void {
-    this.appointmentSelectedToUpdate = this._schedulerCommandService.mapAppointmentDataToModel(appointmentData);
+    this.appointmentSelectedToUpdate = appointmentData;
 
     switch (appointmentData.typeId) {
       case CallOffType.Meeting:
@@ -859,23 +860,17 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onCloseEditCallOffPopup(updatedData: Appointment) {
-    this.isPopupEditCallOffVisible = false;
+    if (this.isPopForEditSnag) this.isPopForEditSnag = false;
+    if (this.isPopupEditCallOffVisible) this.isPopupEditCallOffVisible = false;
+    if (this.isPopupEditMeetingVisible) this.isPopupEditMeetingVisible = false;
+
     const index = this.appointmentsData.findIndex((x) => x.callref === updatedData.callref);
     if (index !== -1) {
-      this.appointmentsData[index] = { ...this.appointmentsData[index], ...updatedData };
+      this.appointmentsData[index] = updatedData;
+      this.scheduler.instance.updateAppointment(this.appointmentsData[index], updatedData);
     } else {
       console.warn(`Appointment with callRef ${updatedData.callref} not found.`);
     }
-  }
-
-  onCloseSnagePopup(event: boolean) {
-    this.isPopForEditSnag = false;
-    if (event) this.onRefreshEvent();
-  }
-
-  onClosePopupEditMeeting(event: boolean) {
-    this.isPopupEditMeetingVisible = false;
-    if (event) this.onRefreshEvent();
   }
 
   private deleteAppointment(appointmentData: Appointment, isRemove = false, isSingle = true): void {
@@ -993,6 +988,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.selectedAppointment = null;
     this.isPopupEditCallOffVisible = false;
     this.isPopupEditMeetingVisible = false;
-    this.appointmentSelectedToUpdate = new appointmentUpdateModel();
+    this.appointmentSelectedToUpdate = new Appointment();
   }
 }
