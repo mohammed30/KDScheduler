@@ -19,6 +19,7 @@ export class AdminSiteNotesComponent implements OnInit {
     @Output() onClose = new EventEmitter<boolean>();
     @Input() isMainPopupVisible = true;
     @Input() callRef!: number;
+    @Input() siteId: string;
     isAdminSiteNotesPopupVisible : boolean = true;
 
   // isPopupVisible: boolean = false;
@@ -54,7 +55,8 @@ export class AdminSiteNotesComponent implements OnInit {
   cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
 
   ngOnInit() {
-    this.loadNotes();
+    debugger;
+    this.loadNotes(this.siteId);
   }
   sanitizeHtml(html: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(html);
@@ -78,11 +80,11 @@ export class AdminSiteNotesComponent implements OnInit {
     this.showDeleted = !this.showDeleted;
   }
 
-  private loadNotes() {
+  private loadNotes(sietId :string ) {
     debugger;
     this.isDataLoaded = false;
     this._schedulerQueryService
-      .getSiteNotes("444")
+      .getSiteNotes(sietId)
       .pipe(
         take(1),
         finalize(() => (this.isDataLoaded = true)),
@@ -138,7 +140,7 @@ export class AdminSiteNotesComponent implements OnInit {
         next: () => {
           this._schedulerCommandService.showMessageInPopup('New note added successfully!', MessagesTypes.success);
           this.reloadAppointments = true;
-          this.loadNotes();
+          this.loadNotes(this.siteId);
           this.isTextEditorPopupVisible = false;
         },
         error: (error) => {
@@ -162,7 +164,7 @@ export class AdminSiteNotesComponent implements OnInit {
              'Note importance updated successfully!',
              MessagesTypes.success,
            );
-           this.loadNotes();
+           this.loadNotes(this.siteId);
            this.isTextEditorPopupVisible = false;
            this.cdr.detectChanges();
          },
@@ -186,7 +188,7 @@ export class AdminSiteNotesComponent implements OnInit {
              next: () => {
                this._schedulerCommandService.showMessageInPopup('Note deleted successfully!', MessagesTypes.success);
                this.reloadAppointments = true;
-               this.loadNotes();
+               this.loadNotes(this.siteId);
              },
              error: (error) => {
                console.error('Failed to delete note', error);

@@ -77,7 +77,7 @@
   [hint]="isDisabled ? 'Disable NO OFF' : 'Disable NO ON'"
   [text]="buttonText"
   icon="../../../assets/common/images/icons8-switches-100.png"
-  [style.backgroundColor]="isDisabled ? 'red' : 'green'"
+  [style.backgroundColor]="isDisabled ? 'orange' : ''"
   (onClick)="toggleDisabled()"
 >
 </dx-button>
@@ -106,8 +106,8 @@
       width="100px"
       hint="Save"
       text="Save"
-      icon="../../../assets/common/images/save2.png"
-      [elementAttr]="{ class: '!bg-yellow-500 !shadow-md hover:!bg-yellow-600 !text-black !rounded' }"
+      icon="../../../assets/common/images/icons8-save-30.png"
+      [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
     ></dx-button>
 
     <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
@@ -218,7 +218,7 @@
         <div class="form-row">
           <label for="po">PO#</label>
           <dx-text-box
-            width="100px"
+            width="150px"
             placeholder="PO Number"
             [value]="gridDataSource[0]?.purchase_order?.trim() || ''"
           ></dx-text-box>
@@ -240,7 +240,7 @@
 
           <div class="inline-field">
             <label for="complete-by">Complete By</label>
-            <dx-text-box width="100px" [value]="gridDataSource[0]?.formateddate_complete"></dx-text-box>
+            <dx-text-box width="120px" [value]="gridDataSource[0]?.formateddate_complete"></dx-text-box>
             <!-- <input type="text" id="complete-by" placeholder="Complete By"> -->
           </div>
           <label for="complete-by">Created By</label>
@@ -282,10 +282,12 @@
         [columnHidingEnabled]="true"
         (onContextMenuPreparing)="onContextMenuPreparing($event)"
         (onCellClick)="onCellClick($event)"
-        (onCellPrepared)="onCellPrepared($event)"
-        (onRowPrepared)="onRowPrepared($event)"
+        
+        
         [allowColumnResizing]="true"
       >
+      <!-- (onRowPrepared)="onRowPrepared($event)" -->
+      <!-- (onCellPrepared)="onCellPrepared($event)" -->
         <!-- (onRowPrepared)="onRowPrepared($event)" -->
         <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
         <dxo-paging [pageSize]="10"></dxo-paging>
@@ -477,10 +479,12 @@ location="after"
 
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 <houseModal #houseModal></houseModal>
-<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
-<app-add-snag *ngIf="isAddSnagPopupVisible" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
+<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [IsEdit]="IsEdit" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
+<app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId"(onClose)="onCloseAddSnagPopup()"></app-add-snag>
 <app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
 <app-edit-snag *ngIf="isDeleteSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseDeleteSnagPopup()"></app-edit-snag>
-<audit-log-site-popup *ngIf="isAuditLogPopupVisible"  (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>
-<app-variation-rules *ngIf="isVariationRulesPopupVisible"  (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
-<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible"  (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
+<audit-log-site-popup *ngIf="isAuditLogPopupVisible" [siteId]="siteId" (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>
+<app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
+<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
+<!-- scheduleComponents -->
+<app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>

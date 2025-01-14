@@ -23,12 +23,16 @@ namespace KDScheduler.Sites;
 public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
 {
     private readonly IRepository<Site> _siteRepository;
+    private readonly IRepository<Customers.Customer> _customerRepository;
+    private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
     private readonly ISiteExcelExporter _siteExcelExporter;
 
-    public SiteAppService(IRepository<Site> siteRepository, ISiteExcelExporter siteExcelExporter)
+    public SiteAppService(IRepository<Site> siteRepository, IRepository<Customers.Customer> customerRepository, IRepository<Plot_services.Plot_service> plotServiceRepository, ISiteExcelExporter siteExcelExporter)
     {
         _siteRepository = siteRepository;
         _siteExcelExporter = siteExcelExporter;
+        _plotServiceRepository = plotServiceRepository;
+        _customerRepository = customerRepository;
 
     }
 
@@ -396,6 +400,7 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 o.notes_part_skiting,
                 o.qslimit,
                 o.Complete_Overide,
+                
             };
 
         var totalCount = await filteredSite.CountAsync();
@@ -453,6 +458,58 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
 
         return new PagedResultDto<GetSiteForViewDto>(totalCount, results);
     }
+    public virtual async Task<List<GetSiteForViewDto>> GetSiteDetailsByCustomerIdAsync(string customerId)
+    {
+        if (!int.TryParse(customerId, out int parsedCustomerId))
+        {
+            throw new ArgumentException("Invalid Customer ID");
+        }
+
+        var query = from site in _siteRepository.GetAll().AsNoTracking()
+                    join customer in _customerRepository.GetAll().AsNoTracking()
+                        on site.customerid equals customer.Id
+                    where customer.Id == parsedCustomerId
+                    let vsco = (from ps in _plotServiceRepository.GetAll().AsNoTracking()
+                                where ps.siteid == site.Id && ps.deleted == false && ps.plotid > 0
+                                group ps by ps.siteid into g
+                                select new
+                                {
+                                    CalloffTotal = g.Count(),  // Correct total count of non-deleted plots
+                                    CalloffScheduled = g.Count(x => x.status > 5)  // Correct scheduled count
+                                }).FirstOrDefault()
+                    orderby site.site_name
+                    select new GetSiteForViewDto
+                    {
+                        Site = new SiteDto
+                        {
+                            Id = site.Id,
+                            site_name = site.site_name,
+                            site_address_1 = site.site_address_1,
+                            site_address_2 = site.site_address_2,
+                            site_address_3 = site.site_address_3,
+                            site_address_4 = site.site_address_4,
+                            site_address_5 = site.site_address_5,
+                            createddate = site.createddate,
+                            createdddateformated=site.createddate.ToString("dd/MM/yyyy"),
+                            company = customer.company,
+                            customerid = site.customerid,
+                            site_status = site.status,
+                            complete = site.complete,
+                            deleted = site.deleted,
+                            Complete_Overide = site.Complete_Overide,
+                            CalloffTotal = vsco != null ? vsco.CalloffTotal : 0,
+                            CalloffScheduled = vsco != null ? vsco.CalloffScheduled : 0,
+                            Scheduled = (vsco != null && vsco.CalloffTotal > 0)
+                                ? Math.Round(((double)vsco.CalloffScheduled / vsco.CalloffTotal) * 100, 2)
+                                : 0
+                        }
+                    };
+
+        return await query.ToListAsync();
+    }
+
+
+
     public virtual async Task<GetSiteForViewDto> GetSiteForView(int id)
     {
         var site = await _siteRepository.GetAsync(id);

@@ -29,6 +29,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using KDScheduler.CallOffs.Dtos;
 using Abp.UI;
+using KDScheduler.Audits;
 
 namespace KDScheduler.Customers;
 
@@ -40,6 +41,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<CallOff> _calloffRepository;
     private readonly IRepository<Site_notes> _siteNoteRepository;
     private readonly IRepository<House> _houseRepository;
+    private readonly IRepository<Audit> _auditRepository;
+
+    
     private readonly IRepository<Plot> _plotRepository;
     private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
     private readonly IRepository<Site_Contacts.Site_Contact> _siteContactRepository;
@@ -53,6 +57,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<CallOff> calloffRepository,
         IRepository<Site_notes> siteNoteRepository,
         IRepository<House> houseRepository,
+        IRepository<Audit> auditRepository,
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
         IRepository<Site_Contacts.Site_Contact> siteContactRepository,
@@ -65,6 +70,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _calloffRepository = calloffRepository;
         _siteNoteRepository = siteNoteRepository;
         _houseRepository = houseRepository;
+        _auditRepository = auditRepository;
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
         _plotServiceRepository = plotServiceRepository;
@@ -969,6 +975,10 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetCalloffForViewDto>(results.Count, results);
     }
 
+
+
+
+
     public virtual async Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
@@ -1021,6 +1031,61 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
     }
+
+    public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServicesById(string plotid)
+    {
+        if (!int.TryParse(plotid, out int inplotid))
+        {
+            throw new ArgumentException("Invalid Plot ID.");
+        }
+
+        try
+        {
+            var query = (from ps in _plotServiceRepository.GetAll().AsNoTracking()
+                         where ps.plotid == inplotid
+                         let childAudit = _auditRepository.GetAll()
+                             .Where(a => a.type == 15 && a.customerid == ps.Id)
+                             .OrderByDescending(a => a.Id)
+                             .FirstOrDefault()
+                         orderby ps.priority
+                         select new
+                         {
+                             ps.service_name,
+                             Description = childAudit != null ? childAudit.description : string.Empty,
+                             FullName = childAudit != null ? childAudit.fullname : string.Empty,
+                             Date = childAudit != null ? childAudit.date : (DateTime?)null,
+                             MoreInfo = ps.assignedid != null,
+                             CallRef = ps.callref,
+                             Psid = ps.Id
+                         });
+
+
+
+            var totalCount = await query.CountAsync();
+            var dbList = await query.ToListAsync();
+
+            var results = dbList.Select(item => new GetPlotServiceForViewDto
+            {
+                PlotService = new Plot_serviceDto
+                {
+                    service_name = item.service_name,
+                    Description = item.Description,
+                    FullName = item.FullName,
+                    Date = item.Date,
+                    callref = item.CallRef,
+                    Psid = item.Psid
+                }
+            }).ToList();
+
+            return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log the exception (using a logger if available)
+            throw new Exception($"Error retrieving plot services for Plot ID {plotid}: {e.Message}", e);
+        }
+    }
+
     private readonly Dictionary<int, List<Dictionary<string, object>>> _gridDetailsCache = new();
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(string siteId, string strpageNumber, string strpageSize)
     {
@@ -1616,8 +1681,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
         {
             throw new ArgumentException("callRef must have a valid value.");
         }
-
-        // Step 1: Get siteId from calloff where callRef matches and deleted = 0
         var calloffQuery = from calloff in _calloffRepository.GetAll()
                            where calloff.callref == 5000 && calloff.deleted == 0
                            select calloff.siteid;
@@ -1626,11 +1689,9 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
 
         if (!siteIds.Any())
         {
-            // No matching siteId found for the given callRef
             return null;
         }
 
-        // Step 2: Get status and customerId from site where id matches and deleted = 0
         var siteDetailsQuery = from site in _siteRepository.GetAll()
                                where site.deleted == false && siteIds.Contains(site.Id)
                                select new
@@ -1676,7 +1737,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
 
         var vsiteResults = await vsiteQuery.ToListAsync();
 
-        // Map results to GetCustomerForViewDto
         var results = vsiteResults.Select(result => new GetCustomerForViewDto
         {
             Customer = new CustomerDto
@@ -1694,8 +1754,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             Site = result.Site,
             Calloff = null // No additional calloff data needed
         }).ToList();
-
-        // Return results as a PagedResultDto
         return new PagedResultDto<GetCustomerForViewDto>(results.Count, results);
     }
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> SearchCustomerAndSite(string customerName, string siteName)
@@ -1735,7 +1793,7 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
                             status = site.status,
                             createddate = site.createddate
                         },
-                        Calloff = null // No calloff data needed
+                        Calloff = null 
                     };
 
         var results = await query.ToListAsync();
@@ -1956,7 +2014,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
         var customer = await _customerRepository.FirstOrDefaultAsync((int)input.Id);
         customer.deleted = true;
         await _customerRepository.UpdateAsync(customer);
-        //await _customerRepository.DeleteAsync(input.Id);
     }
 
     public virtual async Task<FileDto> GetCustomerToExcel(GetAllCustomerForExcelInput input)

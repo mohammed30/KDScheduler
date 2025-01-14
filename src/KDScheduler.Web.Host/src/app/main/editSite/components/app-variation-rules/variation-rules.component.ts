@@ -7,6 +7,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class VariationRulesComponent {
      @Input() isPopupVisible: boolean;
+     @Input() siteId: string;
     @Output() onClose = new EventEmitter<boolean>();
       isVariationRulesPopupVisible : boolean = true;
   selectedQsLimit: string | null = null;

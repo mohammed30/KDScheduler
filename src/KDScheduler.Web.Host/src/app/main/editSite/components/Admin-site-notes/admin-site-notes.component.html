@@ -7,7 +7,7 @@
   [width]="900"
   [height]="700"
   [closeOnOutsideClick]="false"
-
+  (onHidden)="onClose.emit()"
 
 >
 <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
@@ -89,7 +89,7 @@
     </ng-template>
   </div>
 
-  <!-- <dxi-toolbar-item
+  <dxi-toolbar-item
     widget="dxButton"
     toolbar="bottom"
     location="after"
@@ -100,7 +100,7 @@
     toolbar="bottom"
     location="after"
     [options]="addButtonOptions"
-  ></dxi-toolbar-item> -->
+  ></dxi-toolbar-item>
 </dx-popup>
 <!-- </div> -->
 

@@ -153,20 +153,20 @@ onEditHouseButtonClick(): void {
       }
 }
 
-onEditSiteButtonClick(e: any): void {
+onEditSiteButtonClick(e?: any): void {
     debugger;
-  const siteId = e.row?.data?.id;
   
-  // const siteId = '546';
-  if (siteId) {
-    // this.router.navigate([`/app/main/editSite/${siteId}`]);
-
-    this.router.navigate(['/app/main/editSite'], { queryParams: { siteId } });
-  } else {
-    console.error('No siteId available in the clicked row.');
+    // Check if the event and row exist
+    const siteId = e?.row?.data?.id;
+  
+    if (siteId) {
+      // Edit existing site with the given siteId
+      this.router.navigate(['/app/main/editSite'], { queryParams: { siteId } });
+    } else {
+      // Open the page for creating a new site without any parameters
+      this.router.navigate(['/app/main/editSite']);
+    }
   }
-}
-
 onGoButtonClick(): void {
     if (this.txtSearchBoxCompany.value || this.txtSearchBoxSite.value || this.txtSearchBoxCalloff.value) {
         const SearchBoxCompany = this.txtSearchBoxCompany.value;
@@ -178,7 +178,7 @@ onGoButtonClick(): void {
   }
 }
     searchCustomers(companyName: string, siteName: string, calloff: string): void {
-        debugger;
+        // debugger;
         this.isLoading = true;
         this._customerService
             .SearchCustomersGen(companyName, siteName, calloff)
@@ -204,21 +204,24 @@ onGoButtonClick(): void {
     listSelectionChanged(e: any): void {
         if (e.addedItems && e.addedItems.length > 0) {
             this.currentCustomer = e.addedItems[0];
-            this.getSiteData(this.currentCustomer.customer_id.toString());
+            // this.getSiteData(this.currentCustomer.customer_id.toString());
+            this.GetSiteDetailsByCustomerIdAsync(this.currentCustomer.customer_id.toString());
         } else {
             console.error('No customer selected.');
         }
     }
-
-    getSiteData(customerId: string): void {
+    GetSiteDetailsByCustomerIdAsync(customerId: string): void {
         this.isLoading = true;
         this._customerService
-            .GetSiteData(customerId)
+            .GetSiteDetailsByCustomerIdAsync(customerId)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (response) => {
-                    this.gridDataSource = this.createDataSourceCu(response.body.result.items, 'site');
-                    console.log('Site data:', response.body.result.items);
+                    console.log('Site datartrte:', response);
+                    const itemsArray = response.body.result;
+                    console.log('Site data:dsfsdfsdf', itemsArray);
+                    this.gridDataSource = itemsArray.map((item) => item.site);
+                    console.log('Site data:', this.gridDataSource );
                 },
                 error: (err) => {
                     console.error('Error fetching site data:', err);
@@ -229,6 +232,26 @@ onGoButtonClick(): void {
                 },
             });
     }
+    // getSiteData(customerId: string): void {
+    //     debugger;
+    //     this.isLoading = true;
+    //     this._customerService
+    //         .GetSiteData(customerId)
+    //         .pipe(takeUntil(this.destroy$))
+    //         .subscribe({
+    //             next: (response) => {
+    //                 this.gridDataSource = this.createDataSourceCu(response.body.result.items, 'site');
+    //                 console.log('Site data:', response.body.result.items);
+    //             },
+    //             error: (err) => {
+    //                 console.error('Error fetching site data:', err);
+    //                 this.notify.error('Failed to load site data.');
+    //             },
+    //             complete: () => {
+    //                 this.isLoading = false;
+    //             },
+    //         });
+    // }
 
     openAddHouseModal(): void {
         if (this.addHouseModal) {

@@ -546,7 +546,8 @@ textarea {
 .inline-field {
   display: flex;
   align-items: center;
-  margin-top: 10px;
+  padding-bottom: 5px;
+  /* margin-top: 10px; */
 }
 
 .inline-field label {

@@ -129,8 +129,23 @@ export class CustomerAppServiceProxy {
   
     return this.http.get(url, options);
   }
-  GetSiteData(customerid: string): Observable<any> {
-    const url = `${this.baseUrl}/api/services/app/Site/GetSiteById`;
+  // GetSiteData(customerid: string): Observable<any> {
+  //   const url = `${this.baseUrl}/api/services/app/Site/GetSiteById`;
+  //   let params = new HttpParams();
+  //   params = params.set('customerid', customerid);
+  //   const options = {
+  //     observe: 'response' as const,
+  //     responseType: 'json' as const,
+  //     headers: new HttpHeaders({
+  //       'Accept': 'application/json',
+  //     }),
+  //     params: params 
+  //   };
+
+  //   return this.http.get(url, options);
+  // }
+  GetSiteDetailsByCustomerIdAsync(customerid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Site/GetSiteDetailsByCustomerId`;
     let params = new HttpParams();
     params = params.set('customerid', customerid);
     const options = {

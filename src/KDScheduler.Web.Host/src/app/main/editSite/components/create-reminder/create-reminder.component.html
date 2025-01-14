@@ -1,0 +1,43 @@
+/* create-reminder.component.html */
+<dx-popup
+  [(visible)]="isPopupVisible"
+  [width]="800"
+  [height]="600"
+  title="Create Reminder"
+  [showCloseButton]="true"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+>
+  <div class="popup-content">
+    <div class="left-panel">
+      <dx-form>
+        <dxi-item dataField="targetDate" editorType="dxDateBox" [editorOptions]="{ placeholder: 'Select date' }" label="Target Date"></dxi-item>
+        <dxi-item dataField="staffNumber" editorType="dxNumberBox" [editorOptions]="{ min: 1 }" label="No. of Staff"></dxi-item>
+        <dxi-item dataField="percentageOfDay" editorType="dxNumberBox" [editorOptions]="{ min: 0, max: 100 }" label="% of day"></dxi-item>
+        <dxi-item dataField="totalValue" editorType="dxTextBox" [editorOptions]="{ readOnly: true }" label="Total Value"></dxi-item>
+        <dxi-item dataField="requestBy" editorType="dxTextBox" label="Request By"></dxi-item>
+        <dxi-item dataField="site" editorType="dxTextBox" label="Site"></dxi-item>
+        <dxi-item dataField="plots" editorType="dxTextBox" label="Plots"></dxi-item>
+        <dxi-item dataField="services" editorType="dxTextBox" label="Services"></dxi-item>
+        <dxi-item dataField="reminderMessage" editorType="dxTextArea" label="Reminder Message"></dxi-item>
+        <dxi-item dataField="remindEveryDay" editorType="dxCheckBox" label="Remind every day"></dxi-item>
+      </dx-form>
+      <div class="button-group">
+        <dx-button text="Cancel" type="danger" (onClick)="cancel()"></dx-button>
+        <dx-button text="Save" type="success" (onClick)="saveReminder()"></dx-button>
+      </div>
+    </div>
+    <div class="right-panel">
+      <dx-tab-panel>
+        <dxi-item title="Existing CallOff">
+          <dx-data-grid [dataSource]="callOffData" [showBorders]="true">
+            <dxi-column dataField="calloff" caption="Calloff"></dxi-column>
+            <dxi-column dataField="scheduled" caption="Scheduled"></dxi-column>
+            <dxi-column dataField="assignedTo" caption="Assigned To"></dxi-column>
+            <dxi-column dataField="type" caption="Type"></dxi-column>
+          </dx-data-grid>
+        </dxi-item>
+      </dx-tab-panel>
+    </div>
+  </div>
+</dx-popup>

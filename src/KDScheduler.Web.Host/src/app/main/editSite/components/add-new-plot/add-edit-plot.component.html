@@ -1,7 +1,7 @@
 <dx-popup
   [(visible)]="isShowAddNewPlotPopupVisible"
   [width]="800"
-  [height]="500"
+  [height]="600"
   [title]="'Add/Edit Plot'"
   [dragEnabled]="true"
   [showCloseButton]="true"
@@ -23,17 +23,61 @@
         [dataSource]="houseTypes"
         displayExpr="name"
         valueExpr="id"
+        (onSelectionChanged)="onHouseTypeSelectionChanged($event)"
       ></dx-select-box>
     </div>
 
     <!-- Services Table -->
     <dx-data-grid
-      [dataSource]="services"
+      [dataSource]="plotServiceDataSources"
       [editing]="{ mode: 'cell', allowUpdating: true }"
-      [columns]="columns"
       [showBorders]="true"
       [height]="300"
     >
+    <dxi-column
+    dataField="service_name"
+    caption="Service name"
+    alignment="Center">
+  </dxi-column>
+  <dxi-column
+  dataField="price"
+  caption="Price/m"
+  dataType="number"
+  format="currency"
+  alignment="Center"
+></dxi-column>
+<dxi-column
+dataField="qty"
+caption="qty"
+alignment="Center"
+></dxi-column>
+<dxi-column
+dataField="price"
+caption="Price"
+dataType="number"
+format="currency"
+alignment="Center"
+></dxi-column>
+<dxi-column
+dataField="callref"
+caption="Call Off"
+alignment="Center"
+></dxi-column>
+<!-- <dxi-column
+dataField="scheduled"
+caption="Scheduled"
+alignment="Center"
+></dxi-column> -->
+<dxi-column
+dataField="assigned"
+caption="Assigned"
+alignment="Center"
+></dxi-column>
+<!-- <dxi-column
+dataField="completed"
+caption="Completed"
+alignment="Center"
+></dxi-column> -->
     </dx-data-grid>
 
     <!-- Action Buttons -->

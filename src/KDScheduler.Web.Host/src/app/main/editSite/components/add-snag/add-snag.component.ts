@@ -18,6 +18,7 @@ import { DateTime } from 'luxon';
 export class AddSnagComponent {
   addNewSnag: boolean = true;
   @Input() isPopupVisible: boolean;
+  @Input() siteId: string;
   @Output() onClose = new EventEmitter<boolean>();
   isAddSnagPopupVisible : boolean = true;
     @Input() callOffData: appointmentUpdateModel = {

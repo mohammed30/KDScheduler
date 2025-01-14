@@ -195,6 +195,20 @@ export class EditSiteAppServiceProxy {
     // Send a POST request
     return this.http.post(url, body, { headers });
   }
+  GetPlotServicesById(plotid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServicesById`;
+    let params = new HttpParams()
+      .set('plotid', plotid)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
   GetCallOffDelete(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetCallOffDelete`;
     let params = new HttpParams()

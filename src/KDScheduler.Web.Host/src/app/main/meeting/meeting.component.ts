@@ -20,6 +20,7 @@ import { DateTime } from 'luxon';
 })
 export class MeetingPageComponent extends AppComponentBase implements OnInit{
   @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
+  @Input() siteId: string;
   // @Input() siteId: string;
   // @Input() sitename: string ='';
  @Input() callOffData: appointmentUpdateModel = {

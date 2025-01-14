@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Injector, OnDestroy, OnInit, ViewChild  } from '@angular/core';
+import { AfterViewInit, Component, Injector, Input, OnDestroy, OnInit, ViewChild  } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { map, Subject, takeUntil } from 'rxjs';
@@ -38,6 +38,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   dynamicColumns: any[] = []; // Dynamic columns from service_name
   allColumns: any[] = []; // Combined columns for the grid
     Cdata: GridData[] = [];
+    @Input() IsEditMode: boolean = false;
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
     @ViewChild('DisableOnOff') DisableOnOff: dxButton;
@@ -51,6 +52,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     isVariationRulesPopupVisible: boolean = false;
     isAuditLogPopupVisible: boolean = false;
     isAdminSiteNotesPopupVisible: boolean = false;
+    IsEdit: boolean = false;
+    isShowAuditLogCalloffpopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     Snags : SnagPramaters;
@@ -106,16 +109,12 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       fitToCancellation: false,
     };
     siteId: string = '';
-    items = [{
-      text: 'Add New Plot',
-      icon: 'add',
-      onItemClick: () => this.ShowAddNewPlot(),
-    },
-    { text: 'Edit Plot',icon: 'plus',onItemClick: () => this.ShowAddNewPlot() },
-    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowAddNewPlot() },
-    { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddNewPlot() },
-    { text: 'Edit Colors' ,icon: 'edit',onItemClick: () => this.ShowAddNewPlot() },
-    { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAddNewPlot() },
+    items = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot()},
+    { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot() },
+    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot() },
+    { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff() },
+    { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.ShowEditColors() },
+    { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff() },
     ];
     priorities = [
         'All',
@@ -166,6 +165,30 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         };
     }
     highlightedCell: HTMLElement | null = null;
+    ShowAuditLogCalloff() {
+      debugger; 
+      this.isShowAuditLogCalloffpopupVisible = true;
+ 
+
+    }
+    ShowEditColors() {}
+    ShowAddSnagCalloff() {
+      this.showAddSnagPopup();
+    }
+    ShowDeletePlot() {
+      this.message.confirm(
+        `Are you sure you want to delete this Plot?`,
+        '',
+        (result: boolean) => {
+          if (result) {
+            this.closePopup(true);
+          } else {
+            this.closePopup(false); 
+          }
+        }
+      );
+    }
+    ShowEditPlot() {}
     ShowAddNewPlot() {
       this.isShowAddNewPlotPopupVisible= true;
     }
@@ -197,7 +220,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           this.MainGridDataSource = new DataSourceforGrid();
           this.MainGridDataSource.key = 'plot_ref';
           this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
-          
+
           this.GetSiteDetails(siteId); // Your logic to handle the siteId
           const defaultPageNumber = '1';
           const defaultPageSize = '10';
@@ -208,7 +231,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           this.GetHouseDetails(siteId);
           this.GetSiteContact(siteId);
          var  e =  this.getDisabledOnOffStatus(siteId);
-         console.log(e, "e");
+        //  console.log(e, "e");
           // this.GetCallOffEdit(siteId);
           // this.GetCallOffDelete(siteId);
         } else {
@@ -393,7 +416,7 @@ onCloseDeleteSnagPopup() {
 
       // Update the button text based on the new state
       this.buttonText = this.isDisabled ? 'Disable NO OFF' : 'Disable NO ON';
-      const siteId = "444"; // Replace with the actual site ID
+      const siteId = this.siteId; // Replace with the actual site ID
        // Replace with "Off" to toggle off
       this._EditSiteAppServiceProxy.ToggleDisableOn(siteId).subscribe({
         next: (response) => {
@@ -618,28 +641,35 @@ debugger;
         this.loadIndicatorVisible = false; // Hide the loading indicator
       }
     }
-    
-    
-    
-    
 
-  
-    
-    
-    
-    
-    
     onContextMenuItemClick(event: any): void {
-      const action = event.itemData.action;
-      this.ShowAddNewPlot();
-      // if (action === 'edit') {
-      //   this.editRow(this.selectedRowData);
-      // } else if (action === 'delete') {
-      //   this.deleteRow(this.selectedRowData);
-      // }
+      const action = event.itemData.text;
+      console.log(event, "action");
+      if (action === 'Add New Plot') {
+        this.ShowAddNewPlot()
+        this.IsEdit = false;
+      }
+      else if (action === 'Edit Plot') {
+        this.ShowAddNewPlot()
+        this.IsEdit = true;
+      }
+      else if (action === 'Delete Plot') {
+        this.ShowDeletePlot()
+      }
+      else if (action === 'Add Snag') {
+        this.ShowAddSnagCalloff()
+      }
+      else if (action === 'Edit Colors') {
+        this.ShowEditColors()
+      }
+      else if (action === 'Audit Log') {
+        this.ShowAuditLogCalloff()
+      }
+      
+    }
   
-      // Hide the context menu
-      // this.contextMenuVisible = false;
+    closeAuditLogCalloff() {
+      this.isShowAuditLogCalloffpopupVisible = false;
     }
     onContextMenuPreparing(event: any): void {
       if (event.row && event.row.rowType === 'data') {
@@ -969,7 +999,7 @@ debugger;
             next: (response) => {
                 const itemsArray = response.body.result.items;
                 // console.log(itemsArray, "itemsArrayGetSiteContact");
-                console.log(itemsArray, "this.Sitedfgdfgdg");
+                // console.log(itemsArray, "this.Sitedfgdfgdg");
 
                 // this.SiteContactDataSource 
                 // const Disable = itemsArray.map((item) => item);

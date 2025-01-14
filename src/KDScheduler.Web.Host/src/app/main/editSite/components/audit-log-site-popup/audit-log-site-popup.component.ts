@@ -19,6 +19,7 @@ export class AuditLogSitePopupComponent implements OnChanges ,OnInit {
   isAuditLogPopupVisible : boolean = true;
   @Input() showPopup = false;
   @Input() callRef: number;
+  @Input() siteId: string;
 //  callRef =11731;
   // @Output() closePopup = new EventEmitter();
 debugger; 
@@ -30,7 +31,7 @@ debugger;
     this.isLoading = true;
      {
       this._EditSiteAppServiceProxy
-        .GetAuditLogForSite("444")
+        .GetAuditLogForSite(this.siteId)
         .pipe(take(1))
         .subscribe((data) => {
           const itemsArray = data.body.result.items;
@@ -38,7 +39,7 @@ debugger;
           this.dataSource = itemsArray.map((item) => item.calloff);
           // this.dataSource = data.map((item) => item.calloff);
           // data.map((item) => item.calloff);;
-          console.log(this.dataSource,"daaaaaaaaaaaaaaaaaaaaaaaaa");
+          // console.log(this.dataSource,"daaaaaaaaaaaaaaaaaaaaaaaaa");
           this.isLoading = false;
         });
     }
