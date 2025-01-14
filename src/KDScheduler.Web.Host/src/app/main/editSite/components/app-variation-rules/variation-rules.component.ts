@@ -10,36 +10,49 @@ export class VariationRulesComponent {
      @Input() siteId: string;
     @Output() onClose = new EventEmitter<boolean>();
       isVariationRulesPopupVisible : boolean = true;
-  selectedQsLimit: string | null = null;
 
-
-  qsLimits = ['Limit 1', 'Limit 2', 'Limit 3'];
-
-  variationRules = [
-    { category: 'All Variations', signed: false, agent: false, van: false, authority: false },
-    { category: 'Expansion/Render Joints to House & Garage', signed: false, agent: false, van: false, authority: false },
-    { category: 'Expansion Joints to Garden & Boundary Wall', signed: false, agent: false, van: false, authority: false },
-    { category: 'Stone Cills', signed: false, agent: false, van: false, authority: false },
-    { category: 'Day Works for Snagging/Repairs', signed: false, agent: false, van: false, authority: false },
-    { category: 'Extra Sanitary/Internal Detail', signed: false, agent: false, van: false, authority: false },
-    { category: 'Extra External Detail', signed: false, agent: false, van: false, authority: false },
-    { category: 'Floors', signed: false, agent: false, van: false, authority: false }
-  ];
-
-  showPopup() {
-    // this.popupVisible = true;
+ // Form Data for All Variations
+ variationRules = {
+  allVariations: {
+    signedDeliveryTicket: false,
+    siteInstructionFromAgent: false,
+    siteInstructionInVan: false,
+    qsAuthority: false
   }
+};
 
-  cancel() {
-    // this.popupVisible = false;
-  }
-  closePopup(refreshData: boolean): void {
-    this.isPopupVisible = false;
-    this.onClose.emit(refreshData);
-  }
-  save() {
-    console.log('Saved data:', this.variationRules);
-    console.log('Selected QS Limit:', this.selectedQsLimit);
-    // this.popupVisible = false;
-  }
+// Site Extras Data
+siteExtras = [
+  { label: 'Expansion/Render Joints to House & Garage', signedDeliveryTicket: false, siteInstructionFromAgent: false, siteInstructionInVan: false, qsAuthority: false },
+  { label: 'Expansion Joints to Garden & Boundary Wall', signedDeliveryTicket: false, siteInstructionFromAgent: false, siteInstructionInVan: false, qsAuthority: false },
+  { label: 'Stone Cills', signedDeliveryTicket: false, siteInstructionFromAgent: false, siteInstructionInVan: false, qsAuthority: false }
+];
+
+// Sales Extras Data
+salesExtras = [
+  { label: 'Floors', signedDeliveryTicket: false, siteInstructionFromAgent: false, siteInstructionInVan: false, qsAuthority: false },
+  { label: 'Personnel Doors', signedDeliveryTicket: false, siteInstructionFromAgent: false, siteInstructionInVan: false, qsAuthority: false },
+  { label: 'Extra Internal Details', signedDeliveryTicket: false, siteInstructionFromAgent: false, siteInstructionInVan: false, qsAuthority: false }
+];
+
+qsLimits: string[] = ['Low', 'Medium', 'High'];
+selectedQsLimit: string = '';
+
+showPopup(): void {
+  this.isVariationRulesPopupVisible = true;
+}
+
+closePopup(isSaved: boolean): void {
+  this.isVariationRulesPopupVisible = false;
+}
+
+cancel(): void {
+  this.closePopup(false);
+}
+
+save(): void {
+  console.log('Saved Data:', this.variationRules, this.siteExtras, this.salesExtras);
+  console.log('Selected QS Limit:', this.selectedQsLimit);
+  this.closePopup(true);
+}
 }
