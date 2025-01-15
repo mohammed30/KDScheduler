@@ -1,0 +1,99 @@
+<!-- DevExtreme Popup for Variation Rules -->
+<dx-popup
+  [(visible)]="isVariationRulesPopupVisible"
+  [width]="800"
+  [height]="700"
+  [title]="'Variation Rules'"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="false"
+  [showCloseButton]="true"
+  (onHidden)="closePopup(false)"
+>
+  <div class="popup-content" style="padding: 20px;">
+    <!-- HTML Table to Match Original Design -->
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="text-align: left; width: 40%;">Variation List</th>
+          <th style="text-align: center; width: 15%;">Signed Delivery Ticket</th>
+          <th style="text-align: center; width: 20%;">Site Instruction from Agent</th>
+          <th style="text-align: center; width: 15%;">Site Instruction in Van</th>
+          <th style="text-align: center; width: 10%;">QS Authority</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- All Variations -->
+        <tr>
+          <td>All Variations</td>
+          <td style="text-align: center;"><dx-check-box [(value)]="variationRules.allVariations.signedDeliveryTicket"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="variationRules.allVariations.siteInstructionFromAgent"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="variationRules.allVariations.siteInstructionInVan"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="variationRules.allVariations.qsAuthority"></dx-check-box></td>
+        </tr>
+
+        <!-- Site Extras -->
+        <tr>
+          <td colspan="5" style="font-weight: bold;">Site Extras:</td>
+        </tr>
+        <tr *ngFor="let item of siteExtras">
+          <td>{{ item.label }}</td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.signedDeliveryTicket"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.siteInstructionFromAgent"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.siteInstructionInVan"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.qsAuthority"></dx-check-box></td>
+        </tr>
+
+        <!-- Sales Extras -->
+        <tr>
+          <td colspan="5" style="font-weight: bold;">Sales Extras:</td>
+        </tr>
+        <tr *ngFor="let item of salesExtras">
+          <td>{{ item.label }}</td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.signedDeliveryTicket"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.siteInstructionFromAgent"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.siteInstructionInVan"></dx-check-box></td>
+          <td style="text-align: center;"><dx-check-box [(value)]="item.qsAuthority"></dx-check-box></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- QS Limit Dropdown -->
+    <div style="margin-top: 20px;">
+      <label style="margin-right: 10px;">Set QS Limit:</label>
+      <dx-select-box
+        [items]="qsLimits"
+        [(value)]="selectedQsLimit"
+        placeholder="Select QS Limit"
+        [width]="200"
+      ></dx-select-box>
+    </div>
+
+    <!-- Buttons -->
+    <div style="margin-top: 20px; text-align: right;">
+      <dx-button
+        text="Cancel"
+        icon="close"
+        stylingMode="contained"
+        type="danger"
+        (onClick)="cancel()"
+      ></dx-button>
+
+      <dx-button
+        text="Save"
+        icon="save"
+        stylingMode="contained"
+        type="success"
+        (onClick)="save()"
+        style="margin-left: 10px;"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup>
+
+<!-- Button to Open Popup -->
+<dx-button
+  text="Show Variation Rules"
+  stylingMode="contained"
+  type="default"
+  (onClick)="showPopup()"
+></dx-button>

@@ -59,5 +59,13 @@ namespace KDScheduler.Plot_services.Dtos
 
         public string last_update { get; set; }
 
+
+
+        public string Description { get; set; }       // Maps to audit.description
+        public string FullName { get; set; }          // Maps to audit.fullname
+        public DateTime? Date { get; set; }           // Maps to audit.date
+        public bool MoreInfo { get; set; }           // Maps to ps.staffid != null
+        public int Psid { get; set; }
+
     }
 }

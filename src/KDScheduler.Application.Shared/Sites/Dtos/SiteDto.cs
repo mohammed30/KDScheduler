@@ -79,6 +79,11 @@ namespace KDScheduler.Sites.Dtos
         public int qslimit { get; set; }
 
         public bool Complete_Overide { get; set; }
+        // Added Fields for CallOff Data (from SQL Query)
+        public int CalloffTotal { get; set; }
+        public int CalloffScheduled { get; set; }
+        public double Scheduled { get; set; }
+
 
     }
 }

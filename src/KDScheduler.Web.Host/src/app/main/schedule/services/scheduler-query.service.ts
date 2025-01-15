@@ -296,7 +296,13 @@ export class schedulerQueryService {
       }),
     );
   }
-
+  getSiteNotes(sitid: string): Observable<VSiteNotesModel[]> {
+    return this.http.get<VCalloffService[]>(`${this.apiUrl}Customer/GetSiteAdminNotes?siteId=${sitid}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
   getCallOffServices(callRef: number): Observable<CallOffService[]> {
     return this.http.get<any>(`${this.apiUrl}Calloff/GetCallOffServices?callRef=${callRef}`).pipe(
       map((res) => {

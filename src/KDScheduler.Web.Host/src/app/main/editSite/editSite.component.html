@@ -67,15 +67,21 @@
       hint="Admin Notes"
       text="Admin Notes"
       icon="../../../assets/common/images/Notes2.png"
+      (onClick)="showAdminSiteNotesPopup()"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
-      height="30px"
-      stylingMode="Outlined"
-      hint="Disable NO ON"
-      text="Disable NO ON"
-      icon="../../../assets/common/images/icons8-switches-100.png"
-    ></dx-button>
+  #DisableOnOff
+  class="toolbar-buttons"
+  height="30px"
+  width="150px"
+  stylingMode="Outlined"
+  [hint]="isDisabled ? 'Disable NO OFF' : 'Disable NO ON'"
+  [text]="buttonText"
+  icon="../../../assets/common/images/icons8-switches-100.png"
+  [style.backgroundColor]="isDisabled ? 'orange' : ''"
+  (onClick)="toggleDisabled()"
+>
+</dx-button>
     <dx-button
     class="toolbar-buttons"
       height="30px"
@@ -83,6 +89,7 @@
       hint="Variation Rules"
       text="Variation Rules"
       icon="../../../assets/common/images/icons8-warning.png"
+      (onClick)="showVariationRulesPopup()"
     ></dx-button>
     <dx-button
     class="toolbar-buttons"
@@ -91,6 +98,7 @@
       hint="Audit Log"
       text="Audit Log"
       icon="../../../assets/common/images/icons8-log-40.png"
+      (onClick)="showAuditLogPopup()"
     ></dx-button>
     <dx-button
     class="toolbar-buttons"
@@ -99,8 +107,8 @@
       width="100px"
       hint="Save"
       text="Save"
-      icon="../../../assets/common/images/save2.png"
-      [elementAttr]="{ class: '!bg-yellow-500 !shadow-md hover:!bg-yellow-600 !text-black !rounded' }"
+      icon="../../../assets/common/images/icons8-save-30.png"
+      [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
     ></dx-button>
 
     <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
@@ -211,7 +219,7 @@
         <div class="form-row">
           <label for="po">PO#</label>
           <dx-text-box
-            width="100px"
+            width="150px"
             placeholder="PO Number"
             [value]="gridDataSource[0]?.purchase_order?.trim() || ''"
           ></dx-text-box>
@@ -233,7 +241,7 @@
 
           <div class="inline-field">
             <label for="complete-by">Complete By</label>
-            <dx-text-box width="100px" [value]="gridDataSource[0]?.formateddate_complete"></dx-text-box>
+            <dx-text-box width="120px" [value]="gridDataSource[0]?.formateddate_complete"></dx-text-box>
             <!-- <input type="text" id="complete-by" placeholder="Complete By"> -->
           </div>
           <label for="complete-by">Created By</label>
@@ -273,12 +281,16 @@
         [showBorders]="true"
         [columnAutoWidth]="true"
         [columnHidingEnabled]="true"
-        (onContextMenuPreparing)="onContextMenuPreparing($event)"
         (onCellClick)="onCellClick($event)"
-        (onCellPrepared)="onCellPrepared($event)"
+        (onCellContextMenu)="onCellContextMenu($event)"
         (onRowPrepared)="onRowPrepared($event)"
+        (onContextMenuPreparing)="onContextMenuPreparing($event)"
         [allowColumnResizing]="true"
       >
+      <!-- (onContextMenuPreparing)="onContextMenuPreparing($event)" -->
+
+      <!-- (onRowPrepared)="onRowPrepared($event)" -->
+      <!-- (onCellPrepared)="onCellPrepared($event)" -->
         <!-- (onRowPrepared)="onRowPrepared($event)" -->
         <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
         <dxo-paging [pageSize]="10"></dxo-paging>
@@ -333,14 +345,51 @@
         [showPane]="true"
         [showIndicator]="true"
       ></dx-load-panel>
-
+      <!-- <dx-context-menu
+      [items]="contextMenuTestItems"
+      [(visible)]="isTestMenuVisible"
+      [target]="contextMenuTarget"
+      (onItemClick)="onTestMenuItemClick($event)">
+    </dx-context-menu> -->
+    
+    <!-- Context Menu for other columns -->
+    <!-- <dx-context-menu
+      [items]="contextMenuDefaultItems"
+      [(visible)]="isDefaultMenuVisible"
+      [target]="contextMenuTarget"
+      (onItemClick)="onDefaultMenuItemClick($event)">
+    </dx-context-menu> -->
       <!-- </dx-load-indicator> -->
-      <dx-context-menu
-        [dataSource]="items"
-        target="#MainGrid"
-        [width]="200"
-        (onItemClick)="onContextMenuItemClick($event)"
-      ></dx-context-menu>
+      <!-- <dx-context-menu
+      [items]="items"
+      [(visible)]="isContextMenuVisible"
+      [disabled]="disabled"
+      target="#MainGrid"
+      (onItemClick)="onContextMenuItemClick($event)">
+    </dx-context-menu> -->
+    <dx-context-menu
+    [(visible)]="isContextMenuVisible"
+    [items]="contextMenuItems"
+    [target]="contextMenuTarget"
+    (onItemClick)="onContextMenuItemClick($event)"
+  ></dx-context-menu>
+    <!-- <dx-context-menu
+  [(visible)]="isContextMenuVisible1"
+  [items]="contextMenuItems1"
+  [target]="contextMenuTarget"
+  (onItemClick)="onContextMenuItemClick($event)"
+>
+</dx-context-menu> -->
+
+<!-- Context Menu for other columns -->
+<!-- <dx-context-menu
+  [(visible)]="isContextMenuVisible2"
+  [items]="contextMenuItems2"
+  [target]="contextMenuTarget"
+  target="#MainGrid"
+  (onItemClick)="onContextMenuItemClick($event)"
+>
+</dx-context-menu> -->
       <dx-popup
         [(visible)]="isPopupVisible"
         [width]="750"
@@ -451,7 +500,6 @@ location="after"
 </dx-popup>
 <dx-popup [(visible)]="isHouseTypesPopupVisible">
   <servicesModal></servicesModal>
-  <!-- <app-add-house-modal></app-add-house-modal> -->
 </dx-popup>
 <dx-popup
   [(visible)]="loadCustemerVisible"
@@ -463,44 +511,20 @@ location="after"
 >
   <app-customer></app-customer>
 </dx-popup>
-<!-- <app-edit-or-add-snag-calloff
-  [addNewSnag]="false"
-  *ngIf="isPopForEditSnag"
-  [isPopupVisible]="isPopForEditSnag"
-  (onClose)="onCloseSnagePopup($event)"
-  [callOffData]="appointmentSelectedToUpdate"
-></app-edit-or-add-snag-calloff> -->
-
-<!-- 
-<app-edit-deleted-snag
-  *ngIf="isPopForEditSnag"
-  [isPopupVisible]="isPopForEditSnag"
-  (onClose)="onCloseSnagePopup($event)"
-></app-edit-deleted-snag>
-<app-edit-deleted-snag
-  *ngIf="isDeleteSnagPopupVisible"
-  [isPopupVisible]="isDeleteSnagPopupVisible"
-  (onClose)="onCloseSnagePopup($event)"
-></app-edit-deleted-snag> -->
 <app-edit-or-add-visit
   *ngIf="isSyteVisitsPopupVisible"
   [isPopupVisible]="isSyteVisitsPopupVisible"
   (onClose)="onCloseVisiPopup($event)"
 ></app-edit-or-add-visit>
-<!-- <app-deleted-calloffs
-  *ngIf="isEditSnagPopupVisible"
-  [isPopupVisible]="isEditSnagPopupVisible"
-  [Snags]="Snags"
-  (onClose)="onCloseEditSnagePopup($event)">
-</app-deleted-calloffs> -->
-<!-- <app-deleted-calloffs
-  *ngIf="isDeleteSnagPopupVisible"
-  [isPopupVisible]="isDeleteSnagPopupVisible"
-  [Snags]="Snags"
-  (onClose)="closeDeleteCalloffDialog()"
-></app-deleted-calloffs> -->
+
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 <houseModal #houseModal></houseModal>
-<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
-<app-add-snag *ngIf="isAddSnagPopupVisible" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
-<app-edit-snag *ngIf="isEditSnagPopupVisible"   [Snags]="Snags" isPopupVisible]="isEditSnagPopupVisible"(onClose)="onCloseEditSnagPopup()"></app-edit-snag>
+<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [IsEdit]="IsEdit" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
+<app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId"(onClose)="onCloseAddSnagPopup()"></app-add-snag>
+<app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
+<app-edit-snag *ngIf="isDeleteSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseDeleteSnagPopup()"></app-edit-snag>
+<audit-log-site-popup *ngIf="isAuditLogPopupVisible" [siteId]="siteId" (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>
+<app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
+<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
+<!-- scheduleComponents -->
+<app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>

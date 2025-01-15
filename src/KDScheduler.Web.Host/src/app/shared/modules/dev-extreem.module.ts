@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import dxTabs from '@node_modules/devextreme/ui/tabs';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 import {
   DxSwitchModule,
@@ -42,6 +43,9 @@ import {
   DxTooltipModule,
   DxHtmlEditorModule,
   DxBoxModule,
+  DxFormModule,
+  DxTabPanelModule,
+
 } from 'devextreme-angular';
 
 const modules = [
@@ -88,6 +92,8 @@ const modules = [
   DxTooltipModule,
   DxHtmlEditorModule,
   DxBoxModule,
+  DxFormModule,DxTabsModule,
+  DxTabPanelModule,
 ];
 @NgModule({
   imports: [...modules],

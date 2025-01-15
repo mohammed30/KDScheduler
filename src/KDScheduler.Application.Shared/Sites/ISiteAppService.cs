@@ -17,7 +17,7 @@ namespace KDScheduler.Sites
         Task<GetSiteForEditOutput> GetSiteForEdit(EntityDto input);
         Task<PagedResultDto<GetSiteForViewDto>> GetSiteById(string customerid);
         Task<GetSiteForViewDto> GetSiteForView(int id);
-
+        Task<List<GetSiteForViewDto>> GetSiteDetailsByCustomerIdAsync(string customerId);
         Task<List<string>> GetSiteExcelColumnsToExcel();
 
         Task CreateOrEdit(CreateOrEditSiteDto input);

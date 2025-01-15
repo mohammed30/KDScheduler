@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { Customer, CustomerAppServiceProxy, PriorityEntity } from './mainPage.service';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -31,7 +31,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     // @ViewChild(AddHouseModalComponent) addHouseModal: AddHouseModalComponent;
     // @ViewChild(AddHouseUnderCustomerModalComponent) addHouseUnderCustomerModal: AddHouseUnderCustomerModalComponent;
     // @ViewChild('customerComponent', { static: false }) customerComponent: CustomerComponent;
-
+ 
 
       @ViewChild('createOrEditCustomerModal', { static: true })
       createOrEditCustomerModal: CreateOrEditCustomerModalComponent;
@@ -44,13 +44,14 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     gridDataSource: DataSource;
     loadCustemerVisible: boolean = false;
     popupVisible = false;
+    pageSize: number = 10;
     isLoading = false;
     private destroy$ = new Subject<void>();
     colorPriority: string = 'All';  
     priorities = ['All', 'Active Customers', 'Inactive Customers', 'Complete Site'];
     priorityEntities: PriorityEntity[] = [];
-  siteId: number;
-     
+    siteId: string;
+    customerid: string;
     constructor(
         injector: Injector,
         private _customerService: CustomerAppServiceProxy,
@@ -153,20 +154,20 @@ onEditHouseButtonClick(): void {
       }
 }
 
-onEditSiteButtonClick(e: any): void {
+onEditSiteButtonClick(e?: any): void {
     debugger;
-  const siteId = e.row?.data?.id;
   
-  // const siteId = '546';
-  if (siteId) {
-    // this.router.navigate([`/app/main/editSite/${siteId}`]);
-
-    this.router.navigate(['/app/main/editSite'], { queryParams: { siteId } });
-  } else {
-    console.error('No siteId available in the clicked row.');
+    // Check if the event and row exist
+    const siteId = e?.row?.data?.id;
+  
+    if (siteId) {
+      // Edit existing site with the given siteId
+      this.router.navigate(['/app/main/editSite'], { queryParams: { siteId } });
+    } else {
+      // Open the page for creating a new site without any parameters
+      this.router.navigate(['/app/main/editSite']);
+    }
   }
-}
-
 onGoButtonClick(): void {
     if (this.txtSearchBoxCompany.value || this.txtSearchBoxSite.value || this.txtSearchBoxCalloff.value) {
         const SearchBoxCompany = this.txtSearchBoxCompany.value;
@@ -178,7 +179,7 @@ onGoButtonClick(): void {
   }
 }
     searchCustomers(companyName: string, siteName: string, calloff: string): void {
-        debugger;
+        // debugger;
         this.isLoading = true;
         this._customerService
             .SearchCustomersGen(companyName, siteName, calloff)
@@ -201,24 +202,68 @@ onGoButtonClick(): void {
         this.loadCustemerVisible = true;  
 
      }
-    listSelectionChanged(e: any): void {
+     listSelectionChanged(e: any): void {
         if (e.addedItems && e.addedItems.length > 0) {
             this.currentCustomer = e.addedItems[0];
-            this.getSiteData(this.currentCustomer.customer_id.toString());
+            debugger;
+            this.customerid = this.currentCustomer.customer_id.toString();
+            // this.siteId = Number(this.currentCustomer.customer_id);
+// console.log(' this.customerid:',  this.customerid);
+            // Fetch the data after selecting the customer
+            this.fetchData({
+                skip: 0,           // Start from the first page
+                take: this.pageSize  // Use the current page size
+            }).then(response => {
+                console.log("Data fetched successfully:", response);
+                // You can assign the fetched data to a data source if needed
+                // console.log('Data source:', response.data.body.result.items);
+                const itemsArray =response.data.body.result.items
+                this.gridDataSource = itemsArray.map((item) => item.site);
+                // console.log(this.gridDataSource ,"this.dataSource 500")
+               
+                // this.totalCount = response.totalCount; // Uncomment if total count is needed
+            }).catch(error => {
+                console.error("Error fetching data:", error);
+            });
+    
         } else {
             console.error('No customer selected.');
         }
     }
-
-    getSiteData(customerId: string): void {
+    // listSelectionChanged(e: any): void {
+    //     if (e.addedItems && e.addedItems.length > 0) {
+    //         this.currentCustomer = e.addedItems[0];
+    //         this.GetSiteDetailsByCustomerIdAsync(this.currentCustomer.customer_id.toString());
+    //     } else {
+    //         console.error('No customer selected.');
+    //     }
+    // }
+        fetchData(loadOptions: any): Promise<any> {
+        const pageIndex = Math.floor(loadOptions.skip / this.pageSize) + 1;
+        const pageSize = loadOptions.take;
+        return this._customerService
+          .GetSiteDetailsByCustomerIdPaged(this.customerid, pageIndex.toString(), pageSize.toString())
+          .pipe(
+            map((response) => ({
+              data: response,
+            //   totalCount: response.totalCount,
+            })),
+          )
+          .toPromise();
+          
+      }
+    GetSiteDetailsByCustomerIdAsync(customerId: string): void {
         this.isLoading = true;
         this._customerService
-            .GetSiteData(customerId)
+            .GetSiteDetailsByCustomerIdAsync(customerId)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (response) => {
-                    this.gridDataSource = this.createDataSourceCu(response.body.result.items, 'site');
-                    console.log('Site data:', response.body.result.items);
+                    console.log('Site datartrte:', response);
+                    const itemsArray = response.body.result;
+                    console.log('Site data:dsfsdfsdf', itemsArray);
+                    this.gridDataSource = itemsArray.map((item) => item.site);
+                    console.log('Site data:', this.gridDataSource );
                 },
                 error: (err) => {
                     console.error('Error fetching site data:', err);
@@ -229,6 +274,26 @@ onGoButtonClick(): void {
                 },
             });
     }
+    // getSiteData(customerId: string): void {
+    //     debugger;
+    //     this.isLoading = true;
+    //     this._customerService
+    //         .GetSiteData(customerId)
+    //         .pipe(takeUntil(this.destroy$))
+    //         .subscribe({
+    //             next: (response) => {
+    //                 this.gridDataSource = this.createDataSourceCu(response.body.result.items, 'site');
+    //                 console.log('Site data:', response.body.result.items);
+    //             },
+    //             error: (err) => {
+    //                 console.error('Error fetching site data:', err);
+    //                 this.notify.error('Failed to load site data.');
+    //             },
+    //             complete: () => {
+    //                 this.isLoading = false;
+    //             },
+    //         });
+    // }
 
     openAddHouseModal(): void {
         if (this.addHouseModal) {

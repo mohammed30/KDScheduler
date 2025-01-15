@@ -4,8 +4,13 @@ import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { MeetingAppServiceProxy} from './meeting.service';
 import { DxTextBoxComponent} from 'devextreme-angular';
 import { appointmentUpdateModel } from '../schedule/models/calloff-model';
-import { CallOffServiceProxy, CreateOrEditCalloffDto, GetCalloffForEditOutput } from '@shared/service-proxies/service-proxies';
-
+import { CalloffDto, CallOffServiceProxy, CreateOrEditCalloffDto, GetCalloffForEditOutput } from '@shared/service-proxies/service-proxies';
+import { EditSiteAppServiceProxy } from '../editSite/editSite.service';
+import { schedulerQueryService } from '../schedule/services/scheduler-query.service';
+import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
+import { MessagesTypes } from '../schedule/Enums/dev-extreeme-meesages';
+import { take } from 'rxjs';
+import { DateTime } from 'luxon';
 @Component({
     templateUrl: './meeting.component.html',
     styleUrls: ['./meeting.component.css'], 
@@ -15,7 +20,41 @@ import { CallOffServiceProxy, CreateOrEditCalloffDto, GetCalloffForEditOutput } 
 })
 export class MeetingPageComponent extends AppComponentBase implements OnInit{
   @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
- @Input() callOffData: appointmentUpdateModel = new appointmentUpdateModel();
+  @Input() siteId: string;
+  // @Input() siteId: string;
+  // @Input() sitename: string ='';
+ @Input() callOffData: appointmentUpdateModel = {
+   date: new Date(),
+   staffId: 1,
+   site: "",
+   endDate: new Date(),
+   typeId: 2,
+   startDate: new Date(),
+   datescheduled: DateTime.fromJSDate(new Date()),
+   callRef: 0,
+   jobNotes: '',
+   noOfStaff: 1,
+   requestBy: '',
+   otherJobs: '',
+   otherPrice: 0,
+   percentageOfDay: 0,
+   fitToCancellation: false,
+   duration: 0,
+   title: '',
+   hideSiteNotes: false,
+   plots: '',
+   hideSpecificationNotes: false,
+   applicatorPrice: 0,
+   am: false,
+   status: 1,
+   notes: '',
+   start_time: 0,
+   siteId: 0,
+   colors: ''
+ };
+  isSaving: any;
+  addNewMeeting: boolean = true;
+    
    
  get startHour(): number {
   return this.callOffData.startDate ? this.callOffData.startDate.getHours() : 0;
@@ -90,7 +129,7 @@ set endMinute(value: number) {
   GetCalloffForEditOutput:GetCalloffForEditOutput;
   CreateOrEditCalloffDto:CreateOrEditCalloffDto;
   constructor(
-         injector: Injector,private _CallOffServiceProxy:CallOffServiceProxy
+         injector: Injector,private _CallOffServiceProxy:CallOffServiceProxy ,private _EditSiteAppServiceProxy: EditSiteAppServiceProxy ,private _schedulerQuery: schedulerQueryService, private _schedulerCommand: schedulerCommandService
         
      ) {
          super(injector);
@@ -138,8 +177,69 @@ getcalloff() {
   saveCallOff() {
     // Save logic
     
-  }
+  // }
+  //    save(): void {
+        if (this.isSaving) return;
+        this.isSaving = true;
+        const model = new CalloffDto();
+        model.am = this.callOffData.am;
+        model.staffid = this.callOffData.staffId;
+        model.sitetext = this.callOffData.site;
+        model.typeid = this.callOffData.typeId;
+        model.status = this.callOffData.status;
+        model.callref = this.callOffData.callRef;
+        model.duration = this.callOffData.duration;
+        model.job_notes = this.callOffData.jobNotes;
+        model.plot_description = this.callOffData.plots;
+        model.requested_by = this.callOffData.requestBy;
+        model.index_staff_qty = this.callOffData.noOfStaff;
+        model.service_description = this.callOffData.title;
+        model.totalprice = this.callOffData.applicatorPrice;
+        model.datescheduled = this.callOffData.datescheduled;
+        model.hide_site_notes = this.callOffData.hideSiteNotes;
+        model.next_available = this.callOffData.fitToCancellation;
+        model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
         
+      debugger; 
+    if (this.addNewMeeting) {
+      this._EditSiteAppServiceProxy
+      .SaveNewCallOff(model)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommand.showMessageInPopup('Meeting added successfully', MessagesTypes.success);
+          // this.closePopup(true);
+        },
+        error: (error) => {
+          this.isSaving = false;
+          console.error('Failed to added Meeting', error);
+          this._schedulerCommand.showMessageInPopup('Failed to added Meeting', MessagesTypes.error);
+        },
+        complete: () => {
+          this.isSaving = false;
+        },
+      });
+    
+        } else {
+          this._schedulerCommand
+            .updateSnagCallOff(model)
+            .pipe(take(1))
+            .subscribe({
+              next: () => {
+                this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
+                // this.closePopup(true);
+              },
+              error: (error) => {
+                this.isSaving = false;
+                console.error('Failed to update snag', error);
+                this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+              },
+              complete: () => {
+                this.isSaving = false;
+              },
+            });
+        }
+      }    
 }
 
 

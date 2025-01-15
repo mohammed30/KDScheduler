@@ -4,10 +4,9 @@
   [height]="700"
   [showTitle]="true"
   [showCloseButton]="true"
-  [(visible)]="isPopupVisible"
-  [closeOnOutsideClick]="true"
+  [closeOnOutsideClick]="false"
   class="rounded-lg shadow-lg"
-  (onHiding)="onClosePopup()"
+  (onHidden)="closePopup(false)"
   [title]= "getTitle()"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
@@ -52,16 +51,19 @@
         class="text-center"
         cellTemplate="callRefTemplate"
       ></dxi-column>
-      <dxi-column dataField="created_by" caption="Type" class="text-center" ></dxi-column>
-      <dxi-column dataField="created_by" caption="Deleted" ></dxi-column>
-      <dxi-column dataField="created_by" caption="Site Text" class="truncate"></dxi-column>
+      <dxi-column caption="Type"  dataField="typeid" class="text-center" cellTemplate="typeTemplate"></dxi-column>
+      <dxi-column dataField="status" caption="status" class="text-center" cellTemplate="statusTemplate" ></dxi-column>
+      <dxi-column dataField="sitetext" caption="Site Text" class="truncate"></dxi-column>
 
       <div *dxTemplate="let data of 'callRefTemplate'">
         <span class="text-blue-600 font-semibold">{{ data.value }}</span>
       </div>
-
+     
       <div *dxTemplate="let data of 'typeTemplate'">
-        <span class="text-gray-700 font-semibold">{{ data.value }}</span>
+        <span class="text-gray-700 font-semibold">   {{ getTypes(data.value) }}</span>
+      </div>
+      <div *dxTemplate="let data of 'statusTemplate'">
+        <span class="text-gray-700 font-semibold">   {{ getStatuses(data.value) }}</span>
       </div>
 
       <div *dxTemplate="let data of 'deletedTemplate'">
@@ -74,9 +76,8 @@
       <div *dxTemplate="let data of 'detail'" class="flex flex-col p-4 bg-gray-50 rounded-lg space-y-2">
         <div class="flex justify-between items-center mb-4">
           <div class="flex space-x-4">
-              <!-- (click)="openAuditLogPopup(data.data.callref)" -->
-            <button
-            
+             <button
+             (click)="openAuditLogPopup(data.data.callref)"
               class="bg-blue-500 text-white font-semibold py-1 px-4 rounded hover:bg-blue-600 flex items-center gap-2"
             >
               <i class="bi bi-list-ul text-white"></i>
@@ -137,9 +138,9 @@
     </dx-data-grid>
   </div>
 </dx-popup>
-
-<!-- <app-audit-log-popup
-  [showPopup]="showAuditLogPopup"
-  [callRef]="selectedCallRef"
-  (closePopup)="showAuditLogPopup = false"
-></app-audit-log-popup> -->
+<app-audit-log-popup
+[showPopup]="showAuditLogPopup"
+[callRef]="selectedCallRef" 
+(closePopup)="showAuditLogPopup = false"
+></app-audit-log-popup>
+ 

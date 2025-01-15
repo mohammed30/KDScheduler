@@ -1,0 +1,65 @@
+<dx-popup
+  width="50%"
+  [height]="600"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [(visible)]="isAuditLogPopupVisible"
+  [showCloseButton]="true"
+  [closeOnOutsideClick]="false"
+  [title]="'Audit Log Event Viewer'"
+  (onHidden)="closePopup(false)"
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg overflow-auto h-full">
+    <dx-data-grid
+      width="100%"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [dataSource]="dataSource"
+      [allowColumnResizing]="true"
+      [rowAlternationEnabled]="true"
+    >
+      <dxo-paging [pageSize]="8"></dxo-paging>
+      <dxo-load-panel [enabled]="true"></dxo-load-panel>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
+      <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
+
+      <dxi-column dataField="notes" caption="Event Description"></dxi-column>
+      <dxi-column caption="" cellTemplate="cellTemplate"></dxi-column>
+      <div *dxTemplate="let data of 'cellTemplate'">
+        <button
+          *ngIf="data.data.fulldescription"
+          class="p-2 hover:text-primary d-flex align-items-center hover:cursor-pointer"
+          (click)="showFullDescription(data.data.fulldescription)"
+        >
+          <img src="../../../../../assets/icons/info-icon.svg" alt="info" class="w-6 mr-2" />
+        </button>
+      </div>
+
+      <dxi-column dataField="staff" caption="Actioned By"></dxi-column>
+      <dxi-column dataField="date_created" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
+    </dx-data-grid>
+  </div>
+</dx-popup>
+
+<dx-popup
+  [width]="900"
+  [height]="600"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+  [showCloseButton]="true"
+  [(visible)]="isPopupVisible"
+  [title]="'Full Description'"
+>
+  <div class="p-4">
+    <div class="whitespace-pre-wrap overflow-auto">
+      {{ fullDescription }}
+    </div>
+  </div>
+  <!-- <dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="closeButtonOptions"
+></dxi-toolbar-item> -->
+</dx-popup>
