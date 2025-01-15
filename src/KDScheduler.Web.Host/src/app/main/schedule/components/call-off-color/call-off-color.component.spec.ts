@@ -3,21 +3,21 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DebugElement } from '@angular/core';
 
-import { EditMeetingCallOffComponent } from './edit-meeting-call-off.component';
+import { CallOffColorComponent } from './call-off-color.component';
 
-describe('EditMeetingCallOffComponent', () => {
-  let component: EditMeetingCallOffComponent;
-  let fixture: ComponentFixture<EditMeetingCallOffComponent>;
+describe('CallOffColorComponent', () => {
+  let component: CallOffColorComponent;
+  let fixture: ComponentFixture<CallOffColorComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ EditMeetingCallOffComponent ]
+      declarations: [ CallOffColorComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(EditMeetingCallOffComponent);
+    fixture = TestBed.createComponent(CallOffColorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

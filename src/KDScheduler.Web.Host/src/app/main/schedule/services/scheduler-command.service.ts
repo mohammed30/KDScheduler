@@ -3,11 +3,13 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
-import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
+import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
-import { CompleteParams, SelectedServiceDto } from '../models/selected-service-dto';
+import { CompleteParams, UpdateCallOffParameters } from '../models/selected-service-dto';
 import { tasksModel } from '../models/tasks-model';
 import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
+import { CallOffType } from '../Enums/call-off-type';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class schedulerCommandService {
@@ -181,6 +183,33 @@ export class schedulerCommandService {
     );
   }
 
+  UpdateCallOff(completeParams: UpdateCallOffParameters): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOff`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, completeParams, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off status:', error);
+        return throwError(() => new Error('Failed to update call-off status.'));
+      }),
+    );
+  }
+
+  reinstateCallOff(callRef: number, siteId: number, servicesDeletedIds: number[]): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    const params = new HttpParams().set('callRef', callRef.toString()).set('siteId', siteId.toString());
+
+    return this.http
+      .post(`${this.apiUrl}Calloff/ReinstateCallOff`, servicesDeletedIds, { headers, params })
+      .pipe(map((res: any) => res.result));
+  }
+
+  //-------------------------------------------------------- mapping objects ----------------------------------------------
+
   createAppointmentFromData(data: tasksModel): Appointment {
     const appointment = new Appointment();
     appointment.id = data.id;
@@ -213,9 +242,11 @@ export class schedulerCommandService {
 
   mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
     return {
-      otherPrice: 0,
       am: appointmentData.am,
+      siteId: appointmentData.siteId,
+      colors: appointmentData.colors,
       staffId: appointmentData.ownerId[0],
+      otherPrice: appointmentData.notesprice,
       start_time: appointmentData.start_time,
       status: appointmentData.status,
       typeId: appointmentData.typeId,
@@ -240,4 +271,104 @@ export class schedulerCommandService {
       hideSpecificationNotes: appointmentData.hide_spec_notes,
     } as appointmentUpdateModel;
   }
+
+  mapModelToAppointmentData(appointmentUpdateModel: appointmentUpdateModel): Appointment {
+    return {
+      am: appointmentUpdateModel.am,
+      siteId: appointmentUpdateModel.siteId,
+      colors: appointmentUpdateModel.colors,
+      ownerId: [appointmentUpdateModel.staffId],
+      notesprice: appointmentUpdateModel.otherPrice,
+      start_time: appointmentUpdateModel.start_time,
+      status: appointmentUpdateModel.status,
+      typeId: appointmentUpdateModel.typeId,
+      startDate: appointmentUpdateModel.date,
+      callref: appointmentUpdateModel.callRef,
+      endDate: appointmentUpdateModel.endDate,
+      duration: appointmentUpdateModel.duration,
+      notes: appointmentUpdateModel.notes?.trim(),
+      sitetext: appointmentUpdateModel.site?.trim(),
+      description: appointmentUpdateModel.title?.trim(),
+      index_staff_qty: appointmentUpdateModel.noOfStaff,
+      job_notes: appointmentUpdateModel.jobNotes?.trim(),
+      totalprice: appointmentUpdateModel.applicatorPrice,
+      datescheduled: appointmentUpdateModel.datescheduled,
+      requestedBy: appointmentUpdateModel.requestBy?.trim(),
+      hide_site_notes: appointmentUpdateModel.hideSiteNotes,
+      plot_description: appointmentUpdateModel.plots?.trim(),
+      next_available: appointmentUpdateModel.fitToCancellation,
+      hide_spec_notes: appointmentUpdateModel.hideSpecificationNotes,
+    } as Appointment;
+  }
+
+  mapAppointmentUpdateModelToCallOffDTO(callOffData: appointmentUpdateModel): CalloffDto {
+    const model = new CalloffDto();
+
+    model.am = callOffData.am;
+    model.notes = callOffData.notes;
+    model.status = callOffData.status;
+    model.sitetext = callOffData.site;
+    model.typeid = callOffData.typeId;
+    model.colours = callOffData.colors;
+    model.callref = callOffData.callRef;
+    model.duration = callOffData.duration;
+    model.job_notes = callOffData.jobNotes;
+    model.notesprice = callOffData.otherPrice;
+    model.requested_by = callOffData.requestBy;
+    model.plot_description = callOffData.plots;
+    model.service_description = callOffData.title;
+    model.index_staff_qty = callOffData.noOfStaff;
+    model.totalprice = callOffData.applicatorPrice;
+    model.datescheduled = callOffData.datescheduled;
+    model.hide_site_notes = callOffData.hideSiteNotes;
+    model.next_available = callOffData.fitToCancellation;
+    model.hide_spec_notes = callOffData.hideSpecificationNotes;
+
+    const baseStartHour = 8;
+    const hoursDifference = callOffData.startDate.getHours() - baseStartHour;
+    const minutesDifference = callOffData.startDate.getMinutes();
+
+    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
+
+    return model;
+  }
+
+  mapCalloffToAppointment(task: Appointment): CalloffDto {
+    const model = new CalloffDto();
+    model.id = task.id;
+    model.am = task.am;
+    model.colours = task.colors;
+    model.notes = task.notes;
+    model.status = task.status;
+    model.siteid = task.siteid;
+    model.typeid = task.typeId;
+    model.callref = task.callref;
+    model.duration = task.duration;
+    model.sitetext = task.sitetext;
+    model.staffid = task.ownerId[0];
+    model.created_by = task.createdBy;
+    model.ftc_status = task.ftcStatus;
+    model.totalprice = task.totalprice;
+    model.job_notes = task.job_notes;
+    model.note_count = task.note_count;
+    model.start_time = task.start_time;
+    model.notesprice = task.notesprice;
+    model.requested_by = task.requestedBy;
+    model.datescheduled = task.datescheduled;
+    model.next_available = task.next_available;
+    model.index_staff_qty = task.index_staff_qty;
+    model.hide_site_notes = task.hide_site_notes;
+    model.hide_spec_notes = task.hide_spec_notes;
+    model.service_description = task.description;
+    model.endDate = DateTime.fromJSDate(task.endDate);
+    model.startDate = DateTime.fromJSDate(task.startDate);
+    model.plot_description = task.plot_description.trim();
+    model.text = ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeId)
+      ? `${task.text}\n${task.sitetext}`
+      : task.text;
+
+    return model;
+  }
+
+  //---------------------------------------------------------------------------------------------------------------------------
 }

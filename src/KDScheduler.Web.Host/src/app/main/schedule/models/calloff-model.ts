@@ -51,7 +51,6 @@ export class Appointment {
   note_count: number;
   requestedBy: string;
   description: string;
-  borderColor: string;
   ftcStatus: number;
   notesprice: number;
   createdBy: string;
@@ -64,11 +63,14 @@ export class Appointment {
   hide_spec_notes: boolean;
   plot_description: string = '';
   start_time: number;
+  colors: string;
+  siteId: number;
 }
 
 export class appointmentUpdateModel {
   date: Date;
   staffId: number;
+  siteId: number;
   site: string;
   endDate: Date;
   typeId: number;
@@ -92,4 +94,5 @@ export class appointmentUpdateModel {
   status: number;
   notes: string;
   start_time: number;
+  colors: string;
 }

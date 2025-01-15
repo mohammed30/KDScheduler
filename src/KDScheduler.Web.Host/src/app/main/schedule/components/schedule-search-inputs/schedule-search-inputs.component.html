@@ -30,7 +30,7 @@
       [type]="'danger'"
       text="Show Deleted"
       [stylingMode]="'contained'"
-      (onClick)="openDeletedPopup()"
+      (onClick)="openDeletedPopup($event)"
       [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
     ></dx-button>
 
@@ -48,7 +48,7 @@
       type="default"
       (onClick)="isFullScreen.emit()"
       [icon]="isFullScreenMode ? 'square' : 'fullscreen'"
-      [text]="isFullScreenMode ? 'Full Screen' : 'Exit Full Screen'"
+      [text]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
       [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
     ></dx-button>
 
@@ -64,6 +64,7 @@
 </div>
 
 <app-deleted-calloffs
+  [Snags]="null"
   (closePopup)="closePopup()"
   *ngIf="isDeletedCalloffsVisible"
   [isPopupVisible]="isDeletedCalloffsVisible"

@@ -1,6 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { appointmentUpdateModel } from '../../models/calloff-model';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { finalize, take } from 'rxjs';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
@@ -12,39 +11,46 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 })
 export class EditMeetingCallOffComponent {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<boolean>();
-  @Input() callOffData: appointmentUpdateModel;
+  @Output() onClose = new EventEmitter<Appointment>();
+  @Input() callOffData: Appointment;
 
-  isSaving: boolean = false;
-  constructor(private _schedulerCommand: schedulerCommandService) {}
+  isSaving = false;
+  hours = Array.from({ length: 11 }, (_, i) => i + 8);
+  minutes = Array.from({ length: 6 }, (_, i) => i * 10);
+
+  callOffTypes = [
+    { id: 'MEETING', text: 'MEETING' },
+    { id: 'CUSTOMER CARE', text: 'CUSTOMER CARE' },
+    { id: 'COSMETIC REPAIRS', text: 'COSMETIC REPAIRS' },
+  ];
 
   get startHour(): number {
     return this.callOffData.startDate.getHours();
   }
   set startHour(value: number) {
-    this.callOffData.startDate.setHours(value);
-    this.updateEndTime();
+    this.updateDateProperty('startDate', 'setHours', value);
   }
+
   get startMinute(): number {
     return this.callOffData.startDate.getMinutes();
   }
   set startMinute(value: number) {
-    this.callOffData.startDate.setMinutes(value);
-    this.updateEndTime();
+    this.updateDateProperty('startDate', 'setMinutes', value);
   }
+
   get endHour(): number {
     return this.callOffData.endDate.getHours();
   }
+
   get endMinute(): number {
     return this.callOffData.endDate.getMinutes();
   }
-
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => this.closePopup(false),
+    onClick: () => this.closePopup(),
   };
 
   saveButtonOptions = {
@@ -56,51 +62,47 @@ export class EditMeetingCallOffComponent {
       this.saveCallOff();
     },
   };
+  constructor(private schedulerService: schedulerCommandService) {}
 
-  callOffTypes = [
-    { id: 'MEETING', text: 'MEETING' },
-    { id: 'CUSTOMER CARE', text: 'CUSTOMER CARE' },
-    { id: 'COSMETIC REPAIRS', text: 'COSMETIC REPAIRS' },
-  ];
+  private updateDateProperty(
+    dateProp: keyof Pick<appointmentUpdateModel, 'startDate' | 'endDate'>,
+    setter: keyof Omit<Date, 'toJSON' | 'toISOString' | 'toUTCString' | 'toString'>,
+    value: number,
+  ): void {
+    const currentDate = this.callOffData[dateProp];
+    if (currentDate instanceof Date) {
+      // Clone the date to avoid mutating the original
+      const updatedDate = new Date(currentDate);
+      if (typeof updatedDate[setter] === 'function') {
+        // Ensure setter is a valid function on the Date object
+        (updatedDate[setter] as (val: number) => void)(value);
+        this.callOffData[dateProp] = updatedDate;
+        this.updateEndTime();
+      } else {
+        console.error(`Invalid setter: ${String(setter)} is not a function on Date.`);
+      }
+    } else {
+      console.error(`Invalid date property: ${dateProp} is not a Date instance.`);
+    }
+  }
 
   updateEndTime(): void {
-    const durationInMinutes = (this.callOffData.percentageOfDay / 100) * 10 * 60;
+    const durationInMinutes = (this.callOffData.duration / 100) * 10 * 60;
     const endDate = new Date(this.callOffData.startDate);
     endDate.setMinutes(endDate.getMinutes() + durationInMinutes);
     this.callOffData.endDate = endDate;
   }
 
-  closePopup(refreshData: boolean): void {
+  closePopup(): void {
     this.isPopupVisible = false;
-    this.onClose.emit(refreshData);
+    this.onClose.emit(this.callOffData);
   }
 
-  saveCallOff() {
+  saveCallOff(): void {
     this.isSaving = true;
-    const model = new CalloffDto();
-    model.am = this.callOffData.am;
+    const model = this.schedulerService.mapCalloffToAppointment(this.callOffData);
 
-    model.notes = this.callOffData.notes;
-    model.status = this.callOffData.status;
-    model.sitetext = this.callOffData.site;
-    model.typeid = this.callOffData.typeId;
-    model.callref = this.callOffData.callRef;
-    model.duration = this.callOffData.duration;
-    model.job_notes = this.callOffData.jobNotes;
-    model.plot_description = this.callOffData.plots;
-    model.requested_by = this.callOffData.requestBy;
-    model.index_staff_qty = this.callOffData.noOfStaff;
-    model.service_description = this.callOffData.title;
-    model.totalprice = this.callOffData.applicatorPrice;
-    model.datescheduled = this.callOffData.datescheduled;
-    model.hide_site_notes = this.callOffData.hideSiteNotes;
-    model.next_available = this.callOffData.fitToCancellation;
-    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
-    model.start_time =
-      this.callOffData.startDate.getHours() * 3 +
-      Math.floor(this.callOffData.startDate.getMinutes() / this.callOffData.duration);
-
-    this._schedulerCommand
+    this.schedulerService
       .updateSnagCallOff(model)
       .pipe(
         take(1),
@@ -108,12 +110,15 @@ export class EditMeetingCallOffComponent {
       )
       .subscribe({
         next: () => {
-          this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
-          this.closePopup(true);
+          this.schedulerService.showMessageInPopup(
+            `Meeting ${this.callOffData.callref} updated successfully`,
+            MessagesTypes.success,
+          );
+          this.closePopup();
         },
         error: (error) => {
           console.error('Failed to update snag', error);
-          this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+          this.schedulerService.showMessageInPopup('Failed to update snag', MessagesTypes.error);
         },
       });
   }

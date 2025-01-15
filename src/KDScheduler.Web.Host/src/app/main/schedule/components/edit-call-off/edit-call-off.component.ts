@@ -1,30 +1,38 @@
-import { Component, EventEmitter, Input, OnInit, output, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { take } from 'rxjs';
-import { appointmentUpdateModel } from '../../models/calloff-model';
+import { take, takeLast } from 'rxjs';
+import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
 import { StatusClasses } from '../../Enums/status-classes';
+import { schedulerCommandService } from '../../services/scheduler-command.service';
+import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { CalloffDto, ColoursDto } from '@shared/service-proxies/service-proxies';
+import { UpdateCallOffParameters } from '../../models/selected-service-dto';
+import { error } from 'console';
 
 @Component({
   selector: 'app-edit-call-off',
   templateUrl: './edit-call-off.component.html',
   styleUrls: ['./edit-call-off.component.css'],
 })
-export class EditCallOffComponent implements OnInit {
+export class EditCallOffComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter();
-  @Input() callOffData: appointmentUpdateModel;
+  @Output() onClose = new EventEmitter<Appointment>();
+  @Input() callOffData: Appointment;
 
   callOffServices: VCalloffService[] = [];
+  updatedService: VCalloffService[] = [];
+  isColorPopupVisible: boolean = false;
+  reminderDate: Date | null;
+  colours: ColoursDto[];
+  isSaving = false;
+
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => {
-      this.isPopupVisible = false;
-      this.onClose.emit();
-    },
+    onClick: () => this.closePopup(),
   };
 
   saveButtonOptions = {
@@ -37,10 +45,9 @@ export class EditCallOffComponent implements OnInit {
     },
   };
 
-  // Data grid columns
   gridColumns = [
-    { dataField: 'plotRef', caption: 'Plot', allowEditing: true },
-    { dataField: 'serviceName', caption: 'Service', allowEditing: true },
+    { dataField: 'plotRef', caption: 'Plot', allowEditing: false },
+    { dataField: 'serviceName', caption: 'Service', allowEditing: false },
     { dataField: 'qty', caption: 'Qty', dataType: 'number', allowEditing: true },
     { dataField: 'unitCost', caption: 'Per/m', dataType: 'number', allowEditing: true },
     { dataField: 'price', caption: 'Price', dataType: 'number', allowEditing: false },
@@ -56,15 +63,38 @@ export class EditCallOffComponent implements OnInit {
     this._totalPrice = value;
   }
 
-  constructor(private _scedulerQuery: schedulerQueryService) {}
+  constructor(
+    private _scedulerQuery: schedulerQueryService,
+    private _schedulerCommand: schedulerCommandService,
+  ) {}
 
-  ngOnInit(): void {
+  ngOnChanges(): void {
     this.loadCallOffServices();
+    if (this.callOffData.colors.trim()) this.loadColors();
+  }
+
+  private loadColors(): void {
+    this._scedulerQuery
+      .getcolores()
+      .pipe(take(1))
+      .subscribe({
+        next: (res) => {
+          const colorList = this.callOffData.colors
+            .trim()
+            .split(',')
+            .map((color) => color.trim());
+
+          this.colours = res.filter((color) => colorList.includes(color.id.toString()));
+        },
+        error: (err) => {
+          console.error('Error loading colors:', err);
+        },
+      });
   }
 
   loadCallOffServices() {
     this._scedulerQuery
-      .getVCallOffServices(this.callOffData.callRef)
+      .getVCallOffServices(this.callOffData.callref)
       .pipe(take(1))
       .subscribe((services) => {
         this.callOffServices = services;
@@ -76,12 +106,43 @@ export class EditCallOffComponent implements OnInit {
   }
 
   updateTotal() {
-    return this.totalPrice + this.callOffData.otherPrice;
+    return this.totalPrice + this.callOffData.notesprice;
   }
 
   saveCallOff() {
-    console.log('Saving call-off data:', this.callOffData);
-    console.log('Call-off services:', this.callOffServices);
+    if (this.isSaving) return;
+
+    this.isSaving = true;
+    const model = new UpdateCallOffParameters();
+    if (this.reminderDate) model.reminderDate = this.reminderDate.toISOString();
+    else model.reminderDate = null;
+    model.updatedServices = this.updatedService;
+    model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
+    model.input = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
+
+    this._schedulerCommand
+      .UpdateCallOff(model)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommand.showMessageInPopup(
+            `Call Off ${this.callOffData.callref} Updated Successfully`,
+            MessagesTypes.success,
+          );
+
+          this.isSaving = false;
+          this.closePopup();
+        },
+        error: (err) => {
+          console.error(err);
+          this.isSaving = false;
+        },
+      });
+  }
+
+  closePopup() {
+    this.isPopupVisible = false;
+    this.onClose.emit(this.callOffData);
   }
 
   onRowPrepared(e: any): void {
@@ -96,44 +157,90 @@ export class EditCallOffComponent implements OnInit {
   }
 
   onSelectionChanged(e: any): void {
-    if (e.selectedRowsData.length === 0 && e.currentDeselectedRowKeys.length === 0) {
-      return;
+    if (!e.selectedRowsData.length && !e.currentDeselectedRowKeys.length) return;
+
+    e.selectedRowsData.forEach((row: VCalloffService) => {
+      this.updateRowSelection(row.id, true, -row.price);
+    });
+
+    e.currentDeselectedRowKeys.forEach((row: VCalloffService) => {
+      this.updateRowSelection(row.id, false, row.price);
+    });
+
+    this.callOffServices = [...this.callOffServices];
+  }
+
+  private updateRowSelection(rowId: number, isRemoved: boolean, priceChange: number): void {
+    const existingRow = this.callOffServices.find((r) => r.id === rowId);
+    if (!existingRow) return;
+
+    if (existingRow.removed !== isRemoved) {
+      existingRow.removed = isRemoved;
+      this.totalPrice += priceChange;
     }
 
-    if (e.selectedRowsData.length > 0) {
-      for (const row of e.selectedRowsData) {
-        const selectedRow = row as VCalloffService;
-        const existingRow = this.callOffServices.find((r) => r.id === selectedRow.id);
+    this.callOffServices = this.callOffServices.map((r) => (r.id === rowId ? { ...existingRow } : r));
+  }
 
-        if (existingRow) {
-          const previousRemovedStatus = existingRow.removed;
-          existingRow.removed = true;
+  onRowUpdating(e: any): void {
+    const updatedData = e.newData as VCalloffService;
+    const existingData = e.oldData as VCalloffService;
 
-          if (previousRemovedStatus !== existingRow.removed) {
-            this.totalPrice -= selectedRow.price;
-          }
+    const newQty = updatedData.qty ?? existingData.qty;
+    const newUnitCost = updatedData.unitCost ?? existingData.unitCost;
 
-          this.callOffServices = this.callOffServices.map((r) => (r.id === selectedRow.id ? { ...existingRow } : r));
-        }
+    if (this.validateRowUpdate(newQty, newUnitCost)) {
+      const newPrice = (newQty || 0) * (newUnitCost || 0);
+      existingData.price = newPrice;
+
+      const existingServiceIndex = this.updatedService.findIndex((x) => x.id === existingData.id);
+      if (existingServiceIndex === -1) {
+        this.updatedService.push(existingData);
+      } else {
+        this.updatedService[existingServiceIndex] = existingData;
       }
+
+      this.updateRowData(existingData, updatedData, newPrice);
+    }
+  }
+
+  private validateRowUpdate(newQty: number, newUnitCost: number): boolean {
+    if (newUnitCost < 0) {
+      this._schedulerCommand.showMessageInPopup('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
+      return false;
     }
 
-    if (e.currentDeselectedRowKeys.length > 0) {
-      for (const row of e.currentDeselectedRowKeys) {
-        const unselectedRow = row as VCalloffService;
-        const existingRow = this.callOffServices.find((r) => r.id === unselectedRow.id);
-
-        if (existingRow) {
-          const previousRemovedStatus = existingRow.removed;
-          existingRow.removed = false;
-
-          if (previousRemovedStatus !== existingRow.removed) {
-            this.totalPrice += unselectedRow.price;
-          }
-
-          this.callOffServices = this.callOffServices.map((r) => (r.id === unselectedRow.id ? { ...existingRow } : r));
-        }
-      }
+    if (newQty < 0) {
+      this._schedulerCommand.showMessageInPopup('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
+      return false;
     }
+
+    return true;
+  }
+
+  private updateRowData(existingData: VCalloffService, updatedData: VCalloffService, newPrice: number): void {
+    const rowIndex = this.callOffServices.findIndex((row) => row.id === existingData.id);
+    if (rowIndex !== -1) {
+      this.callOffServices[rowIndex] = { ...existingData, ...updatedData, price: newPrice };
+    }
+
+    this.callOffServices = [...this.callOffServices];
+    this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
+  }
+
+  setCallOffColor(selectedColors: string[]): void {
+    if (selectedColors && selectedColors.length > 0) {
+      const colorString = selectedColors.join(', ');
+      this.callOffData.colors = colorString;
+    } else {
+      this.callOffData.colors = '';
+    }
+  }
+
+  getGradientColor(decimal: number): string {
+    const B = Math.floor(decimal / (256 * 256));
+    const G = Math.floor((decimal - B * 256 * 256) / 256);
+    const R = decimal - B * 256 * 256 - G * 256;
+    return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
   }
 }

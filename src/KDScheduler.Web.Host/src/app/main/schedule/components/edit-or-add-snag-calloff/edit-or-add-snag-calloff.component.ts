@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { take } from 'rxjs';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { CallOffType } from '../../Enums/call-off-type';
-import { appointmentUpdateModel } from '../../models/calloff-model';
+import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
@@ -14,10 +13,9 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 })
 export class EditOrAddSnagCalloffComponent {
   @Input() isPopupVisible: boolean;
-  @Input() callOffData: appointmentUpdateModel;
   @Input() addNewSnag: boolean;
-  @Output() onClose = new EventEmitter<boolean>();
-
+  @Output() onClose = new EventEmitter<Appointment>();
+  @Input() callOffData: Appointment;
   isSaving: boolean = false;
 
   callOffTypes = [
@@ -35,7 +33,7 @@ export class EditOrAddSnagCalloffComponent {
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => this.closePopup(false),
+    onClick: () => this.closePopup(),
   };
 
   saveButtonOptions = {
@@ -46,33 +44,16 @@ export class EditOrAddSnagCalloffComponent {
     icon: () => (this.isSaving ? 'spinner' : 'check'),
   };
 
-  closePopup(refreshData: boolean): void {
+  closePopup(): void {
     this.isPopupVisible = false;
-    this.onClose.emit(refreshData);
+    this.onClose.emit(this.callOffData);
   }
 
   save(): void {
     if (this.isSaving) return;
 
     this.isSaving = true;
-    const model = new CalloffDto();
-    model.am = this.callOffData.am;
-    model.staffid = this.callOffData.staffId;
-    model.sitetext = this.callOffData.site;
-    model.typeid = this.callOffData.typeId;
-    model.status = this.callOffData.status;
-    model.callref = this.callOffData.callRef;
-    model.duration = this.callOffData.duration;
-    model.job_notes = this.callOffData.jobNotes;
-    model.plot_description = this.callOffData.plots;
-    model.requested_by = this.callOffData.requestBy;
-    model.index_staff_qty = this.callOffData.noOfStaff;
-    model.service_description = this.callOffData.title;
-    model.totalprice = this.callOffData.applicatorPrice;
-    model.datescheduled = this.callOffData.datescheduled;
-    model.hide_site_notes = this.callOffData.hideSiteNotes;
-    model.next_available = this.callOffData.fitToCancellation;
-    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
+    const model = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
 
     if (this.addNewSnag) {
     } else {
@@ -81,11 +62,14 @@ export class EditOrAddSnagCalloffComponent {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
-            this.closePopup(true);
+            this._schedulerCommand.showMessageInPopup(
+              `Call Off ${this.callOffData.callref} Updated Successfully`,
+              MessagesTypes.success,
+            );
+
+            this.closePopup();
           },
           error: (error) => {
-            this.isSaving = false;
             console.error('Failed to update snag', error);
             this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
           },
