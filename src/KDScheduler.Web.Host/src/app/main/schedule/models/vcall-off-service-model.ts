@@ -38,4 +38,7 @@ export interface OutStandingCallOffDto {
   endDate: string;
   startTime: number;
   endTime: number;
+  duration: number;
+  staff: string;
+  IndexStaffQty: number;
 }

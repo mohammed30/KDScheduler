@@ -11,7 +11,7 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 })
 export class EditMeetingCallOffComponent {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<Appointment>();
+  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
 
   isSaving = false;
@@ -50,7 +50,7 @@ export class EditMeetingCallOffComponent {
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => this.closePopup(),
+    onClick: () => this.closePopup(true),
   };
 
   saveButtonOptions = {
@@ -88,14 +88,32 @@ export class EditMeetingCallOffComponent {
 
   updateEndTime(): void {
     const durationInMinutes = (this.callOffData.duration / 100) * 10 * 60;
-    const endDate = new Date(this.callOffData.startDate);
+    const workingDayStartHour = 8;
+    const workingDayEndHour = 18;
+    const startDate = new Date(this.callOffData.startDate);
+
+    const endDate = new Date(startDate);
     endDate.setMinutes(endDate.getMinutes() + durationInMinutes);
-    this.callOffData.endDate = endDate;
+
+    const endOfDay = new Date(startDate);
+    endOfDay.setHours(workingDayEndHour, 0, 0, 0);
+
+    if (endDate > endOfDay) {
+      const overflowMinutes = (endDate.getTime() - endOfDay.getTime()) / (1000 * 60);
+      const nextWorkingDay = new Date(startDate);
+      nextWorkingDay.setDate(startDate.getDate() + 1);
+      nextWorkingDay.setHours(workingDayStartHour, 0, 0, 0);
+
+      nextWorkingDay.setMinutes(nextWorkingDay.getMinutes() + overflowMinutes);
+      this.callOffData.endDate = nextWorkingDay;
+    } else {
+      this.callOffData.endDate = endDate;
+    }
   }
 
-  closePopup(): void {
+  closePopup(cancel: boolean): void {
     this.isPopupVisible = false;
-    this.onClose.emit(this.callOffData);
+    this.onClose.emit({ appointment: this.callOffData, cancel: cancel });
   }
 
   saveCallOff(): void {
@@ -110,15 +128,15 @@ export class EditMeetingCallOffComponent {
       )
       .subscribe({
         next: () => {
-          this.schedulerService.showMessageInPopup(
+          this.schedulerService.ShowMessage(
             `Meeting ${this.callOffData.callref} updated successfully`,
             MessagesTypes.success,
           );
-          this.closePopup();
+          this.closePopup(false);
         },
         error: (error) => {
           console.error('Failed to update snag', error);
-          this.schedulerService.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+          this.schedulerService.ShowMessage('Failed to update snag', MessagesTypes.error);
         },
       });
   }

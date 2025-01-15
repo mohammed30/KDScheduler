@@ -6,7 +6,7 @@
   [showCloseButton]="true"
   [title]="'Edit Call-Off'"
   titleTemplate="titleTemplate"
-  (onHidden)="closePopup()"
+  (onHidden)="closePopup(true)"
   [(visible)]="isPopupVisible"
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">

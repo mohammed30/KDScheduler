@@ -7,7 +7,7 @@ import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
 import { CompleteParams, UpdateCallOffParameters } from '../models/selected-service-dto';
 import { tasksModel } from '../models/tasks-model';
-import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
+import { MessagesTypes as MessageType } from '../Enums/dev-extreeme-meesages';
 import { CallOffType } from '../Enums/call-off-type';
 import { DateTime } from 'luxon';
 
@@ -34,7 +34,7 @@ export class schedulerCommandService {
     return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/GetCallOffForEdit?Id=${Id}`);
   }
 
-  createNewCallOff(payload: CreateOrEditCalloffDto): Observable<CalloffDto> {
+  createNewCallOff(payload: CalloffDto): Observable<CalloffDto> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.post<any>(`${this.apiUrl}Calloff/CreateNewCallOff`, payload, { headers }).pipe(
       map((res: any) => res.result),
@@ -117,27 +117,6 @@ export class schedulerCommandService {
     );
   }
 
-  showMessageInPopup(message: string, messageType: MessagesTypes): void {
-    notify({
-      message: message,
-      type: messageType,
-      displayTime: 5000,
-      position: {
-        my: 'center top',
-        at: 'center top',
-      },
-      animation: {
-        show: {
-          type: 'fade',
-          duration: 400,
-          from: 0,
-          to: 1,
-        },
-        hide: { type: 'fade', duration: 40, to: 0 },
-      },
-    });
-  }
-
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
     const httpOptions = {
@@ -197,7 +176,7 @@ export class schedulerCommandService {
 
   //-------------------------------------------------------- mapping objects ----------------------------------------------
 
-  createAppointmentFromData(data: tasksModel): Appointment {
+  mappTaskModelToAppointmentModel(data: tasksModel): Appointment {
     const appointment = new Appointment();
     appointment.id = data.id;
     appointment.am = data.aM;
@@ -338,7 +317,6 @@ export class schedulerCommandService {
     model.totalprice = task.totalprice;
     model.job_notes = task.job_notes;
     model.note_count = task.note_count;
-    model.start_time = task.start_time;
     model.notesprice = task.notesprice;
     model.requested_by = task.requestedBy;
     model.datescheduled = task.datescheduled;
@@ -354,8 +332,95 @@ export class schedulerCommandService {
       ? `${task.text}\n${task.sitetext}`
       : task.text;
 
+    const baseStartHour = 8;
+    const hoursDifference = task.startDate.getHours() - baseStartHour;
+    const minutesDifference = task.startDate.getMinutes();
+
+    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
+
     return model;
   }
 
+  mapAppointmentToCalloff(model: CalloffDto): Appointment {
+    const task = new Appointment();
+    task.id = model.id;
+    task.am = model.am;
+    task.colors = model.colours;
+    task.notes = model.notes;
+    task.status = model.status;
+    task.siteid = model.siteid;
+    task.typeId = model.typeid;
+    task.callref = model.callref;
+    task.duration = model.duration;
+    task.sitetext = model.sitetext;
+    task.ownerId = [model.staffid];
+    task.createdBy = model.created_by;
+    task.ftcStatus = model.ftc_status;
+    task.totalprice = model.totalprice;
+    task.job_notes = model.job_notes;
+    task.note_count = model.note_count;
+    task.notesprice = model.notesprice;
+    task.requestedBy = model.requested_by;
+    task.datescheduled = model.datescheduled;
+    task.next_available = model.next_available;
+    task.index_staff_qty = model.index_staff_qty;
+    task.hide_site_notes = model.hide_site_notes;
+    task.hide_spec_notes = model.hide_spec_notes;
+    task.description = model.service_description;
+    task.endDate = model.endDate instanceof DateTime ? model.endDate.toJSDate() : new Date(model.endDate);
+    task.startDate = model.startDate instanceof DateTime ? model.startDate.toJSDate() : new Date(model.startDate);
+
+    task.plot_description = model.plot_description;
+
+    task.text = ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(model.typeid)
+      ? `${model.text.split('\n')[0]}`
+      : model.text;
+
+    const baseStartHour = 8;
+
+    if (model.start_time !== undefined && model.start_time !== null) {
+      const startHours = baseStartHour + Math.floor(model.start_time / 6);
+      const startMinutes = (model.start_time % 6) * 10;
+      task.startDate.setHours(startHours, startMinutes);
+    }
+
+    return task;
+  }
+
+  mapTaskModelToCallOffDto(task: tasksModel): CalloffDto {
+    const model = new CalloffDto();
+    model.id = task.id;
+    model.status = task.status;
+    model.callref = task.callRef;
+    model.staffid = task.staffId;
+    model.duration = task.duration;
+    model.created_by = task.createdBy;
+    model.start_time = task.startTime;
+    model.index_staff_qty = task.indexStaffQty;
+    model.endDate = DateTime.fromISO(task.endDate);
+    model.datescheduled = DateTime.fromISO(task.dateScheduled);
+    return model;
+  }
   //---------------------------------------------------------------------------------------------------------------------------
+
+  ShowMessage(message: string, messageType: MessageType): void {
+    notify({
+      message: message,
+      type: messageType,
+      displayTime: 5000,
+      position: {
+        my: 'center top',
+        at: 'center top',
+      },
+      animation: {
+        show: {
+          type: 'fade',
+          duration: 400,
+          from: 0,
+          to: 1,
+        },
+        hide: { type: 'fade', duration: 40, to: 0 },
+      },
+    });
+  }
 }

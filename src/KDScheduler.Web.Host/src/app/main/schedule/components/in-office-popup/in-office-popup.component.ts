@@ -105,16 +105,13 @@ export class InOfficePopupComponent {
   }
 
   private showConflictMessage(response: string): void {
-    this._scehdulerCommand.showMessageInPopup(
-      `There is already an '${response}' flag set for this date`,
-      MessagesTypes.error,
-    );
+    this._scehdulerCommand.ShowMessage(`There is already an '${response}' flag set for this date`, MessagesTypes.error);
   }
 
   private handleSaveError(error: any, message: string): void {
     this.isDataSaved = false;
     console.error(error);
-    this._scehdulerCommand.showMessageInPopup(message, MessagesTypes.error);
+    this._scehdulerCommand.ShowMessage(message, MessagesTypes.error);
   }
 
   private saveCallOff(model: CalloffDto): void {

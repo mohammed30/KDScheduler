@@ -4,7 +4,7 @@
   [showTitle]="true"
   [dragEnabled]="true"
   [showCloseButton]="true"
-  (onHidden)="closePopup()"
+  (onHidden)="closePopup(true)"
   titleTemplate="titleTemplate"
   [(visible)]="isPopupVisible"
 >
@@ -97,7 +97,7 @@
             [height]="45"
             [width]="'30%'"
             type="success"
-            text="Colors"
+            text="Update Colors"
             [icon]="'palette'"
             stylingMode="outlined"
             (onClick)="isColorPopupVisible = true"

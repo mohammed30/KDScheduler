@@ -20,14 +20,13 @@ export class OutstandingTaskPopupComponent implements OnInit {
   @Input() currentTasks: tasksModel[] = [];
   @Input() cancellationTasks: tasksModel[] = [];
   @Input() selectedApplicator: Resource;
-  @Output() onClose = new EventEmitter();
-  @Output() onTaskSelected = new EventEmitter();
+  @Output() onClose = new EventEmitter<{ task: tasksModel; cancel: boolean }>();
 
   isLoading: boolean = false;
-  outStandingCallOffs: OutStandingCallOffDto[] = [];
-  selectedCallOff: OutStandingCallOffDto = null;
+  outStandingCallOffs: tasksModel[] = [];
+  selectedCallOff: tasksModel = null;
   saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.addNewCallOff());
-  cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closePopup(), 'outlined');
+  cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closePopup(true), 'outlined');
 
   constructor(
     private _sceduleCommand: schedulerCommandService,
@@ -65,12 +64,12 @@ export class OutstandingTaskPopupComponent implements OnInit {
   }
 
   selectTask(task: any) {
-    this.selectedCallOff = task.selectedRowKeys[0] as OutStandingCallOffDto;
+    this.selectedCallOff = task.selectedRowKeys[0];
   }
 
-  closePopup() {
+  closePopup(cancel: boolean) {
     this.isVisible = false;
-    this.onClose.emit();
+    this.onClose.emit({ task: this.selectedCallOff, cancel: cancel });
   }
 
   onRowPrepared(e: any): void {
@@ -82,39 +81,14 @@ export class OutstandingTaskPopupComponent implements OnInit {
 
   addNewCallOff() {
     if (!this.selectedCallOff) {
-      this._sceduleCommand.showMessageInPopup('Please select a task', MessagesTypes.error);
+      this._sceduleCommand.ShowMessage('Please select a task', MessagesTypes.error);
       return;
     }
     if (!this.selectedApplicator) {
-      this._sceduleCommand.showMessageInPopup('Please select an applicator', MessagesTypes.error);
+      this._sceduleCommand.ShowMessage('Please select an applicator', MessagesTypes.error);
       return;
     }
-    this._sceduleCommand.showMessageInPopup('adding new call off not compelted yet...', MessagesTypes.error);
-    return;
-    this.isLoading = true;
-    const newCallOff = new CalloffDto();
-    newCallOff.id = this.selectedCallOff.id;
-    newCallOff.typeid = this.selectedCallOff.typeId;
-    newCallOff.status = CallOffStatus.Assigned;
-    newCallOff.staff = this.selectedApplicator.text;
-    newCallOff.staffid = this.selectedApplicator.id;
-    newCallOff.endDate = DateTime.fromISO(this.selectedCallOff.dateScheduled);
-    newCallOff.startDate = DateTime.fromISO(this.selectedCallOff.dateScheduled);
 
-    this._sceduleCommand
-      .updateCallOffSchedule(newCallOff)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.isLoading = false;
-          this._sceduleCommand.showMessageInPopup('CallOff assigned successfully', MessagesTypes.success);
-          this.onTaskSelected.emit();
-          this.closePopup();
-        },
-        error: (err) => {
-          this.isLoading = false;
-          console.error(err);
-        },
-      });
+    this.closePopup(false);
   }
 }

@@ -399,10 +399,28 @@ export class schedulerQueryService {
     return forkJoin([this.getCallOffServices(callRef), this.getSiteDetails(callRef)]);
   }
 
-  GetAllOutStandingCallOffs(): Observable<OutStandingCallOffDto[]> {
-    return this.http.get<OutStandingCallOffDto[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
+  GetAllOutStandingCallOffs(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
       map((res: any) => {
-        return res.result;
+        const result = res.result as OutStandingCallOffDto[];
+        return result.map((task) => ({
+          callRef: task.callOffNo,
+          typeId: task.typeId,
+          customerId: task.customer,
+          siteName: task.site,
+          plotDescription: task.plots,
+          serviceDescription: task.service,
+          dateScheduled: task.dateScheduled,
+          duration: task.duration,
+          staff: task.staff,
+          startTime: task.startTime,
+          id: task.id,
+          index_staff_qty: task.IndexStaffQty,
+        }));
+      }),
+      catchError((error) => {
+        console.error('Error fetching outstanding call offs:', error);
+        return of([]);
       }),
     );
   }

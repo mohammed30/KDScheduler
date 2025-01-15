@@ -14,7 +14,7 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 export class EditOrAddSnagCalloffComponent {
   @Input() isPopupVisible: boolean;
   @Input() addNewSnag: boolean;
-  @Output() onClose = new EventEmitter<Appointment>();
+  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
   isSaving: boolean = false;
 
@@ -33,7 +33,7 @@ export class EditOrAddSnagCalloffComponent {
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => this.closePopup(),
+    onClick: () => this.closePopup(true),
   };
 
   saveButtonOptions = {
@@ -44,9 +44,9 @@ export class EditOrAddSnagCalloffComponent {
     icon: () => (this.isSaving ? 'spinner' : 'check'),
   };
 
-  closePopup(): void {
+  closePopup(cancel: boolean): void {
     this.isPopupVisible = false;
-    this.onClose.emit(this.callOffData);
+    this.onClose.emit({ appointment: this.callOffData, cancel: cancel });
   }
 
   save(): void {
@@ -62,16 +62,16 @@ export class EditOrAddSnagCalloffComponent {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.showMessageInPopup(
+            this._schedulerCommand.ShowMessage(
               `Call Off ${this.callOffData.callref} Updated Successfully`,
               MessagesTypes.success,
             );
 
-            this.closePopup();
+            this.closePopup(false);
           },
           error: (error) => {
             console.error('Failed to update snag', error);
-            this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+            this._schedulerCommand.ShowMessage('Failed to update snag', MessagesTypes.error);
           },
           complete: () => {
             this.isSaving = false;

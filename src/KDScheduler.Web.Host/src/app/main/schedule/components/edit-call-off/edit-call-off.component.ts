@@ -17,7 +17,7 @@ import { error } from 'console';
 })
 export class EditCallOffComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<Appointment>();
+  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
 
   callOffServices: VCalloffService[] = [];
@@ -32,7 +32,7 @@ export class EditCallOffComponent implements OnChanges {
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => this.closePopup(),
+    onClick: () => this.closePopup(true),
   };
 
   saveButtonOptions = {
@@ -125,13 +125,13 @@ export class EditCallOffComponent implements OnChanges {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommand.showMessageInPopup(
+          this._schedulerCommand.ShowMessage(
             `Call Off ${this.callOffData.callref} Updated Successfully`,
             MessagesTypes.success,
           );
 
           this.isSaving = false;
-          this.closePopup();
+          this.closePopup(false);
         },
         error: (err) => {
           console.error(err);
@@ -140,9 +140,9 @@ export class EditCallOffComponent implements OnChanges {
       });
   }
 
-  closePopup() {
+  closePopup(cancel: boolean): void {
     this.isPopupVisible = false;
-    this.onClose.emit(this.callOffData);
+    this.onClose.emit({ appointment: this.callOffData, cancel: cancel });
   }
 
   onRowPrepared(e: any): void {
@@ -206,12 +206,12 @@ export class EditCallOffComponent implements OnChanges {
 
   private validateRowUpdate(newQty: number, newUnitCost: number): boolean {
     if (newUnitCost < 0) {
-      this._schedulerCommand.showMessageInPopup('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
       return false;
     }
 
     if (newQty < 0) {
-      this._schedulerCommand.showMessageInPopup('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
       return false;
     }
 

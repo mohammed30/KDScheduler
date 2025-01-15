@@ -104,9 +104,10 @@ public class CallOffAppService(
                 PlotDescription = vCallOff.PlotDescription.Trim(),
                 DateScheduled = vCallOff.DateScheduled.AddHours(9),
                 ServiceDescription = vCallOff.ServiceDescription.Trim(),
-                CallDesc = vCallOff.TypeId == (int)CallOffType.UnAvailable
-                ? vCallOff.CallRef + " - " + "UnAvailable"
-                :  vCallOff.CallRef + " - " + vCallOff.SiteText.Trim(),
+                CallDesc =
+                    vCallOff.TypeId == (int)CallOffType.UnAvailable
+                        ? vCallOff.CallRef + " - " + "UnAvailable"
+                        : vCallOff.CallRef + " - " + vCallOff.SiteText.Trim(),
                 EndDate = vCallOff
                     .DateScheduled.AddHours(9)
                     .AddMinutes(vCallOff.StartTime)
@@ -258,8 +259,6 @@ public class CallOffAppService(
                 crossSlotCallOff.Add((callOff, endDateTime));
             }
 
-            //if collection count > 1
-            // start date time from collection item 1, and end date time from collection item (count -1)
             if (crossSlotCallOff.Count > 1)
             {
                 var callOfUpdated = result.FirstOrDefault(x =>
@@ -695,6 +694,7 @@ public class CallOffAppService(
                 Date = x.DateScheduled,
                 Status = x.Status,
                 TypeId = x.TypeId,
+                Duration = x.Duration,
                 DateScheduled = x.DateScheduled,
                 StartTime = x.StartTime,
                 EndTime = x.StartTime + (x.Duration * 0.6),
@@ -702,6 +702,8 @@ public class CallOffAppService(
                     .DateScheduled.AddHours(9)
                     .AddMinutes(x.StartTime)
                     .AddMinutes(x.Duration / 100.0 * 480),
+                IndexStaffQty = x.IndexStaffQty,
+                Staff = x.Staff,
             })
             .ToList();
 
@@ -962,6 +964,86 @@ public class CallOffAppService(
 
     #region Created New CallOff
 
+    [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
+    public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
+    {
+        var callOff = ObjectMapper.Map<CallOff>(model);
+        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+        var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == model.staffid);
+        var lastCallRef = await GetLastCallRef();
+
+        var minDateTime = new DateTime(1900, 1, 1);
+        var createdByName = staff?.fullname.Trim() ?? "admin";
+        var assignedStaffName = assignedStaff?.fullname.Trim() ?? "unknown";
+
+        if (model.Id > 0)
+        {
+            callOff = await callOffRepository.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (callOff is not null)
+            {
+                callOff.staffid = model.staffid;
+                callOff.staff = assignedStaffName;
+                callOff.datescheduled = model.datescheduled;
+                callOff.status = (int)CallOffStatus.Assigned;
+                await callOffRepository.UpdateAsync(callOff);
+
+                var plotServices = await plot_serviceRepository
+                    .GetAll()
+                    .Where(x => x.callref == model.callref)
+                    .ToListAsync();
+                foreach (var plotService in plotServices)
+                {
+                    plotService.status = 6;
+                    plotService.assignedid = callOff.callref;
+                    plotService.assigned = assignedStaffName;
+                    await plot_serviceRepository.UpdateAsync(plotService);
+
+                    var auditEntry = new Audit
+                    {
+                        siteid = callOff.siteid,
+                        plotid = plotService.plotid,
+                        customerid = plotService.assignedid,
+                        callref = plotService.callref,
+                        description =
+                            $"Assigned CALLOFF Ref: {plotService.callref} To {assignedStaffName} On {DateTime.Now.Date}",
+                        type = 1,
+                        fullname = assignedStaffName,
+                        staffid = callOff.staffid,
+                        date = DateTime.Now,
+                        fulldescription = null,
+                    };
+
+                    await auditRepository.InsertAsync(auditEntry);
+                }
+
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+        }
+        else
+        {
+            PopulateCallOffFields(
+                callOff,
+                model,
+                lastCallRef,
+                createdByName,
+                assignedStaffName,
+                minDateTime
+            );
+
+            if (AbpSession.TenantId != null)
+                callOff.TenantId = (int)AbpSession.TenantId;
+
+            await callOffRepository.InsertAsync(callOff);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
+        var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
+        var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
+        var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
+
+        return  CreateCallOffDto(callOff, startDateTime, endDateTime,bankHolidays,staffHolidays);
+    }
+
     private async Task<double> CalculateCompleteSite(int siteId)
     {
         double completedPercentage;
@@ -1003,39 +1085,6 @@ public class CallOffAppService(
         return completedPercentage;
     }
 
-    [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
-    public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
-    {
-        var callOff = ObjectMapper.Map<CallOff>(model);
-        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
-        var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == model.staffid);
-        var lastCallRef = await GetLastCallRef();
-
-        var createdByName = staff?.fullname.Trim() ?? "admin";
-        var assignedStaffName = assignedStaff?.fullname.Trim() ?? "unknown";
-        var minDateTime = new DateTime(1900, 1, 1);
-
-        PopulateCallOffFields(
-            callOff,
-            model,
-            lastCallRef,
-            createdByName,
-            assignedStaffName,
-            minDateTime
-        );
-
-        if (AbpSession.TenantId != null)
-        {
-            callOff.TenantId = (int)AbpSession.TenantId;
-        }
-
-        await SaveCallOffAsync(callOff);
-
-        var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
-
-        return MapToCallOffDto(callOff, startDateTime, endDateTime);
-    }
-
     private static void PopulateCallOffFields(
         CallOff callOff,
         CalloffDto model,
@@ -1061,58 +1110,22 @@ public class CallOffAppService(
         callOff.ftc_datescheduled = EnsureValidDate(model.ftc_datescheduled, minDateTime);
     }
 
-    private async Task SaveCallOffAsync(CallOff callOff)
-    {
-        try
-        {
-            await callOffRepository.InsertAsync(callOff);
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
-        catch (Exception ex)
-        {
-            throw new Exception("Error creating CallOff", ex);
-        }
-    }
-
     private (DateTime startDateTime, DateTime endDateTime) CalculateTaskDates(CallOff callOff)
     {
         const int totalWorkingMinutes = 10 * 60;
         TimeSpan workingStartTime = new(8, 0, 0);
-        int taskDurationMinutes = (int)(callOff.duration / 100.0 * totalWorkingMinutes);
+        int totalTaskDurationInMinutes = (int)(totalWorkingMinutes * (callOff.duration / 100.0));
+        DateTime startDateTime =
+            callOff.datescheduled.Date
+            + workingStartTime
+            + TimeSpan.FromMinutes(callOff.start_time * 10);
 
-        DateTime startDateTime = callOff.datescheduled.Date.Add(workingStartTime);
-        DateTime endDateTime = startDateTime.AddMinutes(taskDurationMinutes);
+        DateTime endDateTime = startDateTime.AddMinutes(totalTaskDurationInMinutes);
 
         return (startDateTime, endDateTime);
     }
 
-    private static CalloffDto MapToCallOffDto(
-        CallOff callOff,
-        DateTime startDateTime,
-        DateTime endDateTime
-    )
-    {
-        return new CalloffDto
-        {
-            Id = callOff.Id,
-            AM = callOff.AM,
-            EndDate = endDateTime,
-            notes = callOff.notes,
-            status = callOff.status,
-            typeid = callOff.typeid,
-            siteid = callOff.siteid,
-            StartDate = startDateTime,
-            colours = callOff.colours,
-            staffid = callOff.staffid,
-            callref = callOff.callref,
-            sitetext = callOff.sitetext,
-            duration = callOff.duration,
-            note_count = callOff.note_count,
-            requested_by = callOff.requested_by,
-            plot_description = callOff.plot_description?.Trim(),
-            Text = GetDescriptionForTasks(callOff, string.Empty),
-        };
-    }
+   
 
     private static DateTime EnsureValidDate(DateTime inputDate, DateTime minDate) =>
         inputDate < minDate ? minDate : inputDate;
@@ -1195,7 +1208,7 @@ public class CallOffAppService(
         callOff.staffid = 0;
         callOff.staff = string.Empty;
         callOff.status = (int)status;
-        callOff.deleted = deleted ? 1 : 0;
+        callOff.deleted = deleted ? 1 : callOff.deleted;
 
         await callOffRepository.UpdateAsync(callOff);
     }

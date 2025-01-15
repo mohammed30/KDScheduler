@@ -95,16 +95,13 @@ export class ConfirmationPopupComponent {
       const qty = existingData.qty;
 
       if (newDoneValue < 0) {
-        this._schedulerCommand.showMessageInPopup('Invalid value: Done value cannot be negative', MessagesTypes.error);
+        this._schedulerCommand.ShowMessage('Invalid value: Done value cannot be negative', MessagesTypes.error);
         updatedData.done = existingData.done;
         return;
       }
 
       if (newDoneValue > qty) {
-        this._schedulerCommand.showMessageInPopup(
-          'Invalid value: Done value cannot exceed Quantity',
-          MessagesTypes.error,
-        );
+        this._schedulerCommand.ShowMessage('Invalid value: Done value cannot exceed Quantity', MessagesTypes.error);
         updatedData.done = existingData.done;
         return;
       }
@@ -175,7 +172,7 @@ export class ConfirmationPopupComponent {
   private onSave(): void {
     const removedRows = this.callOffServices.filter((r) => r.removed);
     if (removedRows.length === 0 && this.isPartComplete) {
-      this._schedulerCommand.showMessageInPopup('Please select at least one Service is Completed', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Please select at least one Service is Completed', MessagesTypes.error);
       return;
     }
 
@@ -185,7 +182,7 @@ export class ConfirmationPopupComponent {
       });
 
     if (!this.completionDate) {
-      this._schedulerCommand.showMessageInPopup('Please select a Completion Date', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Please select a Completion Date', MessagesTypes.error);
       return;
     }
 

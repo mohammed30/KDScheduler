@@ -49,8 +49,6 @@
                 [views]="['Week View', 'Day View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 (currentDateChange)="onCurrentDateChange($event)"
-                (onAppointmentDeleting)="onAppointmentDeleting($event)"
-                (onAppointmentUpdating)="onAppointmentUpdating($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
@@ -82,7 +80,6 @@
                 <dxo-appointment-dragging
                   [onAdd]="onAppointmentAdd"
                   [group]="draggingGroupName"
-                  [onRemove]="onAppointmentRemove"
                   [onDragEnd]="onAppointmentDragEnd"
                 ></dxo-appointment-dragging>
 
@@ -145,7 +142,7 @@
                     <div *ngIf="e.color" class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
                     <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
                     <span class="flex-1">{{ e.text }}</span>
-                    <i *ngIf="e.items?.length" class="dx-icon-chevronright ml-2"></i>
+                    <i *ngIf="e.items?.length" class="dx-icon-spinnext ml-2"></i>
                   </div>
                 </div>
               </dx-context-menu>
@@ -154,7 +151,7 @@
             <!-- Accordion -->
             <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreen">
               <dx-accordion
-                [multiple]="false"
+                [multiple]="true"
                 [collapsible]="true"
                 [deferRendering]="false"
                 [animationDuration]="300"
@@ -208,12 +205,12 @@
   *ngIf="isPopupEditCallOffVisible"
   [isPopupVisible]="isPopupEditCallOffVisible"
   (onClose)="onCloseEditCallOffPopup($event)"
-  [callOffData]="appointmentSelectedToUpdate"
+  [callOffData]="selectedAppointmentToUpdate"
 ></app-edit-call-off>
 
 <app-edit-meeting-call-off
   *ngIf="isPopupEditMeetingVisible"
-  [callOffData]="appointmentSelectedToUpdate"
+  [callOffData]="selectedAppointmentToUpdate"
   [isPopupVisible]="isPopupEditMeetingVisible"
   (onClose)="onCloseEditCallOffPopup($event)"
 ></app-edit-meeting-call-off>
@@ -223,7 +220,7 @@
   *ngIf="isPopForEditSnag"
   [isPopupVisible]="isPopForEditSnag"
   (onClose)="onCloseEditCallOffPopup($event)"
-  [callOffData]="appointmentSelectedToUpdate"
+  [callOffData]="selectedAppointmentToUpdate"
 ></app-edit-or-add-snag-calloff>
 
 <app-more-detail-for-callOff
@@ -236,8 +233,7 @@
 <app-outstanding-task-popup
   *ngIf="popupForAddVisible"
   [(isVisible)]="popupForAddVisible"
-  (onClose)="popupForAddVisible = false"
-  (onTaskSelected)="handleTaskCreated()"
+  (onClose)="handleTaskCreated($event)"
   [selectedApplicator]="selectedApplicator"
 ></app-outstanding-task-popup>
 

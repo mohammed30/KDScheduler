@@ -4,7 +4,7 @@
   [width]="'80%'"
   [height]="'auto'"
   [closeOnOutsideClick]="true"
-  (onHiding)="closePopup()"
+  (onHiding)="closePopup(true)"
   [closeOnOutsideClick]="true"
   [showCloseButton]="true"
 >
@@ -30,13 +30,13 @@
       <dxo-pager [showPageSizeSelector]="true"></dxo-pager>
       <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
 
-      <dxi-column dataField="callOffNo" caption="callOff No"></dxi-column>
-      <dxi-column dataField="type" caption="Type"></dxi-column>
-      <dxi-column dataField="customer" caption="Customer"></dxi-column>
-      <dxi-column dataField="site" caption="site"></dxi-column>
-      <dxi-column dataField="plots" caption="Plots"></dxi-column>
-      <dxi-column dataField="service" caption="Service"></dxi-column>
-      <dxi-column dataField="date" caption="Date" dataType="date"></dxi-column>
+      <dxi-column dataField="callRef" caption="CallOff No"></dxi-column>
+      <dxi-column dataField="typeId" caption="Type"></dxi-column>
+      <dxi-column dataField="customerId" caption="Customer"></dxi-column>
+      <dxi-column dataField="siteName" caption="Site"></dxi-column>
+      <dxi-column dataField="plotDescription" caption="Plots"></dxi-column>
+      <dxi-column dataField="serviceDescription" caption="Service"></dxi-column>
+      <dxi-column dataField="dateScheduled" caption="Date Scheduled" dataType="date"></dxi-column>
     </dx-data-grid>
   </div>
   <dxi-toolbar-item
