@@ -465,48 +465,184 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new ArgumentException("Invalid Customer ID");
         }
 
-        var query = from site in _siteRepository.GetAll().AsNoTracking()
-                    join customer in _customerRepository.GetAll().AsNoTracking()
-                        on site.customerid equals customer.Id
-                    where customer.Id == parsedCustomerId
-                    let vsco = (from ps in _plotServiceRepository.GetAll().AsNoTracking()
-                                where ps.siteid == site.Id && ps.deleted == false && ps.plotid > 0
-                                group ps by ps.siteid into g
-                                select new
-                                {
-                                    CalloffTotal = g.Count(),  // Correct total count of non-deleted plots
-                                    CalloffScheduled = g.Count(x => x.status > 5)  // Correct scheduled count
-                                }).FirstOrDefault()
-                    orderby site.site_name
-                    select new GetSiteForViewDto
-                    {
-                        Site = new SiteDto
-                        {
-                            Id = site.Id,
-                            site_name = site.site_name,
-                            site_address_1 = site.site_address_1,
-                            site_address_2 = site.site_address_2,
-                            site_address_3 = site.site_address_3,
-                            site_address_4 = site.site_address_4,
-                            site_address_5 = site.site_address_5,
-                            createddate = site.createddate,
-                            createdddateformated=site.createddate.ToString("dd/MM/yyyy"),
-                            company = customer.company,
-                            customerid = site.customerid,
-                            site_status = site.status,
-                            complete = site.complete,
-                            deleted = site.deleted,
-                            Complete_Overide = site.Complete_Overide,
-                            CalloffTotal = vsco != null ? vsco.CalloffTotal : 0,
-                            CalloffScheduled = vsco != null ? vsco.CalloffScheduled : 0,
-                            Scheduled = (vsco != null && vsco.CalloffTotal > 0)
-                                ? Math.Round(((double)vsco.CalloffScheduled / vsco.CalloffTotal) * 100, 2)
-                                : 0
-                        }
-                    };
+        var siteDetails = await (from site in _siteRepository.GetAll().AsNoTracking()
+                                 join customer in _customerRepository.GetAll().AsNoTracking()
+                                     on site.customerid equals customer.Id
+                                 where site.customerid == parsedCustomerId
+                                 select new
+                                 {
+                                     site,
+                                     CustomerCompany = customer.company,  // Get the company name from the customer
+                                     CalloffData = _plotServiceRepository.GetAll()
+                                         .Where(ps => ps.siteid == site.Id && !ps.deleted && ps.plotid > 0)
+                                         .GroupBy(ps => ps.siteid)
+                                         .Select(g => new
+                                         {
+                                             CalloffTotal = g.Count(),
+                                             CalloffScheduled = g.Count(x => x.status > 5)
+                                         })
+                                         .FirstOrDefault()
+                                 })
+                              .OrderBy(x => x.site.site_name)
+                              .ToListAsync();
 
-        return await query.ToListAsync();
+        // Project data into DTOs
+        var result = siteDetails.Select(x => new GetSiteForViewDto
+        {
+            Site = new SiteDto
+            {
+                Id = x.site.Id,
+                site_name = x.site.site_name?.Trim(),
+                site_address_1 = x.site.site_address_1?.Trim(),
+                site_address_2 = x.site.site_address_2?.Trim(),
+                site_address_3 = x.site.site_address_3?.Trim(),
+                site_address_4 = x.site.site_address_4?.Trim(),
+                site_address_5 = x.site.site_address_5?.Trim(),
+                createddate = x.site.createddate,
+                createdddateformated = x.site.createddate.ToString("dd/MM/yyyy"),
+                company = x.CustomerCompany?.Trim(),
+                customerid = x.site.customerid,
+                site_status = x.site.status,
+                complete = x.site.complete,
+                deleted = x.site.deleted,
+                Complete_Overide = x.site.Complete_Overide,
+                CalloffTotal = x.CalloffData?.CalloffTotal ?? 0,
+                CalloffScheduled = x.CalloffData?.CalloffScheduled ?? 0,
+                Scheduled = (x.CalloffData != null && x.CalloffData.CalloffTotal > 0)
+                    ? Math.Round(((double)x.CalloffData.CalloffScheduled / x.CalloffData.CalloffTotal) * 100, 2)
+                    : 0
+            }
+        }).ToList();
+
+        return result;
     }
+    public virtual async Task<PagedSiteResultDto<GetSiteForViewDto>> GetSiteDetailsByCustomerIdPagedAsync(
+     string customerId, string strpageNumber = "1", string strpageSize = "10")
+    {
+    
+        if (!int.TryParse(customerId, out int parsedCustomerId))
+        {
+            throw new ArgumentException("Invalid Customer ID");
+        }
+        if (!int.TryParse(strpageNumber, out int pageNumber))
+        {
+            throw new ArgumentException("Invalid pageNumber");
+        }
+        if (!int.TryParse(strpageSize, out int pageSize))
+        {
+            throw new ArgumentException("Invalid pageSize ");
+        }
+        // Get total count for pagination
+        var totalCount = await _siteRepository.GetAll()
+            .CountAsync(s => s.customerid == parsedCustomerId);
+
+        var siteDetails = await (from site in _siteRepository.GetAll().AsNoTracking()
+                                 join customer in _customerRepository.GetAll().AsNoTracking()
+                                     on site.customerid equals customer.Id
+                                 where site.customerid == parsedCustomerId
+                                 select new
+                                 {
+                                     site,
+                                     CustomerCompany = customer.company,
+                                     CalloffData = _plotServiceRepository.GetAll()
+                                         .Where(ps => ps.siteid == site.Id && !ps.deleted && ps.plotid > 0)
+                                         .GroupBy(ps => ps.siteid)
+                                         .Select(g => new
+                                         {
+                                             CalloffTotal = g.Count(),
+                                             CalloffScheduled = g.Count(x => x.status > 5)
+                                         })
+                                         .FirstOrDefault()
+                                 })
+                                 .OrderBy(x => x.site.site_name)
+                                 .Skip((pageNumber - 1) * pageSize)
+                                 .Take(pageSize)
+                                 .ToListAsync();
+
+        var result = siteDetails.Select(x => new GetSiteForViewDto
+        {
+            Site = new SiteDto
+            {
+                Id = x.site.Id,
+                site_name = x.site.site_name?.Trim(),
+                site_address_1 = x.site.site_address_1?.Trim(),
+                site_address_2 = x.site.site_address_2?.Trim(),
+                site_address_3 = x.site.site_address_3?.Trim(),
+                site_address_4 = x.site.site_address_4?.Trim(),
+                site_address_5 = x.site.site_address_5?.Trim(),
+                createddate = x.site.createddate,
+                createdddateformated = x.site.createddate.ToString("dd/MM/yyyy"),
+                company = x.CustomerCompany?.Trim(),
+                customerid = x.site.customerid,
+                site_status = x.site.status,
+                complete = x.site.complete,
+                deleted = x.site.deleted,
+                Complete_Overide = x.site.Complete_Overide,
+                CalloffTotal = x.CalloffData?.CalloffTotal ?? 0,
+                CalloffScheduled = x.CalloffData?.CalloffScheduled ?? 0,
+                Scheduled = (x.CalloffData != null && x.CalloffData.CalloffTotal > 0)
+                    ? Math.Round(((double)x.CalloffData.CalloffScheduled / x.CalloffData.CalloffTotal) * 100, 2)
+                    : 0
+            }
+        }).ToList();
+
+        return new PagedSiteResultDto<GetSiteForViewDto>
+        {
+            TotalCount = totalCount,
+            Items = result
+        };
+    }
+
+
+    //    public virtual async Task<List<GetSiteForViewDto>> GetSiteDetailsByCustomerIdAsync(string customerId)
+    //    {
+    //        if (!int.TryParse(customerId, out int parsedCustomerId))
+    //        {
+    //            throw new ArgumentException("Invalid Customer ID");
+    //        }
+
+    //        var query = from site in _siteRepository.GetAll().AsNoTracking()
+    //                    join customer in _customerRepository.GetAll().AsNoTracking()
+    //                        on site.customerid equals customer.Id
+    //                    where customer.Id == parsedCustomerId
+    //                    let vsco = (from ps in _plotServiceRepository.GetAll().AsNoTracking()
+    //                                where ps.siteid == site.Id && ps.deleted == false && ps.plotid > 0
+    //                                group ps by ps.siteid into g
+    //                                select new
+    //                                {
+    //                                    CalloffTotal = g.Count(),  // Correct total count of non-deleted plots
+    //                                    CalloffScheduled = g.Count(x => x.status > 5)  // Correct scheduled count
+    //                                }).FirstOrDefault()
+    //                    orderby site.site_name
+    //                    select new GetSiteForViewDto
+    //                    {
+    //                        Site = new SiteDto
+    //                        {
+    //                            Id = site.Id,
+    //                            site_name = site.site_name.Trim(),
+    //                            site_address_1 = site.site_address_1.Trim(),
+    //                            site_address_2 = site.site_address_2.Trim(),
+    //                            site_address_3 = site.site_address_3.Trim(),
+    //                            site_address_4 = site.site_address_4.Trim(),
+    //                            site_address_5 = site.site_address_5.Trim(),
+    //                            createddate = site.createddate,
+    //                            createdddateformated=site.createddate.ToString("dd/MM/yyyy"),
+    //                            company = customer.company,
+    //                            customerid = site.customerid,
+    //                            site_status = site.status,
+    //                            complete = site.complete,
+    //                            deleted = site.deleted,
+    //                            Complete_Overide = site.Complete_Overide,
+    //                            CalloffTotal = vsco != null ? vsco.CalloffTotal : 0,
+    //                            CalloffScheduled = vsco != null ? vsco.CalloffScheduled : 0,
+    //                            Scheduled = (vsco != null && vsco.CalloffTotal > 0)
+    //                                ? Math.Round(((double)vsco.CalloffScheduled / vsco.CalloffTotal) * 100, 2)
+    //                                : 0
+    //                        }
+    //                    };
+
+    //        return await query.ToListAsync();
+    //    }
 
 
 

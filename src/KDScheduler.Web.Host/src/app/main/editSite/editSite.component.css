@@ -904,22 +904,23 @@ table tbody tr:nth-child(even) {
   font-size: 12px;
   color: #666;
 }
-.clicked-cell {
+/* .clicked-cell {
   background-color: yellow !important;
-}
-.highlight-cell {
+} */
+/* .highlight-cell {
   background-color: lightgreen !important;
   font-weight: bold;
-}
-.cell-selected {
+} */
+/* .cell-selected {
   background-color: lightblue !important;
   border: 2px solid blue !important;
-}
-.highlighted-cell {
-  background-color: yellow; /* Highlight color */
-}
+} */
+
 ::ng-deep .cell-selected {
-  background-color: lightgreen;
+  /* background-color: rgb(221, 238, 144); */
+  border: 2px solid maroon !important; /* Blue border or any color you prefer */
+  box-shadow: none !important;
+  /* background-color: transparent !important;  */
 }
 
 ::ng-deep .dx-datagrid {

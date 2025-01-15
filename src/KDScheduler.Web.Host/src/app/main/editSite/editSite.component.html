@@ -73,6 +73,7 @@
   #DisableOnOff
   class="toolbar-buttons"
   height="30px"
+  width="150px"
   stylingMode="Outlined"
   [hint]="isDisabled ? 'Disable NO OFF' : 'Disable NO ON'"
   [text]="buttonText"
@@ -280,12 +281,14 @@
         [showBorders]="true"
         [columnAutoWidth]="true"
         [columnHidingEnabled]="true"
-        (onContextMenuPreparing)="onContextMenuPreparing($event)"
         (onCellClick)="onCellClick($event)"
-        
-        
+        (onCellContextMenu)="onCellContextMenu($event)"
+        (onRowPrepared)="onRowPrepared($event)"
+        (onContextMenuPreparing)="onContextMenuPreparing($event)"
         [allowColumnResizing]="true"
       >
+      <!-- (onContextMenuPreparing)="onContextMenuPreparing($event)" -->
+
       <!-- (onRowPrepared)="onRowPrepared($event)" -->
       <!-- (onCellPrepared)="onCellPrepared($event)" -->
         <!-- (onRowPrepared)="onRowPrepared($event)" -->
@@ -342,14 +345,51 @@
         [showPane]="true"
         [showIndicator]="true"
       ></dx-load-panel>
-
+      <!-- <dx-context-menu
+      [items]="contextMenuTestItems"
+      [(visible)]="isTestMenuVisible"
+      [target]="contextMenuTarget"
+      (onItemClick)="onTestMenuItemClick($event)">
+    </dx-context-menu> -->
+    
+    <!-- Context Menu for other columns -->
+    <!-- <dx-context-menu
+      [items]="contextMenuDefaultItems"
+      [(visible)]="isDefaultMenuVisible"
+      [target]="contextMenuTarget"
+      (onItemClick)="onDefaultMenuItemClick($event)">
+    </dx-context-menu> -->
       <!-- </dx-load-indicator> -->
-      <dx-context-menu
-        [dataSource]="items"
-        target="#MainGrid"
-        [width]="200"
-        (onItemClick)="onContextMenuItemClick($event)"
-      ></dx-context-menu>
+      <!-- <dx-context-menu
+      [items]="items"
+      [(visible)]="isContextMenuVisible"
+      [disabled]="disabled"
+      target="#MainGrid"
+      (onItemClick)="onContextMenuItemClick($event)">
+    </dx-context-menu> -->
+    <dx-context-menu
+    [(visible)]="isContextMenuVisible"
+    [items]="contextMenuItems"
+    [target]="contextMenuTarget"
+    (onItemClick)="onContextMenuItemClick($event)"
+  ></dx-context-menu>
+    <!-- <dx-context-menu
+  [(visible)]="isContextMenuVisible1"
+  [items]="contextMenuItems1"
+  [target]="contextMenuTarget"
+  (onItemClick)="onContextMenuItemClick($event)"
+>
+</dx-context-menu> -->
+
+<!-- Context Menu for other columns -->
+<!-- <dx-context-menu
+  [(visible)]="isContextMenuVisible2"
+  [items]="contextMenuItems2"
+  [target]="contextMenuTarget"
+  target="#MainGrid"
+  (onItemClick)="onContextMenuItemClick($event)"
+>
+</dx-context-menu> -->
       <dx-popup
         [(visible)]="isPopupVisible"
         [width]="750"
