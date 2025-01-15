@@ -98,7 +98,11 @@
                   class="resource-row flex items-center align-middle"
                   [style.background]="employee.color"
                 >
-                  <img [src]="getApplicatorIcon(employee)" alt="{{ employee.text }}" class="h-16 mr-2 rounded-full" />
+                  <img
+                    [src]="_schedulerUtilities.getApplicatorIcon(employee)"
+                    alt="{{ employee.text }}"
+                    class="h-16 mr-2 rounded-full"
+                  />
                   <h3 class="font-semibold text-wrap">{{ employee.text }}</h3>
                 </div>
 
@@ -108,8 +112,8 @@
                   class="resource-row"
                   [style.background]="getResourceColor(dataCell.groupIndex)"
                   [ngClass]="{
-                    'disable-date': isWeekend(dataCell.startDate),
-                    dinner: !isWeekend(dataCell.startDate) && isDinner(dataCell.startDate),
+                    'disable-date': _schedulerUtilities.isWeekend(dataCell.startDate),
+                    dinner: !_schedulerUtilities.isWeekend(dataCell.startDate),
                   }"
                 ></div>
 
@@ -151,12 +155,13 @@
             <!-- Accordion -->
             <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreen">
               <dx-accordion
-                [multiple]="true"
+                [multiple]="false"
                 [collapsible]="true"
                 [deferRendering]="false"
                 [animationDuration]="300"
                 [activeStateEnabled]="true"
                 [dataSource]="accordionData"
+                [selectedItemKeys]="[accordionData[0]]"
               >
                 <div *dxTemplate="let section of 'title'">
                   <div class="font-sans font-bold">{{ section.title }}</div>
@@ -181,7 +186,7 @@
                         (onDragStart)="onItemDragStart($event)"
                         class="item dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
                       >
-                        <img [src]="getTaskIcon(task)" alt="Task Icon" class="w-6" />
+                        <img [src]="_schedulerUtilities.getTaskIcon(task, currentTasks)" alt="Task Icon" class="w-6" />
                         <span
                           [title]="task.text"
                           class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2"

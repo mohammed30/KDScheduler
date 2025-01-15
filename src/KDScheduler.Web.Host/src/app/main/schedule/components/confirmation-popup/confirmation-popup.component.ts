@@ -13,6 +13,7 @@ import { jsPDF } from 'jspdf';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DateTime } from 'luxon';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-confirmation-popup',
@@ -68,6 +69,7 @@ export class ConfirmationPopupComponent {
   constructor(
     private _scedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
   onValueChanged() {
@@ -128,7 +130,7 @@ export class ConfirmationPopupComponent {
 
       e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
       if (e.isSelected) e.rowElement.classList.remove('dx-selection');
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
+      const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }

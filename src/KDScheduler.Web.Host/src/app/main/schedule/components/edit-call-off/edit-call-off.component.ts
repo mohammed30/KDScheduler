@@ -9,6 +9,7 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 import { CalloffDto, ColoursDto } from '@shared/service-proxies/service-proxies';
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
 import { error } from 'console';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-edit-call-off',
@@ -66,6 +67,7 @@ export class EditCallOffComponent implements OnChanges {
   constructor(
     private _scedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
   ngOnChanges(): void {
@@ -118,7 +120,7 @@ export class EditCallOffComponent implements OnChanges {
     else model.reminderDate = null;
     model.updatedServices = this.updatedService;
     model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
-    model.input = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
+    model.input = this._schedulerUtilities.mapCalloffToAppointment(this.callOffData);
 
     this._schedulerCommand
       .UpdateCallOff(model)
@@ -151,7 +153,7 @@ export class EditCallOffComponent implements OnChanges {
       const typeId = e.data.typeId;
 
       e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
+      const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }

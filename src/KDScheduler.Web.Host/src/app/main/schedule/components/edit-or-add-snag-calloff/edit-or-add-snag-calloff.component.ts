@@ -5,6 +5,7 @@ import { Appointment, appointmentUpdateModel } from '../../models/calloff-model'
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-edit-or-add-snag-calloff',
@@ -26,6 +27,7 @@ export class EditOrAddSnagCalloffComponent {
   constructor(
     private _schedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
+    private _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
   closeButtonOptions = {
@@ -53,7 +55,7 @@ export class EditOrAddSnagCalloffComponent {
     if (this.isSaving) return;
 
     this.isSaving = true;
-    const model = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
+    const model = this._schedulerUtilities.mapCalloffToAppointment(this.callOffData);
 
     if (this.addNewSnag) {
     } else {

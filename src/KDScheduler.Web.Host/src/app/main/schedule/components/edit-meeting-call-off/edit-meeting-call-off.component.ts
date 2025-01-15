@@ -3,6 +3,7 @@ import { Appointment, appointmentUpdateModel } from '../../models/calloff-model'
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { finalize, take } from 'rxjs';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-edit-meeting-call-off',
@@ -62,7 +63,10 @@ export class EditMeetingCallOffComponent {
       this.saveCallOff();
     },
   };
-  constructor(private schedulerService: schedulerCommandService) {}
+  constructor(
+    private schedulerService: schedulerCommandService,
+    private _schedulerUtilities: SchedulerUtilitiesService,
+  ) {}
 
   private updateDateProperty(
     dateProp: keyof Pick<appointmentUpdateModel, 'startDate' | 'endDate'>,
@@ -71,10 +75,8 @@ export class EditMeetingCallOffComponent {
   ): void {
     const currentDate = this.callOffData[dateProp];
     if (currentDate instanceof Date) {
-      // Clone the date to avoid mutating the original
       const updatedDate = new Date(currentDate);
       if (typeof updatedDate[setter] === 'function') {
-        // Ensure setter is a valid function on the Date object
         (updatedDate[setter] as (val: number) => void)(value);
         this.callOffData[dateProp] = updatedDate;
         this.updateEndTime();
@@ -118,7 +120,7 @@ export class EditMeetingCallOffComponent {
 
   saveCallOff(): void {
     this.isSaving = true;
-    const model = this.schedulerService.mapCalloffToAppointment(this.callOffData);
+    const model = this._schedulerUtilities.mapCalloffToAppointment(this.callOffData);
 
     this.schedulerService
       .updateSnagCallOff(model)
