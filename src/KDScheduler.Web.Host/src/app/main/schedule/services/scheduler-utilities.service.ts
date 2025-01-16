@@ -12,6 +12,39 @@ import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
   providedIn: 'root',
 })
 export class SchedulerUtilitiesService {
+  schedulerViews = [
+    {
+      name: 'Week View',
+      type: 'timelineWeek',
+      startDayHour: 8,
+      endDayHour: 18,
+      cellDuration: 600,
+      intervalCount: 1,
+      firstDayOfWeek: 1,
+      groupOrientation: 'vertical',
+    },
+    {
+      name: 'Day View',
+      type: 'timelineDay',
+      startDayHour: 8,
+      endDayHour: 18,
+      cellDuration: 60,
+      intervalCount: 1,
+      firstDayOfWeek: 1,
+      groupOrientation: 'vertical',
+    },
+    {
+      name: 'Month View',
+      type: 'timelineMonth',
+      startDayHour: 8,
+      endDayHour: 18,
+      cellDuration: 60,
+      intervalCount: 1,
+      firstDayOfWeek: 1,
+      groupOrientation: 'vertical',
+    },
+  ];
+
   getStatusColor(status: number, typeId?: number, index_staff_qty?: number, isCustomerPopup = false): string {
     const baseClass = this.getBaseStatusClass(status, typeId, isCustomerPopup);
     const borderClass = index_staff_qty && index_staff_qty > 1 ? '!border !border-red-600' : '';

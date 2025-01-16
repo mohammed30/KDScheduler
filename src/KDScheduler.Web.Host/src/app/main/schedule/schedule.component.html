@@ -70,7 +70,7 @@
                   [endDayHour]="view.endDayHour"
                   [startDayHour]="view.startDayHour"
                   [cellDuration]="view.cellDuration"
-                  *ngFor="let view of schedulerViews"
+                  *ngFor="let view of _schedulerUtilities.schedulerViews"
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
@@ -80,7 +80,6 @@
                 <dxo-appointment-dragging
                   [onAdd]="onAppointmentAdd"
                   [group]="draggingGroupName"
-                  [onDragEnd]="onAppointmentDragEnd"
                 ></dxo-appointment-dragging>
 
                 <!-- Resources -->

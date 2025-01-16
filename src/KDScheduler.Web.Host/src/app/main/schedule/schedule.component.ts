@@ -49,38 +49,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   // Constants
   readonly draggingGroupName = 'tasksGroup';
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
-  schedulerViews = [
-    {
-      name: 'Week View',
-      type: 'timelineWeek',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 600,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-    {
-      name: 'Day View',
-      type: 'timelineDay',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 60,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-    {
-      name: 'Month View',
-      type: 'timelineMonth',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 60,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-  ];
 
   // Popup Confirmation Complete Configurations
   completionDate: Date;
