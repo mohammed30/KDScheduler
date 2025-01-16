@@ -1,108 +1,101 @@
-<div>
-  <dx-popup
-    [(visible)]="isMainPopupVisible"
-    [dragEnabled]="true"
-    [width]="900"
-    [height]="700"
-    [showTitle]="true"
-    title="Admin Calloff Notes"
-    class="w-full max-w-lg p-4"
-    [showCloseButton]="true"
-    (onHidden)="onClose.emit()"
-  >
-    <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
-      <div class="flex justify-end items-center mb-4">
-        <dx-check-box
-          [(value)]="showDeleted"
-          (onValueChanged)="onOptionChanged($event)"
-          text="Show Deleted"
-          class="ml-4"
-        ></dx-check-box>
-      </div>
-
-      <div *ngIf="isDataLoaded; else loadingTemplate" class="space-y-3">
-        <div
-          *ngFor="let note of filteredNotes"
-          class="note-card border p-3 rounded-lg !space-y-4"
-          [ngClass]="{
-            'border-gray-400 bg-gray-200': note.deleted,
-            'border-gray-300 bg-white': !note.deleted,
-            'bg-yellow-50 border-yellow-400': note.important && !note.deleted,
-          }"
-          (mouseenter)="note.isHovered = true"
-          (mouseleave)="note.isHovered = false"
-        >
-          <div class="flex justify-between items-center">
-            <div class="flex space-x-2">
-              <!-- Star Icon -->
-              <span *ngIf="note.important && !note.deleted">
-                <i
-                  class="fas fa-star !text-yellow-500 cursor-pointer"
-                  title="Mark as Not Important"
-                  (click)="toggleImportance(note)"
-                ></i>
-              </span>
-              <span *ngIf="!note.important && note.isHovered && !note.deleted">
-                <i
-                  class="fas fa-star !text-gray-300 hover:!text-yellow-500 cursor-pointer"
-                  title="Mark as Important"
-                  (click)="toggleImportance(note)"
-                ></i>
-              </span>
-
-              <!-- Note Text -->
-              <p
-                class="font-bold text-gray-800 whitespace-normal"
-                [ngClass]="{
-                  'line-through text-gray-500': note.deleted && note.isHovered,
-                }"
-                [innerHTML]="sanitizeHtml(note.notes)"
-              ></p>
-            </div>
-
-            <!-- Actions -->
-            <div class="flex space-x-2" *ngIf="note.isHovered">
-              <dx-button icon="edit" stylingMode="text" (onClick)="editNote(note)" hint="Edit"></dx-button>
-              <dx-button
-                *ngIf="!note.deleted"
-                icon="trash"
-                stylingMode="text"
-                type="danger"
-                (onClick)="deleteNote(note)"
-                hint="Delete"
-              ></dx-button>
-            </div>
-          </div>
-
-          <!-- Note Footer -->
-          <p class="text-sm text-gray-600 italic">{{ note.staff }} - {{ formatDate(note.date) }}</p>
-        </div>
-
-        <!-- No Notes Found Message -->
-        <div *ngIf="filteredNotes.length === 0" class="p-4 bg-gray-50 text-center text-gray-500">No notes found.</div>
-      </div>
-
-      <ng-template #loadingTemplate>
-        <div class="text-center p-4">
-          <dx-load-indicator [visible]="true"></dx-load-indicator>
-        </div>
-      </ng-template>
+<dx-popup
+  [(visible)]="isMainPopupVisible"
+  [dragEnabled]="true"
+  [width]="900"
+  [height]="700"
+  [showTitle]="true"
+  title="Admin Calloff Notes"
+  class="w-full max-w-lg p-4"
+  [showCloseButton]="true"
+  (onHidden)="onClose.emit()"
+>
+  <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
+    <div class="flex justify-end items-center mb-4">
+      <dx-check-box
+        [(value)]="showDeleted"
+        (onValueChanged)="onOptionChanged($event)"
+        text="Show Deleted"
+        class="ml-4"
+      ></dx-check-box>
     </div>
 
-    <dxi-toolbar-item
-      widget="dxButton"
-      toolbar="bottom"
-      location="after"
-      [options]="closeButtonOptions"
-    ></dxi-toolbar-item>
-    <dxi-toolbar-item
-      widget="dxButton"
-      toolbar="bottom"
-      location="after"
-      [options]="addButtonOptions"
-    ></dxi-toolbar-item>
-  </dx-popup>
-</div>
+    <div *ngIf="isDataLoaded; else loadingTemplate" class="space-y-3">
+      <div
+        *ngFor="let note of filteredNotes"
+        class="note-card border p-3 rounded-lg !space-y-4"
+        [ngClass]="{
+          'border-gray-400 bg-gray-200': note.deleted,
+          'border-gray-300 bg-white': !note.deleted,
+          'bg-yellow-50 border-yellow-400': note.important && !note.deleted,
+        }"
+        (mouseenter)="note.isHovered = true"
+        (mouseleave)="note.isHovered = false"
+      >
+        <div class="flex justify-between items-center">
+          <div class="flex space-x-2">
+            <!-- Star Icon -->
+            <span *ngIf="note.important && !note.deleted">
+              <i
+                class="fas fa-star !text-yellow-500 cursor-pointer"
+                title="Mark as Not Important"
+                (click)="toggleImportance(note)"
+              ></i>
+            </span>
+            <span *ngIf="!note.important && note.isHovered && !note.deleted">
+              <i
+                class="fas fa-star !text-gray-300 hover:!text-yellow-500 cursor-pointer"
+                title="Mark as Important"
+                (click)="toggleImportance(note)"
+              ></i>
+            </span>
+
+            <!-- Note Text -->
+            <p
+              class="font-bold text-gray-800 whitespace-normal"
+              [ngClass]="{
+                'line-through text-gray-500': note.deleted && note.isHovered,
+              }"
+              [innerHTML]="sanitizeHtml(note.notes)"
+            ></p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex space-x-2" *ngIf="note.isHovered">
+            <dx-button icon="edit" stylingMode="text" (onClick)="editNote(note)" hint="Edit"></dx-button>
+            <dx-button
+              *ngIf="!note.deleted"
+              icon="trash"
+              stylingMode="text"
+              type="danger"
+              (onClick)="deleteNote(note)"
+              hint="Delete"
+            ></dx-button>
+          </div>
+        </div>
+
+        <!-- Note Footer -->
+        <p class="text-sm text-gray-600 italic">{{ note.staff }} - {{ formatDate(note.date) }}</p>
+      </div>
+
+      <!-- No Notes Found Message -->
+      <div *ngIf="filteredNotes.length === 0" class="p-4 bg-gray-50 text-center text-gray-500">No notes found.</div>
+    </div>
+
+    <ng-template #loadingTemplate>
+      <div class="text-center p-4">
+        <dx-load-indicator [visible]="true"></dx-load-indicator>
+      </div>
+    </ng-template>
+  </div>
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item widget="dxButton" toolbar="bottom" location="after" [options]="addButtonOptions"></dxi-toolbar-item>
+</dx-popup>
 
 <dx-popup
   [(visible)]="isTextEditorPopupVisible"

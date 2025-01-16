@@ -9,6 +9,7 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 import { CalloffDto, ColoursDto } from '@shared/service-proxies/service-proxies';
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
 import { error } from 'console';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-edit-call-off',
@@ -17,7 +18,7 @@ import { error } from 'console';
 })
 export class EditCallOffComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<Appointment>();
+  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
 
   callOffServices: VCalloffService[] = [];
@@ -32,7 +33,7 @@ export class EditCallOffComponent implements OnChanges {
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => this.closePopup(),
+    onClick: () => this.closePopup(true),
   };
 
   saveButtonOptions = {
@@ -66,6 +67,7 @@ export class EditCallOffComponent implements OnChanges {
   constructor(
     private _scedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
   ngOnChanges(): void {
@@ -118,20 +120,20 @@ export class EditCallOffComponent implements OnChanges {
     else model.reminderDate = null;
     model.updatedServices = this.updatedService;
     model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
-    model.input = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
+    model.input = this._schedulerUtilities.mapCalloffToAppointment(this.callOffData);
 
     this._schedulerCommand
       .UpdateCallOff(model)
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommand.showMessageInPopup(
+          this._schedulerCommand.ShowMessage(
             `Call Off ${this.callOffData.callref} Updated Successfully`,
             MessagesTypes.success,
           );
 
           this.isSaving = false;
-          this.closePopup();
+          this.closePopup(false);
         },
         error: (err) => {
           console.error(err);
@@ -140,9 +142,9 @@ export class EditCallOffComponent implements OnChanges {
       });
   }
 
-  closePopup() {
+  closePopup(cancel: boolean): void {
     this.isPopupVisible = false;
-    this.onClose.emit(this.callOffData);
+    this.onClose.emit({ appointment: this.callOffData, cancel: cancel });
   }
 
   onRowPrepared(e: any): void {
@@ -151,7 +153,7 @@ export class EditCallOffComponent implements OnChanges {
       const typeId = e.data.typeId;
 
       e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
+      const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }
@@ -206,12 +208,12 @@ export class EditCallOffComponent implements OnChanges {
 
   private validateRowUpdate(newQty: number, newUnitCost: number): boolean {
     if (newUnitCost < 0) {
-      this._schedulerCommand.showMessageInPopup('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
       return false;
     }
 
     if (newQty < 0) {
-      this._schedulerCommand.showMessageInPopup('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
       return false;
     }
 

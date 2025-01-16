@@ -11,6 +11,7 @@ import { jsPDF } from 'jspdf';
 import { Component, OnChanges, Input, ViewChild, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { StatusClasses } from '../../Enums/status-classes';
 import { CallOffStatus } from '../../Enums/call-off-status';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-customer-summary',
@@ -35,7 +36,10 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   }
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
-  constructor(private _scedulerQuery: schedulerQueryService) {
+  constructor(
+    private _scedulerQuery: schedulerQueryService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
+  ) {
     this.fetchCustomerData();
   }
 
@@ -100,7 +104,7 @@ export class CustomerSummaryPopupComponent implements OnChanges {
       const index_staff_qty = e.data.index_staff_qty;
 
       e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId, index_staff_qty, true);
+      const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId, index_staff_qty, true);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }

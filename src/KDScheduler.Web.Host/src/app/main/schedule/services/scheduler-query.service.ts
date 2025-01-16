@@ -11,7 +11,6 @@ import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-m
 import { OutStandingCallOffDto, VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
 import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
-import { StatusClasses } from '../Enums/status-classes';
 import { CallOffType } from '../Enums/call-off-type';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { DateTime } from 'luxon';
@@ -226,87 +225,6 @@ export class schedulerQueryService {
     }
   }
 
-  getStatusColor(status: number, typeId?: number, index_staff_qty?: number, isCustomerPopup = false): string {
-    const baseClass = this.getBaseStatusClass(status, typeId, isCustomerPopup);
-    const borderClass = index_staff_qty && index_staff_qty > 1 ? '!border !border-red-600' : '';
-    return `${baseClass} ${borderClass}`.trim();
-  }
-
-  private getBaseStatusClass(status: number, typeId?: number, isCustomerPopup?: boolean): string {
-    switch (status) {
-      case 5:
-        return StatusClasses.Default;
-
-      case CallOffStatus.Assigned:
-        return this.getAssignedStatusClass(typeId, isCustomerPopup);
-
-      case CallOffStatus.Completed:
-        return this.getCompletedStatusClass(typeId);
-
-      case CallOffStatus.PartComplete:
-        return StatusClasses.PartComplete;
-
-      case CallOffStatus.PartAssigned:
-        return this.getPartAssignedStatusClass(typeId);
-
-      case CallOffStatus.Confirmed:
-        return this.getConfirmedStatusClass(typeId);
-
-      case CallOffStatus.UnAssigned:
-        return StatusClasses.UnAssigned;
-      default:
-        return StatusClasses.Default;
-    }
-  }
-
-  private getAssignedStatusClass(typeId?: number, isCustomerPopup?: boolean): string {
-    const statusClassMap: Record<number, string> = {
-      [CallOffType.UnAvailable]: StatusClasses.Unavailable,
-      [CallOffType.SiteVisit]: isCustomerPopup ? StatusClasses.Assigned : StatusClasses.MeetingCosmetic,
-      [CallOffType.Snag]: StatusClasses.AssignedSnag,
-      [CallOffType.SnagExtra]: StatusClasses.AssignedSnag,
-      [CallOffType.Extra]: StatusClasses.AssignedSnag,
-      [CallOffType.Meeting]: isCustomerPopup ? StatusClasses.Assigned : StatusClasses.Meeting,
-      [CallOffType.InOffice]: StatusClasses.InOffice,
-    };
-
-    return statusClassMap[typeId ?? -1] ?? StatusClasses.Assigned;
-  }
-
-  private getCompletedStatusClass(typeId?: number): string {
-    const completedStatusClassMap: Record<number, string> = {
-      [CallOffType.Snag]: StatusClasses.CompleteSnag,
-      [CallOffType.SnagExtra]: StatusClasses.CompleteSnag,
-      [CallOffType.Extra]: StatusClasses.CompleteSnag,
-      [CallOffType.Meeting]: StatusClasses.MeetingCosmetic,
-      [CallOffType.SickAndHoliday]: StatusClasses.SickAndHoliday,
-    };
-
-    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.Completed;
-  }
-
-  private getConfirmedStatusClass(typeId?: number): string {
-    const completedStatusClassMap: Record<number, string> = {
-      [CallOffType.Snag]: StatusClasses.confirmedSnag,
-      [CallOffType.SnagExtra]: StatusClasses.confirmedSnag,
-      [CallOffType.Extra]: StatusClasses.confirmedSnag,
-      [CallOffType.Meeting]: StatusClasses.Meeting,
-    };
-
-    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.confirmed;
-  }
-
-  private getPartAssignedStatusClass(typeId?: number): string {
-    const completedStatusClassMap: Record<number, string> = {
-      [CallOffType.SiteVisit]: StatusClasses.SiteVisit,
-      [CallOffType.SnagExtra]: StatusClasses.SiteVisit,
-      [CallOffType.SnagCallOff]: StatusClasses.SiteVisit,
-      [CallOffType.Snag]: StatusClasses.UnAssigned,
-      [CallOffType.UnAvailable]: StatusClasses.Unavailable,
-    };
-    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.Assigned;
-  }
-
   getDeletedCalloffs(
     getDeletedCallOffs: boolean,
     pageIndex: number,
@@ -405,10 +323,28 @@ export class schedulerQueryService {
     return forkJoin([this.getCallOffServices(callRef), this.getSiteDetails(callRef)]);
   }
 
-  GetAllOutStandingCallOffs(): Observable<OutStandingCallOffDto[]> {
-    return this.http.get<OutStandingCallOffDto[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
+  GetAllOutStandingCallOffs(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
       map((res: any) => {
-        return res.result;
+        const result = res.result as OutStandingCallOffDto[];
+        return result.map((task) => ({
+          callRef: task.callOffNo,
+          typeId: task.typeId,
+          customerId: task.customer,
+          siteName: task.site,
+          plotDescription: task.plots,
+          serviceDescription: task.service,
+          dateScheduled: task.dateScheduled,
+          duration: task.duration,
+          staff: task.staff,
+          startTime: task.startTime,
+          id: task.id,
+          index_staff_qty: task.IndexStaffQty,
+        }));
+      }),
+      catchError((error) => {
+        console.error('Error fetching outstanding call offs:', error);
+        return of([]);
       }),
     );
   }

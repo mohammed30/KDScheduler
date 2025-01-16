@@ -24,38 +24,38 @@ export class EditOrAddVisitComponent {
   addNewSiteVisit: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
   @Input() callOffData: appointmentUpdateModel = {
-      date: new Date(),
-      staffId: 1,
-      site: '444',
-      endDate: new Date(),
-      typeId: 2,
-      startDate: new Date(),
-      datescheduled: DateTime.fromJSDate(new Date()),
-      callRef: 100,
-      jobNotes: '',
-      noOfStaff: 1,
-      requestBy: '',
-      otherJobs: '',
-      otherPrice: 0,
-      percentageOfDay: 0,
-      fitToCancellation: false,
-      duration: 0,
-      title: '',
-      hideSiteNotes: false,
-      plots: '',
-      hideSpecificationNotes: false,
-      applicatorPrice: 0,
-      am: false,
-      status: 1,
-      notes: '',
-      start_time: 0,
-    };
+    date: new Date(),
+    staffId: 1,
+    site: '444',
+    endDate: new Date(),
+    typeId: 2,
+    startDate: new Date(),
+    datescheduled: DateTime.fromJSDate(new Date()),
+    callRef: 100,
+    jobNotes: '',
+    noOfStaff: 1,
+    requestBy: '',
+    otherJobs: '',
+    otherPrice: 0,
+    percentageOfDay: 0,
+    fitToCancellation: false,
+    duration: 0,
+    title: '',
+    hideSiteNotes: false,
+    plots: '',
+    hideSpecificationNotes: false,
+    applicatorPrice: 0,
+    am: false,
+    status: 1,
+    notes: '',
+    start_time: 0,
+  };
   isSaving: boolean = false;
 
- 
   constructor(
-    private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
-        private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
+    private _schedulerCommand: schedulerCommandService,
+    private _schedulerQuery: schedulerQueryService,
+    private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
   ) {}
 
   closeButtonOptions = {
@@ -83,70 +83,68 @@ export class EditOrAddVisitComponent {
   }
 
   save(): void {
-      if (this.isSaving) return;
-      this.isSaving = true;
-      const model = new CalloffDto();
-      model.am = this.callOffData.am;
-      model.staffid = this.callOffData.staffId;
-      model.sitetext = this.callOffData.site;
-      model.typeid = this.callOffData.typeId;
-      model.status = this.callOffData.status;
-      model.callref = this.callOffData.callRef;
-      model.duration = this.callOffData.duration;
-      model.job_notes = this.callOffData.jobNotes;
-      model.plot_description = this.callOffData.plots;
-      model.requested_by = this.callOffData.requestBy;
-      model.index_staff_qty = this.callOffData.noOfStaff;
-      model.service_description = this.callOffData.title;
-      model.totalprice = this.callOffData.applicatorPrice;
-      model.datescheduled = this.callOffData.datescheduled;
-      model.hide_site_notes = this.callOffData.hideSiteNotes;
-      model.next_available = this.callOffData.fitToCancellation;
-      model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
-      
-    debugger; 
-  if (this.addNewSiteVisit) {
-    this._EditSiteAppServiceProxy
-    .SaveNewCallOff(model)
-    .pipe(take(1))
-    .subscribe({
-      next: () => {
-        this._schedulerCommand.showMessageInPopup('Site visit add successfully', MessagesTypes.success);
-        this.closePopup(true);
-      },
-      error: (error) => {
-        this.isSaving = false;
-        console.error('Failed to added Site visit', error);
-        this._schedulerCommand.showMessageInPopup('Failed to add Site visit', MessagesTypes.error);
-      },
-      complete: () => {
-        this.isSaving = false;
-      },
-    });
-  
-      } else {
-        this._schedulerCommand
-          .updateSnagCallOff(model)
-          .pipe(take(1))
-          .subscribe({
-            next: () => {
-              this._schedulerCommand.showMessageInPopup('Site visit updated successfully', MessagesTypes.success);
-              this.closePopup(true);
-            },
-            error: (error) => {
-              this.isSaving = false;
-              console.error('Failed to update Site visit', error);
-              this._schedulerCommand.showMessageInPopup('Failed to updated Site visit ', MessagesTypes.error);
-            },
-            complete: () => {
-              this.isSaving = false;
-            },
-          });
-      }
-    }
-  
-    getType(typeId: number) {
-      return this._EditSiteAppServiceProxy.getCallOfStatuse(typeId);
+    if (this.isSaving) return;
+    this.isSaving = true;
+    const model = new CalloffDto();
+    model.am = this.callOffData.am;
+    model.staffid = this.callOffData.staffId;
+    model.sitetext = this.callOffData.site;
+    model.typeid = this.callOffData.typeId;
+    model.status = this.callOffData.status;
+    model.callref = this.callOffData.callRef;
+    model.duration = this.callOffData.duration;
+    model.job_notes = this.callOffData.jobNotes;
+    model.plot_description = this.callOffData.plots;
+    model.requested_by = this.callOffData.requestBy;
+    model.index_staff_qty = this.callOffData.noOfStaff;
+    model.service_description = this.callOffData.title;
+    model.totalprice = this.callOffData.applicatorPrice;
+    model.datescheduled = this.callOffData.datescheduled;
+    model.hide_site_notes = this.callOffData.hideSiteNotes;
+    model.next_available = this.callOffData.fitToCancellation;
+    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
+
+    debugger;
+    if (this.addNewSiteVisit) {
+      this._EditSiteAppServiceProxy
+        .SaveNewCallOff(model)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommand.ShowMessage('Site visit add successfully', MessagesTypes.success);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            this.isSaving = false;
+            console.error('Failed to added Site visit', error);
+            this._schedulerCommand.ShowMessage('Failed to add Site visit', MessagesTypes.error);
+          },
+          complete: () => {
+            this.isSaving = false;
+          },
+        });
+    } else {
+      this._schedulerCommand
+        .updateSnagCallOff(model)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommand.ShowMessage('Site visit updated successfully', MessagesTypes.success);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            this.isSaving = false;
+            console.error('Failed to update Site visit', error);
+            this._schedulerCommand.ShowMessage('Failed to updated Site visit ', MessagesTypes.error);
+          },
+          complete: () => {
+            this.isSaving = false;
+          },
+        });
     }
   }
-  
+
+  getType(typeId: number) {
+    return this._EditSiteAppServiceProxy.getCallOfStatuse(typeId);
+  }
+}

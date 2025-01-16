@@ -40,7 +40,7 @@
           <div class="font-bold">Type:</div>
           <div class="ml-2">
             {{
-              selectedAppointment.appointment.typeId !== 5
+              selectedAppointment.appointment.typeId === CALLOFFTYPES.Meeting
                 ? getType(selectedAppointment.appointment.typeId)
                 : selectedAppointment.appointment.description
                   ? selectedAppointment.appointment.description

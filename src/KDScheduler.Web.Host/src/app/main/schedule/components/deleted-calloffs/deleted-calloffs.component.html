@@ -74,25 +74,26 @@
         <div class="flex justify-between items-center mb-4">
           <div class="flex space-x-4">
             <!-- Audit Log Button -->
+
             <dx-button
-              text="Audit Log"
+              [height]="35"
               type="default"
+              mode="contained"
               icon="bulletlist"
-              stylingMode="contained"
-              [elementAttr]="{ class: '!shadow-md !px-6 !py-3 !rounded-md !text-white' }"
-              class="bg-blue-500 hover:bg-blue-600 focus:ring-2 focus:ring-blue-400 transition duration-200 ease-in-out"
               (onClick)="openAuditLogPopup(data.data.callref)"
+              text="Audit Log"
+              [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
             ></dx-button>
 
             <!-- Reinstate Button -->
             <dx-button
-              [text]="isReinstateing ? '' : 'Reinstate'"
+              [height]="35"
+              type="success"
+              mode="contained"
               [disabled]="isReinstateing"
               (onClick)="onReinstateClick(data.data)"
-              stylingMode="contained"
-              type="success"
-              [elementAttr]="{ class: '!shadow-md !px-6 !py-3 !rounded-md' }"
-              class="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 focus:ring-2 focus:ring-green-400 transition duration-200 ease-in-out"
+              [text]="isReinstateing ? '' : 'Reinstate'"
+              [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
             >
               <div *dxTemplate="let data of 'content'" class="flex items-center gap-3">
                 <!-- Loading Indicator -->
