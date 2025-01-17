@@ -45,6 +45,8 @@ export interface tasksModel {
   aM: boolean;
   callDesc: string;
   endDate: string;
+
+  isCancellation: boolean;
 }
 
 export class Task {

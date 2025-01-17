@@ -15,15 +15,15 @@ import { AuditLogPopupComponent } from '../components/audit-log-popup/audit-log-
 import { EditCallOffComponent } from '../components/edit-call-off/edit-call-off.component';
 import { EditMeetingCallOffComponent } from '../components/edit-meeting-call-off/edit-meeting-call-off.component';
 import { AdminCalloffNotesComponent } from '../components/admin-calloff-notes/admin-calloff-notes.component';
-import { CallOffServiceProxy } from '@shared/service-proxies/service-proxies';
 import { MoreDetailForCallOffComponent } from '../components/more-detail-for-callOff/more-detail-for-callOff.component';
 import { EditOrAddSnagCalloffComponent } from '../components/edit-or-add-snag-calloff/edit-or-add-snag-calloff.component';
 import { ConfirmationPopupComponent } from '../components/confirmation-popup/confirmation-popup.component';
 import { CallOffColorComponent } from '../components/call-off-color/call-off-color.component';
 import { EditSiteAppServiceProxy } from '@app/main/editSite/editSite.service';
+import { SchedulerUtilitiesService } from '../services/scheduler-utilities.service';
 
 @NgModule({
-  providers: [schedulerQueryService, schedulerCommandService, CallOffServiceProxy, EditSiteAppServiceProxy],
+  providers: [schedulerQueryService, schedulerCommandService, SchedulerUtilitiesService, EditSiteAppServiceProxy],
   declarations: [
     ScheduleComponent,
     EditCallOffComponent,

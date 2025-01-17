@@ -15,7 +15,7 @@
           <app-schedule-search-inputs
             [endDate]="endDate"
             [startDate]="startDate"
-            [customerList]="customerList"
+            [customerList]="_schedulerUtilities.customerList"
             (onReinstateEvent)="getTasks()"
             [isFullScreenMode]="isFullScreen"
             (onRefreshEvent)="onRefreshEvent()"
@@ -26,7 +26,7 @@
             (isFullScreen)="this.isFullScreen = !this.isFullScreen"
           ></app-schedule-search-inputs>
 
-          <dx-load-panel [visible]="!isAppointmentFeched"></dx-load-panel>
+          <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFeched"></dx-load-panel>
 
           <div class="flex space-x-2" [class.overflow-hidden]="isFullScreen">
             <div [ngClass]="{ 'w-full': isFullScreen, 'w-4/5': !isFullScreen }">
@@ -41,7 +41,7 @@
                 [currentView]="currentView"
                 class="!h-[calc(100vh-214px)]"
                 [crossScrollingEnabled]="true"
-                [dataSource]="appointmentsData"
+                [dataSource]="_schedulerUtilities.appointmentsData"
                 [showCurrentTimeIndicator]="false"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"

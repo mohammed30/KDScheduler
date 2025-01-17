@@ -59,145 +59,6 @@ public class CallOffAppService(
 
     #region Queries
 
-    [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
-    public async Task<string> CheckConflictBeforeInsert(CalloffDto model)
-    {
-        var hasConflict = await callOffRepository
-            .GetAll()
-            .Where(x =>
-                x.staffid == model.staffid
-                && x.datescheduled.Date == model.datescheduled.Date
-                && x.status > 5
-                && x.deleted == 0
-            )
-            .ToListAsync();
-
-        if (hasConflict.Count != 0)
-        {
-            foreach (var item in hasConflict)
-            {
-                return GetDescriptionForTasks(item, string.Empty);
-            }
-        }
-        return string.Empty;
-    }
-
-    public async Task<List<VCalloffDto>> GetOutstandingCallOffs()
-    {
-        var vCallOffQuery = await vCallOffRepository
-            .GetAll()
-            .Where(vCallOff =>
-                vCallOff.Status == (int)CallOffStatus.PartAssigned && vCallOff.Deleted == 0
-            )
-            .OrderByDescending(x => x.CallRef)
-            .Select(vCallOff => new VCalloffDto
-            {
-                Id = vCallOff.Id,
-                Notes = vCallOff.Notes,
-                SiteId = vCallOff.SiteId,
-                Status = vCallOff.Status,
-                TypeId = vCallOff.TypeId,
-                AM = vCallOff.AM ?? false,
-                CallRef = vCallOff.CallRef,
-                SiteText = vCallOff.SiteText.Trim(),
-                CreatedBy = vCallOff.CreatedBy.Trim(),
-                PlotDescription = vCallOff.PlotDescription.Trim(),
-                DateScheduled = vCallOff.DateScheduled.AddHours(9),
-                ServiceDescription = vCallOff.ServiceDescription.Trim(),
-                CallDesc =
-                    vCallOff.TypeId == (int)CallOffType.UnAvailable
-                        ? vCallOff.CallRef + " - " + "UnAvailable"
-                        : vCallOff.CallRef + " - " + vCallOff.SiteText.Trim(),
-                EndDate = vCallOff
-                    .DateScheduled.AddHours(9)
-                    .AddMinutes(vCallOff.StartTime)
-                    .AddMinutes(vCallOff.Duration / 100.0 * 480),
-                Staff = vCallOff.Staff,
-                Company = vCallOff.Company,
-                StartTime = vCallOff.StartTime,
-                CustomerId = vCallOff.CustomerId ?? 0,
-                Duration = vCallOff.Duration,
-            })
-            .AsNoTracking()
-            .ToListAsync();
-
-        return vCallOffQuery;
-    }
-
-    public async Task<List<VCalloffDto>> GetCancellationCallOffs()
-    {
-        var query = await callOffRepository
-            .GetAll()
-            .Where(callOff =>
-                callOff.deleted == 0
-                && callOff.status < 7
-                && callOff.ftc_status == 0
-                && callOff.next_available == true
-                && callOff.TenantId == AbpSession.TenantId
-            )
-            .OrderBy(x => x.callref)
-            .Select(callOff => new VCalloffDto
-            {
-                Id = callOff.Id,
-                AM = callOff.AM,
-                Notes = callOff.notes,
-                Status = callOff.status,
-                TypeId = callOff.typeid,
-                SiteId = callOff.siteid,
-                StaffId = callOff.staffid,
-                CallRef = callOff.callref,
-                SiteText = callOff.sitetext.Trim(),
-                JobNotes = callOff.job_notes,
-                CreatedBy = callOff.created_by.Trim(),
-                DateScheduled = callOff.datescheduled,
-                IndexStaffQty = callOff.index_staff_qty,
-                PlotDescription = callOff.plot_description.Trim(),
-                ServiceDescription = callOff.service_description.Trim(),
-                CallDesc = callOff.callref + "-" + callOff.sitetext.Trim(),
-            })
-            .ToListAsync();
-
-        return query;
-    }
-
-    public async Task<List<VscheduleCustomerDto>> GetCustomersByDateRange(
-        DateTime startDate,
-        DateTime endDate
-    )
-    {
-        var result = await vScheduleCustomerRepository
-            .GetAll()
-            .AsNoTracking()
-            .Where(v =>
-                v.DateScheduled.HasValue
-                && (v.DateScheduled.Value.AddMinutes(v.Duration + v.StartTime / 100) >= startDate)
-                && v.DateScheduled <= endDate
-            )
-            .OrderBy(v => v.Company)
-            .Select(task => new VscheduleCustomerDto
-            {
-                Company = task.Company,
-                CustomerId = task.CustomerId,
-            })
-            .Distinct()
-            .ToListAsync();
-
-        return result;
-    }
-
-    public async Task<CallOff> GetCallOffByReference(int callRef)
-    {
-        var callOff = await callOffRepository
-            .GetAll()
-            .Where(c => c.callref == callRef)
-            .FirstOrDefaultAsync();
-
-        if (callOff == null)
-            return null;
-
-        return callOff;
-    }
-
     #region Get Call Off In Period
     public async Task<List<CalloffDto>> GetAllCallOffsByDateRange(DateTime start, DateTime endDate)
     {
@@ -350,8 +211,197 @@ public class CallOffAppService(
                 GetHolidayText(callOff, bankHolidays, staffHolidays)
             ),
             service_description = callOff.service_description?.Trim(),
+            ftc_datescheduled = callOff.ftc_datescheduled,
+            ftc_staffid = callOff.ftc_staffid,
+            ftc_start_time = callOff.ftc_start_time,
+            ftc_duration = callOff.ftc_duration,
         };
     #endregion
+
+    [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
+    public async Task<string> CheckConflictBeforeInsert(CalloffDto model)
+    {
+        var hasConflict = await callOffRepository
+            .GetAll()
+            .Where(x =>
+                x.staffid == model.staffid
+                && x.datescheduled.Date == model.datescheduled.Date
+                && x.status > 5
+                && x.deleted == 0
+            )
+            .ToListAsync();
+
+        if (hasConflict.Count != 0)
+        {
+            foreach (var item in hasConflict)
+            {
+                return GetDescriptionForTasks(item, string.Empty);
+            }
+        }
+        return string.Empty;
+    }
+
+    public async Task<List<VCalloffDto>> GetOutstandingCallOffs()
+    {
+        const int totalMinutesOfDay = 10 * 60;
+        var startOfDay = new TimeSpan(8, 0, 0);
+        var endOfDay = new TimeSpan(18, 0, 0);
+
+        var vCallOffQuery = await vCallOffRepository
+            .GetAll()
+            .Where(vCallOff =>
+                vCallOff.Status == (int)CallOffStatus.PartAssigned && vCallOff.Deleted == 0
+            )
+            .OrderByDescending(x => x.CallRef)
+            .Select(vCallOff => new VCalloffDto
+            {
+                Id = vCallOff.Id,
+                Notes = vCallOff.Notes,
+                SiteId = vCallOff.SiteId,
+                Status = vCallOff.Status,
+                TypeId = vCallOff.TypeId,
+                AM = vCallOff.AM ?? false,
+                CallRef = vCallOff.CallRef,
+                SiteText = vCallOff.SiteText.Trim(),
+                CreatedBy = vCallOff.CreatedBy.Trim(),
+                PlotDescription = vCallOff.PlotDescription.Trim(),
+                DateScheduled =
+                    vCallOff.DateScheduled.Date
+                    + startOfDay
+                    + TimeSpan.FromMinutes(vCallOff.StartTime * 10),
+                ServiceDescription = vCallOff.ServiceDescription.Trim(),
+                CallDesc =
+                    vCallOff.TypeId == (int)CallOffType.UnAvailable
+                        ? vCallOff.CallRef + " - " + "UnAvailable"
+                        : vCallOff.CallRef + " - " + vCallOff.SiteText.Trim(),
+                EndDate = CalculateEndDate(
+                    vCallOff.DateScheduled.Date
+                        + startOfDay
+                        + TimeSpan.FromMinutes(vCallOff.StartTime * 10),
+                    (int)(totalMinutesOfDay * (vCallOff.Duration / 100.0)),
+                    startOfDay,
+                    endOfDay
+                ),
+                Staff = vCallOff.Staff,
+                Company = vCallOff.Company,
+                StartTime = vCallOff.StartTime,
+                CustomerId = vCallOff.CustomerId ?? 0,
+                Duration = vCallOff.Duration,
+            })
+            .AsNoTracking()
+            .ToListAsync();
+
+        return vCallOffQuery;
+    }
+
+    public async Task<List<VCalloffDto>> GetCancellationCallOffs()
+    {
+        const int totalMinutesOfDay = 10 * 60;
+        var startOfDay = new TimeSpan(8, 0, 0);
+        var endOfDay = new TimeSpan(18, 0, 0);
+
+        var query = await callOffRepository
+            .GetAll()
+            .Where(callOff =>
+                callOff.deleted == 0
+                && callOff.status < 7
+                && callOff.ftc_status == 0
+                && callOff.next_available == true
+                && callOff.TenantId == AbpSession.TenantId
+            )
+            .OrderBy(x => x.callref)
+            .Select(callOff => new VCalloffDto
+            {
+                Id = callOff.Id,
+                AM = callOff.AM,
+                Notes = callOff.notes,
+                Status = callOff.status,
+                TypeId = callOff.typeid,
+                SiteId = callOff.siteid,
+                StaffId = callOff.staffid,
+                CallRef = callOff.callref,
+                SiteText = callOff.sitetext.Trim(),
+                JobNotes = callOff.job_notes,
+                CreatedBy = callOff.created_by.Trim(),
+                DateScheduled =
+                    callOff.datescheduled.Date
+                    + startOfDay
+                    + TimeSpan.FromMinutes(callOff.start_time * 10),
+                IndexStaffQty = callOff.index_staff_qty,
+                PlotDescription = callOff.plot_description.Trim(),
+                ServiceDescription = callOff.service_description.Trim(),
+                CallDesc = callOff.callref + "-" + callOff.sitetext.Trim(),
+                EndDate = CalculateEndDate(
+                    callOff.datescheduled.Date
+                        + startOfDay
+                        + TimeSpan.FromMinutes(callOff.start_time * 10),
+                    (int)(totalMinutesOfDay * (callOff.duration / 100.0)),
+                    startOfDay,
+                    endOfDay
+                ),
+                Duration = callOff.duration,
+            })
+            .ToListAsync();
+
+        return query;
+    }
+
+    private static DateTime CalculateEndDate(
+        DateTime startDateTime,
+        int taskDurationMinutes,
+        TimeSpan startOfDay,
+        TimeSpan endOfDay
+    )
+    {
+        var initialEndDateTime = startDateTime.AddMinutes(taskDurationMinutes);
+
+        if (initialEndDateTime.TimeOfDay > endOfDay)
+        {
+            var remainingMinutes = (initialEndDateTime.TimeOfDay - endOfDay).TotalMinutes;
+            var nextDayStartTime = startDateTime.Date.AddDays(1) + startOfDay;
+            return nextDayStartTime.AddMinutes(remainingMinutes);
+        }
+
+        return initialEndDateTime;
+    }
+
+    public async Task<List<VscheduleCustomerDto>> GetCustomersByDateRange(
+        DateTime startDate,
+        DateTime endDate
+    )
+    {
+        var result = await vScheduleCustomerRepository
+            .GetAll()
+            .AsNoTracking()
+            .Where(v =>
+                v.DateScheduled.HasValue
+                && (v.DateScheduled.Value.AddMinutes(v.Duration + v.StartTime / 100) >= startDate)
+                && v.DateScheduled <= endDate
+            )
+            .OrderBy(v => v.Company)
+            .Select(task => new VscheduleCustomerDto
+            {
+                Company = task.Company,
+                CustomerId = task.CustomerId,
+            })
+            .Distinct()
+            .ToListAsync();
+
+        return result;
+    }
+
+    public async Task<CallOff> GetCallOffByReference(int callRef)
+    {
+        var callOff = await callOffRepository
+            .GetAll()
+            .Where(c => c.callref == callRef)
+            .FirstOrDefaultAsync();
+
+        if (callOff == null)
+            return null;
+
+        return callOff;
+    }
 
     private static string GetDescriptionForTasks(CallOff callOff, string description)
     {
@@ -967,60 +1017,27 @@ public class CallOffAppService(
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
     public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
     {
-        var callOff = ObjectMapper.Map<CallOff>(model);
+        var callOff = new CallOff();
+        int staffId = model.ftc_staffid > 0 ? model.ftc_staffid : model.staffid;
         var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
-        var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == model.staffid);
-        var lastCallRef = await GetLastCallRef();
+        var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == staffId);
 
         var minDateTime = new DateTime(1900, 1, 1);
         var createdByName = staff?.fullname.Trim() ?? "admin";
         var assignedStaffName = assignedStaff?.fullname.Trim() ?? "unknown";
 
-        if (model.Id > 0)
+        if (model.ftc_staffid > 0 && model.Id > 0)
         {
-            callOff = await callOffRepository.FirstOrDefaultAsync(x => x.Id == model.Id);
-            if (callOff is not null)
-            {
-                callOff.staffid = model.staffid;
-                callOff.staff = assignedStaffName;
-                callOff.datescheduled = model.datescheduled;
-                callOff.status = (int)CallOffStatus.Assigned;
-                await callOffRepository.UpdateAsync(callOff);
-
-                var plotServices = await plot_serviceRepository
-                    .GetAll()
-                    .Where(x => x.callref == model.callref)
-                    .ToListAsync();
-                foreach (var plotService in plotServices)
-                {
-                    plotService.status = 6;
-                    plotService.assignedid = callOff.callref;
-                    plotService.assigned = assignedStaffName;
-                    await plot_serviceRepository.UpdateAsync(plotService);
-
-                    var auditEntry = new Audit
-                    {
-                        siteid = callOff.siteid,
-                        plotid = plotService.plotid,
-                        customerid = plotService.assignedid,
-                        callref = plotService.callref,
-                        description =
-                            $"Assigned CALLOFF Ref: {plotService.callref} To {assignedStaffName} On {DateTime.Now.Date}",
-                        type = 1,
-                        fullname = assignedStaffName,
-                        staffid = callOff.staffid,
-                        date = DateTime.Now,
-                        fulldescription = null,
-                    };
-
-                    await auditRepository.InsertAsync(auditEntry);
-                }
-
-                await CurrentUnitOfWork.SaveChangesAsync();
-            }
+            callOff = await UpdateGhost(model);
+        }
+        else if (model.Id > 0)
+        {
+            callOff = await UpdateCallOff(model, assignedStaffName);
         }
         else
         {
+            callOff = ObjectMapper.Map<CallOff>(model);
+            var lastCallRef = await GetLastCallRef();
             PopulateCallOffFields(
                 callOff,
                 model,
@@ -1041,7 +1058,77 @@ public class CallOffAppService(
         var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
         var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
 
-        return  CreateCallOffDto(callOff, startDateTime, endDateTime,bankHolidays,staffHolidays);
+        return CreateCallOffDto(callOff, startDateTime, endDateTime, bankHolidays, staffHolidays);
+    }
+
+    private async Task<CallOff> UpdateGhost(CalloffDto model)
+    {
+        var callOffs = await callOffRepository
+            .GetAll()
+            .Where(c => c.callref == model.callref)
+            .ToListAsync();
+
+        foreach (var CallOff in callOffs)
+        {
+            CallOff.ftc_status = (int)CallOffStatus.Assigned;
+            CallOff.ftc_datescheduled = model.datescheduled.Date;
+            CallOff.ftc_start_time = model.start_time;
+            CallOff.ftc_staffid = model.staffid;
+            CallOff.ftc_duration = CallOff.duration;
+            await callOffRepository.UpdateAsync(CallOff);
+        }
+
+        await CurrentUnitOfWork.SaveChangesAsync();
+        return callOffs[0];
+    }
+
+    private async Task<CallOff> UpdateCallOff(CalloffDto model, string assignedStaffName)
+    {
+        var callOff = await callOffRepository.FirstOrDefaultAsync(x => x.Id == model.Id);
+        if (callOff is not null)
+        {
+            callOff.staffid = model.staffid;
+            callOff.staff = assignedStaffName;
+            callOff.start_time = model.start_time;
+            callOff.status = (int)CallOffStatus.Assigned;
+            callOff.datescheduled = model.datescheduled.Date;
+
+            callOff.ftc_staffid = 0;
+            await callOffRepository.UpdateAsync(callOff);
+
+            var plotServices = await plot_serviceRepository
+                .GetAll()
+                .Where(x => x.callref == model.callref)
+                .ToListAsync();
+            foreach (var plotService in plotServices)
+            {
+                plotService.status = 6;
+                plotService.assignedid = callOff.callref;
+                plotService.assigned = assignedStaffName;
+                await plot_serviceRepository.UpdateAsync(plotService);
+
+                var auditEntry = new Audit
+                {
+                    siteid = callOff.siteid,
+                    plotid = plotService.plotid,
+                    customerid = plotService.assignedid,
+                    callref = plotService.callref,
+                    description =
+                        $"Assigned CALLOFF Ref: {plotService.callref} To {assignedStaffName} On {DateTime.Now.Date}",
+                    type = 1,
+                    fullname = assignedStaffName,
+                    staffid = callOff.staffid,
+                    date = DateTime.Now,
+                    fulldescription = null,
+                };
+
+                await auditRepository.InsertAsync(auditEntry);
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
+        return callOff;
     }
 
     private async Task<double> CalculateCompleteSite(int siteId)
@@ -1112,20 +1199,25 @@ public class CallOffAppService(
 
     private (DateTime startDateTime, DateTime endDateTime) CalculateTaskDates(CallOff callOff)
     {
+        var endOfDay = new TimeSpan(18, 0, 0);
         const int totalWorkingMinutes = 10 * 60;
-        TimeSpan workingStartTime = new(8, 0, 0);
-        int totalTaskDurationInMinutes = (int)(totalWorkingMinutes * (callOff.duration / 100.0));
-        DateTime startDateTime =
-            callOff.datescheduled.Date
-            + workingStartTime
-            + TimeSpan.FromMinutes(callOff.start_time * 10);
+        var startTime = callOff.ftc_staffid > 0 ? callOff.ftc_start_time : callOff.start_time;
+        var Duration = callOff.ftc_staffid > 0 ? callOff.ftc_duration : callOff.duration;
+        var startDate = callOff.ftc_staffid > 0 ? callOff.ftc_datescheduled : callOff.datescheduled;
 
-        DateTime endDateTime = startDateTime.AddMinutes(totalTaskDurationInMinutes);
+        TimeSpan workingStartTime = new(8, 0, 0);
+        DateTime startDateTime =
+            callOff.datescheduled.Date + workingStartTime + TimeSpan.FromMinutes(startTime * 10);
+
+        DateTime endDateTime = CalculateEndDate(
+            startDate.Date + workingStartTime + TimeSpan.FromMinutes(startTime * 10),
+            (int)(totalWorkingMinutes * (Duration / 100.0)),
+            workingStartTime,
+            endOfDay
+        );
 
         return (startDateTime, endDateTime);
     }
-
-   
 
     private static DateTime EnsureValidDate(DateTime inputDate, DateTime minDate) =>
         inputDate < minDate ? minDate : inputDate;
@@ -1170,6 +1262,8 @@ public class CallOffAppService(
 
             await MarkReminderDeletedAsync(callOff.callref);
         }
+
+        _callOffCache.Clear();
     }
 
     private async Task RemoveFromCalendarAsync(int id, int callRef, bool isSingle)
@@ -1692,7 +1786,6 @@ public class CallOffAppService(
             CallOffStatus.PartComplete => $"PartComplete CALLOFF Ref: {completeParams.CallRef}",
             CallOffStatus.PartAssigned => $"PartAssigned CALLOFF Ref: {completeParams.CallRef}",
             CallOffStatus.UnAssignedPart => $"UnAssignedPart CALLOFF Ref: {completeParams.CallRef}",
-            CallOffStatus.unConfirmed => $"unConfirmed CALLOFF Ref: {completeParams.CallRef}",
             CallOffStatus.Confirmed => $"Confirmed CALLOFF Ref: {completeParams.CallRef}",
             _ => $"{completeParams.NewStatus} CALLOFF Ref: {completeParams.CallRef}",
         };
@@ -1700,6 +1793,31 @@ public class CallOffAppService(
     #endregion
 
     #region Update CallOff
+    public async Task<CalloffDto> UpdateCallOffDragAndDrop(CalloffDto model)
+    {
+        var callOff = await callOffRepository.FirstOrDefaultAsync(c => c.Id == model.Id);
+        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+        var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == model.staffid);
+
+        var minDateTime = new DateTime(1900, 1, 1);
+        var createdByName = staff?.fullname.Trim() ?? "admin";
+        var assignedStaffName = assignedStaff?.fullname.Trim() ?? "unknown";
+        if (callOff is not null)
+        {
+            callOff.start_time = model.start_time;
+            callOff.staff = assignedStaffName;
+            callOff.staffid = staff.Id;
+            callOff.datescheduled = model.datescheduled;
+
+            await callOffRepository.UpdateAsync(callOff);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
+        var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
+        var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
+
+        return CreateCallOffDto(callOff, startDateTime, endDateTime, bankHolidays, staffHolidays);
+    }
 
     public async Task UpdateCallOff(UpdateCallOffParameters model)
     {
@@ -1967,6 +2085,7 @@ public class CallOffAppService(
         await CreateAuditEntry(callRef, siteId, customer?.CustomerId ?? 0, createdByName);
 
         await CurrentUnitOfWork.SaveChangesAsync();
+        _callOffCache.Clear();
     }
 
     private async Task UpdateCallOffs(IEnumerable<CallOff> callOffs, int siteId)
@@ -1977,25 +2096,6 @@ public class CallOffAppService(
             callOff.status = (int)CallOffStatus.PartAssigned;
             callOff.siteid = siteId;
             await callOffRepository.UpdateAsync(callOff);
-
-            if (_callOffCache.TryGetValue(true, out var cachedData))
-            {
-                var cachedCallOff = cachedData.FirstOrDefault(c => c.callref == callOff.callref);
-                if (cachedCallOff != null)
-                {
-                    cachedData.Remove(cachedCallOff);
-                }
-                else if (_callOffCache.TryGetValue(false, out var cachedInOfficeData))
-                {
-                    var cachedInOfficeCallOff = cachedInOfficeData.FirstOrDefault(c =>
-                        c.callref == callOff.callref
-                    );
-                    if (cachedInOfficeCallOff != null)
-                    {
-                        cachedData.Remove(cachedInOfficeCallOff);
-                    }
-                }
-            }
         }
     }
 
