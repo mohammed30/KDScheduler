@@ -114,7 +114,6 @@ export class schedulerCommandService {
   }
 
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
-    debugger;
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
     const httpOptions = {
       headers: new HttpHeaders({
@@ -169,6 +168,22 @@ export class schedulerCommandService {
     return this.http
       .post(`${this.apiUrl}Calloff/ReinstateCallOff`, servicesDeletedIds, { headers, params })
       .pipe(map((res: any) => res.result));
+  }
+
+  updateCallOffDragAndDrop(model: CalloffDto): Observable<CalloffDto> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOffDragAndDrop`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, model, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off Snag:', error);
+        return throwError(() => new Error('Failed to update call-off Snag.'));
+      }),
+    );
   }
 
   //------------------------------------------------------------------------------------------------

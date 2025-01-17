@@ -7,8 +7,8 @@ module.exports = {
         status: {
           completed: '#C8C8FF',
           partComplete: '#FFCFFF',
-          assigned: '#C8FFC8',
-          assignedSnag: '#e6ffe6',
+          assigned: '#9dfa9d',
+          assignedSnag: '#9bcc9b',
           unavailable: '#FFDCDC',
           meeting: '#D0E1F2',
           meetingCosmetic: '#D2D2DC',
@@ -20,6 +20,7 @@ module.exports = {
           confirmed: '#66c966',
           confirmedSnag: '#65f065',
           default: '#85b7f2',
+          ghost: '#060806',
         },
         slot: {
           completed: '#E1E1FF',

@@ -13,9 +13,9 @@ import { VSiteNotesModel } from '../models/vsite-notes-model';
 import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
 import { CallOffType } from '../Enums/call-off-type';
 import { CallOffStatus } from '../Enums/call-off-status';
-import { DateTime } from 'luxon';
 import { AppointmentCondition } from '../Enums/appointment-condition';
 import { VCalloffServiceDeleted } from '../models/vCall-off-plot-services-deleted';
+import { DateTime } from 'luxon';
 
 @Injectable()
 export class schedulerQueryService {
@@ -39,49 +39,11 @@ export class schedulerQueryService {
   }
 
   getTasksByDateRange(startDate: string, endDate: string): Observable<Appointment[]> {
-    return this.http
-      .get<any[]>(`${this.apiUrl}Calloff/GetAllCalloffsByDateRange?start=${startDate}&endDate=${endDate}`)
-      .pipe(
-        map((res: any) => {
-          const result = res.result as CalloffModel[];
+    const url = `${this.apiUrl}Calloff/GetAllCalloffsByDateRange?start=${startDate}&endDate=${endDate}`;
 
-          return result.map((task) => ({
-            id: task.id,
-            am: task.am,
-            borderColor: '',
-            siteId: task.siteid,
-            colors: task.colours,
-            notes: task.notes,
-            status: task.status,
-            siteid: task.siteid,
-            typeId: task.typeid,
-            callref: task.callref,
-            sitetext: task.sitetext,
-            ownerId: [task.staffid],
-            duration: task.duration,
-            createdBy: task.created_by,
-            ftcStatus: task.ftc_status,
-            totalprice: task.totalprice,
-            job_notes: task.job_notes,
-            note_count: task.note_count,
-            notesprice: task.notesprice,
-            requestedBy: task.requested_by,
-            endDate: new Date(task.endDate),
-            startDate: new Date(task.startDate),
-            next_available: task.next_available,
-            index_staff_qty: task.index_staff_qty,
-            hide_site_notes: task.hide_site_notes,
-            hide_spec_notes: task.hide_spec_notes,
-            description: task.service_description,
-            start_time: task.start_time,
-            plot_description: task.plot_description.trim(),
-            datescheduled: DateTime.fromISO(task.datescheduled),
-            text: ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeid)
-              ? `${task.text}\n${task.sitetext}`
-              : task.text,
-          }));
-        }),
-      );
+    return this.http
+      .get<{ result: CalloffModel[] }>(url)
+      .pipe(map((response) => this.mapCallOffModelToAppointment(response.result)));
   }
 
   getCallOffByReference(callRef: number): Observable<CalloffModel> {
@@ -323,24 +285,10 @@ export class schedulerQueryService {
     return forkJoin([this.getCallOffServices(callRef), this.getSiteDetails(callRef)]);
   }
 
-  GetAllOutStandingCallOffs(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
+  GetAllOutStandingCallOffs(): Observable<tasksModel[]> {
+    return this.http.get<tasksModel[]>(`${this.apiUrl}Calloff/GetAllOutStandingCallOffs`).pipe(
       map((res: any) => {
-        const result = res.result as OutStandingCallOffDto[];
-        return result.map((task) => ({
-          callRef: task.callOffNo,
-          typeId: task.typeId,
-          customerId: task.customer,
-          siteName: task.site,
-          plotDescription: task.plots,
-          serviceDescription: task.service,
-          dateScheduled: task.dateScheduled,
-          duration: task.duration,
-          staff: task.staff,
-          startTime: task.startTime,
-          id: task.id,
-          index_staff_qty: task.IndexStaffQty,
-        }));
+        return res.result;
       }),
       catchError((error) => {
         console.error('Error fetching outstanding call offs:', error);
@@ -384,5 +332,53 @@ export class schedulerQueryService {
         return res.result;
       }),
     );
+  }
+
+  //----------------------------------------------------------
+
+  private mapCallOffModelToAppointment(tasks: CalloffModel[]): Appointment[] {
+    return tasks.map((task) => ({
+      id: task.id,
+      am: task.am,
+      notes: task.notes,
+      status: task.status,
+      siteId: task.siteid,
+      siteid: task.siteid,
+      colors: task.colours,
+      typeId: task.typeid,
+      callref: task.callref,
+      sitetext: task.sitetext,
+      ownerId: [task.staffid > 0 ? task.ftc_staffid : task.staffid],
+      duration: task.duration,
+      job_notes: task.job_notes,
+      createdBy: task.created_by,
+      ftcStatus: task.ftc_status,
+      note_count: task.note_count,
+      notesprice: task.notesprice,
+      totalprice: task.totalprice,
+      start_time: task.start_time,
+      requestedBy: task.requested_by,
+      endDate: new Date(task.endDate),
+      startDate: new Date(task.startDate),
+      next_available: task.next_available,
+      index_staff_qty: task.index_staff_qty,
+      hide_site_notes: task.hide_site_notes,
+      hide_spec_notes: task.hide_spec_notes,
+      description: task.service_description,
+      plot_description: task.plot_description.trim(),
+      datescheduled: DateTime.fromISO(task.datescheduled),
+      text: this.formatTaskText(task),
+      ftc_datescheduled: task.ftc_datescheduled,
+      ftc_duration: task.ftc_duration,
+      ftc_staffid: task.ftc_staffid,
+      ftc_start_time: task.ftc_start_time,
+      ftc_status: task.ftc_status,
+      isGhost: task.ftc_staffid > 0,
+    }));
+  }
+
+  private formatTaskText(task: any): string {
+    const isSpecialType = [CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeid);
+    return isSpecialType ? task.text : `${task.text}\n${task.sitetext}`;
   }
 }

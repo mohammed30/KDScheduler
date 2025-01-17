@@ -27,11 +27,17 @@ export interface CalloffModel {
   plot_description: string;
   requested_by: string;
   duration: number;
-  ftc_status: number;
   created_by: string;
   service_description: string;
   index_staff_qty: number;
   next_available: boolean;
+
+  isGhost: boolean;
+  ftc_status: number;
+  ftc_staffid: number;
+  ftc_duration: number;
+  ftc_start_time: number;
+  ftc_datescheduled: DateTime;
 }
 
 export class Appointment {
@@ -41,7 +47,6 @@ export class Appointment {
   notes: string;
   endDate: Date;
   status: number;
-  siteid: number;
   typeId: number;
   callref: number;
   startDate: Date;
@@ -65,6 +70,13 @@ export class Appointment {
   start_time: number;
   colors: string;
   siteId: number;
+
+  isGhost: boolean;
+  ftc_status!: number;
+  ftc_staffid!: number;
+  ftc_duration!: number;
+  ftc_start_time!: number;
+  ftc_datescheduled!: DateTime;
 }
 
 export class appointmentUpdateModel {

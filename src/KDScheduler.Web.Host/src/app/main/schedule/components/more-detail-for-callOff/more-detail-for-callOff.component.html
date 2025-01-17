@@ -74,13 +74,13 @@
         <div class="flex items-center">
           <div class="font-bold">Start Time:</div>
           <div class="ml-2">
-            {{ selectedAppointment.appointment.startDate | date: 'M/d/yyyy h:mm a' }}
+            {{ selectedAppointment.appointment.startDate | date: 'dd/MM/yyyy h:mm a' }}
           </div>
         </div>
         <div class="flex items-center" *ngIf="selectedAppointment.appointment.endDate">
           <div class="font-bold">End Time:</div>
           <div class="ml-2">
-            {{ selectedAppointment.appointment.endDate | date: 'M/d/yyyy h:mm a' }}
+            {{ selectedAppointment.appointment.endDate | date: 'dd/MM/yyyy h:mm a' }}
           </div>
         </div>
         <div class="flex items-center">
