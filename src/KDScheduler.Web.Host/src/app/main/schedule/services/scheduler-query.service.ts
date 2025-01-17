@@ -348,7 +348,7 @@ export class schedulerQueryService {
       typeId: task.typeid,
       callref: task.callref,
       sitetext: task.sitetext,
-      ownerId: [task.staffid > 0 ? task.ftc_staffid : task.staffid],
+      ownerId: [task.ftc_staffid > 0 ? task.ftc_staffid : task.staffid],
       duration: task.duration,
       job_notes: task.job_notes,
       createdBy: task.created_by,
