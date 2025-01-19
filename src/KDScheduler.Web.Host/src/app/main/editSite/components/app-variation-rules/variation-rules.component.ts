@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { calloffUpdateModel } from '../../models/calloff-model';
 
 @Component({
   selector: 'app-variation-rules',
@@ -9,6 +10,7 @@ export class VariationRulesComponent {
      @Input() isPopupVisible: boolean;
      @Input() siteId: string;
     @Output() onClose = new EventEmitter<boolean>();
+    @Input() callOffData: calloffUpdateModel;
       isVariationRulesPopupVisible : boolean = true;
 
  // Form Data for All Variations

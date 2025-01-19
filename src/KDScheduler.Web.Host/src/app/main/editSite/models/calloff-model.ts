@@ -23,6 +23,7 @@ export interface CalloffModel {
   datescheduled: string;
   callref: number;
   siteName: string;
+  customerName:string;
   staff: string;
   plot_description: string;
   requested_by: string;
@@ -51,7 +52,6 @@ export class Appointment {
   note_count: number;
   requestedBy: string;
   description: string;
-  borderColor: string;
   ftcStatus: number;
   notesprice: number;
   createdBy: string;
@@ -64,11 +64,14 @@ export class Appointment {
   hide_spec_notes: boolean;
   plot_description: string = '';
   start_time: number;
+  colors: string;
+  siteName: string;
 }
 
-export class appointmentUpdateModel {
+export class calloffUpdateModel {
   date: Date;
   staffId: number;
+  siteId: string;
   site: string;
   endDate: Date;
   typeId: number;
@@ -92,4 +95,11 @@ export class appointmentUpdateModel {
   status: number;
   notes: string;
   start_time: number;
+  colors: string;
+  index_staff_qty:number;
+  requestedBy: string;
+  sitetext: string;
+  job_notes:string;
+  next_available:string;
+  customerName:string;
 }

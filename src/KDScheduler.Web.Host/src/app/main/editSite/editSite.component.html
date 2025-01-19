@@ -276,17 +276,19 @@
     <div>
       <dx-data-grid
         id="MainGrid"
+        #MainGrid
         [dataSource]="MainGridDataSource"
         [remoteOperations]="true"
         [showBorders]="true"
         [columnAutoWidth]="true"
         [columnHidingEnabled]="true"
-        (onCellClick)="onCellClick($event)"
+        (onCellClick)="showTooltip($event)"
         (onCellContextMenu)="onCellContextMenu($event)"
         (onRowPrepared)="onRowPrepared($event)"
         (onContextMenuPreparing)="onContextMenuPreparing($event)"
-        [allowColumnResizing]="true"
-      >
+        [allowColumnResizing]="true">
+      <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
+      <!-- (onCellClick)="onCellClick($event)" -->
       <!-- (onContextMenuPreparing)="onContextMenuPreparing($event)" -->
 
       <!-- (onRowPrepared)="onRowPrepared($event)" -->
@@ -309,6 +311,7 @@
                 width="130"
                 [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !rounded' }"
                 type="default"
+                (onClick)="selectAll()"
                 stylingMode="contained"
               ></dx-button>
             </div>
@@ -320,6 +323,7 @@
                 type="default"
                 [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white  !rounded' }"
                 stylingMode="contained"
+                (onClick)="deselectAll()"
                 width="130"
               ></dx-button>
             </div>
@@ -367,9 +371,43 @@
       target="#MainGrid"
       (onItemClick)="onContextMenuItemClick($event)">
     </dx-context-menu> -->
+    <dx-tooltip
+  [target]="tooltipTarget"
+  [visible]="tooltipVisible"
+  showEvent=""
+  hideEvent="mouseleave"
+  position="bottom"
+  [width]="600">
+  <div style="background-color: #D9D9FF; padding: 10px; border-radius: 5px;">
+    <div><strong>Calloff Ref:</strong> {{ selectedRowData.calloffRef }}</div>
+    <div><strong>Plots:</strong> {{ selectedRowData.plots }}</div>
+    <div><strong>Services:</strong> {{ selectedRowData.services }}</div>
+    <div><strong>Scheduled Date:</strong> {{ selectedRowData.scheduledDate }}</div>
+    <div><strong>Assigned to:</strong> {{ selectedRowData.assignedTo }}</div>
+    <div><strong>Status:</strong> <span style="font-weight: bold;">{{ selectedRowData.status }}</span></div>
+
+    <div style="margin-top: 10px; display: flex; gap: 5px;">
+      <button> Edit Calloff </button>
+      <button> Edit/Add Notes </button>
+      <button> Audit Log </button>
+      <button> Preview Calloff </button>
+      <button> Email Applicator </button>
+    </div>
+  </div>
+</dx-tooltip>
+    <!-- <dx-tooltip
+  [target]="tooltipTarget"
+  [(visible)]="isTooltipVisible"
+  [showEvent]="''"
+  [hideEvent]="'mouseleave'"
+  position="top"
+>
+  <div>{{ tooltipContent }}</div>
+</dx-tooltip> -->
     <dx-context-menu
     [(visible)]="isContextMenuVisible"
     [items]="contextMenuItems"
+    [disabled]="isDisabledMenu"
     [target]="contextMenuTarget"
     (onItemClick)="onContextMenuItemClick($event)"
   ></dx-context-menu>
@@ -519,12 +557,17 @@ location="after"
 
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 <houseModal #houseModal></houseModal>
-<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [IsEdit]="IsEdit" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
-<app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId"(onClose)="onCloseAddSnagPopup()"></app-add-snag>
-<app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
-<app-edit-snag *ngIf="isDeleteSnagPopupVisible" [Snags]="Snags"   (onClose)="onCloseDeleteSnagPopup()"></app-edit-snag>
+<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [IsEdit]="IsEdit" [callOffData]="callOffData"  (onClose)="closeAddNewPlot()"></app-add-edit-plot>
+<app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
+<app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"  [callOffData]="callOffData"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
+<app-edit-snag *ngIf="isDeleteSnagPopupVisible" [Snags]="Snags"  [callOffData]="callOffData"  (onClose)="onCloseDeleteSnagPopup()"></app-edit-snag>
 <audit-log-site-popup *ngIf="isAuditLogPopupVisible" [siteId]="siteId" (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>
-<app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
-<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
+<app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" [callOffData]="callOffData"  (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
+<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote"  [callOffData]="callOffData"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
+<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote"  [callOffData]="callOffData"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
+
 <!-- scheduleComponents -->
 <app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>
+<app-create-reminder *ngIf="isShowCreateReminderpopupVisible" (onClose)="closeAddReminder()"></app-create-reminder>
+<app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [isEditCalloff] ="isEditCalloff"(onClose)="closeEditCalloff()" ></app-edit-call-off-site>
+<app-call-off-color-site  *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>

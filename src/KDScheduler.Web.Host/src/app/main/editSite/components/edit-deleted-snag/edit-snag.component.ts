@@ -16,6 +16,7 @@ import { SnagPramaters } from '../../models/snag-Pramaters';
 import { get } from 'http';
 import { debug } from 'console';
 import { CallOffStatus } from '@app/main/schedule/Enums/call-off-status';
+import { calloffUpdateModel } from '../../models/calloff-model';
 
 @Component({
   selector: 'app-edit-snag',
@@ -26,7 +27,7 @@ export class EditSnagComponent implements OnInit {
   @Input() isPopupVisible: boolean ;
   @Output() onClose = new EventEmitter<boolean>();
   isEditSnagPopupVisible: boolean = true;
- 
+   @Input() callOffData: calloffUpdateModel;
 
  
   @Input() Snags: SnagPramaters| null ;

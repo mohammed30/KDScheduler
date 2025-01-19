@@ -8,6 +8,7 @@ import { DomSanitizer , SafeHtml} from '@node_modules/@angular/platform-browser'
 import { finalize, take } from 'rxjs';
 import { DateTime } from 'luxon';
 import { confirm } from 'devextreme/ui/dialog';
+import { calloffUpdateModel } from '../../models/calloff-model';
 
 @Component({
   selector: 'app-admin-site-notes',
@@ -16,10 +17,12 @@ import { confirm } from 'devextreme/ui/dialog';
 })
 export class AdminSiteNotesComponent implements OnInit {
    @Input() isPopupVisible: boolean;
+   @Input() IsAdminSiteNote:boolean;
     @Output() onClose = new EventEmitter<boolean>();
     @Input() isMainPopupVisible = true;
     @Input() callRef!: number;
     @Input() siteId: string;
+    @Input() callOffData: calloffUpdateModel;
     isAdminSiteNotesPopupVisible : boolean = true;
 
   // isPopupVisible: boolean = false;
@@ -57,6 +60,7 @@ export class AdminSiteNotesComponent implements OnInit {
   ngOnInit() {
     debugger;
     this.loadNotes(this.siteId);
+    var  t  = this.IsAdminSiteNote;
   }
   sanitizeHtml(html: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(html);
@@ -82,7 +86,10 @@ export class AdminSiteNotesComponent implements OnInit {
 
   private loadNotes(sietId :string ) {
     debugger;
+    
     this.isDataLoaded = false;
+    if (this.IsAdminSiteNote === true)
+      {
     this._schedulerQueryService
       .getSiteNotes(sietId)
       .pipe(
@@ -99,6 +106,25 @@ export class AdminSiteNotesComponent implements OnInit {
           this._schedulerCommandService.showMessageInPopup('Failed to load notes', MessagesTypes.error);
         },
       });
+    }
+    else{
+      this._schedulerQueryService
+      .getVSiteNotes(64447)
+      .pipe(
+        take(1),
+        finalize(() => (this.isDataLoaded = true)),
+      )
+      .subscribe({
+        next: (notes) => {
+          this.notes = notes;
+          this.filterNotes();
+        },
+        error: (error) => {
+          console.error('Failed to load notes', error);
+          this._schedulerCommandService.showMessageInPopup('Failed to load notes', MessagesTypes.error);
+        },
+      });
+    }
   }
  private filterNotes() {
      this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);

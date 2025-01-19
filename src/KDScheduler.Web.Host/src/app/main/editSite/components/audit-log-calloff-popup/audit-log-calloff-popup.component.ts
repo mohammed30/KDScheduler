@@ -4,6 +4,7 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { take } from 'rxjs';
 import { AuditDto } from '@shared/service-proxies/service-proxies';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
+import { calloffUpdateModel } from '../../models/calloff-model';
 
 @Component({
   selector: 'app-audit-log-calloff-popup',
@@ -14,6 +15,8 @@ export class AuditLogCalloffPopupComponent implements OnChanges {
   @Input() showPopup = false;
   @Input() callRef: number;
   @Output() closePopup = new EventEmitter();
+  @Input() callOffData: calloffUpdateModel;
+
   isShowAuditLogCalloffpopupVisible : boolean = true;
 
   isLoading = false;

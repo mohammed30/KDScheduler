@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { EditSiteAppServiceProxy } from '../../editSite.service';
+import { calloffUpdateModel } from '../../models/calloff-model';
 
 @Component({
   selector: 'app-add-edit-plot',
@@ -12,6 +13,7 @@ export class AddEditPlotComponent {
   @Input() isPopupVisible: boolean;
   @Input() IsEdit: boolean;
   @Output() onClose = new EventEmitter<boolean>();
+  @Input() callOffData: calloffUpdateModel;
   isShowAddNewPlotPopupVisible: boolean = true; // Controls popup visibility
   plotReference: string = ''; // Plot reference value
   houseType: string = ''; // Selected house type

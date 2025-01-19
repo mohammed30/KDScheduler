@@ -25,11 +25,13 @@ import { VariationRulesComponent } from './components/app-variation-rules/variat
 import { AdminSiteNotesComponent } from './components/Admin-site-notes/admin-site-notes.component';
 import { AuditLogCalloffPopupComponent } from './components/audit-log-calloff-popup/audit-log-calloff-popup.component';
 import { CreateReminderComponent } from './components/create-reminder/create-reminder.component';
+import { EditCallOffSiteComponent } from './components/edit-call-off-site/edit-call-off-site.component';
+import { CallOffColorSiteComponent } from './components/call-off-color-site/call-off-color.component';
 
 
 @NgModule({
   declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent,AuditLogSitePopupComponent
-    ,VariationRulesComponent,AdminSiteNotesComponent,AuditLogCalloffPopupComponent,CreateReminderComponent],
+    ,VariationRulesComponent,AdminSiteNotesComponent,AuditLogCalloffPopupComponent,CreateReminderComponent,EditCallOffSiteComponent,CallOffColorSiteComponent],
   imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule,ScheduleModule],
 })
 export class EditSiteModule {}
