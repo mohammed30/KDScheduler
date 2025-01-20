@@ -348,7 +348,7 @@ export class schedulerQueryService {
       typeId: task.typeid,
       callref: task.callref,
       sitetext: task.sitetext,
-      ownerId: [task.ftc_staffid > 0 ? task.ftc_staffid : task.staffid],
+      ownerId: !task.isGhost ? [task.staffid] : [task.ftc_staffid],
       duration: task.duration,
       job_notes: task.job_notes,
       createdBy: task.created_by,
@@ -373,7 +373,7 @@ export class schedulerQueryService {
       ftc_staffid: task.ftc_staffid,
       ftc_start_time: task.ftc_start_time,
       ftc_status: task.ftc_status,
-      isGhost: task.ftc_staffid > 0,
+      isGhost: task.isGhost,
     }));
   }
 

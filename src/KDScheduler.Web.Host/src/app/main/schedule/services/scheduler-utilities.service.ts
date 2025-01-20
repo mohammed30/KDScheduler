@@ -69,6 +69,8 @@ export class SchedulerUtilitiesService {
     this._schedulerCommand.ShowMessage(message, MessagesTypes.warning);
   }
 
+  //-------------------------------------------- GetStatuse Color------------------------------------------
+
   getStatusColor(
     status: number,
     typeId?: number,
@@ -400,15 +402,13 @@ export class SchedulerUtilitiesService {
   }
 
   checkPeriodConflict(slotStart: Date, taskDuration: number, ownerId: number): boolean {
-    const slotEnd = new Date(slotStart.getTime() + taskDuration * 60 * 1000);
+    const taskEndTime = new Date(slotStart.getTime() + taskDuration * 60 * 1000);
 
     const appointmentsInSlot = this.appointmentsData.filter((appointment: Appointment) => {
       const appointmentStart = new Date(appointment.startDate);
       const appointmentEnd = new Date(appointment.endDate);
 
-      return (
-        appointment.ownerId[0] === ownerId && appointmentStart < slotEnd && appointmentEnd > slotStart // Overlap condition
-      );
+      return appointment.ownerId[0] === ownerId && appointmentStart < taskEndTime && appointmentEnd > slotStart;
     });
 
     return appointmentsInSlot.length > 0;
@@ -604,6 +604,7 @@ export class SchedulerUtilitiesService {
     model.duration = task.duration;
     model.sitetext = task.sitetext;
     model.staffid = task.ownerId[0];
+    model.ftc_staffid = task.ownerId[1];
     model.created_by = task.createdBy;
     model.ftc_status = task.ftcStatus;
     model.totalprice = task.totalprice;
@@ -629,7 +630,10 @@ export class SchedulerUtilitiesService {
     const minutesDifference = task.startDate.getMinutes();
 
     model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-
+    model.ftc_datescheduled = task.ftc_datescheduled;
+    model.ftc_duration = task.ftc_duration;
+    model.ftc_start_time = task.ftc_start_time;
+    model.ftc_status = task.ftc_status;
     return model;
   }
 
@@ -645,7 +649,7 @@ export class SchedulerUtilitiesService {
     task.callref = model.callref;
     task.duration = model.duration;
     task.sitetext = model.sitetext;
-    task.ownerId = [model.staffid];
+    task.ownerId = [model.staffid, model.ftc_staffid];
     task.createdBy = model.created_by;
     task.ftcStatus = model.ftc_status;
     task.totalprice = model.totalprice;
@@ -666,7 +670,10 @@ export class SchedulerUtilitiesService {
       ? `${model.text}\n${model.sitetext}`
       : model.text;
     task.start_time = model.start_time;
-
+    task.ftc_datescheduled = model.ftc_datescheduled;
+    task.ftc_duration = model.ftc_duration;
+    task.ftc_start_time = model.ftc_start_time;
+    task.isGhost = model.ftc_staffid > 0 && model.staffid === 0;
     return task;
   }
 

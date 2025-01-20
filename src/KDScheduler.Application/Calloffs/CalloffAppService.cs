@@ -62,27 +62,44 @@ public class CallOffAppService(
     #region Get Call Off In Period
     public async Task<List<CalloffDto>> GetAllCallOffsByDateRange(DateTime start, DateTime endDate)
     {
-        var result = new List<CalloffDto>();
-        const int totalMuntinOfDay = 10 * 60;
-        var defaultStartTime = new TimeSpan(8, 0, 0);
+        var OriginalCallOffs = await GetCallOffsByQuery(start, endDate, isPrimary: true);
+        var GhostsCallOffs = await GetCallOffsByQuery(start, endDate, isPrimary: false);
+
+        foreach (var callOff in GhostsCallOffs)
+            callOff.IsGhost = true;
+
+        return [.. OriginalCallOffs, .. GhostsCallOffs];
+    }
+
+    private async Task<List<CalloffDto>> GetCallOffsByQuery(
+        DateTime start,
+        DateTime endDate,
+        bool isPrimary
+    )
+    {
+        var callOffs = await QueryCallOffs(start, endDate, isPrimary);
         var bankHolidays = await GetBankHolidays(start, endDate);
         var staffHolidays = await GetStaffHolidays(start, endDate);
-        var callOffs = await GetCallOffs(start, endDate);
 
+        var result = new List<CalloffDto>();
+        const int totalMinutesOfDay = 10 * 60;
+        var defaultStartTime = new TimeSpan(8, 0, 0);
         foreach (var callOff in callOffs)
         {
-            int totalTaskDurationInMinutes = (int)(totalMuntinOfDay * (callOff.duration / 100.0));
+            var duration = isPrimary ? callOff.duration : callOff.ftc_duration;
+            var dateScheduled = isPrimary ? callOff.datescheduled : callOff.ftc_datescheduled;
+            var start_time = isPrimary ? callOff.start_time : callOff.ftc_start_time;
+
+            int totalTaskDurationInMinutes = (int)(totalMinutesOfDay * (callOff.duration / 100.0));
             DateTime currentStartDateTime =
-                callOff.datescheduled.Date
-                + defaultStartTime
-                + TimeSpan.FromMinutes(callOff.start_time * 10);
+                dateScheduled.Date + defaultStartTime + TimeSpan.FromMinutes(start_time * 10);
 
             List<(CallOff callOff, DateTime endDatetime)> crossSlotCallOff = [];
             DateTime endDateTime = new();
             while (totalTaskDurationInMinutes > 0)
             {
                 int currentDayAvailableMinutes =
-                    totalMuntinOfDay
+                    totalMinutesOfDay
                     - (int)(currentStartDateTime.TimeOfDay - defaultStartTime).TotalMinutes;
 
                 if (totalTaskDurationInMinutes <= currentDayAvailableMinutes)
@@ -135,11 +152,55 @@ public class CallOffAppService(
         return result;
     }
 
-    private async Task<List<Staff_bankholiday>> GetBankHolidays(DateTime SD, DateTime ED)
+    private async Task<List<CallOff>> QueryCallOffs(
+        DateTime startDate,
+        DateTime endDate,
+        bool isPrimary
+    )
+    {
+        if (isPrimary)
+        {
+            return await callOffRepository
+                .GetAll()
+                .Where(c =>
+                    c.datescheduled.AddMinutes((c.duration + c.start_time) / 100) >= startDate
+                    && c.datescheduled <= endDate
+                    && c.deleted == 0
+                    && c.status > 5
+                    && c.staffid > 0
+                )
+                .OrderByDescending(c => c.Id)
+                .ToListAsync();
+        }
+        else
+        {
+            return await callOffRepository
+                .GetAll()
+                .Where(c =>
+                    c.ftc_datescheduled.AddMinutes((c.ftc_duration + c.ftc_start_time) / 100)
+                        >= startDate
+                    && c.ftc_datescheduled <= endDate
+                    && c.deleted == 0
+                    && c.ftc_status > 0
+                    && c.status < 7
+                    && c.ftc_staffid > 0
+                    && c.next_available == true
+                )
+                .OrderBy(c => c.callref)
+                .ToListAsync();
+        }
+    }
+
+    private async Task<List<Staff_bankholiday>> GetBankHolidays(
+        DateTime startDate,
+        DateTime endDate
+    )
     {
         return await staff_bankHolidayRepository
             .GetAll()
-            .Where(x => x.fromdate.Date <= ED.Date && x.todate.Date >= SD.Date && !x.deleted)
+            .Where(x =>
+                x.fromdate.Date <= endDate.Date && x.todate.Date >= startDate.Date && !x.deleted
+            )
             .ToListAsync();
     }
 
@@ -153,40 +214,24 @@ public class CallOffAppService(
             .ToListAsync();
     }
 
-    private async Task<List<CallOff>> GetCallOffs(DateTime startDate, DateTime endDate)
-    {
-        return await callOffRepository
-            .GetAll()
-            .Where(c =>
-                c.status > 5
-                && c.staffid > 0
-                && c.deleted == 0
-                && c.datescheduled.Date >= startDate.Date
-                && c.datescheduled.Date <= endDate.Date
-            )
-            .OrderBy(c => c.datescheduled)
-            .ThenBy(c => c.staffid)
-            .ThenBy(c => c.start_time)
-            .ToListAsync();
-    }
-
     private static CalloffDto CreateCallOffDto(
         CallOff callOff,
         DateTime startDateTime,
         DateTime endDateTime,
         List<Staff_bankholiday> bankHolidays,
         List<Staff_holiday> staffHolidays
-    ) =>
-        new()
+    )
+    {
+        return new CalloffDto
         {
             Id = callOff.Id,
-            AM = callOff.AM,
+            StartDate = startDateTime,
             EndDate = endDateTime,
+            IsGhost = false, // Default value
             notes = callOff.notes?.Trim(),
             status = callOff.status,
             typeid = callOff.typeid,
             siteid = callOff.siteid,
-            StartDate = startDateTime,
             colours = callOff.colours,
             staffid = callOff.staffid,
             callref = callOff.callref,
@@ -216,6 +261,7 @@ public class CallOffAppService(
             ftc_start_time = callOff.ftc_start_time,
             ftc_duration = callOff.ftc_duration,
         };
+    }
     #endregion
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
@@ -249,6 +295,7 @@ public class CallOffAppService(
 
         var vCallOffQuery = await vCallOffRepository
             .GetAll()
+            .AsNoTracking()
             .Where(vCallOff =>
                 vCallOff.Status == (int)CallOffStatus.PartAssigned && vCallOff.Deleted == 0
             )
@@ -288,7 +335,6 @@ public class CallOffAppService(
                 CustomerId = vCallOff.CustomerId ?? 0,
                 Duration = vCallOff.Duration,
             })
-            .AsNoTracking()
             .ToListAsync();
 
         return vCallOffQuery;
@@ -302,6 +348,7 @@ public class CallOffAppService(
 
         var query = await callOffRepository
             .GetAll()
+            .AsNoTracking()
             .Where(callOff =>
                 callOff.deleted == 0
                 && callOff.status < 7
@@ -1031,6 +1078,7 @@ public class CallOffAppService(
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
     public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
     {
+        var isGhost = false;
         var callOff = new CallOff();
         int staffId = model.ftc_staffid > 0 ? model.ftc_staffid : model.staffid;
         var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
@@ -1043,6 +1091,7 @@ public class CallOffAppService(
         if (model.ftc_staffid > 0 && model.Id > 0)
         {
             callOff = await UpdateGhost(model);
+            isGhost = true;
         }
         else if (model.Id > 0)
         {
@@ -1072,28 +1121,43 @@ public class CallOffAppService(
         var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
         var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
 
-        return CreateCallOffDto(callOff, startDateTime, endDateTime, bankHolidays, staffHolidays);
+        var result = CreateCallOffDto(
+            callOff,
+            startDateTime,
+            endDateTime,
+            bankHolidays,
+            staffHolidays
+        );
+        result.IsGhost = isGhost;
+        return result;
     }
 
     private async Task<CallOff> UpdateGhost(CalloffDto model)
     {
-        var callOffs = await callOffRepository
-            .GetAll()
-            .Where(c => c.callref == model.callref)
-            .ToListAsync();
-
-        foreach (var CallOff in callOffs)
+        try
         {
-            CallOff.ftc_status = (int)CallOffStatus.Assigned;
-            CallOff.ftc_datescheduled = model.datescheduled.Date;
-            CallOff.ftc_start_time = model.start_time;
-            CallOff.ftc_staffid = model.staffid;
-            CallOff.ftc_duration = CallOff.duration;
-            await callOffRepository.UpdateAsync(CallOff);
-        }
+            var callOffs = await callOffRepository
+                .GetAll()
+                .Where(c => c.callref == model.callref)
+                .ToListAsync();
 
-        await CurrentUnitOfWork.SaveChangesAsync();
-        return callOffs[0];
+            foreach (var CallOff in callOffs)
+            {
+                CallOff.ftc_staffid = model.ftc_staffid;
+                CallOff.ftc_duration = CallOff.duration;
+                CallOff.ftc_start_time = model.start_time;
+                CallOff.ftc_status = (int)CallOffStatus.Assigned;
+                CallOff.ftc_datescheduled = model.datescheduled.Date;
+                await callOffRepository.UpdateAsync(CallOff);
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+            return callOffs[0];
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
     }
 
     private async Task<CallOff> UpdateCallOff(CalloffDto model, string assignedStaffName)
@@ -1213,15 +1277,14 @@ public class CallOffAppService(
 
     private (DateTime startDateTime, DateTime endDateTime) CalculateTaskDates(CallOff callOff)
     {
-        var endOfDay = new TimeSpan(18, 0, 0);
+        TimeSpan endOfDay = new(18, 0, 0);
         const int totalWorkingMinutes = 10 * 60;
-        var startTime = callOff.ftc_staffid > 0 ? callOff.ftc_start_time : callOff.start_time;
-        var Duration = callOff.ftc_staffid > 0 ? callOff.ftc_duration : callOff.duration;
-        var startDate = callOff.ftc_staffid > 0 ? callOff.ftc_datescheduled : callOff.datescheduled;
-
         TimeSpan workingStartTime = new(8, 0, 0);
+        var Duration = callOff.ftc_staffid > 0 ? callOff.ftc_duration : callOff.duration;
+        var startTime = callOff.ftc_staffid > 0 ? callOff.ftc_start_time : callOff.start_time;
+        var startDate = callOff.ftc_staffid > 0 ? callOff.ftc_datescheduled : callOff.datescheduled;
         DateTime startDateTime =
-            callOff.datescheduled.Date + workingStartTime + TimeSpan.FromMinutes(startTime * 10);
+            startDate.Date + workingStartTime + TimeSpan.FromMinutes(startTime * 10);
 
         DateTime endDateTime = CalculateEndDate(
             startDate.Date + workingStartTime + TimeSpan.FromMinutes(startTime * 10),
@@ -1250,6 +1313,23 @@ public class CallOffAppService(
         {
             await DeleteCallOffAsync(id, callRef, isSingle);
         }
+    }
+
+    [AbpAuthorize(AppPermissions.Pages_Calloff_Delete)]
+    public async Task RemoveGhostFromCalendar(int callRef)
+    {
+        var callOffs = await callOffRepository
+            .GetAll()
+            .Where(c => c.callref == callRef)
+            .ToListAsync();
+        foreach (var callOff in callOffs)
+        {
+            callOff.ftc_status = 0;
+            callOff.ftc_staffid = 0;
+
+            await callOffRepository.UpdateAsync(callOff);
+        }
+        await CurrentUnitOfWork.SaveChangesAsync();
     }
 
     private async Task DeleteCallOffAsync(int id, int callRef, bool isSingle)

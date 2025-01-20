@@ -1,14 +1,13 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { take, takeLast } from 'rxjs';
-import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
+import { take } from 'rxjs';
+import { Appointment } from '../../models/calloff-model';
 import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
-import { CalloffDto, ColoursDto } from '@shared/service-proxies/service-proxies';
+import { ColoursDto } from '@shared/service-proxies/service-proxies';
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
-import { error } from 'console';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({

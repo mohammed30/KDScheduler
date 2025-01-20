@@ -12,6 +12,7 @@ export enum ContextMenuItemKey {
   Complete = 'Complete',
   Confirm = 'Confirm',
   Unconfirm = 'Unconfirm',
+  GoToCallOff = 'Go To Original CallOff',
 }
 
 export const ContextMenuItemsConfig: Record<ContextMenuItemKey, { text: string; icon: string }> = {
@@ -28,4 +29,5 @@ export const ContextMenuItemsConfig: Record<ContextMenuItemKey, { text: string; 
   [ContextMenuItemKey.Complete]: { text: 'Complete', icon: 'dx-icon-taskcomplete' },
   [ContextMenuItemKey.Confirm]: { text: 'Confirm', icon: 'dx-icon-check' },
   [ContextMenuItemKey.Unconfirm]: { text: 'Unconfirm', icon: 'dx-icon-close' },
+  [ContextMenuItemKey.GoToCallOff]: { text: 'Go To Original CallOff', icon: 'dx-icon-arrowback' },
 };
