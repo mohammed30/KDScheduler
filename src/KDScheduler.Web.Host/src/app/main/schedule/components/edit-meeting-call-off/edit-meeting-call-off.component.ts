@@ -120,7 +120,7 @@ export class EditMeetingCallOffComponent {
 
   saveCallOff(): void {
     this.isSaving = true;
-    const model = this._schedulerUtilities.mapCalloffToAppointment(this.callOffData);
+    const model = this._schedulerUtilities.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 
     this.schedulerService
       .updateSnagCallOff(model)

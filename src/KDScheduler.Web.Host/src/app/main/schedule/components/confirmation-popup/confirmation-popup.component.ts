@@ -1,5 +1,5 @@
 import { take } from 'rxjs';
-import { StatusClasses } from '../../Enums/status-classes';
+import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { CallOffStatus } from '../../Enums/call-off-status';
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
@@ -128,7 +128,7 @@ export class ConfirmationPopupComponent {
       const status = e.data.status;
       const typeId = e.data.typeId;
 
-      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
+      e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
       if (e.isSelected) e.rowElement.classList.remove('dx-selection');
       const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));

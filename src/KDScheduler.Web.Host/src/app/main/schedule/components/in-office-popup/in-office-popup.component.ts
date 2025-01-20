@@ -88,7 +88,7 @@ export class InOfficePopupComponent {
     model.service_description = '  ';
     model.typeid = this.popupData.typeId;
     model.status = this.popupData.status;
-    model.staffid = this.popupData.ownerId[0];
+    model.staffid = this.popupData.ownerId[0] === 0 ? this.popupData.ownerId[1] : this.popupData.ownerId[0];
     model.am = this.selectedOption === 'amOnly';
     model.datescheduled = DateTime.fromJSDate(this.popupData.startDate);
     model.duration = this.calculateDuration();
@@ -145,7 +145,7 @@ export class InOfficePopupComponent {
       callref: response.callref,
       duration: response.duration,
       sitetext: response.sitetext,
-      ownerId: [response.staffid],
+      ownerId: [response.staffid, response.ftc_staffid],
       borderColor: response.colours,
       ftcStatus: response.ftc_status,
       createdBy: response.created_by,

@@ -1,12 +1,8 @@
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { DateTime } from 'luxon';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
-import { CallOffStatus } from '../../Enums/call-off-status';
 import { Resource } from '../../models/applicator-model';
 import { take } from 'rxjs';
-import { OutStandingCallOffDto } from '../../models/vcall-off-service-model';
 import { tasksModel } from '../../models/tasks-model';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 

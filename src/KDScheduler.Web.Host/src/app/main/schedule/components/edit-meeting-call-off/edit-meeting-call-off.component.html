@@ -10,7 +10,7 @@
   [(visible)]="isPopupVisible"
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
-    <img src="../../../../../assets/icons/applicator-standerd.svg" alt="Edit Call-Off Icon" class="h-8" />
+    <img src="../../../../../assets/icons/employee-svgrepo-com.svg" alt="Edit Call-Off Icon" class="h-8" />
     <h1>Edit Meeting</h1>
   </div>
 
@@ -18,18 +18,22 @@
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">No. of Staff</label>
-        <dx-number-box [(value)]="callOffData.index_staff_qty" [showSpinButtons]="true"></dx-number-box>
+        <dx-number-box
+          [(value)]="callOffData.index_staff_qty"
+          [disabled]="callOffData.isGhost"
+          [showSpinButtons]="true"
+        ></dx-number-box>
       </div>
       <div>
         <label class="block font-semibold text-gray-700">Address</label>
-        <dx-text-box [(value)]="callOffData.sitetext"></dx-text-box>
+        <dx-text-box [(value)]="callOffData.sitetext" [disabled]="callOffData.isGhost"></dx-text-box>
       </div>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">Request By</label>
-        <dx-text-box [(value)]="callOffData.requestedBy"></dx-text-box>
+        <dx-text-box [(value)]="callOffData.requestedBy" [disabled]="callOffData.isGhost"></dx-text-box>
       </div>
 
       <div>
@@ -39,13 +43,14 @@
           displayExpr="text"
           [items]="callOffTypes"
           [(value)]="callOffData.plot_description"
+          [disabled]="callOffData.isGhost"
         ></dx-select-box>
       </div>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Reason</label>
-      <dx-text-area [(value)]="callOffData.description" [height]="50"></dx-text-area>
+      <dx-text-area [(value)]="callOffData.description" [disabled]="callOffData.isGhost" [height]="50"></dx-text-area>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
@@ -60,14 +65,28 @@
 
       <div>
         <label class="block font-semibold text-gray-700">Target Date</label>
-        <dx-date-box [(value)]="callOffData.datescheduled" displayFormat="dd/MM/yyyy"></dx-date-box>
+        <dx-date-box
+          [(value)]="callOffData.datescheduled"
+          [disabled]="callOffData.isGhost"
+          displayFormat="dd/MM/yyyy"
+        ></dx-date-box>
       </div>
     </div>
 
     <div class="grid grid-cols-4 gap-4">
       <!-- Start and End Time Select Boxes -->
-      <dx-select-box [(value)]="startHour" [items]="hours" label="Start Time (Hour)"></dx-select-box>
-      <dx-select-box [(value)]="startMinute" [items]="minutes" label="Start Time (Minute)"></dx-select-box>
+      <dx-select-box
+        [(value)]="startHour"
+        [disabled]="callOffData.isGhost"
+        [items]="hours"
+        label="Start Time (Hour)"
+      ></dx-select-box>
+      <dx-select-box
+        [(value)]="startMinute"
+        [disabled]="callOffData.isGhost"
+        [items]="minutes"
+        label="Start Time (Minute)"
+      ></dx-select-box>
       <dx-select-box [(value)]="endHour" [items]="hours" [disabled]="true" label="End Time (Hour)"></dx-select-box>
       <dx-select-box
         [(value)]="endMinute"
@@ -79,16 +98,16 @@
 
     <div>
       <label class="block font-semibold text-gray-700">Other Jobs</label>
-      <dx-text-area [(value)]="callOffData.notes" [height]="90"></dx-text-area>
+      <dx-text-area [disabled]="callOffData.isGhost" [(value)]="callOffData.notes" [height]="90"></dx-text-area>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Job Notes</label>
-      <dx-text-area [(value)]="callOffData.job_notes" [height]="90"></dx-text-area>
+      <dx-text-area [disabled]="callOffData.isGhost" [(value)]="callOffData.job_notes" [height]="90"></dx-text-area>
     </div>
 
     <div class="flex items-center gap-2 mt-2">
-      <dx-check-box [(value)]="callOffData.next_available"></dx-check-box>
+      <dx-check-box [disabled]="callOffData.isGhost" [(value)]="callOffData.next_available"></dx-check-box>
       <label class="font-semibold text-gray-700">Fit into a cancellation</label>
     </div>
     <dx-load-panel [visible]="isSaving"></dx-load-panel>

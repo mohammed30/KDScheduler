@@ -55,7 +55,7 @@ export class EditOrAddSnagCalloffComponent {
     if (this.isSaving) return;
 
     this.isSaving = true;
-    const model = this._schedulerUtilities.mapCalloffToAppointment(this.callOffData);
+    const model = this._schedulerUtilities.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 
     if (this.addNewSnag) {
     } else {
@@ -64,16 +64,13 @@ export class EditOrAddSnagCalloffComponent {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.ShowMessage(
-              `Call Off ${this.callOffData.callref} Updated Successfully`,
-              MessagesTypes.success,
-            );
+            this._schedulerUtilities.showSuccessMessage(`Call Off ${this.callOffData.callref} Updated Successfully`);
 
             this.closePopup(false);
           },
           error: (error) => {
             console.error('Failed to update snag', error);
-            this._schedulerCommand.ShowMessage('Failed to update snag', MessagesTypes.error);
+            this._schedulerUtilities.showErrorMessage('Failed to update snag');
           },
           complete: () => {
             this.isSaving = false;

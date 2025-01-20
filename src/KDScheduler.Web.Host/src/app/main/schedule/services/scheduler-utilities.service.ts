@@ -1,17 +1,29 @@
-import { Injectable } from '@angular/core';
+import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
-import { StatusClasses } from '../Enums/status-classes';
-import { Resource } from '../models/applicator-model';
+import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
+import { customerListModel, Resource } from '../models/applicator-model';
 import { tasksModel, Task } from '../models/tasks-model';
 import { DateTime } from 'luxon';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
-import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
+import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
+import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
+import { schedulerCommandService } from './scheduler-command.service';
+import { schedulerQueryService } from './scheduler-query.service';
+import { switchMap, take, tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SchedulerUtilitiesService {
+  isAppointmentFeched = false;
+  appointmentsData: Appointment[] = [];
+  customerList: customerListModel[] = [];
+  highlightedCallOff: Appointment | null = null;
+  constructor(
+    private _schedulerQuery: schedulerQueryService,
+    private _schedulerCommand: schedulerCommandService,
+  ) {}
   schedulerViews = [
     {
       name: 'Week View',
@@ -45,118 +57,204 @@ export class SchedulerUtilitiesService {
     },
   ];
 
-  getStatusColor(status: number, typeId?: number, index_staff_qty?: number, isCustomerPopup = false): string {
-    const baseClass = this.getBaseStatusClass(status, typeId, isCustomerPopup);
-    const borderClass = index_staff_qty && index_staff_qty > 1 ? '!border !border-red-600' : '';
+  showErrorMessage(message: string): void {
+    this._schedulerCommand.ShowMessage(message, MessagesTypes.error);
+  }
+
+  showSuccessMessage(message: string) {
+    this._schedulerCommand.ShowMessage(message, MessagesTypes.success);
+  }
+
+  showWarningMessage(message: string) {
+    this._schedulerCommand.ShowMessage(message, MessagesTypes.warning);
+  }
+
+  //-------------------------------------------- GetStatuse Color------------------------------------------
+
+  getStatusColor(
+    status: number,
+    typeId?: number,
+    staffQTY?: number,
+    isGhost = false,
+    isAppointment = false,
+    isCustomerPopup = false,
+  ): string {
+    let baseClass = this.getBaseStatusClass(status, typeId, isAppointment, isCustomerPopup, isGhost);
+    let borderClass = '';
+
+    if (staffQTY && staffQTY > 1) {
+      baseClass = baseClass
+        .split(' ')
+        .filter((cls) => !cls.startsWith('!border'))
+        .join(' ')
+        .trim();
+      borderClass = '!border !border-red-600';
+    }
+
     return `${baseClass} ${borderClass}`.trim();
   }
 
-  private getBaseStatusClass(status: number, typeId?: number, isCustomerPopup?: boolean): string {
-    switch (status) {
-      case 5:
-        return StatusClasses.Default;
-
-      case CallOffStatus.Assigned:
-        return this.getAssignedStatusClass(typeId, isCustomerPopup);
-
-      case CallOffStatus.Completed:
-        return this.getCompletedStatusClass(typeId);
-
-      case CallOffStatus.PartComplete:
-        return StatusClasses.PartComplete;
-
-      case CallOffStatus.PartAssigned:
-        return this.getPartAssignedStatusClass(typeId);
-
-      case CallOffStatus.Confirmed:
-        return this.getConfirmedStatusClass(typeId);
-
-      case CallOffStatus.UnAssigned:
-        return StatusClasses.UnAssigned;
-      default:
-        return StatusClasses.Default;
-    }
-  }
-
-  private getAssignedStatusClass(typeId?: number, isCustomerPopup?: boolean): string {
-    const statusClassMap: Record<number, string> = {
-      [CallOffType.UnAvailable]: StatusClasses.Unavailable,
-      [CallOffType.SiteVisit]: isCustomerPopup ? StatusClasses.Assigned : StatusClasses.MeetingCosmetic,
-      [CallOffType.Snag]: StatusClasses.AssignedSnag,
-      [CallOffType.SnagExtra]: StatusClasses.AssignedSnag,
-      [CallOffType.Extra]: StatusClasses.AssignedSnag,
-      [CallOffType.Meeting]: isCustomerPopup ? StatusClasses.Assigned : StatusClasses.Meeting,
-      [CallOffType.InOffice]: StatusClasses.InOffice,
+  private getBaseStatusClass(
+    status: number,
+    typeId?: number,
+    isAppointment = false,
+    isCustomerPopup = false,
+    isGhost = false,
+  ): string {
+    if (isGhost) return isAppointment ? StatusClassesWithGradient.Ghost : StatusClassesWithoutGradient.Ghost;
+    const statusClassMap: Record<number, () => string> = {
+      5: () => (isAppointment ? StatusClassesWithGradient.Default : StatusClassesWithoutGradient.Default),
+      [CallOffStatus.Assigned]: () => this.getAssignedStatusClass(typeId, isAppointment, isCustomerPopup),
+      [CallOffStatus.Completed]: () => this.getCompletedStatusClass(typeId, isAppointment),
+      [CallOffStatus.PartComplete]: () =>
+        isAppointment ? StatusClassesWithGradient.PartComplete : StatusClassesWithoutGradient.PartComplete,
+      [CallOffStatus.PartAssigned]: () => this.getPartAssignedStatusClass(typeId, isAppointment),
+      [CallOffStatus.Confirmed]: () => this.getConfirmedStatusClass(typeId, isAppointment),
+      [CallOffStatus.UnAssigned]: () =>
+        isAppointment ? StatusClassesWithGradient.UnAssigned : StatusClassesWithoutGradient.UnAssigned,
     };
 
-    return statusClassMap[typeId ?? -1] ?? StatusClasses.Assigned;
+    return (
+      statusClassMap[status]?.() ??
+      (isAppointment ? StatusClassesWithGradient.Default : StatusClassesWithoutGradient.Default)
+    );
   }
 
-  private getCompletedStatusClass(typeId?: number): string {
+  private getAssignedStatusClass(typeId?: number, isAppointment = false, isCustomerPopup = false): string {
+    const statusClassMap: Record<number, () => string> = {
+      [CallOffType.UnAvailable]: () =>
+        isAppointment ? StatusClassesWithGradient.Unavailable : StatusClassesWithoutGradient.Unavailable,
+      [CallOffType.SiteVisit]: () =>
+        isCustomerPopup
+          ? isAppointment
+            ? StatusClassesWithGradient.SiteVisit
+            : StatusClassesWithoutGradient.SiteVisit
+          : isAppointment
+            ? StatusClassesWithGradient.MeetingCosmetic
+            : StatusClassesWithoutGradient.MeetingCosmetic,
+      [CallOffType.Snag]: () =>
+        isAppointment ? StatusClassesWithGradient.AssignedSnag : StatusClassesWithoutGradient.AssignedSnag,
+      [CallOffType.SnagExtra]: () =>
+        isAppointment ? StatusClassesWithGradient.AssignedSnag : StatusClassesWithoutGradient.AssignedSnag,
+      [CallOffType.Extra]: () =>
+        isAppointment ? StatusClassesWithGradient.AssignedSnag : StatusClassesWithoutGradient.AssignedSnag,
+      [CallOffType.Meeting]: () =>
+        isCustomerPopup
+          ? isAppointment
+            ? StatusClassesWithGradient.Assigned
+            : StatusClassesWithoutGradient.Assigned
+          : isAppointment
+            ? StatusClassesWithGradient.Meeting
+            : StatusClassesWithoutGradient.Meeting,
+      [CallOffType.InOffice]: () =>
+        isAppointment ? StatusClassesWithGradient.InOffice : StatusClassesWithoutGradient.InOffice,
+    };
+
+    return (
+      statusClassMap[typeId ?? -1]?.() ??
+      (isAppointment ? StatusClassesWithGradient.Assigned : StatusClassesWithoutGradient.Assigned)
+    );
+  }
+
+  private getCompletedStatusClass(typeId?: number, isAppointment?: boolean): string {
     const completedStatusClassMap: Record<number, string> = {
-      [CallOffType.Snag]: StatusClasses.CompleteSnag,
-      [CallOffType.SnagExtra]: StatusClasses.CompleteSnag,
-      [CallOffType.Extra]: StatusClasses.CompleteSnag,
-      [CallOffType.Meeting]: StatusClasses.MeetingCosmetic,
-      [CallOffType.SickAndHoliday]: StatusClasses.SickAndHoliday,
+      [CallOffType.Snag]: isAppointment
+        ? StatusClassesWithGradient.CompleteSnag
+        : StatusClassesWithoutGradient.CompleteSnag,
+      [CallOffType.SnagExtra]: isAppointment
+        ? StatusClassesWithGradient.CompleteSnag
+        : StatusClassesWithoutGradient.CompleteSnag,
+      [CallOffType.Extra]: isAppointment
+        ? StatusClassesWithGradient.CompleteSnag
+        : StatusClassesWithoutGradient.CompleteSnag,
+      [CallOffType.Meeting]: isAppointment
+        ? StatusClassesWithGradient.MeetingCosmetic
+        : StatusClassesWithoutGradient.MeetingCosmetic,
+      [CallOffType.SickAndHoliday]: isAppointment
+        ? StatusClassesWithGradient.SickAndHoliday
+        : StatusClassesWithoutGradient.SickAndHoliday,
     };
 
-    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.Completed;
+    return (completedStatusClassMap[typeId ?? -1] ?? isAppointment)
+      ? StatusClassesWithGradient.Completed
+      : StatusClassesWithoutGradient.Completed;
   }
 
-  private getConfirmedStatusClass(typeId?: number): string {
+  private getConfirmedStatusClass(typeId?: number, isAppointment?: boolean): string {
     const completedStatusClassMap: Record<number, string> = {
-      [CallOffType.Snag]: StatusClasses.confirmedSnag,
-      [CallOffType.SnagExtra]: StatusClasses.confirmedSnag,
-      [CallOffType.Extra]: StatusClasses.confirmedSnag,
-      [CallOffType.Meeting]: StatusClasses.Meeting,
+      [CallOffType.Snag]: isAppointment
+        ? StatusClassesWithGradient.ConfirmedSnag
+        : StatusClassesWithoutGradient.ConfirmedSnag,
+      [CallOffType.SnagExtra]: isAppointment
+        ? StatusClassesWithGradient.ConfirmedSnag
+        : StatusClassesWithoutGradient.ConfirmedSnag,
+      [CallOffType.Extra]: isAppointment
+        ? StatusClassesWithGradient.ConfirmedSnag
+        : StatusClassesWithoutGradient.ConfirmedSnag,
+      [CallOffType.Meeting]: isAppointment ? StatusClassesWithGradient.Meeting : StatusClassesWithoutGradient.Meeting,
     };
 
-    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.confirmed;
+    return (completedStatusClassMap[typeId ?? -1] ?? isAppointment)
+      ? StatusClassesWithGradient.Confirmed
+      : StatusClassesWithoutGradient.Confirmed;
   }
 
-  private getPartAssignedStatusClass(typeId?: number): string {
+  private getPartAssignedStatusClass(typeId?: number, isAppointment?: boolean): string {
     const completedStatusClassMap: Record<number, string> = {
-      [CallOffType.SiteVisit]: StatusClasses.SiteVisit,
-      [CallOffType.SnagExtra]: StatusClasses.SiteVisit,
-      [CallOffType.SnagCallOff]: StatusClasses.SiteVisit,
-      [CallOffType.Snag]: StatusClasses.UnAssigned,
-      [CallOffType.UnAvailable]: StatusClasses.Unavailable,
+      [CallOffType.SiteVisit]: isAppointment
+        ? StatusClassesWithGradient.SiteVisit
+        : StatusClassesWithoutGradient.SiteVisit,
+      [CallOffType.SnagExtra]: isAppointment
+        ? StatusClassesWithGradient.SiteVisit
+        : StatusClassesWithoutGradient.SiteVisit,
+      [CallOffType.SnagCallOff]: isAppointment
+        ? StatusClassesWithGradient.SiteVisit
+        : StatusClassesWithoutGradient.SiteVisit,
+      [CallOffType.Snag]: isAppointment
+        ? StatusClassesWithGradient.UnAssigned
+        : StatusClassesWithoutGradient.UnAssigned,
+      [CallOffType.UnAvailable]: isAppointment
+        ? StatusClassesWithGradient.Unavailable
+        : StatusClassesWithoutGradient.Unavailable,
     };
-    return completedStatusClassMap[typeId ?? -1] ?? StatusClasses.Assigned;
+    return (completedStatusClassMap[typeId ?? -1] ?? isAppointment)
+      ? StatusClassesWithGradient.Assigned
+      : StatusClassesWithoutGradient.Assigned;
   }
-
   //-----------------------------------------------------------------------------------------------------
 
   getApplicatorIcon(e: any): string {
     const applicator = e.data as Resource;
     switch (applicator.applicatorId) {
       case 1:
-        return '../../../assets/icons/applicator-standerd.svg';
+        return '../../../../assets/icons/applicator-standerd.svg';
       case 2:
-        return '../../../assets/icons/applicato-trainer.svg';
+        return '../../../../assets/icons/applicato-trainer.svg';
       case 3:
-        return '../../../assets/icons/applicator-trainee.svg';
+        return '../../../../assets/icons/applicator-trainee.svg';
       case 4:
-        return '../../../assets/icons/applicator-contracts-mgr.svg';
+        return '../../../../assets/icons/applicator-contracts-mgr.svg';
       default:
-        return '../../../assets/icons/applicator-standerd.svg';
+        return '../../../../assets/icons/applicator-standerd.svg';
     }
   }
 
   getTaskIcon(task: Task, currentTasks: tasksModel[]): string {
     const currentTask = currentTasks.find((x) => x.id === task.id);
-    if (!currentTask) return '../../../assets/icons/screwdriver-svgrepo-com.svg';
+    if (!currentTask) return '../../../../assets/icons/screwdriver-svgrepo-com.svg';
     const taskTypeId = currentTask?.typeId;
     switch (taskTypeId) {
       case CallOffType.Meeting || CallOffType.SiteVisit:
-        return '../../../assets/icons/employee-svgrepo-com.svg';
+        return '../../../../assets/icons/employee-svgrepo-com.svg';
+      case CallOffType.CallOff:
+        return '../../../../assets/icons/call-off-icon.svg';
 
       default:
-        return '../../../assets/icons/screwdriver-svgrepo-com.svg';
+        return '../../../../assets/icons/screwdriver-svgrepo-com.svg';
     }
   }
 
+  //------------------------------------------------------------------------------------------------------
   isWeekend(date: Date | null): boolean {
     return date ? date.getDay() === 0 || date.getDay() === 6 : false;
   }
@@ -166,18 +264,6 @@ export class SchedulerUtilitiesService {
       return null;
     }
     return new Date(date);
-  }
-
-  doDatesMatch(
-    taskStart: Date | null,
-    taskEnd: Date | null,
-    appointmentStart: Date | null,
-    appointmentEnd: Date | null,
-  ): boolean {
-    if (!appointmentStart || !appointmentEnd || !taskStart || !taskEnd) {
-      return false;
-    }
-    return appointmentStart.getTime() === taskStart.getTime() && appointmentEnd.getTime() === taskEnd.getTime();
   }
 
   calculateTaskDuration(task: tasksModel, slotStartDate: Date): number {
@@ -197,13 +283,8 @@ export class SchedulerUtilitiesService {
     return { startDateTime, endDateTime };
   }
 
-  calculateAvailableTimeInSlot(
-    slotStart: Date,
-    slotEnd: Date,
-    ownerId: number,
-    appointmentsData: Appointment[],
-  ): number {
-    const appointmentsInSlot = appointmentsData.filter((appointment: Appointment) => {
+  calculateAvailableTimeInSlot(slotStart: Date, slotEnd: Date, ownerId: number): number {
+    const appointmentsInSlot = this.appointmentsData.filter((appointment: Appointment) => {
       const appointmentStart = new Date(appointment.startDate);
       const appointmentEnd = new Date(appointment.endDate);
 
@@ -226,24 +307,76 @@ export class SchedulerUtilitiesService {
     return totalSlotMinutes - occupiedMinutes;
   }
 
+  calculateAvailablePeriodsInSlot(slotStart: Date, slotEnd: Date, ownerId: number): { start: Date; end: Date }[] {
+    const appointmentsInSlot = this.appointmentsData
+      .filter((appointment: Appointment) => {
+        const appointmentStart = new Date(appointment.startDate);
+        const appointmentEnd = new Date(appointment.endDate);
+
+        return appointment.ownerId[0] === ownerId && appointmentStart < slotEnd && appointmentEnd > slotStart;
+      })
+      .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+
+    const availablePeriods: { start: Date; end: Date }[] = [];
+
+    let currentStart = new Date(slotStart);
+
+    appointmentsInSlot.forEach((appointment: any) => {
+      const appointmentStart = new Date(appointment.startDate);
+      const appointmentEnd = new Date(appointment.endDate);
+
+      if (currentStart < appointmentStart) {
+        availablePeriods.push({
+          start: new Date(currentStart),
+          end: new Date(appointmentStart),
+        });
+      }
+
+      currentStart = new Date(Math.max(currentStart.getTime(), appointmentEnd.getTime()));
+    });
+
+    if (currentStart < slotEnd) {
+      availablePeriods.push({
+        start: new Date(currentStart),
+        end: new Date(slotEnd),
+      });
+    }
+
+    return availablePeriods;
+  }
+
   getSlotDetails(slotData: any): { startDate: Date; endDate: Date; ownerId: number } {
+    if (!slotData) {
+      throw new Error('Invalid slot data provided.');
+    }
+
+    const { startDate, endDate, ownerId } = slotData;
+
+    if (!(startDate instanceof Date) || !(endDate instanceof Date)) {
+      throw new Error('Invalid date format in slot data.');
+    }
+
+    const normalizedOwnerId = Array.isArray(ownerId) ? ownerId[0] : ownerId;
+
+    if (typeof normalizedOwnerId !== 'number') {
+      throw new Error('Invalid ownerId format in slot data.');
+    }
+
     return {
-      startDate: slotData.startDate,
-      endDate: slotData.endDate,
-      ownerId: Array.isArray(slotData.ownerId) ? slotData.ownerId[0] : slotData.ownerId,
+      startDate,
+      endDate,
+      ownerId: normalizedOwnerId,
     };
   }
 
   isTaskExceedingAvailableTime(
     taskDurationMinutes: number,
-    appointmentsData: Appointment[],
     slotDetails: { startDate: Date; endDate: Date; ownerId: number },
   ): boolean {
     const availableTimeInSlot = this.calculateAvailableTimeInSlot(
       slotDetails.startDate,
       slotDetails.endDate,
       slotDetails.ownerId,
-      appointmentsData,
     );
     return taskDurationMinutes > availableTimeInSlot;
   }
@@ -251,13 +384,11 @@ export class SchedulerUtilitiesService {
   adjustTaskDatesIfNecessary(
     task: tasksModel,
     slotDetails: { startDate: Date; endDate: Date; ownerId: number },
-    appointmentsData: Appointment[],
   ): { startDateTime: Date; endDateTime: Date } {
     const availableTimeInSlot = this.calculateAvailableTimeInSlot(
       slotDetails.startDate,
       slotDetails.endDate,
       slotDetails.ownerId,
-      appointmentsData,
     );
 
     let { startDateTime, endDateTime } = this.calculateTaskDates(task, slotDetails.startDate);
@@ -269,6 +400,72 @@ export class SchedulerUtilitiesService {
 
     return { startDateTime, endDateTime };
   }
+
+  checkPeriodConflict(slotStart: Date, taskDuration: number, ownerId: number): boolean {
+    const taskEndTime = new Date(slotStart.getTime() + taskDuration * 60 * 1000);
+
+    const appointmentsInSlot = this.appointmentsData.filter((appointment: Appointment) => {
+      const appointmentStart = new Date(appointment.startDate);
+      const appointmentEnd = new Date(appointment.endDate);
+
+      return appointment.ownerId[0] === ownerId && appointmentStart < taskEndTime && appointmentEnd > slotStart;
+    });
+
+    return appointmentsInSlot.length > 0;
+  }
+
+  adjustTaskToAvailablePeriod(
+    slotStart: Date,
+    task: tasksModel,
+    ownerId: number,
+    slotEnd: Date,
+  ): { startDateTime: Date; endDateTime: Date; isTaskOverlapping: boolean } {
+    const taskStart = new Date(task.dateScheduled);
+    const taskEnd = new Date(task.endDate);
+
+    // Get appointments that overlap the slot
+    const appointmentsInSlot = this.appointmentsData
+      .filter((appointment: Appointment) => {
+        const appointmentStart = new Date(appointment.startDate);
+        const appointmentEnd = new Date(appointment.endDate);
+        return appointment.ownerId[0] === ownerId && appointmentStart < slotEnd && appointmentEnd > slotStart;
+      })
+      .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+
+    // Check for overlap with other appointments or slot bounds
+    const isTaskOverlapping = appointmentsInSlot.some((appointment) => {
+      const appointmentStart = new Date(appointment.startDate);
+      const appointmentEnd = new Date(appointment.endDate);
+
+      return (taskStart < appointmentEnd && taskEnd > appointmentStart) || taskStart < slotStart || taskEnd > slotEnd;
+    });
+
+    // If overlapping, show an error message
+    if (isTaskOverlapping) {
+      this.showErrorMessage(`The task overlaps with existing appointments or exceeds the slot limits.`);
+      return { startDateTime: taskStart, endDateTime: taskEnd, isTaskOverlapping };
+    }
+
+    // Loop to handle multi-day tasks
+    let currentSlotStart = slotStart;
+    let currentSlotEnd = slotEnd;
+    while (taskEnd > currentSlotEnd) {
+      // Extend the slot to the next working day
+      currentSlotStart = new Date(currentSlotEnd);
+      currentSlotStart.setDate(currentSlotStart.getDate() + 1); // Move to the next day
+      currentSlotStart.setHours(8, 0, 0, 0); // Start of the next working day
+      currentSlotEnd = new Date(currentSlotStart.getTime() + 10 * 60 * 60 * 1000); // 8-hour working day (adjust as needed)
+    }
+
+    // If the task fits after extending the slots
+    if (taskStart >= slotStart && taskEnd <= currentSlotEnd) {
+      return { startDateTime: taskStart, endDateTime: taskEnd, isTaskOverlapping: false };
+    }
+
+    // Task spans multiple days, return the final extended slot
+    return { startDateTime: slotStart, endDateTime: currentSlotEnd, isTaskOverlapping: false };
+  }
+
   //-------------------------------------------------------- mapping objects ----------------------------------------------
 
   mappTaskModelToAppointmentModel(data: tasksModel): Appointment {
@@ -394,19 +591,20 @@ export class SchedulerUtilitiesService {
     return model;
   }
 
-  mapCalloffToAppointment(task: Appointment): CalloffDto {
+  mapAppointmentModelToCallOffDtoModel(task: Appointment): CalloffDto {
     const model = new CalloffDto();
     model.id = task.id;
     model.am = task.am;
     model.colours = task.colors;
     model.notes = task.notes;
     model.status = task.status;
-    model.siteid = task.siteid;
+    model.siteid = task.siteId;
     model.typeid = task.typeId;
     model.callref = task.callref;
     model.duration = task.duration;
     model.sitetext = task.sitetext;
     model.staffid = task.ownerId[0];
+    model.ftc_staffid = task.ownerId[1];
     model.created_by = task.createdBy;
     model.ftc_status = task.ftcStatus;
     model.totalprice = task.totalprice;
@@ -432,7 +630,10 @@ export class SchedulerUtilitiesService {
     const minutesDifference = task.startDate.getMinutes();
 
     model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-
+    model.ftc_datescheduled = task.ftc_datescheduled;
+    model.ftc_duration = task.ftc_duration;
+    model.ftc_start_time = task.ftc_start_time;
+    model.ftc_status = task.ftc_status;
     return model;
   }
 
@@ -443,12 +644,12 @@ export class SchedulerUtilitiesService {
     task.colors = model.colours;
     task.notes = model.notes;
     task.status = model.status;
-    task.siteid = model.siteid;
+    task.siteId = model.siteid;
     task.typeId = model.typeid;
     task.callref = model.callref;
     task.duration = model.duration;
     task.sitetext = model.sitetext;
-    task.ownerId = [model.staffid];
+    task.ownerId = [model.staffid, model.ftc_staffid];
     task.createdBy = model.created_by;
     task.ftcStatus = model.ftc_status;
     task.totalprice = model.totalprice;
@@ -469,23 +670,120 @@ export class SchedulerUtilitiesService {
       ? `${model.text}\n${model.sitetext}`
       : model.text;
     task.start_time = model.start_time;
-
+    task.ftc_datescheduled = model.ftc_datescheduled;
+    task.ftc_duration = model.ftc_duration;
+    task.ftc_start_time = model.ftc_start_time;
+    task.isGhost = model.ftc_staffid > 0 && model.staffid === 0;
     return task;
   }
 
   mapTaskModelToCallOffDto(task: tasksModel): CalloffDto {
     const model = new CalloffDto();
     model.id = task.id;
-    model.status = task.status;
     model.callref = task.callRef;
-    model.staffid = task.staffId;
-    model.duration = task.duration;
     model.created_by = task.createdBy;
-    model.start_time = task.startTime;
     model.index_staff_qty = task.indexStaffQty;
-    model.endDate = DateTime.fromISO(task.endDate);
+
+    const baseStartHour = 8;
+    const startDateTime = DateTime.fromISO(task.dateScheduled);
+    const hoursDifference = startDateTime.hour - baseStartHour;
+    const minutesDifference = startDateTime.minute;
+
+    if (task.isCancellation) model.ftc_staffid = task.staffId;
+    else model.staffid = task.staffId;
+
+    model.status = task.status;
+    model.duration = task.duration;
     model.datescheduled = DateTime.fromISO(task.dateScheduled);
+    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
+
     return model;
   }
+
   //---------------------------------------------------------------------------------------------------------------------------
+  getTasksByDateRange(startDate: string, endDate: string, callRef: number, cdr: ChangeDetectorRef): void {
+    this.fetchTasksAndCustomers(startDate, endDate, callRef)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          cdr.detectChanges();
+          this.isAppointmentFeched = true;
+        },
+        error: (error) => {
+          this.showErrorMessage('An error occurred while fetching data');
+          console.error(`An error occurred: ${error}`);
+        },
+      });
+  }
+
+  private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
+    return this._schedulerQuery.getTasksByDateRange(startDate, endDate).pipe(
+      tap((tasks) => {
+        this.appointmentsData = [...tasks];
+        if (callRef > 0) {
+          const task = tasks.find((task) => task.callref === +callRef);
+          if (task) {
+            this.highlightedCallOff = task;
+            this.updateSchedulerWithHighlight();
+          } else {
+            this.showWarningMessage('CallOff not found');
+            return;
+          }
+        }
+      }),
+      switchMap(() =>
+        this._schedulerQuery.getCustomersByDateRange(startDate, endDate).pipe(
+          tap((customers) => {
+            this.customerList = customers;
+          }),
+        ),
+      ),
+    );
+  }
+
+  private updateSchedulerWithHighlight(): void {
+    if (this.highlightedCallOff) {
+      setTimeout(() => {
+        const schedulerElement = document.getElementById('scheduler');
+        if (!schedulerElement) {
+          this.showErrorMessage('Scheduler element not found.');
+          return;
+        }
+
+        const appointmentElement = schedulerElement.querySelector(
+          `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
+        );
+
+        if (appointmentElement) {
+          const element = appointmentElement as HTMLElement;
+
+          element.style.borderRadius = '4px';
+          element.style.border = '4px solid red';
+          element.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
+
+          const scrollableContent = schedulerElement.querySelector('.dx-scrollable-content') as HTMLElement;
+          if (scrollableContent) {
+            const appointmentRect = element.getBoundingClientRect();
+            const containerRect = scrollableContent.getBoundingClientRect();
+
+            const scrollTop =
+              scrollableContent.scrollTop +
+              (appointmentRect.top - containerRect.top - containerRect.height / 2 + appointmentRect.height / 2);
+
+            scrollableContent.scrollTo({
+              top: scrollTop,
+              behavior: 'smooth',
+            });
+          } else {
+            this._schedulerCommand.ShowMessage('Scheduler scroll container not found.', MessagesTypes.error);
+          }
+
+          element.classList.add('highlight-focus');
+          setTimeout(() => element.classList.remove('highlight-focus'), 2000);
+        } else {
+          this.showErrorMessage('Appointment element not found for callref:');
+        }
+      }, 500);
+    }
+  }
 }
