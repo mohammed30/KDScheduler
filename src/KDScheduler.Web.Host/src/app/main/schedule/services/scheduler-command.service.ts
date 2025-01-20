@@ -186,6 +186,10 @@ export class schedulerCommandService {
     );
   }
 
+  removeGhostFromCalendar(callRef: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}Calloff/RemoveGhostFromCalendar?callRef=${callRef}`);
+  }
+
   //------------------------------------------------------------------------------------------------
   ShowMessage(message: string, messageType: MessageType): void {
     notify({

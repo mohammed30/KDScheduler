@@ -307,8 +307,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   async handleTaskCreated(event: { task: tasksModel; cancel: boolean }) {
     this.popupForAddVisible = false;
-    this._schedulerUtilities.isAppointmentFeched = false;
     if (event.cancel) return;
+    this._schedulerUtilities.isAppointmentFeched = false;
 
     const slotDetails = this._schedulerUtilities.getSlotDetails(this.selectedAppointemntToInsert);
 
@@ -492,6 +492,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const conditions = this._schedulerQueryService.getAppointmentCondition(element.typeId, element.status);
 
     if (conditions) this.contextMenuItems = this.getConditionBasedMenu(element);
+    else if (element.isGhost) this.contextMenuItems = this.getGhostContextMenu(element);
     else {
       this.contextMenuItems = this.getDefaultMenuItems(element, scheduler, appointmentData);
       this.addStatusSpecificItems(element);
@@ -513,6 +514,23 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     else if (isSickAndHoliday) return [];
 
     return [];
+  }
+
+  private getGhostContextMenu(element: Appointment): any[] {
+    return [
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Edit],
+        onItemClick: () => this.updateAppointment(element),
+      },
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.GoToCallOff],
+        onItemClick: () => this.onCallOffSearch(element.callref),
+      },
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
+        onItemClick: () => this.deleteAppointment(element, true, true),
+      },
+    ];
   }
 
   private getDefaultMenuItems(element: Appointment, scheduler: any, appointmentData: any): any[] {
@@ -793,12 +811,34 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         });
     };
 
+    const removeGhost = () => {
+      this._schedulerUtilities.isAppointmentFeched = false;
+      this._schedulerCommand
+        .removeGhostFromCalendar(appointmentData.callref)
+        .pipe(
+          take(1),
+          finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
+        )
+        .subscribe({
+          next: () => {
+            this.getTasks();
+            this.scheduler.instance.deleteAppointment(appointmentData);
+            this._schedulerUtilities.showSuccessMessage(`CallOff ${action}d successfully: ${appointmentData.callref}`);
+          },
+          error: (error) => {
+            this._schedulerUtilities.showErrorMessage(`Failed to ${action} appointment.`);
+            console.error(`Failed to ${action.toLowerCase()} appointment: ${error}`);
+          },
+        });
+    };
+
     if (!isRemove) {
       this.message.confirm(messageText, titleText, (result) => {
         if (result) performDeletion();
       });
     } else {
-      performDeletion();
+      if (appointmentData.isGhost) removeGhost();
+      else performDeletion();
     }
   }
 
@@ -816,18 +856,22 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.contextMenuItems = [
       {
         text: 'Schedule Call Off',
+        icon: 'dx-icon-addtableheader',
         onItemClick: () => (this.popupForAddVisible = true),
       },
       {
         text: 'Schedule In Office',
+        icon: 'dx-icon-columnproperties',
         onItemClick: () => this.openInOfficeDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Schedule Unavailable',
+        icon: 'dx-icon-errorcircle',
         onItemClick: () => this.openUnavailableDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Go to Today',
+        icon: 'dx-icon-arrowback',
         onItemClick: () => {
           this.currentDate = new Date();
         },

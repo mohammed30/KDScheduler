@@ -70,10 +70,10 @@
                   [endDayHour]="view.endDayHour"
                   [startDayHour]="view.startDayHour"
                   [cellDuration]="view.cellDuration"
-                  *ngFor="let view of _schedulerUtilities.schedulerViews"
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
+                  *ngFor="let view of _schedulerUtilities.schedulerViews"
                 ></dxi-view>
 
                 <!-- Appointment Dragging -->
@@ -93,14 +93,14 @@
 
                 <!-- Resource Cell Template -->
                 <div
-                  *dxTemplate="let employee of 'resourceCellTemplate'"
-                  class="resource-row flex items-center align-middle"
                   [style.background]="employee.color"
+                  class="resource-row flex items-center align-middle"
+                  *dxTemplate="let employee of 'resourceCellTemplate'"
                 >
                   <img
-                    [src]="_schedulerUtilities.getApplicatorIcon(employee)"
                     alt="{{ employee.text }}"
                     class="h-16 mr-2 rounded-full"
+                    [src]="_schedulerUtilities.getApplicatorIcon(employee)"
                   />
                   <h3 class="font-semibold text-wrap">{{ employee.text }}</h3>
                 </div>
@@ -245,7 +245,6 @@
   [popupData]="popupData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
-  (onAppointmentCreated)="onRefreshEvent()"
   (onPopupClose)="isPopupInOfficeVisible = false"
   (onAppointmentCreated)="onNewAppointmentAdded($event)"
 ></app-in-office-popup>
