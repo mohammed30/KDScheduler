@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { DateTime } from 'luxon';
 import { PopupInOffecDataModel } from '../../models/popup-inOffec-data-model';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { Appointment } from '../../models/calloff-model';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
@@ -115,9 +115,13 @@ export class InOfficePopupComponent {
   }
 
   private saveCallOff(model: CalloffDto): void {
+    this.isDataSaved = false;
     this._scehdulerCommand
       .createNewCallOff(model)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => (this.isDataSaved = true)),
+      )
       .subscribe({
         next: (response: CalloffDto) => this.handleSaveSuccess(response),
         error: (error) => this.handleSaveError(error, 'Error while saving the call-off.'),
@@ -125,7 +129,6 @@ export class InOfficePopupComponent {
   }
 
   private handleSaveSuccess(response: CalloffDto): void {
-    this.isDataSaved = false;
     this.onAppointmentCreated.emit(this.mapCalloffResponseToAppointment(response));
     this.isVisible = false;
     this.onPopupClose.emit();
