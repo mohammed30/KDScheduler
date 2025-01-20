@@ -492,7 +492,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const conditions = this._schedulerQueryService.getAppointmentCondition(element.typeId, element.status);
 
     if (conditions) this.contextMenuItems = this.getConditionBasedMenu(element);
-    else if (element.isGhost) this.contextMenuItems = this.getGhostContextMenu(element);
+    else if (appointmentData.isGhost) this.contextMenuItems = this.getGhostContextMenu(element);
     else {
       this.contextMenuItems = this.getDefaultMenuItems(element, scheduler, appointmentData);
       this.addStatusSpecificItems(element);
