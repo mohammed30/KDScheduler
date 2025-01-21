@@ -1,5 +1,6 @@
 export interface SelectedCellInfo {
     rowIndex: number;
     columnIndex: number;
-    cellValue: any;
+    cellValue?: string; // or any
+
   }

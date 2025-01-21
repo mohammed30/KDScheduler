@@ -282,7 +282,7 @@
         [showBorders]="true"
         [columnAutoWidth]="true"
         [columnHidingEnabled]="true"
-        (onCellClick)="showTooltip($event)"
+        (onCellClick)="onCellClick($event)"
         (onCellContextMenu)="onCellContextMenu($event)"
         (onRowPrepared)="onRowPrepared($event)"
         (onContextMenuPreparing)="onContextMenuPreparing($event)"
@@ -565,5 +565,5 @@ location="after"
 <!-- scheduleComponents -->
 <app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>
 <app-create-reminder *ngIf="isShowCreateReminderpopupVisible" (onClose)="closeAddReminder()"></app-create-reminder>
-<app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [isEditCalloff] ="isEditCalloff"(onClose)="closeEditCalloff()" ></app-edit-call-off-site>
+<app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [callOffData]="callOffData"  [isEditCalloff] ="isEditCalloff"(onClose)="closeEditCalloff()" ></app-edit-call-off-site>
 <app-call-off-color-site  *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>

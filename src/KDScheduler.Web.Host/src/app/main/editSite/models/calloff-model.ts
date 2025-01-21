@@ -106,4 +106,5 @@ export class calloffUpdateModel {
   Reason:string;
   plot_description:string;
   description:string;
+  notesprice:number;
 }
