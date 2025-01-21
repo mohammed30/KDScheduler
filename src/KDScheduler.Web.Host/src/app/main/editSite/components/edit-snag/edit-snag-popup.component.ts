@@ -89,13 +89,13 @@ if (this.addNewSnag) {
   .pipe(take(1))
   .subscribe({
     next: () => {
-      this._schedulerCommand.showMessageInPopup('Snag added successfully', MessagesTypes.success);
+      this._schedulerCommand.ShowMessage('Snag added successfully', MessagesTypes.success);
       this.closePopup(true);
     },
     error: (error) => {
       this.isSaving = false;
       console.error('Failed to added snag', error);
-      this._schedulerCommand.showMessageInPopup('Failed to added snag', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Failed to added snag', MessagesTypes.error);
     },
     complete: () => {
       this.isSaving = false;
@@ -108,13 +108,13 @@ if (this.addNewSnag) {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
+            this._schedulerCommand.ShowMessage('Snag updated successfully', MessagesTypes.success);
             this.closePopup(true);
           },
           error: (error) => {
             this.isSaving = false;
             console.error('Failed to update snag', error);
-            this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+            this._schedulerCommand.ShowMessage('Failed to update snag', MessagesTypes.error);
           },
           complete: () => {
             this.isSaving = false;
