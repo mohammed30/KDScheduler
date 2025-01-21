@@ -4,7 +4,7 @@
   [showTitle]="true"
   [dragEnabled]="true"
   [showCloseButton]="true"
-  (onHidden)="closePopup()"
+  (onHidden)="closePopup(true)"
   [(visible)]="isPopupVisible"
   titleTemplate="titleTemplate"
 >
@@ -17,11 +17,16 @@
     <div class="grid grid-cols-2 items-center gap-4">
       <div class="flex items-center gap-2">
         <label class="block font-semibold text-gray-700">No. of Staff</label>
-        <dx-number-box [(value)]="callOffData.index_staff_qty" [showSpinButtons]="false"></dx-number-box>
+        <dx-number-box
+          [disabled]="callOffData.isGhost"
+          [(value)]="callOffData.index_staff_qty"
+          [showSpinButtons]="false"
+        ></dx-number-box>
       </div>
       <dx-radio-group
         [items]="callOffTypes"
         [(value)]="callOffData.typeId"
+        [disabled]="callOffData.isGhost"
         valueExpr="id"
         displayExpr="text"
       ></dx-radio-group>
@@ -30,19 +35,24 @@
     <div class="grid grid-cols-2 items-center gap-4">
       <div class="flex items-center gap-2">
         <label class="block font-semibold text-gray-700">Request By</label>
-        <dx-text-box class="w-full" [(value)]="callOffData.requestedBy"></dx-text-box>
+        <dx-text-box class="w-full" [disabled]="callOffData.isGhost" [(value)]="callOffData.requestedBy"></dx-text-box>
       </div>
-      <dx-check-box [(value)]="callOffData.am" text="AM"></dx-check-box>
+      <dx-check-box [disabled]="callOffData.isGhost" [(value)]="callOffData.am" text="AM"></dx-check-box>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Site</label>
-      <dx-text-area [(value)]="callOffData.sitetext" [height]="60" [readOnly]="true"></dx-text-area>
+      <dx-text-area
+        [disabled]="callOffData.isGhost"
+        [(value)]="callOffData.sitetext"
+        [height]="60"
+        [readOnly]="true"
+      ></dx-text-area>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Plots</label>
-      <dx-text-box [(value)]="callOffData.plot_description"></dx-text-box>
+      <dx-text-box [disabled]="callOffData.isGhost" [(value)]="callOffData.plot_description"></dx-text-box>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
@@ -52,43 +62,47 @@
       </div>
       <div>
         <label class="block font-semibold text-gray-700">Target Date</label>
-        <dx-date-box [(value)]="callOffData.datescheduled" displayFormat="dd/MM/yyyy"></dx-date-box>
+        <dx-date-box
+          [disabled]="callOffData.isGhost"
+          [(value)]="callOffData.datescheduled"
+          displayFormat="dd/MM/yyyy"
+        ></dx-date-box>
       </div>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Title</label>
-      <dx-text-box [(value)]="callOffData.description"></dx-text-box>
+      <dx-text-box [disabled]="callOffData.isGhost" [(value)]="callOffData.description"></dx-text-box>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Other Jobs</label>
-      <dx-text-area [(value)]="callOffData.notes" [height]="60"></dx-text-area>
+      <dx-text-area [disabled]="callOffData.isGhost" [(value)]="callOffData.notes" [height]="60"></dx-text-area>
     </div>
 
     <div>
       <label class="block font-semibold text-gray-700">Job Notes</label>
-      <dx-text-area [(value)]="callOffData.job_notes" [height]="90"></dx-text-area>
+      <dx-text-area [disabled]="callOffData.isGhost" [(value)]="callOffData.job_notes" [height]="90"></dx-text-area>
     </div>
 
     <div class="flex justify-end items-center gap-2">
       <label class="block font-semibold text-gray-700">Applicator Price - Other</label>
-      <dx-number-box [(value)]="callOffData.totalprice"></dx-number-box>
+      <dx-number-box [disabled]="callOffData.isGhost" [(value)]="callOffData.totalprice"></dx-number-box>
     </div>
 
     <div class="space-y-4">
       <div class="flex items-center gap-2">
-        <dx-check-box [(value)]="callOffData.next_available"></dx-check-box>
+        <dx-check-box [disabled]="callOffData.isGhost" [(value)]="callOffData.next_available"></dx-check-box>
         <label class="font-semibold text-gray-700">Fit into a cancellation</label>
       </div>
 
       <div class="flex items-center gap-4">
         <div class="flex items-center gap-2">
-          <dx-check-box [(value)]="callOffData.hide_site_notes"></dx-check-box>
+          <dx-check-box [disabled]="callOffData.isGhost" [(value)]="callOffData.hide_site_notes"></dx-check-box>
           <label class="font-semibold text-gray-700">Hide Site Notes</label>
         </div>
         <div class="flex items-center gap-2">
-          <dx-check-box [(value)]="callOffData.hide_spec_notes"></dx-check-box>
+          <dx-check-box [disabled]="callOffData.isGhost" [(value)]="callOffData.hide_spec_notes"></dx-check-box>
           <label class="font-semibold text-gray-700">Hide Specification Notes</label>
         </div>
       </div>

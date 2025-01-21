@@ -25,7 +25,7 @@ namespace KDScheduler.Calloffs.Dtos
 
         public DateTime datescheduledend { get; set; }
         public string formatteddatescheduled { get; set; }
-        
+
         public int duration { get; set; }
 
         public int start_time { get; set; }
@@ -91,5 +91,7 @@ namespace KDScheduler.Calloffs.Dtos
         public DateTime EndDate { get; set; }
         public string Text { get; set; }
         public string siteName { get; set; }
+
+        public bool IsGhost { get; set; }
     }
 }

@@ -20,11 +20,7 @@
       valueExpr="value"
       displayExpr="label"
     ></dx-radio-group>
-  </div>
-
-  <!-- Loading Indicator -->
-  <div class="flex justify-center mt-4" *ngIf="isDataSaved">
-    <dx-load-indicator [visible]="true"></dx-load-indicator>
+    <dx-load-panel [visible]="isDataSaved"></dx-load-panel>
   </div>
 
   <!-- Toolbar Buttons -->

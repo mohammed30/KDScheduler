@@ -2,8 +2,10 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { CallOffService, moreDetailCallOffPopupParamters, SiteResult } from '../../models/callOff-models-for-detail';
 import { forkJoin, take } from 'rxjs';
-import { StatusClasses } from '../../Enums/status-classes';
+import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { StaffDto } from '@shared/service-proxies/service-proxies';
+import { CallOffType } from '../../Enums/call-off-type';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-more-detail-for-callOff',
@@ -17,8 +19,12 @@ export class MoreDetailForCallOffComponent implements OnChanges {
 
   siteDetails: SiteResult;
   staff: StaffDto[] = [];
+  readonly CALLOFFTYPES = CallOffType;
   calloffServices: CallOffService[];
-  constructor(private _scedulerQuery: schedulerQueryService) {
+  constructor(
+    private _scedulerQuery: schedulerQueryService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
+  ) {
     this.siteDetails = {
       site: '',
       site2: '',
@@ -77,8 +83,8 @@ export class MoreDetailForCallOffComponent implements OnChanges {
     if (e.rowType === 'data') {
       const status = e.data.status;
 
-      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status);
+      e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
+      const colorClasses = this._schedulerUtilities.getStatusColor(status);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }

@@ -3,13 +3,9 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { CreateOrEditCalloffModel } from '../models/CreateOrEdit-calloff-model';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { API_BASE_URL, CalloffDto, CreateOrEditCalloffDto } from '@shared/service-proxies/service-proxies';
-import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
 import notify from 'devextreme/ui/notify';
 import { CompleteParams, UpdateCallOffParameters } from '../models/selected-service-dto';
-import { tasksModel } from '../models/tasks-model';
-import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
-import { CallOffType } from '../Enums/call-off-type';
-import { DateTime } from 'luxon';
+import { MessagesTypes as MessageType } from '../Enums/dev-extreeme-meesages';
 
 @Injectable()
 export class schedulerCommandService {
@@ -33,20 +29,8 @@ export class schedulerCommandService {
   getCallOffForEdit(Id: number): Observable<CreateOrEditCalloffModel> {
     return this.http.get<CreateOrEditCalloffModel>(`${this.apiUrl}Calloff/GetCallOffForEdit?Id=${Id}`);
   }
-  createNewSnag(payload: CalloffDto): Observable<CalloffDto> {
-    const url = `${this.apiUrl}Calloff/CreateNewCallOff`;
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-  
-    return this.http.post<CalloffDto>(url, payload, { headers }).pipe(
-      map((res: any) => res.result),
-      catchError((error: any) => {
-        const errorMessage = this.getErrorMessage(error);
-        console.error('Error creating new snag:', error);
-        return throwError(() => new Error(errorMessage));
-      })
-    );
-  }
-  createNewCallOff(payload: CreateOrEditCalloffDto): Observable<CalloffDto> {
+
+  createNewCallOff(payload: CalloffDto): Observable<CalloffDto> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http.post<any>(`${this.apiUrl}Calloff/CreateNewCallOff`, payload, { headers }).pipe(
       map((res: any) => res.result),
@@ -129,29 +113,7 @@ export class schedulerCommandService {
     );
   }
 
-  showMessageInPopup(message: string, messageType: MessagesTypes): void {
-    notify({
-      message: message,
-      type: messageType,
-      displayTime: 5000,
-      position: {
-        my: 'center top',
-        at: 'center top',
-      },
-      animation: {
-        show: {
-          type: 'fade',
-          duration: 400,
-          from: 0,
-          to: 1,
-        },
-        hide: { type: 'fade', duration: 40, to: 0 },
-      },
-    });
-  }
-
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
-    debugger;
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
     const httpOptions = {
       headers: new HttpHeaders({
@@ -208,167 +170,45 @@ export class schedulerCommandService {
       .pipe(map((res: any) => res.result));
   }
 
-  //-------------------------------------------------------- mapping objects ----------------------------------------------
+  updateCallOffDragAndDrop(model: CalloffDto): Observable<CalloffDto> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOffDragAndDrop`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
 
-  createAppointmentFromData(data: tasksModel): Appointment {
-    const appointment = new Appointment();
-    appointment.id = data.id;
-    appointment.am = data.aM;
-    appointment.start_time = data.startTime;
-    appointment.duration = data.duration;
-    appointment.notes = data.notes;
-    appointment.text = data.callDesc;
-    appointment.text = data.callDesc;
-    appointment.status = data.status;
-    appointment.typeId = data.typeId;
-    appointment.callref = data.callRef;
-    appointment.ownerId = [data.staffId];
-    appointment.sitetext = data.siteText;
-    appointment.duration = data.duration;
-    appointment.job_notes = data.jobNotes;
-    appointment.totalprice = data.totalPrice;
-    appointment.requestedBy = data.requestedBy;
-    appointment.endDate = new Date(data.endDate);
-    appointment.next_available = data.nextAvailable;
-    appointment.hide_site_notes = data.hideSiteNotes;
-    appointment.description = data.serviceDescription;
-    appointment.index_staff_qty = data.indexStaffQty;
-    appointment.hide_spec_notes = data.hideSpecNotes;
-    appointment.plot_description = data.plotDescription;
-    appointment.startDate = new Date(data.dateScheduled);
-
-    return appointment;
+    return this.http.put<any>(url, model, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off Snag:', error);
+        return throwError(() => new Error('Failed to update call-off Snag.'));
+      }),
+    );
   }
 
-  mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
-    return {
-      am: appointmentData.am,
-      siteId: appointmentData.siteId,
-      colors: appointmentData.colors,
-      staffId: appointmentData.ownerId[0],
-      otherPrice: appointmentData.notesprice,
-      start_time: appointmentData.start_time,
-      status: appointmentData.status,
-      typeId: appointmentData.typeId,
-      date: appointmentData.startDate,
-      callRef: appointmentData.callref,
-      endDate: appointmentData.endDate,
-      duration: appointmentData.duration,
-      notes: appointmentData.notes?.trim(),
-      startDate: appointmentData.startDate,
-      site: appointmentData.sitetext.trim(),
-      otherJobs: appointmentData.notes?.trim(),
-      percentageOfDay: appointmentData.duration,
-      title: appointmentData.description.trim(),
-      noOfStaff: appointmentData.index_staff_qty,
-      jobNotes: appointmentData.job_notes?.trim(),
-      applicatorPrice: appointmentData.totalprice,
-      datescheduled: appointmentData.datescheduled,
-      requestBy: appointmentData.requestedBy.trim(),
-      hideSiteNotes: appointmentData.hide_site_notes,
-      plots: appointmentData.plot_description.trim(),
-      fitToCancellation: appointmentData.next_available,
-      hideSpecificationNotes: appointmentData.hide_spec_notes,
-    } as appointmentUpdateModel;
+  removeGhostFromCalendar(callRef: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}Calloff/RemoveGhostFromCalendar?callRef=${callRef}`);
   }
 
-  mapModelToAppointmentData(appointmentUpdateModel: appointmentUpdateModel): Appointment {
-    return {
-      am: appointmentUpdateModel.am,
-      siteId: appointmentUpdateModel.siteId,
-      colors: appointmentUpdateModel.colors,
-      ownerId: [appointmentUpdateModel.staffId],
-      notesprice: appointmentUpdateModel.otherPrice,
-      start_time: appointmentUpdateModel.start_time,
-      status: appointmentUpdateModel.status,
-      typeId: appointmentUpdateModel.typeId,
-      startDate: appointmentUpdateModel.date,
-      callref: appointmentUpdateModel.callRef,
-      endDate: appointmentUpdateModel.endDate,
-      duration: appointmentUpdateModel.duration,
-      notes: appointmentUpdateModel.notes?.trim(),
-      sitetext: appointmentUpdateModel.site?.trim(),
-      description: appointmentUpdateModel.title?.trim(),
-      index_staff_qty: appointmentUpdateModel.noOfStaff,
-      job_notes: appointmentUpdateModel.jobNotes?.trim(),
-      totalprice: appointmentUpdateModel.applicatorPrice,
-      datescheduled: appointmentUpdateModel.datescheduled,
-      requestedBy: appointmentUpdateModel.requestBy?.trim(),
-      hide_site_notes: appointmentUpdateModel.hideSiteNotes,
-      plot_description: appointmentUpdateModel.plots?.trim(),
-      next_available: appointmentUpdateModel.fitToCancellation,
-      hide_spec_notes: appointmentUpdateModel.hideSpecificationNotes,
-    } as Appointment;
+  //------------------------------------------------------------------------------------------------
+  ShowMessage(message: string, messageType: MessageType): void {
+    notify({
+      message: message,
+      type: messageType,
+      displayTime: 5000,
+      position: {
+        my: 'center top',
+        at: 'center top',
+      },
+      animation: {
+        show: {
+          type: 'fade',
+          duration: 400,
+          from: 0,
+          to: 1,
+        },
+        hide: { type: 'fade', duration: 40, to: 0 },
+      },
+    });
   }
-
-  mapAppointmentUpdateModelToCallOffDTO(callOffData: appointmentUpdateModel): CalloffDto {
-    const model = new CalloffDto();
-
-    model.am = callOffData.am;
-    model.notes = callOffData.notes;
-    model.status = callOffData.status;
-    model.sitetext = callOffData.site;
-    model.typeid = callOffData.typeId;
-    model.colours = callOffData.colors;
-    model.callref = callOffData.callRef;
-    model.duration = callOffData.duration;
-    model.job_notes = callOffData.jobNotes;
-    model.notesprice = callOffData.otherPrice;
-    model.requested_by = callOffData.requestBy;
-    model.plot_description = callOffData.plots;
-    model.service_description = callOffData.title;
-    model.index_staff_qty = callOffData.noOfStaff;
-    model.totalprice = callOffData.applicatorPrice;
-    model.datescheduled = callOffData.datescheduled;
-    model.hide_site_notes = callOffData.hideSiteNotes;
-    model.next_available = callOffData.fitToCancellation;
-    model.hide_spec_notes = callOffData.hideSpecificationNotes;
-
-    const baseStartHour = 8;
-    const hoursDifference = callOffData.startDate.getHours() - baseStartHour;
-    const minutesDifference = callOffData.startDate.getMinutes();
-
-    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-
-    return model;
-  }
-
-  mapCalloffToAppointment(task: Appointment): CalloffDto {
-    const model = new CalloffDto();
-    model.id = task.id;
-    model.am = task.am;
-    model.colours = task.colors;
-    model.notes = task.notes;
-    model.status = task.status;
-    model.siteid = task.siteid;
-    model.typeid = task.typeId;
-    model.callref = task.callref;
-    model.duration = task.duration;
-    model.sitetext = task.sitetext;
-    model.staffid = task.ownerId[0];
-    model.created_by = task.createdBy;
-    model.ftc_status = task.ftcStatus;
-    model.totalprice = task.totalprice;
-    model.job_notes = task.job_notes;
-    model.note_count = task.note_count;
-    model.start_time = task.start_time;
-    model.notesprice = task.notesprice;
-    model.requested_by = task.requestedBy;
-    model.datescheduled = task.datescheduled;
-    model.next_available = task.next_available;
-    model.index_staff_qty = task.index_staff_qty;
-    model.hide_site_notes = task.hide_site_notes;
-    model.hide_spec_notes = task.hide_spec_notes;
-    model.service_description = task.description;
-    model.endDate = DateTime.fromJSDate(task.endDate);
-    model.startDate = DateTime.fromJSDate(task.startDate);
-    model.plot_description = task.plot_description.trim();
-    model.text = ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeId)
-      ? `${task.text}\n${task.sitetext}`
-      : task.text;
-
-    return model;
-  }
-
-  //---------------------------------------------------------------------------------------------------------------------------
 }

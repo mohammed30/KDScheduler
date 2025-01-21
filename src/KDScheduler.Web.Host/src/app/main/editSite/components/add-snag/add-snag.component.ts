@@ -12,8 +12,7 @@ import { DateTime } from 'luxon';
   selector: 'app-add-snag',
   templateUrl: './add-snag.component.html',
   styleUrls: ['./add-snag.component.css'],
-   providers: [schedulerCommandService]
-
+  providers: [schedulerCommandService],
 })
 export class AddSnagComponent implements OnInit {
   addNewSnag: boolean = true;
@@ -32,7 +31,9 @@ export class AddSnagComponent implements OnInit {
     { id: CallOffType.Extra, text: 'Extras' },
     { id: CallOffType.SnagExtra, text: 'Snag + Extra' },
   ];
-  constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
+  constructor(
+    private _schedulerCommand: schedulerCommandService,
+    private _schedulerQuery: schedulerQueryService,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
      ) {}
   ngOnInit(): void {
@@ -80,40 +81,39 @@ export class AddSnagComponent implements OnInit {
     model.hide_site_notes = this.callOffData.hideSiteNotes;
     model.next_available = this.callOffData.fitToCancellation;
     model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
-    
-  debugger; 
-if (this.addNewSnag) {
-  this._EditSiteAppServiceProxy
-  .SaveNewCallOff(model)
-  .pipe(take(1))
-  .subscribe({
-    next: () => {
-      this._schedulerCommand.showMessageInPopup('Snag added successfully', MessagesTypes.success);
-      this.closePopup(true);
-    },
-    error: (error) => {
-      this.isSaving = false;
-      console.error('Failed to added snag', error);
-      this._schedulerCommand.showMessageInPopup('Failed to added snag', MessagesTypes.error);
-    },
-    complete: () => {
-      this.isSaving = false;
-    },
-  });
 
+    debugger;
+    if (this.addNewSnag) {
+      this._EditSiteAppServiceProxy
+        .SaveNewCallOff(model)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommand.ShowMessage('Snag added successfully', MessagesTypes.success);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            this.isSaving = false;
+            console.error('Failed to added snag', error);
+            this._schedulerCommand.ShowMessage('Failed to added snag', MessagesTypes.error);
+          },
+          complete: () => {
+            this.isSaving = false;
+          },
+        });
     } else {
       this._schedulerCommand
         .updateSnagCallOff(model)
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
+            this._schedulerCommand.ShowMessage('Snag updated successfully', MessagesTypes.success);
             this.closePopup(true);
           },
           error: (error) => {
             this.isSaving = false;
             console.error('Failed to update snag', error);
-            this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+            this._schedulerCommand.ShowMessage('Failed to update snag', MessagesTypes.error);
           },
           complete: () => {
             this.isSaving = false;

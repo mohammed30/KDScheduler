@@ -15,7 +15,7 @@
           <app-schedule-search-inputs
             [endDate]="endDate"
             [startDate]="startDate"
-            [customerList]="customerList"
+            [customerList]="_schedulerUtilities.customerList"
             (onReinstateEvent)="getTasks()"
             [isFullScreenMode]="isFullScreen"
             (onRefreshEvent)="onRefreshEvent()"
@@ -26,7 +26,7 @@
             (isFullScreen)="this.isFullScreen = !this.isFullScreen"
           ></app-schedule-search-inputs>
 
-          <dx-load-panel [visible]="!isAppointmentFeched"></dx-load-panel>
+          <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFeched"></dx-load-panel>
 
           <div class="flex space-x-2" [class.overflow-hidden]="isFullScreen">
             <div [ngClass]="{ 'w-full': isFullScreen, 'w-4/5': !isFullScreen }">
@@ -41,7 +41,7 @@
                 [currentView]="currentView"
                 class="!h-[calc(100vh-214px)]"
                 [crossScrollingEnabled]="true"
-                [dataSource]="appointmentsData"
+                [dataSource]="_schedulerUtilities.appointmentsData"
                 [showCurrentTimeIndicator]="false"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
@@ -49,8 +49,6 @@
                 [views]="['Week View', 'Day View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 (currentDateChange)="onCurrentDateChange($event)"
-                (onAppointmentDeleting)="onAppointmentDeleting($event)"
-                (onAppointmentUpdating)="onAppointmentUpdating($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
@@ -72,18 +70,16 @@
                   [endDayHour]="view.endDayHour"
                   [startDayHour]="view.startDayHour"
                   [cellDuration]="view.cellDuration"
-                  *ngFor="let view of schedulerViews"
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
+                  *ngFor="let view of _schedulerUtilities.schedulerViews"
                 ></dxi-view>
 
                 <!-- Appointment Dragging -->
                 <dxo-appointment-dragging
                   [onAdd]="onAppointmentAdd"
                   [group]="draggingGroupName"
-                  [onRemove]="onAppointmentRemove"
-                  [onDragEnd]="onAppointmentDragEnd"
                 ></dxo-appointment-dragging>
 
                 <!-- Resources -->
@@ -97,11 +93,15 @@
 
                 <!-- Resource Cell Template -->
                 <div
-                  *dxTemplate="let employee of 'resourceCellTemplate'"
-                  class="resource-row flex items-center align-middle"
                   [style.background]="employee.color"
+                  class="resource-row flex items-center align-middle"
+                  *dxTemplate="let employee of 'resourceCellTemplate'"
                 >
-                  <img [src]="getApplicatorIcon(employee)" alt="{{ employee.text }}" class="h-16 mr-2 rounded-full" />
+                  <img
+                    alt="{{ employee.text }}"
+                    class="h-16 mr-2 rounded-full"
+                    [src]="_schedulerUtilities.getApplicatorIcon(employee)"
+                  />
                   <h3 class="font-semibold text-wrap">{{ employee.text }}</h3>
                 </div>
 
@@ -111,8 +111,8 @@
                   class="resource-row"
                   [style.background]="getResourceColor(dataCell.groupIndex)"
                   [ngClass]="{
-                    'disable-date': isWeekend(dataCell.startDate),
-                    dinner: !isWeekend(dataCell.startDate) && isDinner(dataCell.startDate),
+                    'disable-date': _schedulerUtilities.isWeekend(dataCell.startDate),
+                    dinner: !_schedulerUtilities.isWeekend(dataCell.startDate),
                   }"
                 ></div>
 
@@ -145,7 +145,7 @@
                     <div *ngIf="e.color" class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
                     <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
                     <span class="flex-1">{{ e.text }}</span>
-                    <i *ngIf="e.items?.length" class="dx-icon-chevronright ml-2"></i>
+                    <i *ngIf="e.items?.length" class="dx-icon-spinnext ml-2"></i>
                   </div>
                 </div>
               </dx-context-menu>
@@ -160,6 +160,7 @@
                 [animationDuration]="300"
                 [activeStateEnabled]="true"
                 [dataSource]="accordionData"
+                [selectedItemKeys]="[accordionData[0]]"
               >
                 <div *dxTemplate="let section of 'title'">
                   <div class="font-sans font-bold">{{ section.title }}</div>
@@ -184,7 +185,7 @@
                         (onDragStart)="onItemDragStart($event)"
                         class="item dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
                       >
-                        <img [src]="getTaskIcon(task)" alt="Task Icon" class="w-6" />
+                        <img [src]="_schedulerUtilities.getTaskIcon(task, currentTasks)" alt="Task Icon" class="w-6" />
                         <span
                           [title]="task.text"
                           class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2"
@@ -208,12 +209,12 @@
   *ngIf="isPopupEditCallOffVisible"
   [isPopupVisible]="isPopupEditCallOffVisible"
   (onClose)="onCloseEditCallOffPopup($event)"
-  [callOffData]="appointmentSelectedToUpdate"
+  [callOffData]="selectedAppointmentToUpdate"
 ></app-edit-call-off>
 
 <app-edit-meeting-call-off
   *ngIf="isPopupEditMeetingVisible"
-  [callOffData]="appointmentSelectedToUpdate"
+  [callOffData]="selectedAppointmentToUpdate"
   [isPopupVisible]="isPopupEditMeetingVisible"
   (onClose)="onCloseEditCallOffPopup($event)"
 ></app-edit-meeting-call-off>
@@ -223,7 +224,7 @@
   *ngIf="isPopForEditSnag"
   [isPopupVisible]="isPopForEditSnag"
   (onClose)="onCloseEditCallOffPopup($event)"
-  [callOffData]="appointmentSelectedToUpdate"
+  [callOffData]="selectedAppointmentToUpdate"
 ></app-edit-or-add-snag-calloff>
 
 <app-more-detail-for-callOff
@@ -236,8 +237,7 @@
 <app-outstanding-task-popup
   *ngIf="popupForAddVisible"
   [(isVisible)]="popupForAddVisible"
-  (onClose)="popupForAddVisible = false"
-  (onTaskSelected)="handleTaskCreated()"
+  (onClose)="handleTaskCreated($event)"
   [selectedApplicator]="selectedApplicator"
 ></app-outstanding-task-popup>
 
@@ -245,7 +245,6 @@
   [popupData]="popupData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
-  (onAppointmentCreated)="onRefreshEvent()"
   (onPopupClose)="isPopupInOfficeVisible = false"
   (onAppointmentCreated)="onNewAppointmentAdded($event)"
 ></app-in-office-popup>

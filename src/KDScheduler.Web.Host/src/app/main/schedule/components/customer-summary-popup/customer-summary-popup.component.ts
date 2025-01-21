@@ -9,8 +9,9 @@ import { saveAs } from 'file-saver';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { jsPDF } from 'jspdf';
 import { Component, OnChanges, Input, ViewChild, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { StatusClasses } from '../../Enums/status-classes';
+import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { CallOffStatus } from '../../Enums/call-off-status';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-customer-summary',
@@ -35,7 +36,10 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   }
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
-  constructor(private _scedulerQuery: schedulerQueryService) {
+  constructor(
+    private _scedulerQuery: schedulerQueryService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
+  ) {
     this.fetchCustomerData();
   }
 
@@ -95,12 +99,17 @@ export class CustomerSummaryPopupComponent implements OnChanges {
 
   onRowPrepared(e: any): void {
     if (e.rowType === 'data') {
-      const status = e.data.Status;
-      const typeId = e.data.TypeId;
-      const index_staff_qty = e.data.index_staff_qty;
+      const { Status, TypeId, index_staff_qty, isGhost } = e.data;
 
-      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId, index_staff_qty, true);
+      e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
+      const colorClasses = this._schedulerUtilities.getStatusColor(
+        Status,
+        TypeId,
+        index_staff_qty,
+        isGhost,
+        false,
+        true,
+      );
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }

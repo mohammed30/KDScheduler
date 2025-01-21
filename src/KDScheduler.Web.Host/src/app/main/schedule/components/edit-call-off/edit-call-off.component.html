@@ -4,7 +4,7 @@
   [showTitle]="true"
   [dragEnabled]="true"
   [showCloseButton]="true"
-  (onHidden)="closePopup()"
+  (onHidden)="closePopup(true)"
   titleTemplate="titleTemplate"
   [(visible)]="isPopupVisible"
 >
@@ -37,16 +37,17 @@
             id="noOfStaff"
             [(value)]="callOffData.index_staff_qty"
             [showSpinButtons]="true"
+            [disabled]="callOffData.isGhost"
           ></dx-number-box>
         </div>
         <div class="flex items-center">
-          <dx-check-box [(value)]="callOffData.am" text="AM"></dx-check-box>
+          <dx-check-box [(value)]="callOffData.am" [disabled]="callOffData.isGhost" text="AM"></dx-check-box>
         </div>
       </div>
 
       <div class="flex flex-col">
         <label for="requestBy" class="font-medium text-gray-700 mb-1">Request By</label>
-        <dx-text-box id="requestBy" [(value)]="callOffData.requestedBy"></dx-text-box>
+        <dx-text-box id="requestBy" [(value)]="callOffData.requestedBy" [disabled]="callOffData.isGhost"></dx-text-box>
       </div>
 
       <div class="flex flex-col">
@@ -57,6 +58,7 @@
           [(value)]="callOffData.sitetext"
           [height]="90"
           width="100%"
+          [disabled]="callOffData.isGhost"
         ></dx-text-area>
       </div>
     </div>
@@ -71,6 +73,7 @@
       [allowColumnResizing]="true"
       [dataSource]="callOffServices"
       [columnResizingMode]="'widget'"
+      [disabled]="callOffData.isGhost"
       (onRowUpdating)="onRowUpdating($event)"
       (onRowPrepared)="onRowPrepared($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
@@ -88,18 +91,29 @@
       <!-- Left Column -->
       <div class="w-2/3">
         <label for="otherJobs" class="font-medium text-gray-700 mb-2 block">Other Jobs</label>
-        <dx-text-area id="otherJobs" [(value)]="callOffData.notes" [height]="90"></dx-text-area>
+        <dx-text-area
+          id="otherJobs"
+          [disabled]="callOffData.isGhost"
+          [(value)]="callOffData.notes"
+          [height]="90"
+        ></dx-text-area>
 
         <label for="jobNotes" class="font-medium text-gray-700 mb-2 mt-4 block">Job Notes</label>
-        <dx-text-area id="jobNotes" [(value)]="callOffData.job_notes" [height]="90"></dx-text-area>
+        <dx-text-area
+          id="jobNotes"
+          [disabled]="callOffData.isGhost"
+          [(value)]="callOffData.job_notes"
+          [height]="90"
+        ></dx-text-area>
         <div class="flex gap-4 mt-4 items-center">
           <dx-button
             [height]="45"
             [width]="'30%'"
             type="success"
-            text="Colors"
+            text="Update Colors"
             [icon]="'palette'"
             stylingMode="outlined"
+            [disabled]="callOffData.isGhost"
             (onClick)="isColorPopupVisible = true"
             [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
           ></dx-button>
@@ -116,10 +130,18 @@
         </div>
 
         <div class="flex gap-4 mt-4">
-          <dx-check-box [(value)]="callOffData.next_available" text="Fit into a cancellation"></dx-check-box>
+          <dx-check-box
+            [disabled]="callOffData.isGhost"
+            [(value)]="callOffData.next_available"
+            text="Fit into a cancellation"
+          ></dx-check-box>
           <div class="flex flex-col">
             <label class="font-medium text-gray-700 mb-1">Reminder Date</label>
-            <dx-date-box [(value)]="reminderDate" displayFormat="dd/MM/yyyy"></dx-date-box>
+            <dx-date-box
+              [disabled]="callOffData.isGhost"
+              [(value)]="reminderDate"
+              displayFormat="dd/MM/yyyy"
+            ></dx-date-box>
           </div>
         </div>
       </div>
@@ -132,7 +154,11 @@
             <span class="text-red-600 font-semibold">Plots: {{ totalPrice | currency }}</span>
             <div class="flex items-center gap-2 mt-4">
               <label for="otherPrice" class="font-medium">Other Price</label>
-              <dx-number-box [(value)]="callOffData.notesprice" [showSpinButtons]="true"></dx-number-box>
+              <dx-number-box
+                [disabled]="callOffData.isGhost"
+                [(value)]="callOffData.notesprice"
+                [showSpinButtons]="true"
+              ></dx-number-box>
             </div>
             <hr class="my-4" />
             <span class="text-red-600 font-semibold">Total: {{ updateTotal() | currency }}</span>

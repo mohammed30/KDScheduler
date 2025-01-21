@@ -1,5 +1,5 @@
 import { take } from 'rxjs';
-import { StatusClasses } from '../../Enums/status-classes';
+import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { CallOffStatus } from '../../Enums/call-off-status';
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
@@ -13,6 +13,7 @@ import { jsPDF } from 'jspdf';
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DateTime } from 'luxon';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-confirmation-popup',
@@ -68,6 +69,7 @@ export class ConfirmationPopupComponent {
   constructor(
     private _scedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
   onValueChanged() {
@@ -95,16 +97,13 @@ export class ConfirmationPopupComponent {
       const qty = existingData.qty;
 
       if (newDoneValue < 0) {
-        this._schedulerCommand.showMessageInPopup('Invalid value: Done value cannot be negative', MessagesTypes.error);
+        this._schedulerCommand.ShowMessage('Invalid value: Done value cannot be negative', MessagesTypes.error);
         updatedData.done = existingData.done;
         return;
       }
 
       if (newDoneValue > qty) {
-        this._schedulerCommand.showMessageInPopup(
-          'Invalid value: Done value cannot exceed Quantity',
-          MessagesTypes.error,
-        );
+        this._schedulerCommand.ShowMessage('Invalid value: Done value cannot exceed Quantity', MessagesTypes.error);
         updatedData.done = existingData.done;
         return;
       }
@@ -129,9 +128,9 @@ export class ConfirmationPopupComponent {
       const status = e.data.status;
       const typeId = e.data.typeId;
 
-      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
+      e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
       if (e.isSelected) e.rowElement.classList.remove('dx-selection');
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
+      const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }
@@ -175,7 +174,7 @@ export class ConfirmationPopupComponent {
   private onSave(): void {
     const removedRows = this.callOffServices.filter((r) => r.removed);
     if (removedRows.length === 0 && this.isPartComplete) {
-      this._schedulerCommand.showMessageInPopup('Please select at least one Service is Completed', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Please select at least one Service is Completed', MessagesTypes.error);
       return;
     }
 
@@ -185,7 +184,7 @@ export class ConfirmationPopupComponent {
       });
 
     if (!this.completionDate) {
-      this._schedulerCommand.showMessageInPopup('Please select a Completion Date', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Please select a Completion Date', MessagesTypes.error);
       return;
     }
 

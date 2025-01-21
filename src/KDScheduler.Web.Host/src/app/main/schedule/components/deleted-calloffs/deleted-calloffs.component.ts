@@ -16,7 +16,6 @@ import { VCalloffServiceDeleted } from '../../models/vCall-off-plot-services-del
 import { getDeletedTasksModel } from '../../models/get-deleted-tasks-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
-import { CallOffType } from '../../Enums/call-off-type';
 
 @Component({
   selector: 'app-deleted-calloffs',
@@ -29,19 +28,19 @@ export class DeletedCalloffsComponent implements OnInit {
   @Input() getDeletedCallOffs: boolean = false;
   @Input() Snags: SnagPramaters | null;
   collapsed = false;
-  plotServicesData: { [key: number]: VCalloffServiceDeleted[] } = {};
   pageSize: number = 10;
+  isReinstateing = false;
   showAuditLogPopup = false;
+  refreshParentComponent = false;
   calloffsDataSource: DataSource;
   selectedCallRef: number | null = null;
+  plotServicesData: { [key: number]: VCalloffServiceDeleted[] } = {};
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
-  isReinstateing: boolean = false;
-  refreshParentComponent = false;
 
   constructor(
     private _schedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
-    private EditSiteAppServiceProxy: EditSiteAppServiceProxy,
+    private _editSiteAppServiceProxy: EditSiteAppServiceProxy,
   ) {}
 
   ngOnInit() {
@@ -92,7 +91,7 @@ export class DeletedCalloffsComponent implements OnInit {
     const pageIndex = loadOptions.skip ? Math.floor(loadOptions.skip / loadOptions.take) + 1 : 1;
 
     return this.Snags
-      ? this.EditSiteAppServiceProxy.GetCallOffDelete
+      ? this._editSiteAppServiceProxy.GetCallOffDelete
       : this._schedulerQuery
           .getDeletedCalloffs(this.getDeletedCallOffs, pageIndex, pageSize, sort, filter)
           .pipe(
@@ -133,10 +132,7 @@ export class DeletedCalloffsComponent implements OnInit {
       .subscribe({
         next: () => {
           this.isReinstateing = false;
-          this._schedulerCommand.showMessageInPopup(
-            `Call Off ${data.callref} Reinstated Successfully`,
-            MessagesTypes.success,
-          );
+          this._schedulerCommand.ShowMessage(`Call Off ${data.callref} Reinstated Successfully`, MessagesTypes.success);
 
           this.calloffsDataSource = new DataSource({
             paginate: true,
@@ -149,7 +145,7 @@ export class DeletedCalloffsComponent implements OnInit {
         error: (err) => {
           this.isReinstateing = false;
           console.error(err);
-          this._schedulerCommand.showMessageInPopup(
+          this._schedulerCommand.ShowMessage(
             `This error ${err.message} occurred when reinstating Call Off ${data.callref}`,
             MessagesTypes.error,
           );

@@ -15,22 +15,24 @@ import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerComponent, DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { AccordionDataUpdate, Task, tasksModel } from './models/tasks-model';
 import { DateTime } from 'luxon';
-import { finalize, forkJoin, switchMap, take, tap } from 'rxjs';
-import { customerListModel, Resource } from './models/applicator-model';
+import { finalize, forkJoin, take } from 'rxjs';
+import { Resource } from './models/applicator-model';
 import { accordionModel } from './models/accordion-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
-import { Appointment, appointmentUpdateModel, CalloffModel } from './models/calloff-model';
+import { Appointment, CalloffModel } from './models/calloff-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { moreDetailCallOffPopupParamters } from './models/callOff-models-for-detail';
 import { CallOffType } from './Enums/call-off-type';
 import { CallOffStatus } from './Enums/call-off-status';
-import { StatusClasses } from './Enums/status-classes';
+import { StatusClassesWithGradient } from './Enums/status-classes';
 import { AppointmentCondition } from './Enums/appointment-condition';
 import { VCalloffService } from './models/vcall-off-service-model';
 import { CompleteParams, SelectedServiceDto } from './models/selected-service-dto';
 import { ContextMenuItemKey, ContextMenuItemsConfig } from './Enums/ContextMenuItemKey';
 import { MessagesTypes } from './Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from './services/scheduler-utilities.service';
+import { promises } from 'dns';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 const cellClassName = '.dx-scheduler-date-table-cell';
@@ -48,38 +50,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   // Constants
   readonly draggingGroupName = 'tasksGroup';
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
-  schedulerViews = [
-    {
-      name: 'Week View',
-      type: 'timelineWeek',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 600,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-    {
-      name: 'Day View',
-      type: 'timelineDay',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 60,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-    {
-      name: 'Month View',
-      type: 'timelineMonth',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 60,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-  ];
 
   // Popup Confirmation Complete Configurations
   completionDate: Date;
@@ -93,7 +63,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   isPopForEditSnag = false;
   popupForAddVisible = false;
   isPopopNotesVisible = false;
-  isAppointmentFeched = false;
   isPopupAuditLogVisible = false;
   isPopupInOfficeVisible = false;
   isPopupEditCallOffVisible = false;
@@ -116,15 +85,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   cancellTasks: tasksModel[] = [];
   currentTasks: tasksModel[] = [];
   popupData!: PopupInOffecDataModel;
-  customerList!: customerListModel[];
-  appointmentsData: Appointment[] = [];
   accordionData: accordionModel[] = [];
   currentDate: Date = new Date(defaultDate);
   outStandingTasksForPopup: tasksModel[] = [];
-  highlightedCallOff: Appointment | null = null;
+  selectedAppointmentToUpdate = new Appointment();
+  selectedAppointemntToInsert = new Appointment();
   selectedAppointment: moreDetailCallOffPopupParamters = null;
-  appointmentSelectedToUpdate = new Appointment();
-
   // Component's Configurations
   disabled = true;
   crossScrollingEnabled = false;
@@ -134,40 +100,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     injector: Injector,
     private ngZone: NgZone,
     private cdr: ChangeDetectorRef,
+    private _schedulerCommand: schedulerCommandService,
     private _schedulerQueryService: schedulerQueryService,
-    private _schedulerCommandService: schedulerCommandService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
   ) {
     super(injector);
     this.onRefreshEvent();
-  }
-
-  getApplicatorIcon(e: any): string {
-    const applicator = e.data as Resource;
-    switch (applicator.applicatorId) {
-      case 1:
-        return '../../../assets/icons/applicator-standerd.svg';
-      case 2:
-        return '../../../assets/icons/applicato-trainer.svg';
-      case 3:
-        return '../../../assets/icons/applicator-trainee.svg';
-      case 4:
-        return '../../../assets/icons/applicator-contracts-mgr.svg';
-      default:
-        return '../../../assets/icons/applicator-standerd.svg';
-    }
-  }
-
-  getTaskIcon(task: Task): string {
-    const currentTask = this.currentTasks.find((x) => x.id === task.id);
-    if (!currentTask) return '../../../assets/icons/screwdriver-svgrepo-com.svg';
-    const taskTypeId = currentTask?.typeId;
-    switch (taskTypeId) {
-      case CallOffType.Meeting || CallOffType.SiteVisit:
-        return '../../../assets/icons/employee-svgrepo-com.svg';
-
-      default:
-        return '../../../assets/icons/screwdriver-svgrepo-com.svg';
-    }
   }
 
   onRefreshEvent() {
@@ -217,12 +155,10 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       {
         title: 'Outstanding Call-Offs',
         tasks: accordionDataUpdate.filterOutStandingTasks,
-        isExpanded: accordionDataUpdate.filterOutStandingTasks.length > 0,
       },
       {
         title: 'Cancellation Call-Offs',
         tasks: accordionDataUpdate.filterCancellationTasks,
-        isExpanded: accordionDataUpdate.filterCancellationTasks.length > 0,
       },
     ];
   }
@@ -244,7 +180,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onCurrentDateChange(newDate: Date, callRef: number = 0): void {
-    this.isAppointmentFeched = false;
+    this._schedulerUtilities.isAppointmentFeched = false;
     this.currentDate = newDate;
 
     switch (this.currentView) {
@@ -265,58 +201,17 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
     const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
 
-    this.getTasksByDateRange(startDateISO, endDateISO, callRef);
-  }
-
-  getTasksByDateRange(startDate: string, endDate: string, callRef: number): void {
-    this.fetchTasksAndCustomers(startDate, endDate, callRef)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.cdr.detectChanges();
-          this.isAppointmentFeched = true;
-        },
-        error: (error) => {
-          this.notify.error('An error occurred while fetching data');
-          console.error(`An error occurred: ${error}`);
-          this.isAppointmentFeched = true;
-        },
-      });
-  }
-
-  private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
-    return this._schedulerQueryService.getTasksByDateRange(startDate, endDate).pipe(
-      tap((tasks) => {
-        this.appointmentsData = [...tasks];
-        if (callRef > 0) {
-          const task = tasks.find((task) => task.callref === +callRef);
-          if (task) {
-            this.highlightedCallOff = task;
-            this.updateSchedulerWithHighlight();
-          } else {
-            this.notify.warn('CallOff not found', 'Warning');
-            return;
-          }
-        }
-      }),
-      switchMap(() =>
-        this._schedulerQueryService.getCustomersByDateRange(startDate, endDate).pipe(
-          tap((customers) => {
-            this.customerList = customers;
-          }),
-        ),
-      ),
-    );
+    this._schedulerUtilities.getTasksByDateRange(startDateISO, endDateISO, callRef, this.cdr);
   }
 
   onCallOffSearch(callRef: number): void {
-    this.isAppointmentFeched = false;
+    this._schedulerUtilities.isAppointmentFeched = false;
     this._schedulerQueryService
       .getCallOffByReference(callRef)
       .pipe(
         finalize(() => {
           this.ngZone.run(() => {
-            this.isAppointmentFeched = true;
+            this._schedulerUtilities.isAppointmentFeched = true;
             this.cdr.detectChanges();
           });
         }),
@@ -325,67 +220,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       .subscribe({
         next: (callOff) => {
           if (!callOff) {
-            this._schedulerCommandService.showMessageInPopup('CallOff not found', MessagesTypes.warning);
+            this._schedulerCommand.ShowMessage('CallOff not found', MessagesTypes.warning);
             return;
           }
           this.onCurrentDateChange(new Date(callOff.datescheduled), callRef);
         },
         error: (err) => console.error('Error fetching CallOff:', err),
       });
-  }
-
-  private updateSchedulerWithHighlight(): void {
-    if (this.highlightedCallOff) {
-      setTimeout(() => {
-        const schedulerElement = document.getElementById('scheduler');
-        if (!schedulerElement) {
-          this.notify.error('Scheduler element not found.');
-          return;
-        }
-
-        const appointmentElement = schedulerElement.querySelector(
-          `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
-        );
-
-        if (appointmentElement) {
-          const element = appointmentElement as HTMLElement;
-
-          // Highlight the element
-          element.style.border = '4px solid red';
-          element.style.borderRadius = '4px';
-          element.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
-
-          // Find the scheduler scroll container
-          const scrollableContent = schedulerElement.querySelector('.dx-scrollable-content') as HTMLElement;
-          if (scrollableContent) {
-            // Calculate the scroll position
-            const appointmentRect = element.getBoundingClientRect();
-            const containerRect = scrollableContent.getBoundingClientRect();
-
-            const scrollTop =
-              scrollableContent.scrollTop +
-              (appointmentRect.top - containerRect.top - containerRect.height / 2 + appointmentRect.height / 2);
-
-            // Smoothly scroll the scheduler's container
-            scrollableContent.scrollTo({
-              top: scrollTop,
-              behavior: 'smooth',
-            });
-          } else {
-            this._schedulerCommandService.showMessageInPopup(
-              'Scheduler scroll container not found.',
-              MessagesTypes.error,
-            );
-          }
-
-          // Add temporary focus class for animation
-          element.classList.add('highlight-focus');
-          setTimeout(() => element.classList.remove('highlight-focus'), 2000);
-        } else {
-          this.notify.error('Appointment element not found for callref:', `${this.highlightedCallOff.callref}`);
-        }
-      }, 500);
-    }
   }
 
   onAppointmentTooltipShowing(event: any): void {
@@ -397,7 +238,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const taskData = this.findTaskDataById(task.id);
 
     if (taskData) {
-      const appointment = this._schedulerCommandService.createAppointmentFromData(taskData);
+      const appointment = this._schedulerUtilities.mappTaskModelToAppointmentModel(taskData);
       this.openPopupDetailforSelectedTask(appointment);
     }
   }
@@ -408,6 +249,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   openPopupDetailforSelectedTask(data: Appointment): void {
     const conditions = this._schedulerQueryService.getAppointmentCondition(data.typeId, data.status);
+    const { status, typeId, index_staff_qty, isGhost } = data;
+
     if (conditions) {
       const isInOffice = conditions === AppointmentCondition.IsInOffice;
       const isUnavailable = conditions === AppointmentCondition.IsUnavailable;
@@ -415,7 +258,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       if (isUnavailable || isInOffice || isSickAndHoliday) return;
     }
 
-    const color = this._schedulerQueryService.getStatusColor(data.status, data.typeId, data.index_staff_qty);
+    const color = this._schedulerUtilities.getStatusColor(status, typeId, index_staff_qty, isGhost, true);
     this.selectedAppointment = { color: color, appointment: data };
     this.isPopupDetailforSelectedTaskVisible = true;
   }
@@ -423,13 +266,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   onAppointmentRendered(e: any): void {
     const appointment = e.targetedAppointmentData || e.appointmentData;
     if (!appointment) return;
-    const { status, typeId, callref, note_count, index_staff_qty } = appointment;
+    const { status, typeId, callref, note_count, index_staff_qty, isGhost } = appointment;
     const condition = this._schedulerQueryService.getAppointmentCondition(typeId, status);
 
     if (callref) e.appointmentElement.setAttribute('data-callref', callref);
 
-    e.appointmentElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-    const colorClasses = this._schedulerQueryService.getStatusColor(status, typeId, index_staff_qty);
+    e.appointmentElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
+    const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId, index_staff_qty, isGhost, true);
     colorClasses.split(' ').forEach((cls) => e.appointmentElement.classList.add(cls));
 
     if (note_count != null && note_count > 0 && condition === null) {
@@ -459,113 +302,166 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onNewAppointmentAdded(newAppointment: Appointment) {
-    this.appointmentsData.push(newAppointment);
+    this._schedulerUtilities.appointmentsData.push(newAppointment);
   }
 
-  onAppointmentRemove = (e: DxSchedulerTypes.AppointmentDraggingRemoveEvent) => {
-    this.onAppointmentDeleting(e);
+  async handleTaskCreated(event: { task: tasksModel; cancel: boolean }) {
+    this.popupForAddVisible = false;
+    if (event.cancel) return;
+    this._schedulerUtilities.isAppointmentFeched = false;
+
+    const slotDetails = this._schedulerUtilities.getSlotDetails(this.selectedAppointemntToInsert);
+
+    const isTaskValid = this.validateTaskForSlot(event.task, slotDetails);
+    if (!isTaskValid) return;
+
+    this.adjustTaskDates(event.task, slotDetails);
+  }
+
+  //--------------------------------- Add CallOff Using Drag And Drop ----------------------------------
+  onAppointmentAdd = async (e: DxSchedulerTypes.AppointmentDraggingAddEvent): Promise<void> => {
+    this._schedulerUtilities.isAppointmentFeched = false;
+    const slotDetails = this._schedulerUtilities.getSlotDetails(e.itemData);
+    const task = this.findTaskById(e.fromData.id);
+
+    if (!task) {
+      this._schedulerUtilities.isAppointmentFeched = true;
+      this._schedulerUtilities.showErrorMessage('calloff not found in cancellation or outstanding tasks.');
+      return;
+    }
+
+    const isTaskValid = this.validateTaskForSlot(task, slotDetails);
+    if (!isTaskValid) return;
+
+    this.adjustTaskDates(task, slotDetails);
   };
 
-  onAppointmentDeleting($event: any) {
-    const taskData = this.appointmentsData.find((task) => task.id === $event.appointmentData.id);
-    this.deleteAppointment(taskData);
-  }
+  private validateTaskForSlot(task: tasksModel, slotDetails: any): boolean {
+    const taskDurationMinutes = this._schedulerUtilities.calculateTaskDuration(task, slotDetails.startDate);
 
-  onAppointmentAdd = (e: DxSchedulerTypes.AppointmentDraggingAddEvent) => {
-    const taskIndex = this.currentTasks.findIndex((task) => task.id === e.fromData.id);
-    const { startDate: appointmentStartDate, endDate: appointmentEndDate } = e.itemData;
-
-    if (taskIndex < 0) {
-      this.notify.warn('Task not found in outstanding Tasks');
-      return;
-    }
-
-    const task = this.currentTasks[taskIndex];
-    const taskEndDate = task.endDate ? new Date(task.endDate) : null;
-    const taskStartDate = task.dateScheduled ? new Date(task.dateScheduled) : null;
-
-    const appointmentStart = appointmentStartDate ? new Date(appointmentStartDate) : null;
-    const appointmentEnd = appointmentEndDate ? new Date(appointmentEndDate) : null;
-
-    if (this.isWeekend(appointmentStart) || this.isWeekend(appointmentEnd)) {
-      this.notify.error('Cannot add appointment: The selected slot includes a weekend.');
-      return;
-    }
-
-    const datesMatch =
-      appointmentStart &&
-      appointmentEnd &&
-      taskStartDate &&
-      taskEndDate &&
-      appointmentStart.getTime() === taskStartDate.getTime() &&
-      appointmentEnd.getTime() === taskEndDate.getTime();
-
-    if (datesMatch) {
-      this.onTaskSelected.emit(taskIndex);
-      this.appointmentsData.push(e.itemData);
-    } else {
-      this.notify.error(
-        `Cannot add appointment: Start and end dates do not match the task's scheduled time. Task Start: ${taskStartDate?.toLocaleDateString()} - End: ${taskEndDate?.toLocaleDateString()}`,
+    if (
+      this._schedulerUtilities.isTaskExceedingAvailableTime(taskDurationMinutes, slotDetails) ||
+      this._schedulerUtilities.checkPeriodConflict(slotDetails.startDate, taskDurationMinutes, slotDetails.ownerId)
+    ) {
+      this._schedulerUtilities.isAppointmentFeched = true;
+      this._schedulerUtilities.showErrorMessage(
+        'calloff cannot be added: Duration exceeds available time or conflicts with existing calloff.',
       );
+      return false;
     }
-  };
 
-  isWeekend(date: Date | null): boolean {
-    return date ? date.getDay() === 0 || date.getDay() === 6 : false;
+    return true;
   }
 
-  isDinner(date: Date): boolean {
-    const hour = date.getHours();
-    return hour >= 18 && hour < 22;
+  private adjustTaskDates(task: tasksModel, slotDetails: any) {
+    const taskStartDate = this._schedulerUtilities.parseDate(task.dateScheduled);
+    const taskEndDate = this._schedulerUtilities.parseDate(task.endDate);
+    const slotStartDate = this._schedulerUtilities.parseDate(slotDetails.startDate);
+    slotStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), 0, 0);
+    const slotEndDate = this._schedulerUtilities.parseDate(slotDetails.endDate);
+
+    if (taskStartDate.getTime() !== slotStartDate.getTime()) {
+      this._schedulerUtilities.isAppointmentFeched = true;
+      const confirmationMessage = this.getDateMismatchMessage(taskStartDate, slotStartDate);
+      this.message.confirm(confirmationMessage, 'Dates do not match!!', (result: boolean) => {
+        if (result) this.updateTaskDates(task, taskStartDate, taskEndDate, slotStartDate, slotEndDate, slotDetails);
+      });
+    } else this.updateTaskDates(task, taskStartDate, taskEndDate, slotStartDate, slotEndDate, slotDetails);
   }
 
-  onAppointmentDragEnd(e: any) {
-    const updatedAppointment = e.itemData as Appointment;
+  private updateTaskDates(
+    task: tasksModel,
+    taskStartDate: Date,
+    taskEndDate: Date,
+    slotStartDate: Date,
+    slotEndDate: Date,
+    slotDetails: any,
+  ) {
+    const updatedStartDate = this.adjustStartDate(taskStartDate, slotStartDate);
+    task.dateScheduled = updatedStartDate.toISOString();
 
-    // Calculate the duration in minutes
-    const startDate = new Date(updatedAppointment.startDate);
-    const endDate = new Date(updatedAppointment.endDate);
-    const duration = (endDate.getTime() - startDate.getTime()) / (1000 * 60);
+    const updatedEndDate = this.calculateEndDate(taskEndDate, updatedStartDate, taskStartDate, slotEndDate);
+    task.endDate = updatedEndDate.toISOString();
 
-    // Format the start time in 'HH:mm' format
-    const startHours = startDate.getUTCHours().toString().padStart(2, '0');
-    const startMinutes = startDate.getUTCMinutes().toString().padStart(2, '0');
-    const startTime = `${startHours}:${startMinutes}`;
+    const result = this._schedulerUtilities.adjustTaskToAvailablePeriod(
+      slotDetails.startDate,
+      task,
+      slotDetails.ownerId,
+      slotDetails.endDate,
+    );
 
-    // Populate the DTO
-    // const updateCallOffDto = new CalloffDto();
-    // updateCallOffDto.duration = duration;
-    // updateCallOffDto.start_time = +startTime;
-    // updateCallOffDto.id = updatedAppointment.id;
-    // updateCallOffDto.endDate = updatedAppointment.endDate;
-    // updateCallOffDto.callref = updatedAppointment.callref;
-    // updateCallOffDto.startDate = updatedAppointment.startDate;
-
-    // this.schedulerCommandService.updateCallOffSchedule(updateCallOffDto).subscribe({
-    //   next: (response) => {
-    //     this.notify.success('Appointment updated successfully', 'Success');
-    //     console.log('Appointment updated successfully', response);
-    //   },
-    //   error: (error) => {
-    //     console.error('Error updating appointment:', error);
-    //     this.notify.error('Failed to update appointment:', 'Error');
-    //   },
-    // });
-  }
-
-  onAppointmentUpdating(e: any) {
-    e.newData = { ...e.newData, ...e.updatedFields };
-  }
-
-  onTaskDragStart(e: DxDraggableTypes.DragStartEvent) {
-    e.itemData = e.fromData;
-  }
-
-  onTaskDragEnd(e: DxDraggableTypes.DragEndEvent) {
-    if (e.toData) {
-      e.cancel = true;
+    if (result.isTaskOverlapping) {
+      this.getTasks();
+      this._schedulerUtilities.isAppointmentFeched = true;
+      this._schedulerUtilities.showErrorMessage('calloff overlaps with existing calloffs. Please adjust the task.');
+      return;
     }
+
+    this.saveCallOff(task, result.startDateTime, result.endDateTime, slotDetails.ownerId);
   }
+
+  private adjustStartDate(taskStartDate: Date, slotStartDate: Date): Date {
+    const updatedStartDate = new Date(slotStartDate);
+    updatedStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), taskStartDate.getSeconds(), 0);
+    return updatedStartDate;
+  }
+
+  private calculateEndDate(taskEndDate: Date, updatedStartDate: Date, taskStartDate: Date, slotEndDate: Date): Date {
+    if (taskEndDate.getTime() <= slotEndDate.getTime()) {
+      const updatedEndDate = new Date(slotEndDate);
+      updatedEndDate.setHours(taskEndDate.getHours(), taskEndDate.getMinutes(), taskEndDate.getSeconds(), 0);
+      return updatedEndDate;
+    }
+
+    return new Date(updatedStartDate.getTime() + (taskEndDate.getTime() - taskStartDate.getTime()));
+  }
+
+  private getDateMismatchMessage(taskDate: Date, slotDate: Date): string {
+    const formattedTaskDate = taskDate ? DateTime.fromJSDate(taskDate).toFormat('dd/MM/yyyy h:mm a') : 'N/A';
+    const formattedSlotDate = slotDate ? DateTime.fromJSDate(slotDate).toFormat('dd/MM/yyyy h:mm a') : 'N/A';
+
+    return `The target date ${formattedTaskDate} does not match the date you are trying to schedule ${formattedSlotDate}. Continue?`;
+  }
+
+  private findTaskById(taskId: number): tasksModel | null {
+    const task = [...this.currentTasks, ...this.cancellTasks].find((t) => t.id === taskId);
+    return task || null;
+  }
+
+  private saveCallOff(task: tasksModel, appointmentStart: Date, appointmentEnd: Date, ownerId: number): void {
+    task.staffId = ownerId;
+    task.endDate = appointmentEnd.toISOString();
+    task.dateScheduled = appointmentStart.toISOString();
+    task.isCancellation = this.cancellTasks.some((t) => t.id === task.id);
+
+    this.createAndAddCallOff(task);
+  }
+
+  private createAndAddCallOff(task: tasksModel): void {
+    const model = this._schedulerUtilities.mapTaskModelToCallOffDto(task);
+
+    this._schedulerCommand
+      .createNewCallOff(model)
+      .pipe(
+        take(1),
+        finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        next: (res) => {
+          this.getTasks();
+          const appointment = this._schedulerUtilities.mapAppointmentToCalloff(res);
+          this.onNewAppointmentAdded(appointment);
+          this._schedulerUtilities.showSuccessMessage(`CallOff ${res.callref} assigned successfully`);
+        },
+        error: (err) => {
+          this.getTasks();
+          console.error(err);
+          this._schedulerUtilities.showErrorMessage('Failed to create a CallOff task.');
+        },
+      });
+  }
+
+  //--------------------------------- Add CallOff Using Drag And Drop ----------------------------------
 
   onListDragStart(e: DxDraggableTypes.DragStartEvent) {
     e.cancel = true;
@@ -592,10 +488,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.disabled = false;
     this.target = appointmentClassName;
     const scheduler = this.scheduler.instance;
-    const element = this.appointmentsData.find((x) => x.id === appointmentData.id);
+    const element = this._schedulerUtilities.appointmentsData.find((x) => x.id === appointmentData.id);
     const conditions = this._schedulerQueryService.getAppointmentCondition(element.typeId, element.status);
 
     if (conditions) this.contextMenuItems = this.getConditionBasedMenu(element);
+    else if (appointmentData.isGhost) this.contextMenuItems = this.getGhostContextMenu(element);
     else {
       this.contextMenuItems = this.getDefaultMenuItems(element, scheduler, appointmentData);
       this.addStatusSpecificItems(element);
@@ -617,6 +514,23 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     else if (isSickAndHoliday) return [];
 
     return [];
+  }
+
+  private getGhostContextMenu(element: Appointment): any[] {
+    return [
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.Edit],
+        onItemClick: () => this.updateAppointment(element),
+      },
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.GoToCallOff],
+        onItemClick: () => this.onCallOffSearch(element.callref),
+      },
+      {
+        ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
+        onItemClick: () => this.deleteAppointment(element, true, true),
+      },
+    ];
   }
 
   private getDefaultMenuItems(element: Appointment, scheduler: any, appointmentData: any): any[] {
@@ -801,46 +715,42 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   private executeUpdateStatus(params: CompleteParams): void {
-    this.isAppointmentFeched = false;
+    this._schedulerUtilities.isAppointmentFeched = false;
 
-    this._schedulerCommandService
+    this._schedulerCommand
       .UpdateCallOffStatus(params)
       .pipe(
         take(1),
-        finalize(() => (this.isAppointmentFeched = true)),
+        finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
       )
       .subscribe({
         next: () => {
-          const index = this.appointmentsData.findIndex((x) => x.callref === params.callRef);
-          const element = this.appointmentsData.find((x) => x.callref === params.callRef);
+          const index = this._schedulerUtilities.appointmentsData.findIndex((x) => x.callref === params.callRef);
+          const element = this._schedulerUtilities.appointmentsData.find((x) => x.callref === params.callRef);
 
           if (index !== -1 && element) {
             element.status = params.newStatus;
-            this.appointmentsData[index] = element;
-            if (params.newStatus === CallOffStatus.Completed) {
+            this._schedulerUtilities.appointmentsData[index] = element;
+            if (
+              params.newStatus === CallOffStatus.Completed &&
+              this.selectedAppointmentForUpdateStatus.typeId === CallOffType.CallOff
+            ) {
               this.getTasks();
               this.updateAppointment(element);
             }
             this.scheduler.instance.updateAppointment(element, element);
-            this._schedulerCommandService.showMessageInPopup(
-              `Status updated for call off ${params.callRef} successfully`,
-              MessagesTypes.success,
-            );
+            this._schedulerUtilities.showSuccessMessage(`Status updated for call off ${params.callRef} successfully`);
           }
         },
         error: (error) => {
-          this.notify.error('Failed to update status.', 'Error');
-          console.error('Failed to update status:', error);
+          this._schedulerUtilities.showErrorMessage('Failed to update status.');
+          console.error(`Failed to update status:: ${error}`);
         },
       });
   }
 
-  handleTaskCreated() {
-    this.onCurrentDateChange(this.startDate);
-  }
-
   private updateAppointment(appointmentData: Appointment): void {
-    this.appointmentSelectedToUpdate = appointmentData;
+    this.selectedAppointmentToUpdate = appointmentData;
 
     switch (appointmentData.typeId) {
       case CallOffType.Meeting:
@@ -859,46 +769,77 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
   }
 
-  onCloseEditCallOffPopup(updatedData: Appointment) {
+  onCloseEditCallOffPopup(event: { appointment: Appointment; cancel: boolean }): void {
     if (this.isPopForEditSnag) this.isPopForEditSnag = false;
     if (this.isPopupEditCallOffVisible) this.isPopupEditCallOffVisible = false;
     if (this.isPopupEditMeetingVisible) this.isPopupEditMeetingVisible = false;
+    if (event.cancel) return;
+    const existingAppointment = this._schedulerUtilities.appointmentsData.find(
+      (x) => x.callref === event.appointment.callref,
+    );
 
-    const index = this.appointmentsData.findIndex((x) => x.callref === updatedData.callref);
-    if (index !== -1) {
-      this.appointmentsData[index] = updatedData;
-      this.scheduler.instance.updateAppointment(this.appointmentsData[index], updatedData);
+    if (existingAppointment) {
+      this.scheduler.instance.updateAppointment(existingAppointment, event.appointment);
     } else {
-      console.warn(`Appointment with callRef ${updatedData.callref} not found.`);
+      console.warn(`Appointment with callRef ${event.appointment.callref} not found.`);
     }
   }
 
   private deleteAppointment(appointmentData: Appointment, isRemove = false, isSingle = true): void {
-    this.message.confirm(
-      `Are you sure you want to ${isRemove ? 'Remove' : 'Delete'} this '${appointmentData.text}' appointment?`,
-      `${isRemove ? 'Remove' : 'Delete'} Appointment`,
-      (result) => {
-        if (result) {
-          this.isAppointmentFeched = false;
-          this._schedulerCommandService
-            .deleteCalloff(appointmentData.id, appointmentData.callref, isRemove, isSingle)
-            .pipe(
-              take(1),
-              finalize(() => (this.isAppointmentFeched = true)),
-            )
-            .subscribe({
-              next: () => {
-                this.notify.success(`Appointment ${isRemove ? 'Remove' : 'Delete'} successfully', 'Success`);
-                this.onRefreshEvent();
-              },
-              error: (error) => {
-                this.notify.error(`Failed to ${isRemove ? 'Remove' : 'Delete'} appointment:`, 'Error');
-                console.error('Failed to delete appointment:', error);
-              },
-            });
-        }
-      },
-    );
+    const action = isRemove ? 'Remove' : 'Delete';
+    const messageText = `Are you sure you want to ${action} this '${appointmentData.text}' appointment?`;
+    const titleText = `${action} Appointment`;
+
+    const performDeletion = () => {
+      this._schedulerUtilities.isAppointmentFeched = false;
+      this._schedulerCommand
+        .deleteCalloff(appointmentData.id, appointmentData.callref, isRemove, isSingle)
+        .pipe(
+          take(1),
+          finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
+        )
+        .subscribe({
+          next: () => {
+            this.getTasks();
+            this.scheduler.instance.deleteAppointment(appointmentData);
+            this._schedulerUtilities.showSuccessMessage(`CallOff ${action}d successfully: ${appointmentData.callref}`);
+          },
+          error: (error) => {
+            this._schedulerUtilities.showErrorMessage(`Failed to ${action} appointment.`);
+            console.error(`Failed to ${action.toLowerCase()} appointment: ${error}`);
+          },
+        });
+    };
+
+    const removeGhost = () => {
+      this._schedulerUtilities.isAppointmentFeched = false;
+      this._schedulerCommand
+        .removeGhostFromCalendar(appointmentData.callref)
+        .pipe(
+          take(1),
+          finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
+        )
+        .subscribe({
+          next: () => {
+            this.getTasks();
+            this.scheduler.instance.deleteAppointment(appointmentData);
+            this._schedulerUtilities.showSuccessMessage(`CallOff ${action}d successfully: ${appointmentData.callref}`);
+          },
+          error: (error) => {
+            this._schedulerUtilities.showErrorMessage(`Failed to ${action} appointment.`);
+            console.error(`Failed to ${action.toLowerCase()} appointment: ${error}`);
+          },
+        });
+    };
+
+    if (!isRemove) {
+      this.message.confirm(messageText, titleText, (result) => {
+        if (result) performDeletion();
+      });
+    } else {
+      if (appointmentData.isGhost) removeGhost();
+      else performDeletion();
+    }
   }
 
   //------------------------------ Context Cell Menu ------------------------------
@@ -907,36 +848,35 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.target = cellClassName;
     const applicatorId = +cellData.groups.ownerId;
     this.selectedApplicator = this.applicators.find((x) => x.id === Number(applicatorId));
-    const canAddNewCallOff = this.checkOverlappingAppointments(cellData.startDate, cellData.endDate, applicatorId);
+    this.selectedAppointemntToInsert = new Appointment();
+    this.selectedAppointemntToInsert.startDate = cellData.startDate;
+    this.selectedAppointemntToInsert.endDate = cellData.endDate;
+    this.selectedAppointemntToInsert.ownerId = [applicatorId];
 
     this.contextMenuItems = [
       {
         text: 'Schedule Call Off',
-        onItemClick: () => this.showPopupForAddNewTask(canAddNewCallOff),
+        icon: 'dx-icon-addtableheader',
+        onItemClick: () => (this.popupForAddVisible = true),
       },
       {
         text: 'Schedule In Office',
+        icon: 'dx-icon-columnproperties',
         onItemClick: () => this.openInOfficeDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Schedule Unavailable',
+        icon: 'dx-icon-errorcircle',
         onItemClick: () => this.openUnavailableDialog(cellData.startDate, [cellData.groups.ownerId]),
       },
       {
         text: 'Go to Today',
+        icon: 'dx-icon-arrowback',
         onItemClick: () => {
           this.currentDate = new Date();
         },
       },
     ];
-  }
-
-  private showPopupForAddNewTask(canAddNewCallOff: boolean): void {
-    // if (!canAddNewCallOff) {
-    //   this.notify.error('Cannot add appointment: This applicator already has a call-off allocated!', 'Error');
-    //   return;
-    // }
-    this.popupForAddVisible = true;
   }
 
   private openInOfficeDialog(startDate: Date, ownerId: number[]): void {
@@ -949,22 +889,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.isPopupInOfficeVisible = true;
   }
 
-  private checkOverlappingAppointments(startDate: Date, endDate: Date, ownerId: number): boolean {
-    return this.appointmentsData.some((appointment: Appointment) => {
-      const existingStart = new Date(appointment.startDate).getTime();
-      const existingEnd = new Date(appointment.endDate).getTime();
-      const newStart = new Date(startDate).getTime();
-      const newEnd = new Date(endDate).getTime();
-
-      return (
-        appointment.ownerId[0] === ownerId &&
-        ((newStart >= existingStart && newStart < existingEnd) ||
-          (newEnd > existingStart && newEnd <= existingEnd) ||
-          (newStart <= existingStart && newEnd >= existingEnd))
-      );
-    });
-  }
-
+  //-------------------------------------------------------------------------------------
   onContextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent) {
     (e.itemData as unknown & { onItemClick: Function }).onItemClick(e);
   }
@@ -976,18 +901,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.cancellationTasks = [];
     this.currentTasks = [];
     this.cancellTasks = [];
-    this.customerList = [];
+    this._schedulerUtilities.customerList = [];
     this.popupData = null;
-    this.appointmentsData = [];
+    this._schedulerUtilities.appointmentsData = [];
     this.accordionData = [];
     this.isPopupInOfficeVisible = false;
     this.outStandingTasksForPopup = [];
-    this.highlightedCallOff = null;
+    this._schedulerUtilities.highlightedCallOff = null;
     this.currentDate = new Date('2021-02-08T00:00:00.000Z');
     this.isPopupDetailforSelectedTaskVisible = false;
     this.selectedAppointment = null;
     this.isPopupEditCallOffVisible = false;
     this.isPopupEditMeetingVisible = false;
-    this.appointmentSelectedToUpdate = new Appointment();
+    this.selectedAppointmentToUpdate = new Appointment();
   }
 }

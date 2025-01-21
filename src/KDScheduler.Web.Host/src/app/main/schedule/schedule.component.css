@@ -86,6 +86,9 @@
 ::ng-deep .dx-scheduler-timeline.dx-scheduler-work-space-grouped .dx-scheduler-sidebar-scrollable {
   width: 20% !important;
 }
+::ng-deep .dx-scheduler-group-column-count-one .dx-scheduler-header-panel-empty-cell {
+  width: 20% !important;
+}
 
 ::ng-deep .dx-scheduler-timeline.dx-scheduler-work-space-grouped .dx-scheduler-date-table-scrollable {
   width: 80% !important;

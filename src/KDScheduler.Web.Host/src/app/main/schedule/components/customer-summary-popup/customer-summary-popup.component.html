@@ -42,7 +42,13 @@
         alignment="center"
         [format]="{ style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }"
       ></dxi-column>
-      <dxi-column dataField="dateScheduled" caption="Date" alignment="center" [dataType]="'date'"></dxi-column>
+      <dxi-column
+        dataField="dateScheduled"
+        caption="Date"
+        alignment="center"
+        [dataType]="'date'"
+        [format]="'dd/MM/yyyy'"
+      ></dxi-column>
       <dxi-column dataField="staff" caption="Applicator" alignment="center"></dxi-column>
       <dxi-column dataField="status" caption="Status" alignment="center"></dxi-column>
       <dxi-column dataField="typeid" caption="Type" alignment="center"></dxi-column>
