@@ -102,4 +102,8 @@ export class calloffUpdateModel {
   job_notes:string;
   next_available:string;
   customerName:string;
+  address:string;
+  Reason:string;
+  plot_description:string;
+  description:string;
 }

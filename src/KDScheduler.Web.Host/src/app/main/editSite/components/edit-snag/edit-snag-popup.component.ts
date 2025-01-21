@@ -1,0 +1,129 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { take } from 'rxjs';
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { EditSiteAppServiceProxy } from '../../editSite.service';
+import { CallOffType } from '@app/main/schedule/Enums/call-off-type';
+import { calloffUpdateModel } from '../../models/calloff-model';
+import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
+import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
+import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
+import { DateTime } from 'luxon';
+@Component({
+  selector: 'app-edit-snag-popup',
+  templateUrl: './edit-snag-popup.component.html',
+  styleUrls: ['./edit-snag-popup.component.css'],
+   providers: [schedulerCommandService]
+
+})
+export class EditSnagPopupComponent implements OnInit {
+  addNewSnag: boolean = true;
+  @Input() isPopupVisible: boolean;
+  isEditSnagPopup:boolean =true
+  @Input() siteId: string;
+  @Input() siteName: string;
+  @Output() onClose = new EventEmitter<boolean>();
+  isEditSnagPopupVisible : boolean = true;
+  @Input() callOffData: calloffUpdateModel;
+
+   
+    
+  isSaving: boolean = false;
+  callOffTypes = [
+    { id: CallOffType.Snag, text: 'Snag' },
+    { id: CallOffType.Extra, text: 'Extras' },
+    { id: CallOffType.SnagExtra, text: 'Snag + Extra' },
+  ];
+  constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
+    private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
+     ) {}
+  ngOnInit(): void {
+    debugger
+     var  o = this.callOffData;
+  }
+
+  closeButtonOptions = {
+    text: 'Close',
+    stylingMode: 'outlined',
+    type: 'danger',
+    icon: 'close',
+    onClick: () => this.closePopup(false),
+  };
+  saveButtonOptions = {
+    stylingMode: 'contained',
+    text: 'Save',
+    type: 'success',
+    onClick: () => this.save(),
+    icon: () => (this.isSaving ? 'spinner' : 'check'),
+  };
+  closePopup(refreshData: boolean): void {
+    this.isPopupVisible = false;
+    this.onClose.emit(refreshData);
+  }
+
+  save(): void {
+    if (this.isSaving) return;
+    this.isSaving = true;
+    const model = new CalloffDto();
+    model.am = this.callOffData.am;
+    model.staffid = this.callOffData.staffId;
+    model.sitetext = this.callOffData.site;
+    model.typeid = this.callOffData.typeId;
+    model.status = this.callOffData.status;
+    model.callref = this.callOffData.callRef;
+    model.duration = this.callOffData.duration;
+    model.job_notes = this.callOffData.jobNotes;
+    model.plot_description = this.callOffData.plots;
+    model.requested_by = this.callOffData.requestBy;
+    model.index_staff_qty = this.callOffData.noOfStaff;
+    model.service_description = this.callOffData.title;
+    model.totalprice = this.callOffData.applicatorPrice;
+    model.datescheduled = this.callOffData.datescheduled;
+    model.hide_site_notes = this.callOffData.hideSiteNotes;
+    model.next_available = this.callOffData.fitToCancellation;
+    model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
+    this.addNewSnag=false;
+  debugger; 
+if (this.addNewSnag) {
+  this._EditSiteAppServiceProxy
+  .SaveNewCallOff(model)
+  .pipe(take(1))
+  .subscribe({
+    next: () => {
+      this._schedulerCommand.showMessageInPopup('Snag added successfully', MessagesTypes.success);
+      this.closePopup(true);
+    },
+    error: (error) => {
+      this.isSaving = false;
+      console.error('Failed to added snag', error);
+      this._schedulerCommand.showMessageInPopup('Failed to added snag', MessagesTypes.error);
+    },
+    complete: () => {
+      this.isSaving = false;
+    },
+  });
+
+    } else {
+      this._schedulerCommand
+        .updateSnagCallOff(model)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            this.isSaving = false;
+            console.error('Failed to update snag', error);
+            this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+          },
+          complete: () => {
+            this.isSaving = false;
+          },
+        });
+    }
+  }
+
+  getType(typeId: number) {
+    return this._EditSiteAppServiceProxy.getCallOfStatuse(typeId);
+  }
+}

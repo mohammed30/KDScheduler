@@ -11,7 +11,7 @@ export class VariationRulesComponent {
      @Input() siteId: string;
     @Output() onClose = new EventEmitter<boolean>();
     @Input() callOffData: calloffUpdateModel;
-      isVariationRulesPopupVisible : boolean = true;
+    isVariationRulesPopupVisible : boolean = true;
 
  // Form Data for All Variations
  variationRules = {
@@ -40,14 +40,28 @@ salesExtras = [
 qsLimits: string[] = ['Low', 'Medium', 'High'];
 selectedQsLimit: string = '';
 
-showPopup(): void {
-  this.isVariationRulesPopupVisible = true;
+// showPopup(): void {
+//   debugger
+//   this.isVariationRulesPopupVisible = true;
+// }
+closeButtonOptions = {
+  text: 'Close',
+  stylingMode: 'outlined',
+  type: 'danger',
+  icon: 'close',
+  onClick: () => this.closePopup(false),
+};
+saveButtonOptions = {
+  stylingMode: 'contained',
+  text: 'Save',
+  type: 'success',
+  // onClick: () => this.save(),
+  // icon: () => (this.isSaving ? 'spinner' : 'check'),
+};
+closePopup(refreshData: boolean): void {
+  this.isPopupVisible = false;
+  this.onClose.emit(refreshData);
 }
-
-closePopup(isSaved: boolean): void {
-  this.isVariationRulesPopupVisible = false;
-}
-
 cancel(): void {
   this.closePopup(false);
 }
@@ -55,6 +69,6 @@ cancel(): void {
 save(): void {
   console.log('Saved Data:', this.variationRules, this.siteExtras, this.salesExtras);
   console.log('Selected QS Limit:', this.selectedQsLimit);
-  this.closePopup(true);
+  // this.closePopup(true);
 }
 }

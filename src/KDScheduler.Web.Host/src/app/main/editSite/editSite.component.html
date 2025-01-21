@@ -525,7 +525,7 @@ location="after"
     </div>
   </div>
 </div>
-<dx-popup
+<!-- <dx-popup
   [(visible)]="isMeatingPopupVisible"
   [width]="750"
   shading="false"
@@ -533,9 +533,9 @@ location="after"
   showCloseButton="true"
   title="Schedule a Meeting"
   [closeOnOutsideClick]="true"
->
-  <app-meeting-page></app-meeting-page>
-</dx-popup>
+></dx-popup> -->
+  <app-edit-meeting-call-off-site *ngIf="isMeatingPopupVisible"  [callOffData]="callOffData"  (onClose)="closeMeating()"   ></app-edit-meeting-call-off-site>
+
 <dx-popup [(visible)]="isHouseTypesPopupVisible">
   <servicesModal></servicesModal>
 </dx-popup>
@@ -549,18 +549,14 @@ location="after"
 >
   <app-customer></app-customer>
 </dx-popup>
-<app-edit-or-add-visit
-  *ngIf="isSyteVisitsPopupVisible"
-  [isPopupVisible]="isSyteVisitsPopupVisible"
-  (onClose)="onCloseVisiPopup($event)"
-></app-edit-or-add-visit>
+<app-edit-or-add-visit *ngIf="isSyteVisitsPopupVisible"  [callOffData]="callOffData" [isPopupVisible]="isSyteVisitsPopupVisible" (onClose)="onCloseVisiPopup($event)"></app-edit-or-add-visit>
 
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 <houseModal #houseModal></houseModal>
 <app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [IsEdit]="IsEdit" [callOffData]="callOffData"  (onClose)="closeAddNewPlot()"></app-add-edit-plot>
 <app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
 <app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"  [callOffData]="callOffData"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
-<app-edit-snag *ngIf="isDeleteSnagPopupVisible" [Snags]="Snags"  [callOffData]="callOffData"  (onClose)="onCloseDeleteSnagPopup()"></app-edit-snag>
+<app-deleted-calloffs-site *ngIf="isDeleteSnagPopupVisible"   [callOffData]="callOffData"  (onClose)="onCloseDeleteSnagPopup()"></app-deleted-calloffs-site>
 <audit-log-site-popup *ngIf="isAuditLogPopupVisible" [siteId]="siteId" (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>
 <app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" [callOffData]="callOffData"  (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
 <app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote"  [callOffData]="callOffData"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>

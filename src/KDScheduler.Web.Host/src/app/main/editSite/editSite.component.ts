@@ -377,6 +377,9 @@ selectedRowData: any = {};
   ShowMeating(){
     this.isMeatingPopupVisible = true;  
   }
+  closeMeating(){
+    this.isMeatingPopupVisible = false;  
+  }
   onRefreshEvent() {
     // this.onCurrentDateChange(this.currentDate);
     // this.getTasks();
@@ -415,6 +418,7 @@ selectedRowData: any = {};
       this.Snags = { siteId:this.siteId , showSnags: false, editSnags: true, deleteSnags: false };
   }
   showDeleteSnagPopup(): void {
+    debugger
   this.isDeleteSnagPopupVisible = true;
   this.Snags = {siteId:this.siteId  ,showSnags: false, editSnags: false, deleteSnags: true };
 }
@@ -1433,12 +1437,18 @@ debugger;
                       sitetext:'Avant',
                       job_notes:'',
                       next_available:'',
-                       customerName:''
+                      customerName:'',
+                      address:'',
+                      Reason:'',
+                      plot_description:'',
+                      description:'',
                     };
                     debugger
                     this.callOffData.siteId =this.siteId;
                     this.callOffData.sitetext =this.gridDataSource[0]?.site_name?.trim();
                     this.callOffData.customerName =this.gridDataSource[0]?.company?.trim();
+                    this.callOffData.noOfStaff=1;
+                    this.callOffData.address=this.gridDataSource[0]?.site_address_2?.trim() + '  '+ this.gridDataSource[0]?.site_address_3?.trim();
                     this.tabs = [
                     { label: 'Original',content: this.gridDataSource[0]?.notes_internal,},
                     { label: 'Pre Plaster',content: this.gridDataSource[0]?.notes_preplaster,},

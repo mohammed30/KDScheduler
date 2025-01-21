@@ -23,41 +23,7 @@ export class EditOrAddVisitComponent {
 
   addNewSiteVisit: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
-  @Input() callOffData: calloffUpdateModel = {
-      date: new Date(),
-      staffId: 1,
-      site: '444',
-      siteId:'',
-      endDate: new Date(),
-      typeId: 2,
-      startDate: new Date(),
-      datescheduled: DateTime.fromJSDate(new Date()),
-      callRef: 100,
-      jobNotes: '',
-      noOfStaff: 1,
-      requestBy: '',
-      otherJobs: '',
-      otherPrice: 0,
-      percentageOfDay: 0,
-      fitToCancellation: false,
-      duration: 0,
-      title: '',
-      hideSiteNotes: false,
-      plots: '',
-      hideSpecificationNotes: false,
-      applicatorPrice: 0,
-      am: false,
-      status: 1,
-      notes: '',
-      start_time: 0,
-      colors:'',
-      index_staff_qty:0,
-      requestedBy: 'string',
-      sitetext: 'string',
-      job_notes:'',
-     next_available:'',
-     customerName:''
-    };
+  @Input() callOffData: calloffUpdateModel;     
   isSaving: boolean = false;
 
  
