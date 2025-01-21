@@ -13,8 +13,9 @@ import { schedulerCommandService } from '@app/main/schedule/services/scheduler-c
 import { UpdateCallOffParameters } from '@app/main/schedule/models/selected-service-dto';
 import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 import {  StatusClassesWithGradient } from '@app/main/schedule/Enums/status-classes';
-import { DateTime } from 'luxon';
 import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
+import { DateTime } from '@node_modules/@types/luxon';
+
 @Component({
   selector: 'app-edit-call-off-site',
   templateUrl: './edit-call-off-site.component.html',
@@ -72,8 +73,7 @@ export class EditCallOffSiteComponent  {
   }
 
   constructor(
-    private _scedulerQuery: schedulerQueryService,
-    private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
+    private _scedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
   ngOnChanges(): void {

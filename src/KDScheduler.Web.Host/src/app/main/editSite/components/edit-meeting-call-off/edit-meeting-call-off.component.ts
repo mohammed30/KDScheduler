@@ -135,7 +135,7 @@ export class EditMeetingCallOffSiteComponent {
     debugger;
     if (this.addNewMeeting) {
       this._EditSiteAppServiceProxy
-        .SaveNewCallOff(model)
+        .SaveNewCallOffe(model)
         .pipe(take(1))
         .subscribe({
           next: () => {

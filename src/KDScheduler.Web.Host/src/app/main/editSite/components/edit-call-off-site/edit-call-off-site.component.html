@@ -18,12 +18,12 @@
       <div class="grid grid-cols-2 gap-4">
         <div class="flex flex-col">
           <label for="date" class="font-medium text-gray-700 mb-1">Date</label>
-          <dx-date-box
-            id="date"
-            [(value)]="callOffData.datescheduled"
-            [displayFormat]="'dd/MM/yyyy'"
-            [disabled]="true"
-          ></dx-date-box>
+            <dx-date-box
+              id="date"
+              [(value)]="callOffData.datescheduled"
+              [displayFormat]="'dd/MM/yyyy'"
+              [disabled]="true"
+            ></dx-date-box>
         </div>
         <div class="flex flex-col">
           <label for="percentageOfDay" class="font-medium text-gray-700 mb-1">% of Day</label>
@@ -133,7 +133,7 @@
             <span class="text-red-600 font-semibold">Plots: {{ totalPrice | currency }}</span>
             <div class="flex items-center gap-2 mt-4">
               <label for="otherPrice" class="font-medium">Other Price</label>
-              <!-- <dx-number-box [(value)]="callOffData.notesprice" [showSpinButtons]="true"></dx-number-box> -->
+              <dx-number-box [(value)]="callOffData.notesprice" [showSpinButtons]="true"></dx-number-box>
             </div>
             <hr class="my-4" />
             <span class="text-red-600 font-semibold">Total: {{ updateTotal() | currency }}</span>

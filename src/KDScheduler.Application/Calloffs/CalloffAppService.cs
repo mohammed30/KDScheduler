@@ -1072,11 +1072,81 @@ public class CallOffAppService(
         };
     }
     #endregion
+    public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
+    {
+        var callOff = ObjectMapper.Map<CallOff>(model);
+        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+        var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == model.staffid);
+        var lastCallRef = await GetLastCallRef();
 
+        var createdByName = staff?.fullname.Trim() ?? "admin";
+        var assignedStaffName = assignedStaff?.fullname.Trim() ?? "unknown";
+        var minDateTime = new DateTime(1900, 1, 1);
+
+        PopulateCallOffFields(
+            callOff,
+            model,
+            lastCallRef,
+            createdByName,
+            assignedStaffName,
+            minDateTime
+        );
+
+        if (AbpSession.TenantId != null)
+        {
+            callOff.TenantId = (int)AbpSession.TenantId;
+        }
+
+        await SaveCallOffAsync(callOff);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+        var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
+
+        return MapToCallOffDto(callOff, startDateTime, endDateTime);
+    }
+    private async Task SaveCallOffAsync(CallOff callOff)
+    {
+        try
+        {
+            await callOffRepository.InsertAsync(callOff);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Error creating CallOff", ex);
+        }
+    }
+    private static CalloffDto MapToCallOffDto(
+       CallOff callOff,
+       DateTime startDateTime,
+       DateTime endDateTime
+   )
+    {
+        return new CalloffDto
+        {
+            Id = callOff.Id,
+            AM = callOff.AM,
+            EndDate = endDateTime,
+            notes = callOff.notes,
+            status = callOff.status,
+            typeid = callOff.typeid,
+            siteid = callOff.siteid,
+            StartDate = startDateTime,
+            colours = callOff.colours,
+            staffid = callOff.staffid,
+            callref = callOff.callref,
+            sitetext = callOff.sitetext,
+            duration = callOff.duration,
+            note_count = callOff.note_count,
+            requested_by = callOff.requested_by,
+            plot_description = callOff.plot_description?.Trim(),
+            Text = GetDescriptionForTasks(callOff, string.Empty),
+        };
+    }
     #region Created New CallOff
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
-    public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
+    public async Task<CalloffDto> CreateNewCallOffe(CalloffDto model)
     {
         var isGhost = false;
         var callOff = new CallOff();
