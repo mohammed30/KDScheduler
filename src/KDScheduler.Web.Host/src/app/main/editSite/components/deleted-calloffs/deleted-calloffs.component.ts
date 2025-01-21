@@ -140,7 +140,7 @@ export class DeletedCalloffsComponent implements OnInit {
       .subscribe({
         next: () => {
           this.isReinstateing = false;
-          this._schedulerCommand.showMessageInPopup(
+          this._schedulerCommand.ShowMessage(
             `Call Off ${data.callref} Reinstated Successfully`,
             MessagesTypes.success,
           );
@@ -156,7 +156,7 @@ export class DeletedCalloffsComponent implements OnInit {
         error: (err) => {
           this.isReinstateing = false;
           console.error(err);
-          this._schedulerCommand.showMessageInPopup(
+          this._schedulerCommand.ShowMessage(
             `This error ${err.message} occurred when reinstating Call Off ${data.callref}`,
             MessagesTypes.error,
           );

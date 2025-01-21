@@ -139,13 +139,13 @@ export class EditMeetingCallOffSiteComponent {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.showMessageInPopup('Meeting added successfully', MessagesTypes.success);
+            this._schedulerCommand.ShowMessage('Meeting added successfully', MessagesTypes.success);
             // this.closePopup(true);
           },
           error: (error) => {
             this.isSaving = false;
             console.error('Failed to added Meeting', error);
-            this._schedulerCommand.showMessageInPopup('Failed to added Meeting', MessagesTypes.error);
+            this._schedulerCommand.ShowMessage('Failed to added Meeting', MessagesTypes.error);
           },
           complete: () => {
             this.isSaving = false;
@@ -157,13 +157,13 @@ export class EditMeetingCallOffSiteComponent {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            this._schedulerCommand.showMessageInPopup('Snag updated successfully', MessagesTypes.success);
+            this._schedulerCommand.ShowMessage('Snag updated successfully', MessagesTypes.success);
             // this.closePopup(true);
           },
           error: (error) => {
             this.isSaving = false;
             console.error('Failed to update snag', error);
-            this._schedulerCommand.showMessageInPopup('Failed to update snag', MessagesTypes.error);
+            this._schedulerCommand.ShowMessage('Failed to update snag', MessagesTypes.error);
           },
           complete: () => {
             this.isSaving = false;

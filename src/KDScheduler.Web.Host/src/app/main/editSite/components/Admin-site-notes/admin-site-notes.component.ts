@@ -121,7 +121,7 @@ export class AdminSiteNotesComponent implements OnInit {
         },
         error: (error) => {
           console.error('Failed to load notes', error);
-          this._schedulerCommandService.showMessageInPopup('Failed to load notes', MessagesTypes.error);
+          this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
         },
       });
     }
@@ -148,7 +148,7 @@ export class AdminSiteNotesComponent implements OnInit {
  
    saveNewNote() {
      if (!this.newNoteText.trim()) {
-       this._schedulerCommandService.showMessageInPopup('Note text cannot be empty!', MessagesTypes.error);
+       this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
        return;
      }
  

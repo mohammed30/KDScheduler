@@ -12,8 +12,9 @@ import { schedulerQueryService } from '@app/main/schedule/services/scheduler-que
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { UpdateCallOffParameters } from '@app/main/schedule/models/selected-service-dto';
 import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
-import { StatusClasses } from '@app/main/schedule/Enums/status-classes';
+import {  StatusClassesWithGradient } from '@app/main/schedule/Enums/status-classes';
 import { DateTime } from 'luxon';
+import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
 @Component({
   selector: 'app-edit-call-off-site',
   templateUrl: './edit-call-off-site.component.html',
@@ -72,7 +73,7 @@ export class EditCallOffSiteComponent  {
 
   constructor(
     private _scedulerQuery: schedulerQueryService,
-    private _schedulerCommand: schedulerCommandService,
+    private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
   ngOnChanges(): void {
@@ -135,7 +136,7 @@ export class EditCallOffSiteComponent  {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommand.showMessageInPopup(
+          this._schedulerCommand.ShowMessage(
             `Call Off ${this.callOffData.callRef} Updated Successfully`,
             MessagesTypes.success,
           );
@@ -165,8 +166,8 @@ export class EditCallOffSiteComponent  {
       const status = e.data.status;
       const typeId = e.data.typeId;
 
-      e.rowElement.classList.remove(...Object.values(StatusClasses).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._scedulerQuery.getStatusColor(status, typeId);
+      e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
+      const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
     }
   }
@@ -221,12 +222,12 @@ export class EditCallOffSiteComponent  {
 
   private validateRowUpdate(newQty: number, newUnitCost: number): boolean {
     if (newUnitCost < 0) {
-      this._schedulerCommand.showMessageInPopup('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
       return false;
     }
 
     if (newQty < 0) {
-      this._schedulerCommand.showMessageInPopup('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
+      this._schedulerCommand.ShowMessage('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
       return false;
     }
 
