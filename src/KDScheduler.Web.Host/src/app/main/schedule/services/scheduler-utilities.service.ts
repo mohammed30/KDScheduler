@@ -3,23 +3,48 @@ import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
 import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
 import { customerListModel, Resource } from '../models/applicator-model';
-import { tasksModel, Task } from '../models/tasks-model';
+import { tasksModel, Task, AccordionDataUpdate } from '../models/tasks-model';
 import { DateTime } from 'luxon';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
 import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
 import { schedulerCommandService } from './scheduler-command.service';
 import { schedulerQueryService } from './scheduler-query.service';
-import { switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, forkJoin, Observable, switchMap, take, tap } from 'rxjs';
+import { accordionModel } from '../models/accordion-model';
 
+const defaultDate = '2021-11-15T00:00:00.000Z';
 @Injectable({
   providedIn: 'root',
 })
 export class SchedulerUtilitiesService {
+  endDate!: Date;
+  startDate!: Date;
+  currentView = 'Week View';
+  isAccordionVisible = false;
   isAppointmentFeched = false;
+  applicators: Resource[] = [];
+  outStandingTasks: Task[] = [];
+  cancellationTasks: Task[] = [];
+  cancellTasks: tasksModel[] = [];
+  currentTasks: tasksModel[] = [];
+  accordionData: accordionModel[] = [];
   appointmentsData: Appointment[] = [];
   customerList: customerListModel[] = [];
+  readonly draggingGroupName = 'tasksGroup';
+  currentDate: Date = new Date(defaultDate);
+  outStandingTasksForPopup: tasksModel[] = [];
   highlightedCallOff: Appointment | null = null;
+  readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
+
+  private isFullScreenSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  get isFullScreen$(): Observable<boolean> {
+    return this.isFullScreenSubject.asObservable();
+  }
+  setFullScreen(isFullScreen: boolean): void {
+    this.isFullScreenSubject.next(isFullScreen);
+  }
+
   constructor(
     private _schedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
@@ -701,6 +726,97 @@ export class SchedulerUtilitiesService {
   }
 
   //---------------------------------------------------------------------------------------------------------------------------
+
+  onRefreshEvent(cdr: ChangeDetectorRef) {
+    this.onCurrentDateChange(this.currentDate, cdr);
+    this.getTasks();
+    this.getApplicators();
+  }
+
+  getTasks() {
+    forkJoin({
+      outstandingTasks: this._schedulerQuery.getOutstandingCallOffs().pipe(take(1)),
+      cancellationTasks: this._schedulerQuery.getCancellationCallOffs().pipe(take(1)),
+    }).subscribe({
+      next: ({ outstandingTasks, cancellationTasks }) => {
+        this.outStandingTasksForPopup = outstandingTasks;
+        this.outStandingTasks = outstandingTasks.map((task: tasksModel) => ({
+          id: task.id,
+          text: task.callDesc,
+        }));
+
+        this.cancellationTasks = cancellationTasks.map((task: tasksModel) => ({
+          id: task.id,
+          text: task.callDesc,
+        }));
+
+        this.currentTasks = outstandingTasks;
+        this.cancellTasks = cancellationTasks;
+
+        this.updateAccordionData({
+          filterCancellationTasks: this.cancellationTasks,
+          filterOutStandingTasks: this.outStandingTasks,
+        });
+      },
+      error: (error) => {
+        console.error(`An error occurred when fetching tasks: ${error}`);
+      },
+    });
+  }
+
+  updateAccordionData(accordionDataUpdate: AccordionDataUpdate) {
+    this.accordionData = [
+      {
+        title: 'Outstanding Call-Offs',
+        tasks: accordionDataUpdate.filterOutStandingTasks,
+      },
+      {
+        title: 'Cancellation Call-Offs',
+        tasks: accordionDataUpdate.filterCancellationTasks,
+      },
+    ];
+  }
+
+  getApplicators() {
+    this._schedulerQuery
+      .getApplicators()
+      .pipe(take(1))
+      .subscribe({
+        next: (applicators) => {
+          this.applicators = applicators;
+        },
+      });
+  }
+
+  getResourceColor(groupIndex: number): string {
+    const resource = this.applicators[groupIndex];
+    return resource?.color || 'transparent';
+  }
+  onCurrentDateChange(newDate: Date, cdr: ChangeDetectorRef, callRef: number = 0): void {
+    this.isAppointmentFeched = false;
+    this.currentDate = newDate;
+
+    switch (this.currentView) {
+      case 'Week View':
+        this.startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
+        this.endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
+        break;
+      case 'Month View':
+        this.startDate = DateTime.fromJSDate(newDate).startOf('month').toJSDate();
+        this.endDate = DateTime.fromJSDate(newDate).endOf('month').toJSDate();
+        break;
+      default:
+        this.startDate = newDate;
+        this.endDate = newDate;
+        break;
+    }
+
+    const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
+    const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
+
+    this.getTasksByDateRange(startDateISO, endDateISO, callRef, cdr);
+  }
+
   getTasksByDateRange(startDate: string, endDate: string, callRef: number, cdr: ChangeDetectorRef): void {
     this.fetchTasksAndCustomers(startDate, endDate, callRef)
       .pipe(take(1))
@@ -785,5 +901,70 @@ export class SchedulerUtilitiesService {
         }
       }, 500);
     }
+  }
+
+  focusOnCallOff(callRef: number) {
+    const appointmentElements = document.querySelectorAll(`[data-callref="${callRef}"]`);
+
+    appointmentElements.forEach((element) => {
+      const animationCycle = () => {
+        element.classList.add(
+          'shadow-lg',
+          'transition-transform',
+          'duration-500',
+          'translate-x-0',
+          'translate-y-0',
+          'border-4',
+          'border-dashed',
+          'ring',
+          'ring-blue-300',
+        );
+
+        setTimeout(() => {
+          element.classList.remove('translate-x-4', 'translate-y-2');
+          element.classList.add('translate-x-0', 'translate-y-0');
+
+          setTimeout(() => {
+            element.classList.remove(
+              'shadow-lg',
+              'transition-transform',
+              'duration-500',
+              'translate-x-0',
+              'translate-y-0',
+              'border-4',
+              'border-dashed',
+              'ring',
+              'ring-blue-300',
+            );
+          }, 500);
+        }, 500);
+      };
+
+      animationCycle();
+      setTimeout(animationCycle, 700);
+    });
+  }
+
+  addRedLinesForCallRef(callRef: number) {
+    const appointmentElements = document.querySelectorAll(`[data-callref="${callRef}"]`);
+    this.removeRedLinesForCallRef(callRef);
+
+    if (appointmentElements.length > 1) {
+      appointmentElements.forEach((element, index) => {
+        if (index < appointmentElements.length - 1) {
+          const redLine = document.createElement('div');
+          redLine.className = 'w-[2px] bg-red-500 my-1  transition-all ';
+          element.parentElement?.insertBefore(redLine, element.nextSibling);
+        }
+      });
+    }
+  }
+
+  removeRedLinesForCallRef(callRef: number) {
+    const appointmentElements = document.querySelectorAll(`[data-callref="${callRef}"]`);
+    appointmentElements.forEach((element) => {
+      const siblingRedLines = Array.from(element.parentElement?.querySelectorAll('.bg-red-500') || []);
+      siblingRedLines.forEach((redLine) => redLine.remove());
+    });
   }
 }

@@ -230,3 +230,7 @@
   font-size: 14px;
   color: #555; /* Optional: Adjust color */
 }
+
+.red-highlight {
+  border: 2px solid red;
+}

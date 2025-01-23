@@ -3,7 +3,7 @@
     <div class="kt-subheader kt-grid__item">
       <div [class]="containerClass">
         <div class="kt-subheader__main">
-          <h3 class="kt-subheader__title">
+          <h3 class="kt-subheader__title !mt-4">
             <span>{{ 'Schedule' | localize }}</span>
           </h3>
         </div>
@@ -13,23 +13,21 @@
       <div class="kt-portlet kt-portlet--mobile">
         <div class="kt-portlet__body kt-portlet__body--fit">
           <app-schedule-search-inputs
-            [endDate]="endDate"
-            [startDate]="startDate"
-            [customerList]="_schedulerUtilities.customerList"
-            (onReinstateEvent)="getTasks()"
-            [isFullScreenMode]="isFullScreen"
-            (onRefreshEvent)="onRefreshEvent()"
-            [outStandingTasks]="outStandingTasks"
-            [cancellationTasks]="cancellationTasks"
+            [endDate]="_schedulerUtilities.endDate"
             (onCallOffSearch)="onCallOffSearch($event)"
-            (updateAccordionData)="updateAccordionData($event)"
-            (isFullScreen)="this.isFullScreen = !this.isFullScreen"
+            [startDate]="_schedulerUtilities.startDate"
+            [customerList]="_schedulerUtilities.customerList"
+            (onReinstateEvent)="_schedulerUtilities.getTasks()"
+            [outStandingTasks]="_schedulerUtilities.outStandingTasks"
+            (onRefreshEvent)="_schedulerUtilities.onRefreshEvent(cdr)"
+            [cancellationTasks]="_schedulerUtilities.cancellationTasks"
+            (updateAccordionData)="_schedulerUtilities.updateAccordionData($event)"
           ></app-schedule-search-inputs>
 
           <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFeched"></dx-load-panel>
 
-          <div class="flex space-x-2" [class.overflow-hidden]="isFullScreen">
-            <div [ngClass]="{ 'w-full': isFullScreen, 'w-4/5': !isFullScreen }">
+          <div class="flex space-x-2" [class.overflow-hidden]="isFullScreenMode">
+            <div [ngClass]="{ 'w-full': isFullScreenMode, 'w-4/5': !isFullScreenMode }">
               <dx-scheduler
                 width="100%"
                 id="scheduler"
@@ -37,21 +35,21 @@
                 #schedulerElement
                 [groups]="['ownerId']"
                 [showAllDayPanel]="false"
-                [currentDate]="currentDate"
-                [currentView]="currentView"
-                class="!h-[calc(100vh-214px)]"
                 [crossScrollingEnabled]="true"
-                [dataSource]="_schedulerUtilities.appointmentsData"
                 [showCurrentTimeIndicator]="false"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
+                [currentDate]="_schedulerUtilities.currentDate"
+                [currentView]="_schedulerUtilities.currentView"
                 (onCellContextMenu)="onCellContextMenu($event)"
-                [views]="['Week View', 'Day View', 'Month View']"
+                [views]="['Day View', 'Week View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
-                (currentDateChange)="onCurrentDateChange($event)"
+                [dataSource]="_schedulerUtilities.appointmentsData"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
+                (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr)"
+                [ngClass]="{ '!h-[calc(100vh-214px)]': !isFullScreenMode, '!h-[calc(100vh-85px)]': isFullScreenMode }"
               >
                 <!-- Editing Options -->
                 <dxo-editing
@@ -79,7 +77,10 @@
                 <!-- Appointment Dragging -->
                 <dxo-appointment-dragging
                   [onAdd]="onAppointmentAdd"
-                  [group]="draggingGroupName"
+                  [group]="_schedulerUtilities.draggingGroupName"
+                  [onDragStart]="onAppointmentDragStart"
+                  [onDragMove]="onAppointmentDragMove"
+                  [onDragEnd]="onAppointmentDragEnd"
                 ></dxo-appointment-dragging>
 
                 <!-- Resources -->
@@ -88,7 +89,7 @@
                   label="Applicators"
                   [allowMultiple]="false"
                   [useColorAsDefault]="true"
-                  [dataSource]="applicators"
+                  [dataSource]="_schedulerUtilities.applicators"
                 ></dxi-resource>
 
                 <!-- Resource Cell Template -->
@@ -107,31 +108,11 @@
 
                 <!-- Data Cell Template -->
                 <div
-                  *dxTemplate="let dataCell of 'dataCellTemplate'"
                   class="resource-row"
-                  [style.background]="getResourceColor(dataCell.groupIndex)"
-                  [ngClass]="{
-                    'disable-date': _schedulerUtilities.isWeekend(dataCell.startDate),
-                    dinner: !_schedulerUtilities.isWeekend(dataCell.startDate),
-                  }"
+                  *dxTemplate="let dataCell of 'dataCellTemplate'"
+                  [style.background]="_schedulerUtilities.getResourceColor(dataCell.groupIndex)"
+                  [ngClass]="{ 'disable-date': _schedulerUtilities.isWeekend(dataCell.startDate) }"
                 ></div>
-
-                <!-- Appointment Template -->
-                <div *dxTemplate="let appointment of 'appointmentTemplate'" class="relative p-2 rounded shadow-md">
-                  <div class="font-semibold text-gray-800">{{ appointment.text }}</div>
-                  <div class="text-sm text-gray-600 truncate" title="{{ appointment.sitetext }}">
-                    {{ appointment.sitetext }}
-                  </div>
-                  <div class="text-xs text-gray-500">
-                    {{ appointment.startDate | date: 'shortTime' }} - {{ appointment.endDate | date: 'shortTime' }}
-                  </div>
-                  <div
-                    *ngIf="appointment.note_count > 0"
-                    class="badge-note-count absolute top-1 right-1 w-5 h-5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold"
-                  >
-                    {{ appointment.note_count }}
-                  </div>
-                </div>
               </dx-scheduler>
 
               <dx-context-menu
@@ -152,15 +133,15 @@
             </div>
 
             <!-- Accordion -->
-            <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreen">
+            <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreenMode">
               <dx-accordion
                 [multiple]="false"
                 [collapsible]="true"
                 [deferRendering]="false"
                 [animationDuration]="300"
                 [activeStateEnabled]="true"
-                [dataSource]="accordionData"
-                [selectedItemKeys]="[accordionData[0]]"
+                [dataSource]="_schedulerUtilities.accordionData"
+                [selectedItemKeys]="[_schedulerUtilities.accordionData[0]]"
               >
                 <div *dxTemplate="let section of 'title'">
                   <div class="font-sans font-bold">{{ section.title }}</div>
@@ -171,21 +152,25 @@
                     <dx-draggable
                       id="task-list"
                       data="dropArea"
-                      [group]="draggingGroupName"
                       (onDragStart)="onListDragStart($event)"
+                      [group]="_schedulerUtilities.draggingGroupName"
                     >
                       <dx-draggable
                         [clone]="true"
                         [data]="task"
                         [autoScroll]="true"
-                        [group]="draggingGroupName"
                         (click)="onTaskClick(task)"
                         *ngFor="let task of section.tasks"
                         (onDragEnd)="onItemDragEnd($event)"
                         (onDragStart)="onItemDragStart($event)"
+                        [group]="_schedulerUtilities.draggingGroupName"
                         class="item dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
                       >
-                        <img [src]="_schedulerUtilities.getTaskIcon(task, currentTasks)" alt="Task Icon" class="w-6" />
+                        <img
+                          [src]="_schedulerUtilities.getTaskIcon(task, _schedulerUtilities.currentTasks)"
+                          alt="Task Icon"
+                          class="w-6"
+                        />
                         <span
                           [title]="task.text"
                           class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2"
@@ -242,7 +227,7 @@
 ></app-outstanding-task-popup>
 
 <app-in-office-popup
-  [popupData]="popupData"
+  [popupData]="popupInOfficData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
   (onPopupClose)="isPopupInOfficeVisible = false"
@@ -259,8 +244,8 @@
 <app-admin-calloff-notes
   [callRef]="selectedCallref"
   *ngIf="isPopopNotesVisible"
+  [visible]="isPopopNotesVisible"
   (onClose)="onNotePopupClose($event)"
-  [isMainPopupVisible]="isPopopNotesVisible"
 ></app-admin-calloff-notes>
 
 <app-confirmation-popup

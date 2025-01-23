@@ -3,7 +3,7 @@ import { NotifyService } from 'abp-ng2-module';
 import { AccordionDataUpdate, Task } from '../../models/tasks-model';
 import { customerListModel } from '../../models/applicator-model';
 import { DxAutocompleteComponent } from 'devextreme-angular';
-import { DeletedCalloffsComponent } from '../deleted-calloffs/deleted-calloffs.component';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-schedule-search-inputs',
@@ -14,12 +14,10 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   @Input() endDate!: Date;
   @Input() startDate!: Date;
   @Input() taskIndex!: number;
-  @Input() isFullScreenMode = false;
   @Input() outStandingTasks: Task[] = [];
   @Input() cancellationTasks: Task[] = [];
   @Input() customerList: customerListModel[] = [];
 
-  @Output() isFullScreen = new EventEmitter();
   @Output() onRefreshEvent = new EventEmitter();
   @Output() onReinstateEvent = new EventEmitter();
   @Output() onCallOffSearch = new EventEmitter<number>();
@@ -27,6 +25,7 @@ export class ScheduleSearchInputsComponent implements OnChanges {
 
   searchCallOffs: string;
   searchCustomers: string;
+  isFullScreenMode = false;
   getDeletedCallOffs = false;
   isCustomerDialogVisible = false;
   isDeletedCalloffsVisible = false;
@@ -36,7 +35,13 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   selectedCustomer: customerListModel = new customerListModel();
   @ViewChild('customerAutocomplete', { static: true }) customerAutocomplete!: DxAutocompleteComponent;
 
-  constructor(private notify: NotifyService) {
+  constructor(
+    private notify: NotifyService,
+    private _schedulerUtilities: SchedulerUtilitiesService,
+  ) {
+    this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
+      this.isFullScreenMode = isFullScreen;
+    });
     this.filteredCustomerList = [...this.customerList];
     this.filteredOutstandingTasks = [...this.outStandingTasks];
     this.filteredCancellationTasks = [...this.cancellationTasks];
@@ -47,6 +52,10 @@ export class ScheduleSearchInputsComponent implements OnChanges {
       const index = changes.taskIndex.currentValue;
       this.filteredOutstandingTasks.splice(index, 1);
     }
+  }
+
+  toggleFullScreen(): void {
+    this._schedulerUtilities.setFullScreen(!this.isFullScreenMode);
   }
 
   onSearchCallRef(event: any): void {

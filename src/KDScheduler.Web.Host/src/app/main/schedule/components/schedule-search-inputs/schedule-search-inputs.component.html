@@ -24,14 +24,14 @@
     ></dx-autocomplete>
   </div>
 
-  <div class="flex space-x-4 ml-2 m-50">
+  <div class="flex gap-2 ml-2 m-50">
     <dx-button
       icon="trash"
       [type]="'danger'"
       text="Show Deleted"
       [stylingMode]="'contained'"
       (onClick)="openDeletedPopup($event)"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      [elementAttr]="{ class: '!shadow-md   !rounded ' }"
     ></dx-button>
 
     <dx-button
@@ -40,25 +40,31 @@
       mode="contained"
       text="Show In Office Deleted"
       (onClick)="openInOfficePopup()"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      [elementAttr]="{ class: '!shadow-md   !rounded ' }"
     ></dx-button>
 
     <dx-button
       mode="contained"
       type="default"
-      (onClick)="isFullScreen.emit()"
-      [icon]="isFullScreenMode ? 'square' : 'fullscreen'"
-      [text]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
-    ></dx-button>
+      [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
+      id="kt_aside_toggle"
+      data-kt-toggle="true"
+      data-kt-toggle-state="active"
+      data-kt-toggle-target="body"
+      data-kt-toggle-name="aside-minimize"
+      (onClick)="toggleFullScreen()"
+      [elementAttr]="{ class: '!shadow-md !px-4 !rounded' }"
+    >
+      <i class="!text-white" [class]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"></i>
+    </dx-button>
 
     <dx-button
-      text="Refresh"
       icon="refresh"
+      hint="Refresh"
       mode="contained"
       [type]="'success'"
       (onClick)="onRefresh()"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      [elementAttr]="{ class: '!shadow-md  !px-4  !rounded ' }"
     ></dx-button>
   </div>
 </div>

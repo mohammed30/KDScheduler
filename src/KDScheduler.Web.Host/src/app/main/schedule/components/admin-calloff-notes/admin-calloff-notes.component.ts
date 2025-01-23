@@ -7,6 +7,7 @@ import { DateTime } from 'luxon';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-admin-calloff-notes',
@@ -15,13 +16,14 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 })
 export class AdminCalloffNotesComponent implements OnInit {
   @Input() callRef!: number;
-  @Input() isMainPopupVisible = true;
-  @Output() onClose = new EventEmitter<boolean>();
+  @Input() visible = true;
+  @Output() onClose = new EventEmitter<{ isCancel: boolean; isAddNote: boolean; isRemoveNote: boolean }>();
 
   showDeleted = false;
   isDataLoaded = false;
   flagAsImportant = false;
-  reloadAppointments = false;
+  isAddNote = false;
+  isRemoveNote = false;
   newNoteText: string = '';
   isTextEditorPopupVisible = false;
   notes: VSiteNotesModel[] = [];
@@ -31,6 +33,7 @@ export class AdminCalloffNotesComponent implements OnInit {
   constructor(
     private cdr: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
+    private _schedulerUtilities: SchedulerUtilitiesService,
     private _schedulerQueryService: schedulerQueryService,
     private _schedulerCommandService: schedulerCommandService,
   ) {}
@@ -41,7 +44,7 @@ export class AdminCalloffNotesComponent implements OnInit {
     'plus',
     () => ((this.isTextEditorPopupVisible = true), this.clearTextBox()),
   );
-  closeButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup(), 'outlined');
+  closeButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup(true), 'outlined');
   saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.saveNewNote());
   cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
 
@@ -111,7 +114,7 @@ export class AdminCalloffNotesComponent implements OnInit {
 
   saveNewNote() {
     if (!this.newNoteText.trim()) {
-      this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
+      this._schedulerUtilities.showErrorMessage('Note text cannot be empty!');
       return;
     }
 
@@ -128,14 +131,14 @@ export class AdminCalloffNotesComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommandService.ShowMessage('New note added successfully!', MessagesTypes.success);
-          this.reloadAppointments = true;
           this.loadNotes();
+          this.isAddNote = true;
+          this._schedulerUtilities.showSuccessMessage('New note added successfully!');
           this.isTextEditorPopupVisible = false;
         },
         error: (error) => {
           console.error('Failed to save note', error);
-          this._schedulerCommandService.ShowMessage('Failed to save note', MessagesTypes.error);
+          this._schedulerUtilities.showErrorMessage('Failed to save note');
         },
         complete: () => {
           this.clearTextBox();
@@ -150,15 +153,15 @@ export class AdminCalloffNotesComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommandService.ShowMessage('Note importance updated successfully!', MessagesTypes.success);
           this.loadNotes();
+          this._schedulerUtilities.showSuccessMessage('Note importance updated successfully!');
           this.isTextEditorPopupVisible = false;
           this.cdr.detectChanges();
         },
         error: (error) => {
           if (isImportanceUpdate) note.important = !note.important;
           console.error('Failed to update note importance', error);
-          this._schedulerCommandService.ShowMessage('Failed to update note importance', MessagesTypes.error);
+          this._schedulerUtilities.showErrorMessage('Failed to update note importance');
           this.cdr.detectChanges();
         },
       });
@@ -173,13 +176,13 @@ export class AdminCalloffNotesComponent implements OnInit {
           .pipe(take(1))
           .subscribe({
             next: () => {
-              this._schedulerCommandService.ShowMessage('Note deleted successfully!', MessagesTypes.success);
-              this.reloadAppointments = true;
+              this._schedulerUtilities.showSuccessMessage('Note deleted successfully!');
+              this.isRemoveNote = true;
               this.loadNotes();
             },
             error: (error) => {
               console.error('Failed to delete note', error);
-              this._schedulerCommandService.ShowMessage('Failed to delete note', MessagesTypes.error);
+              this._schedulerUtilities.showErrorMessage('Failed to delete note');
             },
           });
       }
@@ -208,8 +211,8 @@ export class AdminCalloffNotesComponent implements OnInit {
     this.currentEditedNote = null;
   }
 
-  closePopup() {
-    this.isMainPopupVisible = false;
-    this.onClose.emit(this.reloadAppointments);
+  closePopup(isCancel: boolean) {
+    this.visible = false;
+    this.onClose.emit({ isCancel: isCancel, isAddNote: this.isAddNote, isRemoveNote: this.isRemoveNote });
   }
 }
