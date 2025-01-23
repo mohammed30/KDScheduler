@@ -171,9 +171,55 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   };
 
   onAppointmentDragMove = (e: DxSchedulerTypes.AppointmentDraggingMoveEvent) => {
-    if (!this.draggedElement || this.appointmentElements.length === 0) return;
-    this.updateLines();
+    if (!e.itemData || !e.itemData.startDate || !e.itemData.endDate) return;
+
+    // Get the event type
+    const dragEvent = e.event as MouseEvent | TouchEvent;
+    const itemKey = e.itemData.id; // Assuming `id` uniquely identifies each appointment
+
+    // Determine the current drag position
+    const currentPosition =
+      dragEvent instanceof MouseEvent
+        ? { top: dragEvent.clientY, left: dragEvent.clientX }
+        : dragEvent.touches && dragEvent.touches[0]
+          ? { top: dragEvent.touches[0].clientY, left: dragEvent.touches[0].clientX }
+          : null;
+
+    if (!currentPosition || !this.initialPositions[itemKey]) return;
+
+    // Calculate movement in pixels
+    const movementY = currentPosition.top - this.initialPositions[itemKey].top;
+
+    // Convert pixel movement to time
+    const pixelsPerMinute = this.calculatePixelsPerMinute();
+    const movementInMinutes = Math.round(movementY / pixelsPerMinute) * 10; // Round to nearest 10 minutes
+
+    if (movementInMinutes === 0) return; // No significant movement
+
+    // Update start and end times
+    const newStartDate = new Date(e.itemData.startDate);
+    const newEndDate = new Date(e.itemData.endDate);
+
+    newStartDate.setMinutes(newStartDate.getMinutes() + movementInMinutes);
+    newEndDate.setMinutes(newEndDate.getMinutes() + movementInMinutes);
+
+    // Snap to 10-minute intervals
+    newStartDate.setMinutes(Math.round(newStartDate.getMinutes() / 10) * 10);
+    newEndDate.setMinutes(Math.round(newEndDate.getMinutes() / 10) * 10);
+
+    // Update the appointment data
+    e.itemData.startDate = newStartDate;
+    e.itemData.endDate = newEndDate;
+
+    // Trigger Scheduler repaint
+    this.scheduler.instance.repaint();
   };
+
+  calculatePixelsPerMinute(): number {
+    const cellHeight = document.querySelector('.dx-scheduler-time-panel-cell')?.clientHeight || 20; // Default to 20px if not found
+    const cellDuration = 30; // Assuming each cell represents 30 minutes
+    return cellHeight / cellDuration;
+  }
 
   onAppointmentDragEnd = (e: DxSchedulerTypes.AppointmentDraggingEndEvent) => {
     this.draggedElement = null;
@@ -276,7 +322,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const { status, typeId, callref, note_count, index_staff_qty, isGhost } = appointment;
     const condition = this._schedulerQueryService.getAppointmentCondition(typeId, status);
 
-    if (callref) e.appointmentElement.setAttribute('data-callref', callref);
+    if (callref && !isGhost) e.appointmentElement.setAttribute('data-callref', callref);
 
     e.appointmentElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
     const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId, index_staff_qty, isGhost, true);

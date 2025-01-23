@@ -49,7 +49,7 @@
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
                 (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr)"
-                [ngClass]="{ '!h-[calc(100vh-214px)]': !isFullScreenMode, '!h-[calc(100vh-85px)]': isFullScreenMode }"
+                [ngClass]="{ '!h-[calc(100vh-244px)]': !isFullScreenMode, '!h-[calc(100vh-100px)]': isFullScreenMode }"
               >
                 <!-- Editing Options -->
                 <dxo-editing
@@ -148,7 +148,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[calc(100vh-359px)] overflow-y-auto">
+                  <dx-scroll-view class="w-full max-h-[calc(100vh-389px)] overflow-y-auto">
                     <dx-draggable
                       id="task-list"
                       data="dropArea"
