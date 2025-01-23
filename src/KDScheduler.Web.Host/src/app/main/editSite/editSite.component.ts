@@ -1371,7 +1371,8 @@ debugger;
     if (e.displayValue.toString().trim().startsWith('0')) {
       return; // Skip highlighting for values starting with '0'
     }
-  
+    if(e.column.dataField ==="house_name" || e.column.dataField === "plot_ref" || e.column.dataField ==="plot_id")
+          return;
     // ------------------------------------------------
     // (Optional) Your existing status/popup logic
     // ------------------------------------------------
