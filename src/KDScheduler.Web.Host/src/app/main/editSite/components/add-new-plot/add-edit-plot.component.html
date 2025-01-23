@@ -1,8 +1,8 @@
 <dx-popup
   [(visible)]="isShowAddNewPlotPopupVisible"
-  [width]="800"
-  [height]="600"
-  [title]="'Add/Edit Plot'"
+  [width]="'50%'"
+  [height]="'80%'"
+  [title]= "getTitle()"
   [dragEnabled]="true"
   [showCloseButton]="true"
   (onHidden)="closePopup(false)"
@@ -18,11 +18,11 @@
     <div class="form-group">
       <label for="houseType">House Type:</label>
       <dx-select-box
-        [(value)]="houseType"
+        [(value)]="selectedhouse"
         id="houseType"
-        [dataSource]="houseTypes"
-        displayExpr="name"
-        valueExpr="id"
+        [dataSource]="plothouseDataSource"
+        displayExpr="house_name"
+        valueExpr="house_id"
         (onSelectionChanged)="onHouseTypeSelectionChanged($event)"
       ></dx-select-box>
     </div>
@@ -33,6 +33,7 @@
       [editing]="{ mode: 'cell', allowUpdating: true }"
       [showBorders]="true"
       [height]="300"
+      (onRowPrepared)="onRowPrepared($event)"
     >
     <dxi-column
     dataField="service_name"
@@ -40,10 +41,8 @@
     alignment="Center">
   </dxi-column>
   <dxi-column
-  dataField="price"
+  dataField="unit_cost"
   caption="Price/m"
-  dataType="number"
-  format="currency"
   alignment="Center"
 ></dxi-column>
 <dxi-column
@@ -81,7 +80,7 @@ alignment="Center"
     </dx-data-grid>
 
     <!-- Action Buttons -->
-    <div class="action-buttons">
+    <!-- <div class="action-buttons">
       <dx-button
         text="Cancel"
         icon="close"
@@ -96,6 +95,19 @@ alignment="Center"
         type="success"
         (onClick)="onSave()"
       ></dx-button>
-    </div>
+    </div> -->
   </div>
+  <dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="closeButtonOptions"
+></dxi-toolbar-item>
+<dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [disabled]="isSaving"
+  [options]="saveButtonOptions"
+></dxi-toolbar-item>
 </dx-popup>

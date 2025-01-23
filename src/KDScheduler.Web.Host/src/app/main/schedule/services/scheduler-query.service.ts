@@ -8,7 +8,7 @@ import { CustomerDataModel } from '@app/main/schedule/components/customer-summar
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 import { API_BASE_URL, AuditDto, CalloffDto, ColoursDto, StaffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
-import { OutStandingCallOffDto, VCalloffService } from '../models/vcall-off-service-model';
+import { OutStandingCallOffDto, PlotEditCalloffByIdResult, VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
 import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
 import { CallOffType } from '../Enums/call-off-type';
@@ -237,6 +237,13 @@ export class schedulerQueryService {
 
   getAuditLogForCallRef(callRef: number): Observable<AuditDto[]> {
     return this.http.get<AuditDto[]>(`${this.apiUrl}Calloff/GetAuditLogForCallRef?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+  GetPlotEditById(plotid: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}Customer/GetPlotEditCalloffById?plotid=${plotid}`).pipe(
       map((res: any) => {
         return res.result;
       }),
