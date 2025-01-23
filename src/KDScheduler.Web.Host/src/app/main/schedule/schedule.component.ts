@@ -87,9 +87,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   ) {
     super(injector);
     this.fullScreenMode();
-    _schedulerUtilities.onRefreshEvent(cdr);
+    _schedulerUtilities.onRefreshEvent(cdr, this.scheduler);
     this.onAppointmentDragStart = this.onAppointmentDragStart.bind(this);
-    this.onAppointmentDragMove = this.onAppointmentDragMove.bind(this);
     this.onAppointmentDragEnd = this.onAppointmentDragEnd.bind(this);
   }
 
@@ -133,7 +132,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
           if (!callOff) {
             this._schedulerUtilities.showWarningMessage('CallOff not found');
             return;
-          } else this._schedulerUtilities.onCurrentDateChange(new Date(callOff.datescheduled), this.cdr, callRef);
+          } else
+            this._schedulerUtilities.onCurrentDateChange(
+              new Date(callOff.datescheduled),
+              this.cdr,
+              this.scheduler,
+              callRef,
+            );
         },
         error: (err) => console.error('Error fetching CallOff:', err),
       });
@@ -141,117 +146,98 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   //---------------------------------------------------------------------------------------------------
 
-  private activeLines: HTMLElement[] = [];
-  private draggedElement: HTMLElement | null = null;
-  private appointmentElements: HTMLElement[] = [];
-  private initialPositions: { [key: string]: { top: number; left: number } } = {};
-
   onAppointmentDragStart = (e: DxSchedulerTypes.AppointmentDraggingStartEvent) => {
-    const callRef = e.itemData.callref;
+    const { callref, typeId, status } = e.itemData;
+    const conditions = this._schedulerQueryService.getAppointmentCondition(typeId, status);
+    if (
+      conditions &&
+      [
+        AppointmentCondition.IsInOffice,
+        AppointmentCondition.IsUnavailable,
+        AppointmentCondition.IsSickAndHoliday,
+      ].includes(conditions)
+    ) {
+      e.cancel = true;
+      return;
+    }
 
-    this.appointmentElements = Array.from(document.querySelectorAll(`[data-callref="${callRef}"]`)) as HTMLElement[];
+    this._schedulerUtilities.appointmentElements = Array.from(
+      document.querySelectorAll(`[data-callref="${callref}"]`),
+    ) as HTMLElement[];
+    if (this._schedulerUtilities.appointmentElements.length <= 1) return;
 
-    if (this.appointmentElements.length <= 1) return;
-
-    this.clearLines();
-
+    this._schedulerUtilities.clearLines();
     if (e.event.target instanceof HTMLElement) {
-      this.draggedElement = e.event.target;
-
-      this.initialPositions = {};
-      this.appointmentElements.forEach((el) => {
+      this._schedulerUtilities.initialPositions = new WeakMap();
+      this._schedulerUtilities.appointmentElements.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        this.initialPositions[el.getAttribute('data-appointment-id') || ''] = { top: rect.top, left: rect.left };
+        this._schedulerUtilities.initialPositions.set(el, { top: rect.top, left: rect.left });
       });
-
-      this.updateLines();
+      this._schedulerUtilities.throttledUpdateLines();
     } else {
       console.error('The event target is not a valid HTMLElement.');
     }
   };
 
-  onAppointmentDragMove = (e: DxSchedulerTypes.AppointmentDraggingMoveEvent) => {
-    if (!this.draggedElement || this.appointmentElements.length === 0) return;
-    this.updateLines();
+  onAppointmentDragMove = (e: any) => {
+    const { itemData, event } = e;
+
+    if (!itemData || !event.offset) {
+      return;
+    }
+
+    // Assume each cell represents 30 minutes
+    const cellDurationInMinutes = 30;
+
+    // Get the scheduler's cell height (e.g., from the DOM or predefined value)
+    const cellHeight = 50; // Adjust this based on your actual scheduler cell height in pixels
+
+    // Calculate the number of cells moved vertically
+    const cellsMoved = Math.round(event.offset.y / cellHeight);
+
+    // Calculate the total time offset in minutes
+    const timeOffsetInMinutes = cellsMoved * cellDurationInMinutes;
+
+    // Calculate the new start date
+    const newStartDate = new Date(itemData.startDate.getTime() + timeOffsetInMinutes * 60 * 1000);
+
+    // Calculate the new end date based on the original duration
+    const durationInMilliseconds = itemData.endDate.getTime() - itemData.startDate.getTime();
+    const newEndDate = new Date(newStartDate.getTime() + durationInMilliseconds);
+
+    // Update the appointment's dates
+    itemData.startDate = newStartDate;
+    itemData.endDate = newEndDate;
+
+    // Update the data source to reflect changes
+    const updatedAppointments = this._schedulerUtilities.appointmentsData.map((appt) =>
+      appt.id === itemData.id ? { ...appt, startDate: newStartDate, endDate: newEndDate } : appt,
+    );
+
+    // Reflect the changes in the scheduler
+    this._schedulerUtilities.appointmentsData = [...updatedAppointments];
   };
 
   onAppointmentDragEnd = (e: DxSchedulerTypes.AppointmentDraggingEndEvent) => {
-    this.draggedElement = null;
-    this.appointmentElements = [];
-    this.initialPositions = {};
-    this.clearLines();
+    this._schedulerUtilities.appointmentElements = [];
+    this._schedulerUtilities.initialPositions = new WeakMap();
+    this._schedulerUtilities.clearLines();
   };
 
-  drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
-    const startRect = startElement.getBoundingClientRect();
-    const endRect = endElement.getBoundingClientRect();
-
-    const startX = startRect.left + startRect.width / 2;
-    const startY = startRect.bottom;
-    const endX = endRect.left + endRect.width / 2;
-    const endY = endRect.top;
-
-    const length = Math.sqrt((endX - startX) ** 2 + (endY - startY) ** 2);
-    const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
-
-    const line = document.createElement('div');
-    line.style.position = 'absolute';
-    line.style.width = `${length}px`;
-    line.style.height = '2px';
-    line.style.backgroundColor = 'red';
-    line.style.transformOrigin = '0 0';
-    line.style.transform = `rotate(${angle}deg)`;
-    line.style.top = `${startY}px`;
-    line.style.left = `${startX}px`;
-    line.style.zIndex = '1000';
-    document.body.appendChild(line);
-    this.activeLines.push(line);
-  }
-
-  updateLines() {
-    this.clearLines();
-
-    const sortedElements = [...this.appointmentElements].sort((a, b) => {
-      return a.getBoundingClientRect().top - b.getBoundingClientRect().top;
-    });
-
-    for (let i = 0; i < sortedElements.length - 1; i++) {
-      const startEl = sortedElements[i];
-      const endEl = sortedElements[i + 1];
-
-      const startId = startEl.getAttribute('data-appointment-id') || '';
-      const endId = endEl.getAttribute('data-appointment-id') || '';
-
-      if (!this.initialPositions[startId] || !this.initialPositions[endId]) continue;
-
-      this.drawLineBetweenElements(startEl, endEl);
-    }
-  }
-
-  clearLines() {
-    this.activeLines.forEach((line) => line.remove());
-    this.activeLines = [];
-  }
   //----------------------------------------------------------------------------------------------------
-  onAppointmentTooltipShowing(event: any): void {
+  onAppointmentTooltipShowing(event: DxSchedulerTypes.AppointmentTooltipShowingEvent): void {
     event.cancel = true;
-    this.openPopupDetailforSelectedTask(event.appointments[0].appointmentData);
+    const appointment = event.appointments[0].appointmentData as Appointment;
+    this.openPopupDetailforSelectedTask(appointment);
   }
 
   onTaskClick(task: any) {
-    const taskData = this.findTaskDataById(task.id);
+    const taskData = this._schedulerUtilities.findTaskDataById(task.id);
 
     if (taskData) {
       const appointment = this._schedulerUtilities.mappTaskModelToAppointmentModel(taskData);
       this.openPopupDetailforSelectedTask(appointment);
     }
-  }
-
-  private findTaskDataById(taskId: number) {
-    return (
-      this._schedulerUtilities.outStandingTasksForPopup.find((x) => x.id === taskId) ||
-      this._schedulerUtilities.cancellTasks.find((x) => x.id === taskId)
-    );
   }
 
   openPopupDetailforSelectedTask(data: Appointment): void {
@@ -276,7 +262,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const { status, typeId, callref, note_count, index_staff_qty, isGhost } = appointment;
     const condition = this._schedulerQueryService.getAppointmentCondition(typeId, status);
 
-    if (callref) e.appointmentElement.setAttribute('data-callref', callref);
+    if (callref && !isGhost) e.appointmentElement.setAttribute('data-callref', callref);
 
     e.appointmentElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
     const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId, index_staff_qty, isGhost, true);
@@ -489,7 +475,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   onCurrentViewChange($event: any) {
     this._schedulerUtilities.currentView = $event;
-    this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr);
+    this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr, this.scheduler);
   }
 
   //------------------------------ Context Appointment Menu ------------------------------

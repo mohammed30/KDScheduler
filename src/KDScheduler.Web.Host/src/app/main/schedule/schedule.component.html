@@ -19,8 +19,8 @@
             [customerList]="_schedulerUtilities.customerList"
             (onReinstateEvent)="_schedulerUtilities.getTasks()"
             [outStandingTasks]="_schedulerUtilities.outStandingTasks"
-            (onRefreshEvent)="_schedulerUtilities.onRefreshEvent(cdr)"
             [cancellationTasks]="_schedulerUtilities.cancellationTasks"
+            (onRefreshEvent)="_schedulerUtilities.onRefreshEvent(cdr, scheduler)"
             (updateAccordionData)="_schedulerUtilities.updateAccordionData($event)"
           ></app-schedule-search-inputs>
 
@@ -35,8 +35,7 @@
                 #schedulerElement
                 [groups]="['ownerId']"
                 [showAllDayPanel]="false"
-                [crossScrollingEnabled]="true"
-                [showCurrentTimeIndicator]="false"
+                [showCurrentTimeIndicator]="true"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
                 [currentDate]="_schedulerUtilities.currentDate"
@@ -48,9 +47,10 @@
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
-                (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr)"
-                [ngClass]="{ '!h-[calc(100vh-214px)]': !isFullScreenMode, '!h-[calc(100vh-85px)]': isFullScreenMode }"
+                (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler)"
+                [ngClass]="{ '!h-[calc(100vh-244px)]': !isFullScreenMode, '!h-[calc(100vh-100px)]': isFullScreenMode }"
               >
+                <dxo-scrolling mode="virtual"></dxo-scrolling>
                 <!-- Editing Options -->
                 <dxo-editing
                   [allowDragging]="true"
@@ -67,7 +67,7 @@
                   [type]="view.type"
                   [endDayHour]="view.endDayHour"
                   [startDayHour]="view.startDayHour"
-                  [cellDuration]="view.cellDuration"
+                  [cellDuration]="30"
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
@@ -95,23 +95,22 @@
                 <!-- Resource Cell Template -->
                 <div
                   [style.background]="employee.color"
-                  class="resource-row flex items-center align-middle"
+                  class="!w-full !h-full !bg-cover !flex !items-center !align-middle"
                   *dxTemplate="let employee of 'resourceCellTemplate'"
                 >
                   <img
                     alt="{{ employee.text }}"
-                    class="h-16 mr-2 rounded-full"
+                    class="h-10 mr-2 rounded-full"
                     [src]="_schedulerUtilities.getApplicatorIcon(employee)"
                   />
-                  <h3 class="font-semibold text-wrap">{{ employee.text }}</h3>
+                  <h3 class="font-bold break-words leading-tight text-base">{{ employee.text }}</h3>
                 </div>
 
                 <!-- Data Cell Template -->
                 <div
-                  class="resource-row"
+                  class="!w-full !h-full !bg-cover"
                   *dxTemplate="let dataCell of 'dataCellTemplate'"
                   [style.background]="_schedulerUtilities.getResourceColor(dataCell.groupIndex)"
-                  [ngClass]="{ 'disable-date': _schedulerUtilities.isWeekend(dataCell.startDate) }"
                 ></div>
               </dx-scheduler>
 
@@ -123,7 +122,6 @@
               >
                 <div *dxTemplate="let e of 'item'">
                   <div class="flex items-center gap-2">
-                    <div *ngIf="e.color" class="item-badge" [ngStyle]="{ backgroundColor: e.color }"></div>
                     <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
                     <span class="flex-1">{{ e.text }}</span>
                     <i *ngIf="e.items?.length" class="dx-icon-spinnext ml-2"></i>
@@ -148,9 +146,8 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[calc(100vh-359px)] overflow-y-auto">
+                  <dx-scroll-view class="w-full max-h-[calc(100vh-393px)] overflow-y-auto">
                     <dx-draggable
-                      id="task-list"
                       data="dropArea"
                       (onDragStart)="onListDragStart($event)"
                       [group]="_schedulerUtilities.draggingGroupName"
@@ -158,13 +155,12 @@
                       <dx-draggable
                         [clone]="true"
                         [data]="task"
-                        [autoScroll]="true"
                         (click)="onTaskClick(task)"
                         *ngFor="let task of section.tasks"
                         (onDragEnd)="onItemDragEnd($event)"
                         (onDragStart)="onItemDragStart($event)"
                         [group]="_schedulerUtilities.draggingGroupName"
-                        class="item dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
+                        class="mb-3 dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
                       >
                         <img
                           [src]="_schedulerUtilities.getTaskIcon(task, _schedulerUtilities.currentTasks)"

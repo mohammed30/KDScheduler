@@ -7,9 +7,7 @@ import notify from 'devextreme/ui/notify';
 import { CompleteParams, UpdateCallOffParameters } from '../models/selected-service-dto';
 import { MessagesTypes as MessageType } from '../Enums/dev-extreeme-meesages';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class schedulerCommandService {
   private apiUrl: string;
   private http: HttpClient;

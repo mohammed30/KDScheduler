@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Injectable } from '@angular/core';
+import { ChangeDetectorRef, Injectable, ViewChild } from '@angular/core';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
 import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
@@ -6,17 +6,17 @@ import { customerListModel, Resource } from '../models/applicator-model';
 import { tasksModel, Task, AccordionDataUpdate } from '../models/tasks-model';
 import { DateTime } from 'luxon';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
-import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
+import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
 import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
 import { schedulerCommandService } from './scheduler-command.service';
 import { schedulerQueryService } from './scheduler-query.service';
 import { BehaviorSubject, forkJoin, Observable, switchMap, take, tap } from 'rxjs';
 import { accordionModel } from '../models/accordion-model';
+import { DxSchedulerComponent } from 'devextreme-angular';
+import { throttle } from 'lodash';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class SchedulerUtilitiesService {
   endDate!: Date;
   startDate!: Date;
@@ -55,11 +55,12 @@ export class SchedulerUtilitiesService {
       type: 'timelineWeek',
       startDayHour: 8,
       endDayHour: 18,
-      cellDuration: 600,
+      cellDuration: 10,
       intervalCount: 1,
       firstDayOfWeek: 1,
       groupOrientation: 'vertical',
     },
+
     {
       name: 'Day View',
       type: 'timelineDay',
@@ -280,6 +281,7 @@ export class SchedulerUtilitiesService {
   }
 
   //------------------------------------------------------------------------------------------------------
+
   isWeekend(date: Date | null): boolean {
     return date ? date.getDay() === 0 || date.getDay() === 6 : false;
   }
@@ -727,8 +729,8 @@ export class SchedulerUtilitiesService {
 
   //---------------------------------------------------------------------------------------------------------------------------
 
-  onRefreshEvent(cdr: ChangeDetectorRef) {
-    this.onCurrentDateChange(this.currentDate, cdr);
+  onRefreshEvent(cdr: ChangeDetectorRef, scheduler: DxSchedulerComponent) {
+    this.onCurrentDateChange(this.currentDate, cdr, scheduler);
     this.getTasks();
     this.getApplicators();
   }
@@ -792,7 +794,13 @@ export class SchedulerUtilitiesService {
     const resource = this.applicators[groupIndex];
     return resource?.color || 'transparent';
   }
-  onCurrentDateChange(newDate: Date, cdr: ChangeDetectorRef, callRef: number = 0): void {
+
+  onCurrentDateChange(
+    newDate: Date,
+    cdr: ChangeDetectorRef,
+    scheduler: DxSchedulerComponent,
+    callRef: number = 0,
+  ): void {
     this.isAppointmentFeched = false;
     this.currentDate = newDate;
 
@@ -814,11 +822,17 @@ export class SchedulerUtilitiesService {
     const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
     const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
 
-    this.getTasksByDateRange(startDateISO, endDateISO, callRef, cdr);
+    this.getTasksByDateRange(startDateISO, endDateISO, callRef, cdr, scheduler);
   }
 
-  getTasksByDateRange(startDate: string, endDate: string, callRef: number, cdr: ChangeDetectorRef): void {
-    this.fetchTasksAndCustomers(startDate, endDate, callRef)
+  getTasksByDateRange(
+    startDate: string,
+    endDate: string,
+    callRef: number,
+    cdr: ChangeDetectorRef,
+    scheduler: DxSchedulerComponent,
+  ): void {
+    this.fetchTasksAndCustomers(startDate, endDate, callRef, scheduler)
       .pipe(take(1))
       .subscribe({
         next: () => {
@@ -832,7 +846,7 @@ export class SchedulerUtilitiesService {
       });
   }
 
-  private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number) {
+  private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number, scheduler: DxSchedulerComponent) {
     return this._schedulerQuery.getTasksByDateRange(startDate, endDate).pipe(
       tap((tasks) => {
         this.appointmentsData = [...tasks];
@@ -840,7 +854,7 @@ export class SchedulerUtilitiesService {
           const task = tasks.find((task) => task.callref === +callRef);
           if (task) {
             this.highlightedCallOff = task;
-            this.updateSchedulerWithHighlight();
+            this.updateSchedulerWithHighlight(scheduler);
           } else {
             this.showWarningMessage('CallOff not found');
             return;
@@ -857,52 +871,31 @@ export class SchedulerUtilitiesService {
     );
   }
 
-  private updateSchedulerWithHighlight(): void {
-    if (this.highlightedCallOff) {
-      setTimeout(() => {
-        const schedulerElement = document.getElementById('scheduler');
-        if (!schedulerElement) {
-          this.showErrorMessage('Scheduler element not found.');
-          return;
-        }
-
-        const appointmentElement = schedulerElement.querySelector(
-          `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
-        );
-
-        if (appointmentElement) {
-          const element = appointmentElement as HTMLElement;
-
-          element.style.borderRadius = '4px';
-          element.style.border = '4px solid red';
-          element.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
-
-          const scrollableContent = schedulerElement.querySelector('.dx-scrollable-content') as HTMLElement;
-          if (scrollableContent) {
-            const appointmentRect = element.getBoundingClientRect();
-            const containerRect = scrollableContent.getBoundingClientRect();
-
-            const scrollTop =
-              scrollableContent.scrollTop +
-              (appointmentRect.top - containerRect.top - containerRect.height / 2 + appointmentRect.height / 2);
-
-            scrollableContent.scrollTo({
-              top: scrollTop,
-              behavior: 'smooth',
-            });
-          } else {
-            this._schedulerCommand.ShowMessage('Scheduler scroll container not found.', MessagesTypes.error);
-          }
-
-          element.classList.add('highlight-focus');
-          setTimeout(() => element.classList.remove('highlight-focus'), 2000);
-        } else {
-          this.showErrorMessage('Appointment element not found for callref:');
-        }
-      }, 500);
-    }
+  private updateSchedulerWithHighlight(scheduler: DxSchedulerComponent): void {
+    const schedulerInstance = scheduler.instance;
+    schedulerInstance.option('onContentReady', () => {
+      const appointmentElement = document.querySelector(
+        `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
+      );
+      if (appointmentElement) {
+        const element = appointmentElement as HTMLElement;
+        element.style.boxShadow = '0 0 10px rgba(0, 0, 255, 0.8)';
+        element.style.border = '2px solid blue';
+        const groupIndex = this.applicators.findIndex((x) => x.id === this.highlightedCallOff.ownerId[0]);
+        schedulerInstance.scrollTo(this.highlightedCallOff.startDate, { group: groupIndex }, false);
+        element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        setTimeout(() => {
+          element.style.boxShadow = '';
+          element.style.border = '';
+        }, 3000);
+      }
+    });
   }
 
+  findTaskDataById(taskId: number) {
+    return this.outStandingTasksForPopup.find((x) => x.id === taskId) || this.cancellTasks.find((x) => x.id === taskId);
+  }
+  //---------------------------------------------------------------------------------
   focusOnCallOff(callRef: number) {
     const appointmentElements = document.querySelectorAll(`[data-callref="${callRef}"]`);
 
@@ -944,27 +937,64 @@ export class SchedulerUtilitiesService {
       setTimeout(animationCycle, 700);
     });
   }
+  activeLines: HTMLElement[] = [];
+  appointmentElements: HTMLElement[] = [];
+  initialPositions = new WeakMap<HTMLElement, { top: number; left: number }>();
 
-  addRedLinesForCallRef(callRef: number) {
-    const appointmentElements = document.querySelectorAll(`[data-callref="${callRef}"]`);
-    this.removeRedLinesForCallRef(callRef);
+  drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
+    const startRect = startElement.getBoundingClientRect();
+    const endRect = endElement.getBoundingClientRect();
 
-    if (appointmentElements.length > 1) {
-      appointmentElements.forEach((element, index) => {
-        if (index < appointmentElements.length - 1) {
-          const redLine = document.createElement('div');
-          redLine.className = 'w-[2px] bg-red-500 my-1  transition-all ';
-          element.parentElement?.insertBefore(redLine, element.nextSibling);
-        }
-      });
-    }
-  }
+    const startX = startRect.left + startRect.width / 2;
+    const startY = startRect.bottom;
+    const endX = endRect.left + endRect.width / 2;
+    const endY = endRect.top;
 
-  removeRedLinesForCallRef(callRef: number) {
-    const appointmentElements = document.querySelectorAll(`[data-callref="${callRef}"]`);
-    appointmentElements.forEach((element) => {
-      const siblingRedLines = Array.from(element.parentElement?.querySelectorAll('.bg-red-500') || []);
-      siblingRedLines.forEach((redLine) => redLine.remove());
+    const length = Math.sqrt((endX - startX) ** 2 + (endY - startY) ** 2);
+    const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
+
+    const line = document.createElement('div');
+    Object.assign(line.style, {
+      position: 'absolute',
+      width: `${length}px`,
+      height: '2px',
+      backgroundColor: 'red',
+      transformOrigin: '0 0',
+      transform: `rotate(${angle}deg)`,
+      top: `${startY}px`,
+      left: `${startX}px`,
+      zIndex: '1000',
     });
+    return line;
   }
+
+  updateLines() {
+    this.clearLines();
+
+    const sortedElements = this.appointmentElements
+      .map((el) => ({ element: el, rect: el.getBoundingClientRect() }))
+      .sort((a, b) => a.rect.top - b.rect.top);
+
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < sortedElements.length - 1; i++) {
+      const startEl = sortedElements[i].element;
+      const endEl = sortedElements[i + 1].element;
+
+      if (!this.initialPositions.has(startEl) || !this.initialPositions.has(endEl)) continue;
+
+      const line = this.drawLineBetweenElements(startEl, endEl);
+      fragment.appendChild(line);
+      this.activeLines.push(line);
+    }
+
+    document.body.appendChild(fragment);
+  }
+
+  clearLines() {
+    this.activeLines.forEach((line) => line.remove());
+    this.activeLines = [];
+  }
+
+  throttledUpdateLines = throttle(() => this.updateLines(), 50);
 }

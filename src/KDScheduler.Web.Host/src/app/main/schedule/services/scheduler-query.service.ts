@@ -17,9 +17,7 @@ import { AppointmentCondition } from '../Enums/appointment-condition';
 import { VCalloffServiceDeleted } from '../models/vCall-off-plot-services-deleted';
 import { DateTime } from 'luxon';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class schedulerQueryService {
   private apiUrl: string;
   private http: HttpClient;
