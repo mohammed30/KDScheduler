@@ -15,7 +15,7 @@ import { truncateSync } from 'fs';
 import { DxoDataSourceComponent } from '@node_modules/devextreme-angular/ui/nested';
 import CustomStore from 'devextreme/data/custom_store';
 import { DataSourceforGrid } from '../schedule/models/get-deleted-tasks-model';
-import { CellClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, CellDblClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme/ui/data_grid';
 import { Appointment, appointmentUpdateModel } from '../schedule/models/calloff-model';
 import { DateTime } from 'luxon';
 
@@ -26,7 +26,7 @@ import { SelectedCellInfo } from './models/SelectedCellInfo';
 import dxButton from '@node_modules/devextreme/ui/button';
 import { SnagPramaters } from './models/snag-Pramaters';
 import { ThemeSelectionPanelComponent } from '@app/shared/layout/theme-selection/theme-selection-panel.component';
-import { calloffUpdateModel } from './models/calloff-model';
+import { calloffUpdateModel, plotUpdateModel } from './models/calloff-model';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -35,20 +35,63 @@ import { calloffUpdateModel } from './models/calloff-model';
     animations: [appModuleAnimation()],
 })
 export class EditSiteComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit {
-  AddEditCalloff() {
-    this.isShowEditCalloffpopupVisible= true;
+  isDoubleClickPopupVisible: boolean = false;
+  doubleClickData: { column: string; value: any; rowData: any } | null = null;
+  onCellDblClick(e: CellDblClickEvent): void {
+    // Only respond to data rows (skip header, group, etc.)
+    if (e.rowType !== 'data') {
+      return;
+    }
+
+    // Cast the column to 'any' to access 'command' property
+    const column = e.column as any;
+
+    // If this column is a DevExtreme command column (select, edit, etc.), skip it
+    if (column.command) {
+      return;
+    }
+
+    // If there's no dataField, it's likely an unbound or command column; skip it
+    if (!column.dataField) {
+      return;
+    }
+
+    // If cell value is undefined or null, do nothing
+    if (e.value === undefined || e.value === null) {
+      return;
+    }
+
+    // Prepare data to display in the popup
+    this.doubleClickData = {
+      column: column.caption || column.dataField, // Use caption if available, else dataField
+      value: e.value,
+      rowData: e.data, // Entire row data for additional context
+    };
+
+    // Show the popup
+    this.isDoubleClickPopupVisible = true;
   }
+  closeDoubleClickPopup(): void {
+    this.isDoubleClickPopupVisible = false;
+    this.doubleClickData = null; // Clear the data
+  }
+
+  // AddEditCalloff() {
+  //  
+  //   this.isShowEditCalloffpopupVisible= true;
+  // }
 
  
-  ShowAddEditNote() {
-    this.isAdminSiteNotesPopupVisible = true;
-    this.IsAdminSiteNote=false;
-  }
-  AddReminder() {
-    this.ShowAddReminder();
-  }
+  // ShowAddEditNote() {
+  //   this.isAdminSiteNotesPopupVisible = true;
+  //   this.IsAdminSiteNote=false;
+  // }
+  // AddReminder() {
+  //   this.ShowAddReminder();
+  // }
 
 // [x: string]: any;
+public plotData: plotUpdateModel;
 public callOffData: calloffUpdateModel;
   plotServiceDataSource: any[] = []; // Source for dynamic service names
   plotDataSource: any[] = []; // Data for rows in the grid
@@ -147,12 +190,12 @@ tooltipTarget: string = '';
 selectedRowData: any = {};
 
     siteId: string = '';
-    items = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot()},
-    { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot() },
-    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot() },
-    { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff() },
-    { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors() },
-    { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff() },
+    items = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot(event)},
+    { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
+    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event) },
+    { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff(event) },
+    { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors(event) },
+    { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff(event) },
     ];
     priorities = [
         'All',
@@ -160,29 +203,26 @@ selectedRowData: any = {};
         'Inactive Customers',
         'Complete Site',
     ];
-    // contextMenuForPlot = [
-    //   { text: 'Edit Plot', icon: 'edit', onItemClick: () => this.editPlot() },
-    //   { text: 'Delete Plot', icon: 'trash', onItemClick: () => this.deletePlot() },
-    // ];
-    contextMenuForPlot = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot()},
-      { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot() },
-      { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot() },
-      { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff() },
-      { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors() },
-      { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff() },
+
+    contextMenuForPlot = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot(event)},
+      { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
+      { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event) },
+      { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff(event) },
+      { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors(event) },
+      { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff(event) },
       ];
     // Define context menu items for other columns
     contextMenuForOtherColumns = [
-      { text: 'Edit Call off', icon: 'info', onItemClick: () => this.AddEditCalloff() },
-      { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder() },
-      { text: 'Add Edit Note', icon: 'add', onItemClick: () => this.ShowAddEditNote() },
+      { text: 'Edit Call off', icon: 'info', onItemClick: () => this.AddEditCalloff(event) },
+      { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(event) },
+      { text: 'Add Edit Note', icon: 'add', onItemClick: () => this.ShowAddEditNote(event) },
     ];
     zeroStartMenuItems = [
-      { text: 'Create Call off', icon: 'add', onItemClick: () => this.AddEditCalloff() },
-      { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder() }
+      { text: 'Create Call off', icon: 'add', onItemClick: () => this.AddEditCalloff(event) },
+      { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(event) }
     ];
     SelectedtMenuItems = [
-      { text: 'Add to Current Call off', icon: 'add', onItemClick: () => this.AddEditCalloff() },
+      { text: 'Add to Current Call off', icon: 'add', onItemClick: () => this.AddEditCalloff(event) },
     ];
     
       isPopupVisible = false;
@@ -199,6 +239,7 @@ selectedRowData: any = {};
 
   // tooltipTarget: HTMLElement;
   tooltipContent: any;
+  plotId: any;
     constructor(
         injector: Injector,
         private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
@@ -207,6 +248,17 @@ selectedRowData: any = {};
     ) {
         super(injector);
         this.onRefreshEvent();
+        this.plotData = {
+          plotid: '',
+          plotref:'',
+          IsEdit:false,
+          houseType:'',
+          houseTypeid:0,
+          siteId:'',
+          site:'',
+          selectedPlot:0,
+          selectedHouse:0,
+        };
         this.emailButtonOptions = {
           icon: 'email',
           stylingMode: 'contained',
@@ -225,8 +277,8 @@ selectedRowData: any = {};
         };
     }
     highlightedCell: HTMLElement | null = null;
-    ShowAuditLogCalloff() {
-      debugger; 
+    ShowAuditLogCalloff(event) {
+     ; 
       this.isShowAuditLogCalloffpopupVisible = true;
     }
     ShowAddReminder()
@@ -235,7 +287,7 @@ selectedRowData: any = {};
     }
     showEditCalloff()
     {
-      debugger
+     
       this.isShowEditCalloffpopupVisible = true;
       this.isEditCalloff=true;
     }
@@ -244,7 +296,7 @@ selectedRowData: any = {};
       this.isShowEditCalloffpopupVisible = true;
       this.isEditCalloff=false;
     }
-    showCalloffColors(){
+    showCalloffColors(event){
       this.isShowCalloffColorsSitepopupVisible = true;
     }
     closeCalloffColors()
@@ -255,37 +307,36 @@ selectedRowData: any = {};
       this.isShowEditCalloffpopupVisible = false;
     }
    
-    ShowAddSnagCalloff() {
+    ShowAddSnagCalloff(event) {
       this.showAddSnagPopup();
+    }
+    // ShowDeletePlot(event) {
 
-    }
-    ShowDeletePlot() {
-
-      this.message.confirm(
-        `Are you sure you want to delete this Plot?`,
-        '',
-        (result: boolean) => {
-          if (result) {
-            this.closePopup(true);
-          } else {
-            this.closePopup(false); 
-          }
-        }
-      );
-    }
-    ShowEditPlot() {
-      debugger;
-      this.isShowAddNewPlotPopupVisible= true;
-    }
-    ShowAddNewPlot() {
-      debugger;
-      this.isShowAddNewPlotPopupVisible= true;
-    }
+    //   this.message.confirm(
+    //     `Are you sure you want to delete this Plot?`,
+    //     '',
+    //     (result: boolean) => {
+    //       if (result) {
+    //         this.closePopup(true);
+    //       } else {
+    //         this.closePopup(false); 
+    //       }
+    //     }
+    //   );
+    // }
+    // ShowEditPlot() {
+    //  ;
+    //   this.isShowAddNewPlotPopupVisible= true;
+    // }
+    // ShowAddNewPlot() {
+    //  ;
+    //   this.isShowAddNewPlotPopupVisible= true;
+    // }
     closeAddNewPlot() {
       this.isShowAddNewPlotPopupVisible = false;
     }
     showAuditLogPopup() {
-    debugger;
+   ;
       this.isAuditLogPopupVisible = true;
     }
     onCloseAuditLogPopup() {
@@ -314,7 +365,7 @@ selectedRowData: any = {};
           this.MainGridDataSource = new DataSourceforGrid();
           this.MainGridDataSource.key = 'plot_ref';
           this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
-
+          console.log(this.MainGridDataSource,'MainGridDataSource')
           this.GetSiteDetails(siteId); // Your logic to handle the siteId
           const defaultPageNumber = '1';
           const defaultPageSize = '10';
@@ -423,7 +474,7 @@ selectedRowData: any = {};
       this.Snags = { siteId:this.siteId , showSnags: false, editSnags: true, deleteSnags: false };
   }
   showDeleteSnagPopup(): void {
-    debugger
+   
   this.isDeleteSnagPopupVisible = true;
   this.Snags = {siteId:this.siteId  ,showSnags: false, editSnags: false, deleteSnags: true };
 }
@@ -513,7 +564,7 @@ onCloseDeleteSnagPopup() {
  }
 
     toggleDisabled(): void {
-      debugger;
+     ;
       this.isDisabled = !this.isDisabled;
 
       // Update the button text based on the new state
@@ -745,39 +796,42 @@ debugger;
     }
 
     onContextMenuItemClick(event: any): void {
+     ;
       const action = event.itemData.text;
       console.log(event, "action");
       if (action === 'Add New Plot') {
-        this.ShowAddNewPlot()
+        this.ShowAddNewPlot(event)
         this.IsEdit = false;
       }
       else if (action === 'Edit Plot') {
-        this.ShowAddNewPlot()
+        this.ShowAddNewPlot(event)
         this.IsEdit = true;
       }
       else if (action === 'Delete Plot') {
-        this.ShowDeletePlot()
+        this.ShowDeletePlot(event)
       }
       else if (action === 'Add Snag') {
-        this.ShowAddSnagCalloff()
+        this.ShowAddSnagCalloff(event)
       }
       else if (action === 'Edit Colors') {
-        this.showCalloffColors()
+        this.showCalloffColors(event)
       }
       // else if(action ==='Edit Colors'){
       //     this.ShowEditColors()
       // }
       else if (action === 'Audit Log') {
-        this.ShowAuditLogCalloff()
+        this.ShowAuditLogCalloff(event)
       }
       else if (action === 'Add Reminder') {
         this.ShowAddReminder()
       }
       else if(action === 'Edit Call off' ){
+       
+       const g =  event;
         this.showEditCalloff();
       }
       else if(action === 'Add Edit Note' ){
-        this.ShowAddEditNote();
+        this.ShowAddEditNote(event);
 
       }
       else if(action === 'Create Call off' ){
@@ -799,7 +853,7 @@ debugger;
     //   if (!e || !e.event || !this.dataGrid || !this.dataGrid.instance) {
     //     return;
     //   }
-    // debugger
+    //
     //   // Check if the right-click occurred inside the MainGrid
     //   const isInsideMainGrid = (e.event.target as HTMLElement).closest('.dx-datagrid');
     
@@ -847,96 +901,177 @@ debugger;
     // }
    
     
-    // onContextMenuPreparing(e: any): void {
-    //   if (e.row && e.row.rowType === 'data') {
-    //     const cellValue = e.row.data[e.column.dataField];
-    //     const plotColumns = ['house_name', 'plot_ref'];
-    // debugger
-    //     // 1️⃣ Hide context menu if the cell is empty or only contains spaces
-    //     if (!cellValue || cellValue.toString().trim() === '') {
-    //       this.isContextMenuVisible = false;
-    //       e.event.cancel = true;  // Prevent the default context menu
-    //       return;
-    //     }
-    
-    //     // 2️⃣ Show `zeroStartMenuItems` if the cell value starts with '0'
-    //     if (cellValue.toString().startsWith('0')) {
-    //       this.contextMenuItems = this.zeroStartMenuItems;
-    //     } 
-    //     // 3️⃣ Show `contextMenuForPlot` if the column is 'house_name' or 'plot_ref'
-    //     else if (plotColumns.includes(e.column.dataField)) {
-    //       this.contextMenuItems = this.contextMenuForPlot;
-    //     } 
-    //     // 4️⃣ Show `contextMenuForOtherColumns` for all other columns
-    //     else {
-    //       this.contextMenuItems = this.contextMenuForOtherColumns;
-    //     }
-    
-    //     // Show the context menu at the clicked position
-    //     debugger
-    //     this.contextMenuTarget = e.event.target;
-    //     e.event.preventDefault();
-    //     this.isContextMenuVisible = true;
-    //   } else {
-    //     // Hide the menu for non-data rows (like headers)
-    //     this.isContextMenuVisible = false;
-    //     e.event.cancel = true;
-    //   }
-    // }
+   
     contextMenuPosition: any = {
       at: 'left top',
       my: 'left top',
       of: null,
     };
+    
+
     onContextMenuPreparing(e: any): void {
       // Only proceed if it's a data row
       if (e.row && e.row.rowType === 'data') {
-        const cellValue = e.row.data[e.column.dataField];
-        const columnName = e.column.dataField;
-    
+        const rowData = e.row.data;
+        const cellValue = rowData[e.column.dataField];
+  
         // 1. If the cell is empty or whitespace, do not show any context menu
         if (!cellValue || !cellValue.toString().trim()) {
-          e.cancel = true; // Cancels the built-in DevExtreme context menu
+          e.cancel = true;
           return;
         }
-    
+  
         // 2. If the cell's value starts with '0'
         if (cellValue.toString().startsWith('0')) {
-          e.items = this.zeroStartMenuItems;
-          // e.event.preventDefault(); // If you want to prevent default browser menu as well
+          // Build dynamic menu passing rowData
+          e.items = [
+            {
+              text: 'Create Call Off',
+              icon: 'add',
+              onItemClick: () => this.AddEditCalloff(rowData),
+            },
+            {
+              text: 'Add Reminder',
+              icon: 'bell',
+              onItemClick: () => this.AddReminder(rowData),
+            },
+          ];
           return;
         }
-    
+  
         // 3. If the column is 'house_name' or 'plot_ref'
-        if (columnName === 'house_name' || columnName === 'plot_ref') {
-          e.items = this.contextMenuForPlot;
+        if (e.column.dataField === 'house_name' || e.column.dataField === 'plot_ref') {
+          e.items = [
+            {
+              text: 'Add New Plot',
+              icon: 'addtableheader',
+              onItemClick: () => this.ShowAddNewPlot(rowData),
+            },
+            {
+              text: 'Edit Plot',
+              icon: 'edittableheader',
+              onItemClick: () => this.ShowEditPlot(rowData),
+            },
+            {
+              text: 'Delete Plot',
+              icon: 'trash',
+              onItemClick: () => this.ShowDeletePlot(rowData),
+            },
+            {
+              text: 'Add Snag',
+              icon: 'add',
+              onItemClick: () => this.ShowAddSnagCalloff(rowData),
+            },
+            {
+              text: 'Edit Colors',
+              icon: 'palette',
+              onItemClick: () => this.showCalloffColors(rowData),
+            },
+            {
+              text: 'Audit Log',
+              icon: 'info',
+              onItemClick: () => this.ShowAuditLogCalloff(rowData),
+            },
+          ];
           return;
         }
-    
+  
         // 4. Otherwise, show some other menu
-        e.items = this.contextMenuForOtherColumns;
-    
+        e.items = [
+          {
+            text: 'Edit Call off',
+            icon: 'info',
+            onItemClick: () => this.AddEditCalloff(rowData),
+          },
+          {
+            text: 'Add Reminder',
+            icon: 'bell',
+            onItemClick: () => this.AddReminder(rowData),
+          },
+          {
+            text: 'Add Edit Note',
+            icon: 'add',
+            onItemClick: () => this.ShowAddEditNote(rowData),
+          },
+        ];
       } else {
-        // Hide menu if not a data row (headers, group rows, etc.)
+        // Hide menu if not a data row
         e.cancel = true;
       }
     }
+  
+    // ================
+    // Context Menu Handlers
+    // ================
+    AddEditCalloff(selectedRow: any): void {
+      // Here you have full row data
+     
+      if (selectedRow && selectedRow.plotid) {
 
-    getContextMenuItems(e: any): any[] {
-      debugger
-      // Example columns that determine the menu items
-      const plotColumns = ['house_name', 'plot_ref'];
-    
-      if (plotColumns.includes(e.column.dataField)) {
-        // Return specific items for plot-related columns
-        return this.contextMenuForPlot;
-      } else {
-        // Return default menu items for other columns
-        return this.contextMenuForOtherColumns;
+      this.plotId=  selectedRow.plotid
+
+        this.isShowEditCalloffpopupVisible= true;
+      }
+      console.log('Editing call off for row:', selectedRow);
+      // Implement your logic, e.g. show popup
+    }
+  
+    AddReminder(selectedRow: any): void {
+      console.log('Adding reminder for row:', selectedRow);
+      // Implement your logic
+    }
+  
+    ShowAddEditNote(selectedRow: any): void {
+   
+
+      console.log('Add/Edit note for row:', selectedRow);
+      // Implement your logic
+    }
+  
+    ShowAddNewPlot(selectedRow: any): void {
+      this.plotData.plotid=selectedRow.plotid;
+      // this.plotData.plotref=selectedRow.plot_ref;
+      this.plotData.IsEdit =false;
+      this.plotData.siteId= this.siteId;
+      this.isShowAddNewPlotPopupVisible=true;
+    }
+  
+    ShowEditPlot(selectedRow: any): void {
+      if (selectedRow && selectedRow.plotid) {
+        this.plotData.plotid=selectedRow.plotid
+        this.plotData.plotref=selectedRow.plot_ref;
+        this.plotData.IsEdit =true;
+        this.plotData.siteId= this.siteId;
+
+      this.isShowAddNewPlotPopupVisible=true;
       }
     }
+  
+    ShowDeletePlot(selectedRow: any): void {
+      this.message.confirm(
+        'Are you sure you want to delete this Plot?',
+        '',
+        (result: boolean) => {
+          if (result) {
+            console.log('Deleting plot for row:', selectedRow);
+            // call delete logic, then refresh
+          }
+        }
+      );
+    }
+  
+
+
+    private clearAllSelections(gridInstance: any): void {
+      const highlightedCells = gridInstance.element().querySelectorAll('.cell-selected');
+      highlightedCells.forEach((cell: Element) => {
+        cell.classList.remove('cell-selected');
+      });
+      // Also clear your data array if you want an empty slate
+      this.data = [];
+    }
     onCellContextMenu(e: any): void {
-      debugger
+     
       if (e.rowType !== 'data') {
         return;
       }
@@ -1091,100 +1226,100 @@ debugger;
   ShowCustomer(){
     this.loadCustemerVisible = true;  
   }
-  onCellClick(e: CellClickEvent): void {
-    // Only respond to data rows
-    if (e.rowType !== 'data') return;
+  // onCellClick(e: CellClickEvent): void {
+  //   // Only respond to data rows
+  //   if (e.rowType !== 'data') return;
   
-    // We skip highlighting if the user clicked in 'plot_ref' or 'house_name' columns
-    if (e.column.dataField === 'plot_ref' || e.column.dataField === 'house_name') {
-      return;
-    }
+  //   // We skip highlighting if the user clicked in 'plot_ref' or 'house_name' columns
+  //   if (e.column.dataField === 'plot_ref' || e.column.dataField === 'house_name') {
+  //     return;
+  //   }
   
-    // If the cell is not empty, check its displayValue
-    if (e.displayValue !== undefined) {
+  //   // If the cell is not empty, check its displayValue
+  //   if (e.displayValue !== undefined) {
   
-      // Optional status logic
-      this.status = this.getStatus(e.displayValue);
-      if (this.status !== '0') {
-        const cellValue = this.extractSecondValue(e.displayValue);
-        this.GetCalloffDetails(cellValue);
-        console.log(this.CalloffDataSource, 'this.CalloffDataSource');
+  //     // Optional status logic
+  //     this.status = this.getStatus(e.displayValue);
+  //     if (this.status !== '0') {
+  //       const cellValue = this.extractSecondValue(e.displayValue);
+  //       this.GetCalloffDetails(cellValue);
+  //       console.log(this.CalloffDataSource, 'this.CalloffDataSource');
   
-        this.popupData = {
-          Callref: this.CalloffDataSource[0]?.callref,
-          plot_description: this.CalloffDataSource[0]?.plot_description,
-          service_description: this.CalloffDataSource[0]?.service_description,
-          datescheduled: this.CalloffDataSource[0]?.formatteddatescheduled,
-          Assinto: this.CalloffDataSource[0]?.staff,
-          status: this.CalloffDataSource[0]?.status,
-        };
-        this.isPopupVisible = true;
-      }
+  //       this.popupData = {
+  //         Callref: this.CalloffDataSource[0]?.callref,
+  //         plot_description: this.CalloffDataSource[0]?.plot_description,
+  //         service_description: this.CalloffDataSource[0]?.service_description,
+  //         datescheduled: this.CalloffDataSource[0]?.formatteddatescheduled,
+  //         Assinto: this.CalloffDataSource[0]?.staff,
+  //         status: this.CalloffDataSource[0]?.status,
+  //       };
+  //       this.isPopupVisible = true;
+  //     }
   
-      // Handle selection logic
-      if (e.event && e.event.ctrlKey && !e.event.shiftKey) {
-        // Ctrl + Click toggles selection on a single cell
-        const cellElement = e.cellElement;
-        if (cellElement.classList.contains('cell-selected')) {
-          cellElement.classList.remove('cell-selected');
-          // Remove from your 'data' array if you track it
-          this.data = this.data.filter(
-            (item) => !(item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex)
-          );
-        } else {
-          cellElement.classList.add('cell-selected');
-          // Optionally track in your data array
-          this.data.push({
-            rowIndex: e.rowIndex,
-            columnIndex: e.columnIndex,
-            cellValue: e.displayValue  // if your interface requires cellValue
-          });
-        }
-      } else if (e.event && !e.event.ctrlKey && e.event.shiftKey) {
-        // Shift + Click selects a rectangular range
-        this.shiftSelectRange.endRowIndex = e.rowIndex;
-        this.shiftSelectRange.endColumnIndex = e.columnIndex;
-        this.showSelection(e.component, this.shiftSelectRange);
-      } else {
-        // Single Click: highlight ALL matching cells
+  //     // Handle selection logic
+  //     if (e.event && e.event.ctrlKey && !e.event.shiftKey) {
+  //       // Ctrl + Click toggles selection on a single cell
+  //       const cellElement = e.cellElement;
+  //       if (cellElement.classList.contains('cell-selected')) {
+  //         cellElement.classList.remove('cell-selected');
+  //         // Remove from your 'data' array if you track it
+  //         this.data = this.data.filter(
+  //           (item) => !(item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex)
+  //         );
+  //       } else {
+  //         cellElement.classList.add('cell-selected');
+  //         // Optionally track in your data array
+  //         this.data.push({
+  //           rowIndex: e.rowIndex,
+  //           columnIndex: e.columnIndex,
+  //           cellValue: e.displayValue  // if your interface requires cellValue
+  //         });
+  //       }
+  //     } else if (e.event && !e.event.ctrlKey && e.event.shiftKey) {
+  //       // Shift + Click selects a rectangular range
+  //       this.shiftSelectRange.endRowIndex = e.rowIndex;
+  //       this.shiftSelectRange.endColumnIndex = e.columnIndex;
+  //       this.showSelection(e.component, this.shiftSelectRange);
+  //     } else {
+  //       // Single Click: highlight ALL matching cells
   
-        const clickedValue = e.displayValue;
-        // 1. Clear all existing selections
-        this.clearAllSelections(e.component);
+  //       const clickedValue = e.displayValue;
+  //       // 1. Clear all existing selections
+  //       this.clearAllSelections(e.component);
   
-        // 2. Loop through each visible row/column & compare cellValue
-        const rows = e.component.getVisibleRows();         // array of row objects
-        const columns = e.component.getVisibleColumns();   // array of column objects
+  //       // 2. Loop through each visible row/column & compare cellValue
+  //       const rows = e.component.getVisibleRows();         // array of row objects
+  //       const columns = e.component.getVisibleColumns();   // array of column objects
   
-        rows.forEach((row, rowIndex) => {
-          columns.forEach((col, colIndex) => {
-            const cellVal = e.component.cellValue(rowIndex, colIndex); // actual cell value
-            if (cellVal === clickedValue) {
-              // highlight the cell
-              const cellElement = e.component.getCellElement(rowIndex, colIndex);
-              if (cellElement) {
-                cellElement.classList.add('cell-selected');
+  //       rows.forEach((row, rowIndex) => {
+  //         columns.forEach((col, colIndex) => {
+  //           const cellVal = e.component.cellValue(rowIndex, colIndex); // actual cell value
+  //           if (cellVal === clickedValue) {
+  //             // highlight the cell
+  //             const cellElement = e.component.getCellElement(rowIndex, colIndex);
+  //             if (cellElement) {
+  //               cellElement.classList.add('cell-selected');
   
-                // optionally track in your 'data' array
-                this.data.push({
-                  rowIndex,
-                  columnIndex: colIndex,
-                  cellValue: cellVal, // if your interface requires cellValue
-                });
-              }
-            }
-          });
-        });
-      }
-    }
-  }
+  //               // optionally track in your 'data' array
+  //               this.data.push({
+  //                 rowIndex,
+  //                 columnIndex: colIndex,
+  //                 cellValue: cellVal, // if your interface requires cellValue
+  //               });
+  //             }
+  //           }
+  //         });
+  //       });
+  //     }
+  //   }
+  // }
   
   
   // onCellContextMenu(e: any): void {
   //   if (e.rowType !== 'data') {
   //     return;
   //   }
-  // debugger
+  //
   //   // Define allowed columns for the context menu
   //   const allowedColumns = ['house_name', 'plot_ref'];
   
@@ -1199,8 +1334,163 @@ debugger;
   //     this.isContextMenuVisible = false;
   //   }
   // }
+
+ 
   onShowingToolTip(){
 
+  }
+  onCellClick(e: CellClickEvent): void {
+    // Only respond to data rows (skip header, group, etc.)
+    if (e.rowType !== 'data') {
+      return;
+    }
+  
+    // Cast the column to 'any' to access the 'command' property
+    const column = e.column as any;
+  
+    // If this column is a DevExtreme command column (select, edit, etc.), skip it
+    if (column.command) {
+      return;
+    }
+  
+    // If there's no dataField, it's likely an unbound or command column; skip it
+    if (!column.dataField) {
+      return;
+    }
+  
+    // If cell value is undefined, null, or empty, do nothing
+    if (
+      e.displayValue === undefined ||
+      e.displayValue === null ||
+      e.displayValue.toString().trim() === ''
+    ) {
+      return;
+    }
+  
+    // Check if the cell value starts with '0' (e.g., "0;1.85")
+    if (e.displayValue.toString().trim().startsWith('0')) {
+      return; // Skip highlighting for values starting with '0'
+    }
+  
+    // ------------------------------------------------
+    // (Optional) Your existing status/popup logic
+    // ------------------------------------------------
+    // Example: parse "status;callRef;date;priority" from displayValue
+    this.status = this.getStatus(e.displayValue);
+    if (this.status !== '0') {
+      const cellValue = this.extractSecondValue(e.displayValue);
+      this.GetCalloffDetails(cellValue);
+      this.popupData = {
+        Callref: this.CalloffDataSource[0]?.callref,
+        plot_description: this.CalloffDataSource[0]?.plot_description,
+        service_description: this.CalloffDataSource[0]?.service_description,
+        datescheduled: this.CalloffDataSource[0]?.formatteddatescheduled,
+        Assinto: this.CalloffDataSource[0]?.staff,
+        status: this.CalloffDataSource[0]?.status,
+      };
+      // this.isPopupVisible = true;
+    }
+  
+    // ------------------------------------------------
+    // Highlight / selection logic
+    // ------------------------------------------------
+    // SHIFT+CLICK => select a range
+    if (e.event && e.event.shiftKey && !e.event.ctrlKey) {
+      this.shiftSelectRange.endRowIndex = e.rowIndex;
+      this.shiftSelectRange.endColumnIndex = e.columnIndex;
+      this.showSelection(e.component, this.shiftSelectRange);
+      return;
+    }
+  
+    // CTRL+CLICK => toggle highlight on single cell and clear other highlights with the same content
+    if (e.event && e.event.ctrlKey && !e.event.shiftKey) {
+      const clickedValue = e.displayValue;
+  
+      // Check if the clicked cell is already highlighted
+      const isCellAlreadySelected = this.data.some(
+        (item) =>
+          item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex
+      );
+  
+      if (isCellAlreadySelected) {
+        // If the cell is already selected, clear its highlight
+        e.cellElement.classList.remove('cell-selected');
+        this.data = this.data.filter(
+          (item) =>
+            !(item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex)
+        );
+      } else {
+        // Clear all other highlights with the same content
+        this.clearAllSelections(e.component);
+        this.data = this.data.filter((item) => item.cellValue !== clickedValue);
+  
+        // Highlight the clicked cell
+        e.cellElement.classList.add('cell-selected');
+        this.data.push({
+          rowIndex: e.rowIndex,
+          columnIndex: e.columnIndex,
+          cellValue: clickedValue,
+        });
+      }
+      return;
+    }
+  
+    // SINGLE CLICK => highlight ALL cells with the same value
+    const clickedValue = e.displayValue;
+  
+    // Check if the clicked cell is already highlighted
+    const isCellAlreadySelected = this.data.some(
+      (item) =>
+        item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex
+    );
+  
+    if (isCellAlreadySelected) {
+      // If the cell is already selected, clear ALL highlights
+      this.clearAllSelections(e.component);
+      this.data = []; // Clear the data array
+      return;
+    }
+  
+    // 1) Clear all existing highlights
+    this.clearAllSelections(e.component);
+  
+    // 2) Get all visible rows & columns (filter out command columns)
+    const rows = e.component.getVisibleRows();
+    const columns = e.component
+      .getVisibleColumns()
+      .filter((col) => !(col as any).command && col.dataField);
+  
+    // 3) Loop to find matching cells by `clickedValue`
+    rows.forEach((row, rowIndex) => {
+      const rowData = row.data;
+      columns.forEach((col, colIndex) => {
+        const dataField = col.dataField;
+        const cellVal = rowData ? rowData[dataField] : undefined;
+  
+        // Skip if the cell value is empty or starts with '0'
+        if (
+          cellVal === undefined ||
+          cellVal === null ||
+          cellVal.toString().trim() === '' ||
+          cellVal.toString().trim().startsWith('0')
+        ) {
+          return;
+        }
+  
+        if (cellVal === clickedValue) {
+          const cellElement = e.component.getCellElement(rowIndex, colIndex);
+          if (cellElement) {
+            cellElement.classList.add('cell-selected');
+            // Optionally track in your data array
+            this.data.push({
+              rowIndex,
+              columnIndex: colIndex,
+              cellValue: cellVal,
+            });
+          }
+        }
+      });
+    });
   }
   showTooltip(event: any) {
 
@@ -1233,7 +1523,7 @@ debugger;
   //     // this.tooltipVisible = true;
   //     // this.tooltipTarget = e.cellElement;  // Set the clicked cell as the tooltip target
   //     // this.tooltipContent = e.value; 
-  //     // debugger;
+  //     //;
   //       //      this.popupData = {
   //       //   Callref: this.CalloffDataSource[0]?.callref,
   //       //   plot_description: this.CalloffDataSource[0]?.plot_description,
@@ -1247,7 +1537,7 @@ debugger;
   //   }
   //   // ------------------
   //   this.clearAllSelections(e.component);
-  //   // debugger;
+  //   //;
   //   if(e.column.dataField ==="house_name" || e.column.dataField === "plot_ref" )
   //     return;
   //   if (e.rowType !== "data") return;
@@ -1265,7 +1555,7 @@ debugger;
   //   }
   // }
   isValidCell(value: any): boolean {
-    // debugger;
+    //;
     if (value === null || value === undefined || value.toString().trim() === "" || value.toString().trim().startsWith("0")) {
       return false; // Reject empty or whitespace-only content
     }
@@ -1378,16 +1668,16 @@ debugger;
       //   // Clear the data array tracking selected cells
       //   this.data = [];
       // }
-      private clearAllSelections(component: any): void {
-        // Remove 'cell-selected' from all previously selected cells
-        const selectedCells = component.element().querySelectorAll('.cell-selected');
-        selectedCells.forEach((cellElement: Element) => {
-          cellElement.classList.remove('cell-selected');
-        });
+      // private clearAllSelections(component: any): void {
+      //   // Remove 'cell-selected' from all previously selected cells
+      //   const selectedCells = component.element().querySelectorAll('.cell-selected');
+      //   selectedCells.forEach((cellElement: Element) => {
+      //     cellElement.classList.remove('cell-selected');
+      //   });
       
-        // Clear your data array
-        this.data = [];
-      }
+      //   // Clear your data array
+      //   this.data = [];
+      // }
       
     onContentReady(e:ContentReadyEvent){
       this.data = [];
@@ -1491,7 +1781,7 @@ debugger;
                       description:'',
                       notesprice:0,
                     };
-                    debugger
+                   
                     this.callOffData.siteId =this.siteId;
                     this.callOffData.sitetext =this.gridDataSource[0]?.site_name?.trim();
                     this.callOffData.customerName =this.gridDataSource[0]?.company?.trim();
@@ -1506,7 +1796,7 @@ debugger;
                     { label: 'Part L Skirt',content: this.gridDataSource[0]?.notes_part_skiting,},
                   ];
                    this.activeTab = this.tabs[0];
-                debugger
+               
                 this.siteName=this.gridDataSource[0]?.site_name?.trim()
                     this.dataSource2 = new DataSource({
                         store: new ArrayStore({
@@ -1627,6 +1917,8 @@ GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string)
 
                 // Access the nested data properly
                 const itemsArray = response?.body?.result?.data;
+                console.log(itemsArray, 'itemsArray Data Source');
+
                 if (Array.isArray(itemsArray)) {
                     // Map the data dynamically
                     // this.MainGridDataSource = itemsArray.map((item) => this.mapItem(item));
@@ -1728,7 +2020,7 @@ GetPlotServiceeDetails(siteid: string) {
     customizeTooltip = ({ originalValue }: Record<string, string>) => ({ text: `${parseInt(originalValue)}%` });
 
     onGoButtonClick(): void {
-        debugger;
+       ;
         if (this.txtSearchBoxCompany.value !== '') {
             const searchBoxCompany = this.txtSearchBoxCompany.value;
            

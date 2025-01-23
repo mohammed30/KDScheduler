@@ -67,7 +67,17 @@ export class Appointment {
   colors: string;
   siteName: string;
 }
-
+export class plotUpdateModel {
+  plotid: string;
+  plotref:string;
+  houseTypeid: number;
+  houseType:string;
+  siteId: string;
+  site: string;
+  IsEdit: boolean;
+  selectedPlot:number;
+  selectedHouse:number;
+}
 export class calloffUpdateModel {
   date: Date;
   staffId: number;

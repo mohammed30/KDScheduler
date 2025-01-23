@@ -7,7 +7,7 @@ import { Appointment, calloffUpdateModel } from '../../models/calloff-model';
 // import { schedulerCommandService } from '../../services/scheduler-command.service';
 // import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 import { CalloffDto, ColoursDto } from '@shared/service-proxies/service-proxies';
-import { VCalloffService } from '@app/main/schedule/models/vcall-off-service-model';
+import { PlotEditCalloffByIdResult, VCalloffService } from '@app/main/schedule/models/vcall-off-service-model';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { UpdateCallOffParameters } from '@app/main/schedule/models/selected-service-dto';
@@ -21,15 +21,15 @@ import { DateTime } from '@node_modules/@types/luxon';
   templateUrl: './edit-call-off-site.component.html',
   styleUrls: ['./edit-call-off-site.component.css'],
 })
-export class EditCallOffSiteComponent  {
+export class EditCallOffSiteComponent  implements OnInit {
   @Input() isPopupVisible: boolean;
   @Input() isEditCalloff: boolean;
   @Output() onClose = new EventEmitter();
   isShowEditCalloffpopupVisible :boolean = true;
   @Input() callOffData: calloffUpdateModel;
-  
+  @Input() plotId :string;
 
-  callOffServices: VCalloffService[] = [];
+  callOffServices: any;
   updatedService: VCalloffService[] = [];
   isColorPopupVisible: boolean = false;
   reminderDate: Date | null;
@@ -75,6 +75,10 @@ export class EditCallOffSiteComponent  {
   constructor(
     private _scedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
+  ngOnInit(): void {
+    debugger
+    this.loadCallOffServices();
+  }
 
   ngOnChanges(): void {
     // this.loadCallOffServices();
@@ -102,7 +106,6 @@ export class EditCallOffSiteComponent  {
   //       },
   //     });
   // }
-
   loadCallOffServices() {
     this._scedulerQuery
       .getVCallOffServices(this.callOffData.callRef)
@@ -115,6 +118,23 @@ export class EditCallOffSiteComponent  {
         this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
       });
   }
+  // loadCallOffServices() {
+  //   debugger
+  //   this._scedulerQuery
+  //     .getVCallOffServices(this.plotId)
+  //     .pipe(take(1))
+  //     .subscribe((response) => {
+  //       const itemsArray  = response;
+  //       this.callOffServices = itemsArray.items.map((item) => item.plotService);
+  //       console.log(this.callOffServices,'this.callOffServices');
+  //       // const itemsArray = response.body.result.items;
+  //       // this.callOffServices= itemsArray.items.map((item) => item.plotService);
+  //       // this.callOffServices.forEach((plotService) => {
+  //       //   plotService.removed = false;
+  //       // });
+  //       // this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
+  //     });
+  // }
 
   // updateTotal() {
   //   return this.totalPrice + this.callOffData.notesprice;
