@@ -67,7 +67,46 @@ export class Appointment {
   colors: string;
   siteName: string;
 }
+export class plotserviceUpdateModel {
+  id!: number;
+  serviceID!: number;
+  price!: number;
+  houseID!: number;
+  service_name!: string | undefined;
+  priority!: number;
+  plotid!: number;
+  jobid!: number;
+  status!: number;
+  siteid!: number;
+  deleted!: boolean;
+  assignedid!: number;
+  scheduled!: DateTime;
+  completed!: DateTime;
+  sell!: number;
+  time!: number;
+  calloffid_remove!: number;
+  assigned!: string | undefined;
+  callref!: number;
+  inisitals!: string | undefined;
+  permetre!: boolean;
+  qty!: number;
+  unit_cost!: number;
+  qty_complete!: number;
+  duplicated!: boolean;
+}
+
 export class plotUpdateModel {
+id: number;
+siteid: number;
+plot_ref: string | undefined;
+houseid: number;
+plot_status: number;
+customerid: number;
+deleted: boolean;
+house_name: string | undefined;
+tmp: number;
+}
+export class plotModel {
   plotid: string;
   plotref:string;
   houseTypeid: number;

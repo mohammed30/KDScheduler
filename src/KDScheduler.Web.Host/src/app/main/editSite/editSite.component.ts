@@ -26,7 +26,9 @@ import { SelectedCellInfo } from './models/SelectedCellInfo';
 import dxButton from '@node_modules/devextreme/ui/button';
 import { SnagPramaters } from './models/snag-Pramaters';
 import { ThemeSelectionPanelComponent } from '@app/shared/layout/theme-selection/theme-selection-panel.component';
-import { calloffUpdateModel, plotUpdateModel } from './models/calloff-model';
+import { calloffUpdateModel, plotUpdateModel,plotModel } from './models/calloff-model';
+import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
+import { MessagesTypes } from '../schedule/Enums/dev-extreeme-meesages';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -43,29 +45,24 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       return;
     }
 
-    // Cast the column to 'any' to access 'command' property
     const column = e.column as any;
 
-    // If this column is a DevExtreme command column (select, edit, etc.), skip it
     if (column.command) {
       return;
     }
 
-    // If there's no dataField, it's likely an unbound or command column; skip it
     if (!column.dataField) {
       return;
     }
 
-    // If cell value is undefined or null, do nothing
     if (e.value === undefined || e.value === null) {
       return;
     }
 
-    // Prepare data to display in the popup
     this.doubleClickData = {
-      column: column.caption || column.dataField, // Use caption if available, else dataField
+      column: column.caption || column.dataField, 
       value: e.value,
-      rowData: e.data, // Entire row data for additional context
+      rowData: e.data, 
     };
 
     // Show the popup
@@ -91,7 +88,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   // }
 
 // [x: string]: any;
-public plotData: plotUpdateModel;
+public plotData: plotModel;
 public callOffData: calloffUpdateModel;
   plotServiceDataSource: any[] = []; // Source for dynamic service names
   plotDataSource: any[] = []; // Data for rows in the grid
@@ -172,27 +169,18 @@ public callOffData: calloffUpdateModel;
     isPopForEditSnag: boolean = false;
     CompleteSiteFilter: boolean = false;
     isLoading: boolean = true;
-    // parentCallOffData = {
-    //   noOfStaff: 2,
-    //   site: 'Main Office',
-    //   requestBy: 'Jane Doe',
-    //   typeId: 6,
-    //   jobNotes: 'Important meeting',
-    //   percentageOfDay: 50,
-    //   date: new Date(),
-    //   startDate: new Date(),
-    //   endDate: null,
-    //   otherJobs: '',
-    //   fitToCancellation: false,
-    // };
+    
     tooltipVisible: boolean = false;
 tooltipTarget: string = '';
 selectedRowData: any = {};
-
+loadOptions: any = {
+  skip: 0,      
+  take: 10,     
+};
     siteId: string = '';
     items = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot(event)},
     { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
-    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event) },
+    { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event,this.loadOptions) },
     { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff(event) },
     { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors(event) },
     { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff(event) },
@@ -206,7 +194,7 @@ selectedRowData: any = {};
 
     contextMenuForPlot = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot(event)},
       { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
-      { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event) },
+      { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event,this.loadOptions) },
       { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff(event) },
       { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors(event) },
       { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff(event) },
@@ -244,6 +232,7 @@ selectedRowData: any = {};
         injector: Injector,
         private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
         private _gridDataService: GridDataService2 ,
+        private _schedulerCommand:schedulerCommandService,
         private route: ActivatedRoute
     ) {
         super(injector);
@@ -808,7 +797,9 @@ debugger;
         this.IsEdit = true;
       }
       else if (action === 'Delete Plot') {
-        this.ShowDeletePlot(event)
+        // this.ShowDeletePlot(event)
+        this.ShowDeletePlot(event, this.loadOptions);
+
       }
       else if (action === 'Add Snag') {
         this.ShowAddSnagCalloff(event)
@@ -955,7 +946,7 @@ debugger;
             {
               text: 'Delete Plot',
               icon: 'trash',
-              onItemClick: () => this.ShowDeletePlot(rowData),
+              onItemClick: () => this.ShowDeletePlot(rowData,this.loadOptions),
             },
             {
               text: 'Add Snag',
@@ -1042,19 +1033,24 @@ debugger;
         this.plotData.plotref=selectedRow.plot_ref;
         this.plotData.IsEdit =true;
         this.plotData.siteId= this.siteId;
-
       this.isShowAddNewPlotPopupVisible=true;
       }
     }
   
-    ShowDeletePlot(selectedRow: any): void {
+    ShowDeletePlot(selectedRow: any, loadOptions: any): void {
       this.message.confirm(
         'Are you sure you want to delete this Plot?',
         '',
         (result: boolean) => {
           if (result) {
+            debugger;
+            this.plotData.plotid = selectedRow.plotid;
+            this.plotData.plotref = selectedRow.plot_ref;
+    
             console.log('Deleting plot for row:', selectedRow);
-            // call delete logic, then refresh
+    
+            // Call the delete method
+            this.DeletePlot(this.plotData.plotid, loadOptions);
           }
         }
       );
@@ -1368,9 +1364,9 @@ debugger;
     }
   
     // Check if the cell value starts with '0' (e.g., "0;1.85")
-    if (e.displayValue.toString().trim().startsWith('0')) {
-      return; // Skip highlighting for values starting with '0'
-    }
+    // if (e.displayValue.toString().trim().startsWith('0')) {
+    //   return; // Skip highlighting for values starting with '0'
+    // }
     if(e.column.dataField ==="house_name" || e.column.dataField === "plot_ref" || e.column.dataField ==="plot_id")
           return;
     // ------------------------------------------------
@@ -1390,6 +1386,7 @@ debugger;
         status: this.CalloffDataSource[0]?.status,
       };
       // this.isPopupVisible = true;
+      this.isDoubleClickPopupVisible = true;
     }
   
     // ------------------------------------------------
@@ -1472,8 +1469,8 @@ debugger;
         if (
           cellVal === undefined ||
           cellVal === null ||
-          cellVal.toString().trim() === '' ||
-          cellVal.toString().trim().startsWith('0')
+          cellVal.toString().trim() === ''
+          // cellVal.toString().trim().startsWith('0')
         ) {
           return;
         }
@@ -1821,6 +1818,49 @@ debugger;
               },
           });
   }
+DeletePlot(plotId: string, loadOptions: any): void {
+  debugger
+  this._EditSiteAppServiceProxy
+    .DeletePlot(plotId)
+    .pipe()
+    .subscribe({
+      next: (response) => {
+        if (response?.success) {
+          console.log(response,'response');
+          this._schedulerCommand.ShowMessage('Plot deleted successfully.', MessagesTypes.success);
+debugger
+          // Reload the data grid after successful deletion
+       
+        } else {
+          console.log(response,'response');
+          console.error('Failed to delete plot:', response?.error);
+          this.fetchData(loadOptions).then(() => {
+            console.log('Data grid refreshed successfully after deletion.');
+          }).catch((error) => {
+            console.error('Failed to refresh data grid:', error);
+            this._schedulerCommand.ShowMessage('Failed to refresh data grid.', MessagesTypes.error);
+          });
+          // this._schedulerCommand.ShowMessage('Failed to delete plot.', MessagesTypes.error);
+          // this.MainGridDataSource = this.MainGridDataSource.filter((item: any) => item.plotid !== plotId);
+          // this.MainGridDataSource..items  = this.MainGridDataSource.data.filter((item: any) => item.plotid !== plotId);
+          debugger
+          this.fetchData(loadOptions)
+          .then(() => {
+            console.log('Data grid refreshed successfully after deletion.');
+          })
+          .catch((error) => {
+            console.error('Failed to refresh data grid:', error);
+            this._schedulerCommand.ShowMessage('Failed to refresh data grid.', MessagesTypes.error);
+          });
+        }
+      },
+      error: (error) => {
+        console.error('Error deleting plot:', error);
+        this._schedulerCommand.ShowMessage('An error occurred while deleting the plot.', MessagesTypes.error);
+      },
+    });
+}
+
   getDisabledOnOffStatus(siteid: string) {
     this._EditSiteAppServiceProxy
         .getDisabledOnOffStatus(siteid)

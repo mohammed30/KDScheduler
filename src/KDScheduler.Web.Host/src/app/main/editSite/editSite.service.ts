@@ -2,7 +2,7 @@ import { Injectable, Optional , Inject,  InjectionToken} from '@angular/core';
 import { map, Observable, throwError as _observableThrow, of as _observableOf  } from 'rxjs';
 import { HttpClient, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
 import { environment } from 'environments/environment';
-import { API_BASE_URL, CalloffDto,  } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, CalloffDto, Plot_serviceDto, PlotDto,  } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../schedule/Enums/call-off-status';
 import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
 import { VSiteNotesModel } from '../schedule/models/vsite-notes-model';
@@ -10,6 +10,7 @@ import { VCalloffService } from '../schedule/models/vcall-off-service-model';
 
 @Injectable()
 export class EditSiteAppServiceProxy {
+
     private http: HttpClient;
     private baseUrl: string;
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
@@ -209,6 +210,7 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
+ 
   GetPlotServicesById(plotid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServicesById`;
     let params = new HttpParams()
@@ -326,6 +328,19 @@ export class EditSiteAppServiceProxy {
   //       }),
   //     );
   // }
+  DeletePlot(plotId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/DeletePlot`;
+    let params = new HttpParams().set('plotId', plotId); // Ensure the parameter matches the backend API's expected format
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.post(url, null, options); // POST request with no body
+  }
   GetGridDetailsPaging(siteid: string,strpageNumber:string, strpageSize:string ): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetGridDetailsPaged`;
     let params = new HttpParams()
@@ -344,7 +359,6 @@ export class EditSiteAppServiceProxy {
       console.log(res);
       return res.body.result;}));
   }
-  
 GetSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
   let params = new HttpParams()
@@ -373,6 +387,129 @@ SaveNewCallOff(model: CalloffDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/CallOff/CreateNewCallOff`;
   const content = JSON.stringify(model);
 
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
+SaveNewPlot(model: PlotDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/SaveNewPlot`;
+  const content = JSON.stringify(model);
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewPlot(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewPlot(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
+private processSaveNewPlot(response: HttpResponseBase): Observable<any> {
+  const status = response.status;
+  const responseBlob =
+    response instanceof HttpResponse ? response.body : (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+  if (status === 200 || status === 204) {
+    return new Observable<any>((observer) => {
+      observer.next(responseBlob);
+      observer.complete();
+    });
+  } else if (status !== 200 && status !== 204) {
+    return new Observable<any>((observer) => {
+      observer.error(new Error('An unexpected server error occurred.'));
+      observer.complete();
+    });
+  } else {
+    return new Observable<any>((observer) => {
+      observer.complete();
+    });
+  }
+}
+SaveNewPlotService(model: Plot_serviceDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/SaveNewPlotService`;
+  const content = JSON.stringify(model);
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
+UpdatePlotService(model: Plot_serviceDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/SaveNewPlotService`;
+  const content = JSON.stringify(model);
   const options = {
     body: content,
     observe: 'response' as const,
