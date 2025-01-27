@@ -242,6 +242,13 @@ export class schedulerQueryService {
       }),
     );
   }
+  GetPlotEditById(plotid: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}Customer/GetPlotEditCalloffById?plotid=${plotid}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
 
   getVCallOffServices(callRef: number): Observable<VCalloffService[]> {
     return this.http.get<VCalloffService[]>(`${this.apiUrl}Calloff/GetVCallOffServices?callRef=${callRef}`).pipe(

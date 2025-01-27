@@ -22,7 +22,10 @@ export interface VCalloffService {
   removed: boolean;
   done: number;
 }
-
+export interface PlotEditCalloffByIdResult {
+  items: Array<{ plotService: VCalloffService }>;
+  totalCount: number;
+}
 export interface OutStandingCallOffDto {
   id: number;
   callOffNo: number;

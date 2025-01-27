@@ -148,7 +148,7 @@ export class InOfficePopupComponent {
       callref: response.callref,
       duration: response.duration,
       sitetext: response.sitetext,
-      ownerId: [response.staffid],
+      ownerId: [response.staffid, response.ftc_staffid],
       borderColor: response.colours,
       ftcStatus: response.ftc_status,
       createdBy: response.created_by,

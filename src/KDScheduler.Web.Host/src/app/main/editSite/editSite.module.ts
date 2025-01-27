@@ -25,11 +25,17 @@ import { VariationRulesComponent } from './components/app-variation-rules/variat
 import { AdminSiteNotesComponent } from './components/Admin-site-notes/admin-site-notes.component';
 import { AuditLogCalloffPopupComponent } from './components/audit-log-calloff-popup/audit-log-calloff-popup.component';
 import { CreateReminderComponent } from './components/create-reminder/create-reminder.component';
+import { EditCallOffSiteComponent } from './components/edit-call-off-site/edit-call-off-site.component';
+import { CallOffColorSiteComponent } from './components/call-off-color-site/call-off-color.component';
+import { DeletedCalloffsComponent } from './components/deleted-calloffs/deleted-calloffs.component';
+import { EditMeetingCallOffSiteComponent } from './components/edit-meeting-call-off/edit-meeting-call-off.component';
+import { EditSnagPopupComponent } from './components/edit-snag/edit-snag-popup.component';
+
 
 
 @NgModule({
   declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent,AuditLogSitePopupComponent
-    ,VariationRulesComponent,AdminSiteNotesComponent,AuditLogCalloffPopupComponent,CreateReminderComponent],
+    ,EditSnagPopupComponent,EditMeetingCallOffSiteComponent,DeletedCalloffsComponent,VariationRulesComponent,AdminSiteNotesComponent,AuditLogCalloffPopupComponent,CreateReminderComponent,EditCallOffSiteComponent,CallOffColorSiteComponent],
   imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule,ScheduleModule],
 })
 export class EditSiteModule {}

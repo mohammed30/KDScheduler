@@ -17,7 +17,7 @@
       [columnAutoWidth]="true"
       [remoteOperations]="true"
       [rowAlternationEnabled]="true"
-      [dataSource]="CalloffEditDataSource"
+      [dataSource]="calloffsDataSource"
       (onExporting)="onExporting($event)"
     >
       <dxo-sorting mode="multiple"></dxo-sorting>
@@ -85,12 +85,21 @@
             </button>
 
             <button
-              (click)="onReinstate(data.data.callref)"
+            *ngIf="data.data.status === 4"
+              (click)="onReinstateClick(data.data)"
               class="bg-green-500 text-white font-semibold py-1 px-4 rounded hover:bg-green-600 flex items-center gap-2"
             >
               <i class="bi bi-arrow-repeat text-white"></i>
               Reinstate
             </button>
+            <button
+            *ngIf="data.data.status !== 4"
+            (click)="showEditPopup()"
+            class="bg-green-500 text-white font-semibold py-1 px-4 rounded hover:bg-green-600 flex items-center gap-2"
+          >
+            <i class="bi bi-arrow-repeat text-white"></i>
+            Edit
+          </button>
           </div>
         </div>
         <div class="flex flex-col space-y-4">
@@ -144,3 +153,4 @@
 (closePopup)="showAuditLogPopup = false"
 ></app-audit-log-popup>
  
+<app-edit-snag-popup *ngIf="isEditSnagPopup" [callOffData]="callOffData" (onClose)="onCloseEditSnagPopup()"  > </app-edit-snag-popup>

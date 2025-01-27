@@ -1,0 +1,14 @@
+.dx-popup {
+  @apply bg-white shadow-lg rounded-lg;
+}
+.dx-data-grid {
+  @apply border border-gray-300 rounded-lg;
+}
+
+.notes-display {
+  white-space: pre-wrap;
+  font-family: Arial, sans-serif; /* Optional for better readability */
+}
+.custom-orange-button {
+  @apply bg-orange-500 text-white border-orange-500 hover:bg-orange-600 hover:border-orange-600;
+}

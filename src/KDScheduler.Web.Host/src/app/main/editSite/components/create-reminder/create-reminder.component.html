@@ -1,12 +1,14 @@
 /* create-reminder.component.html */
 <dx-popup
-  [(visible)]="isPopupVisible"
+  [(visible)]="isShowCreateReminderpopupVisible"
   [width]="800"
-  [height]="600"
+  [height]="800"
   title="Create Reminder"
   [showCloseButton]="true"
   [dragEnabled]="true"
-  [closeOnOutsideClick]="true"
+  [closeOnOutsideClick]="false"
+  (onHidden)="closePopup(false)"
+
 >
   <div class="popup-content">
     <div class="left-panel">

@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { take } from 'rxjs';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { EditSiteAppServiceProxy } from '../../editSite.service';
 import { CallOffType } from '@app/main/schedule/Enums/call-off-type';
-import { appointmentUpdateModel } from '../../models/calloff-model';
+import { calloffUpdateModel } from '../../models/calloff-model';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
@@ -14,40 +14,17 @@ import { DateTime } from 'luxon';
   styleUrls: ['./add-snag.component.css'],
   providers: [schedulerCommandService],
 })
-export class AddSnagComponent {
+export class AddSnagComponent implements OnInit {
   addNewSnag: boolean = true;
   @Input() isPopupVisible: boolean;
   @Input() siteId: string;
+  @Input() siteName: string;
   @Output() onClose = new EventEmitter<boolean>();
-  isAddSnagPopupVisible: boolean = true;
-  @Input() callOffData: appointmentUpdateModel = {
-    date: new Date(),
-    staffId: 1,
-    site: '444',
-    endDate: new Date(),
-    typeId: 1,
-    startDate: new Date(),
-    datescheduled: DateTime.fromJSDate(new Date()),
-    callRef: 100,
-    jobNotes: '',
-    noOfStaff: 1,
-    requestBy: '',
-    otherJobs: '',
-    otherPrice: 0,
-    percentageOfDay: 0,
-    fitToCancellation: false,
-    duration: 0,
-    title: '',
-    hideSiteNotes: false,
-    plots: '',
-    hideSpecificationNotes: false,
-    applicatorPrice: 0,
-    am: false,
-    status: 1,
-    notes: '',
-    start_time: 0,
-  };
+  isAddSnagPopupVisible : boolean = true;
+  @Input() callOffData: calloffUpdateModel;
 
+   
+    
   isSaving: boolean = false;
   callOffTypes = [
     { id: CallOffType.Snag, text: 'Snag' },
@@ -58,7 +35,11 @@ export class AddSnagComponent {
     private _schedulerCommand: schedulerCommandService,
     private _schedulerQuery: schedulerQueryService,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
-  ) {}
+     ) {}
+  ngOnInit(): void {
+    debugger
+     var  o = this.callOffData;
+  }
 
   closeButtonOptions = {
     text: 'Close',

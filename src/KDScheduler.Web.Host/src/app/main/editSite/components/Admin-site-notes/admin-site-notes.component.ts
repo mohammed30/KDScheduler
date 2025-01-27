@@ -8,6 +8,7 @@ import { DomSanitizer, SafeHtml } from '@node_modules/@angular/platform-browser'
 import { finalize, take } from 'rxjs';
 import { DateTime } from 'luxon';
 import { confirm } from 'devextreme/ui/dialog';
+import { calloffUpdateModel } from '../../models/calloff-model';
 
 @Component({
   selector: 'app-admin-site-notes',
@@ -15,12 +16,14 @@ import { confirm } from 'devextreme/ui/dialog';
   styleUrls: ['./admin-site-notes.component.css'],
 })
 export class AdminSiteNotesComponent implements OnInit {
-  @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<boolean>();
-  @Input() isMainPopupVisible = true;
-  @Input() callRef!: number;
-  @Input() siteId: string;
-  isAdminSiteNotesPopupVisible: boolean = true;
+   @Input() isPopupVisible: boolean;
+   @Input() IsAdminSiteNote:boolean;
+    @Output() onClose = new EventEmitter<boolean>();
+    @Input() isMainPopupVisible = true;
+    @Input() callRef!: number;
+    @Input() siteId: string;
+    @Input() callOffData: calloffUpdateModel;
+    isAdminSiteNotesPopupVisible : boolean = true;
 
   // isPopupVisible: boolean = false;
   noteContent: string = '';
@@ -57,6 +60,7 @@ export class AdminSiteNotesComponent implements OnInit {
   ngOnInit() {
     debugger;
     this.loadNotes(this.siteId);
+    var  t  = this.IsAdminSiteNote;
   }
   sanitizeHtml(html: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(html);
@@ -82,7 +86,10 @@ export class AdminSiteNotesComponent implements OnInit {
 
   private loadNotes(sietId: string) {
     debugger;
+    
     this.isDataLoaded = false;
+    if (this.IsAdminSiteNote === true)
+      {
     this._schedulerQueryService
       .getSiteNotes(sietId)
       .pipe(
@@ -99,40 +106,59 @@ export class AdminSiteNotesComponent implements OnInit {
           this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
         },
       });
-  }
-  private filterNotes() {
-    this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);
-    this.cdr.detectChanges();
-  }
-
-  formatDate(date: string | null): string {
-    return date ? DateTime.fromISO(date).toFormat('dd/MM/yyyy') : 'No Date Provided';
-  }
-
-  onOptionChanged(event: any) {
-    if (event.value !== undefined) {
-      this.filterNotes();
+    }
+    else{
+      this._schedulerQueryService
+      .getVSiteNotes(64447)
+      .pipe(
+        take(1),
+        finalize(() => (this.isDataLoaded = true)),
+      )
+      .subscribe({
+        next: (notes) => {
+          this.notes = notes;
+          this.filterNotes();
+        },
+        error: (error) => {
+          console.error('Failed to load notes', error);
+          this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
+        },
+      });
     }
   }
-
-  toggleImportance(note: any): void {
-    note.important = !note.important;
-    this.updateNote(note, true);
-  }
-
-  saveNewNote() {
-    if (!this.newNoteText.trim()) {
-      this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
-      return;
-    }
-
-    if (this.currentEditedNote) {
-      this.currentEditedNote.notes = this.newNoteText;
-      this.currentEditedNote.important = this.flagAsImportant;
-      this.updateNote(this.currentEditedNote);
-    } else this.addNewNote();
-  }
-  private addNewNote() {
+ private filterNotes() {
+     this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);
+     this.cdr.detectChanges();
+   }
+ 
+   formatDate(date: string | null): string {
+     return date ? DateTime.fromISO(date).toFormat('dd/MM/yyyy') : 'No Date Provided';
+   }
+ 
+   onOptionChanged(event: any) {
+     if (event.value !== undefined) {
+       this.filterNotes();
+     }
+   }
+ 
+   toggleImportance(note: any): void {
+     note.important = !note.important;
+     this.updateNote(note, true);
+   }
+ 
+   saveNewNote() {
+     if (!this.newNoteText.trim()) {
+       this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
+       return;
+     }
+ 
+     if (this.currentEditedNote) {
+       this.currentEditedNote.notes = this.newNoteText;
+       this.currentEditedNote.important = this.flagAsImportant;
+       this.updateNote(this.currentEditedNote);
+     } else this.addNewNote();
+   }
+   private addNewNote() {
     this._schedulerCommandService
       .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
       .pipe(take(1))

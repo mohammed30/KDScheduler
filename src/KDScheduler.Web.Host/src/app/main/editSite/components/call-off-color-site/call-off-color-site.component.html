@@ -1,0 +1,51 @@
+<dx-popup
+  [width]="'50%'"
+  [height]="'70%'"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [showCloseButton]="true"
+  [title]="'Select Colours'"
+  (onHidden)="closePopup(false)"
+  [(visible)]="isShowCalloffColorsSitepopupVisible"
+ 
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <dx-text-box
+      [(value)]="searchTerm"
+      [placeholder]="'Search Colors...'"
+      showClearButton="true"
+      mode="text"
+      (onValueChanged)="filterColors()"
+      class="w-full mb-4"
+    ></dx-text-box>
+
+    <dx-scroll-view class="!h-[calc(100vh-486px)] overflow-auto border-t border-gray-200">
+      <ng-container *ngFor="let colorGroup of filteredColorGroups">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">{{ colorGroup.title }}</h2>
+        <div class="grid grid-cols-3 gap-4 mb-6">
+          <div *ngFor="let color of colorGroup.colors" class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded border" [ngStyle]="{ background: getGradientColor(color.rgb) }"></span>
+            <dx-check-box
+              [text]="color.colour"
+              [(value)]="color.selected"
+              (onValueChanged)="onCheckboxChange(color)"
+            ></dx-check-box>
+          </div>
+        </div>
+      </ng-container>
+    </dx-scroll-view>
+  </div>
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
+</dx-popup>

@@ -10,8 +10,8 @@
   titleTemplate="titleTemplate"
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
-    <img src="../../../../../assets/icons/screwdriver-svgrepo-com.svg" alt="Popup Icon" class="h-8" />
-    <h1> Schedule A Site Visit</h1>
+    <img src="../../../../assets/common/images/worker.png" alt="Popup Icon" class="h-8" />
+    <h1> Schedule Site Visit</h1>
   </div>
 
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg space-y-6">
@@ -28,26 +28,31 @@
         displayExpr="text"
       ></dx-radio-group> -->
     </div>
-
-    <!-- Request By & AM -->
-    <div class="grid grid-cols-2 items-center gap-4">
-      <div class="flex items-center gap-2">
-        <label class="block font-semibold text-gray-700">Request By</label>
-        <dx-text-box class="w-full" [(value)]="callOffData.requestBy"></dx-text-box>
-      </div>
-      <dx-check-box [(value)]="callOffData.am" text="AM"></dx-check-box>
+  <!-- Customer -->
+  <div class="grid grid-cols-1 items-center gap-4">
+    <div class="flex items-center gap-2">
+      <label class="block font-semibold text-gray-700">Customer</label>
+      <dx-text-box class="w-full" [readOnly]="true" [(value)]="callOffData.customerName"></dx-text-box>
+    </div>
+     
+  </div>
+   <!-- Site Address -->
+   <div>
+    <label class="block font-semibold text-gray-700">Address</label>
+    <dx-text-area [(value)]="callOffData.address" [height]="60" [readOnly]="true"></dx-text-area>
+  </div>
+    <!-- Request By -->
+    <div class="flex items-center gap-4">
+      <label class="font-semibold text-gray-700">Request By</label>
+      <dx-text-box class="w-96" [(value)]="callOffData.requestBy"></dx-text-box>
     </div>
 
-    <!-- Site Address -->
-    <div>
-      <label class="block font-semibold text-gray-700">Site</label>
-      <dx-text-area [(value)]="callOffData.site" [height]="60" [readOnly]="true"></dx-text-area>
-    </div>
+   
 
-    <!-- Plots -->
+    <!-- Reason -->
     <div>
-      <label class="block font-semibold text-gray-700">Plots</label>
-      <dx-text-box [(value)]="callOffData.plots"></dx-text-box>
+      <label class="block font-semibold text-gray-700">Reason</label>
+      <dx-text-box [(value)]="callOffData.Reason"></dx-text-box>
     </div>
 
     <!-- Duration & Target Date -->
@@ -57,16 +62,16 @@
         <dx-number-box [(value)]="callOffData.duration" [showSpinButtons]="true"></dx-number-box>
       </div>
       <div>
-        <label class="block font-semibold text-gray-700">Target Date</label>
+        <label class="block font-semibold text-gray-700">Shedual Date</label>
         <dx-date-box [(value)]="callOffData.datescheduled" displayFormat="dd/MM/yyyy"></dx-date-box>
       </div>
     </div>
 
     <!-- Title -->
-    <div>
+    <!-- <div>
       <label class="block font-semibold text-gray-700">Title</label>
       <dx-text-box [(value)]="callOffData.title"></dx-text-box>
-    </div>
+    </div> -->
 
     <!-- Other Jobs -->
     <div>
@@ -81,10 +86,10 @@
     </div>
 
     <!-- Applicator Price -->
-    <div class="flex justify-end items-center gap-2">
+    <!-- <div class="flex justify-end items-center gap-2">
       <label class="block font-semibold text-gray-700">Applicator Price - Other</label>
       <dx-number-box [(value)]="callOffData.applicatorPrice"></dx-number-box>
-    </div>
+    </div> -->
 
     <!-- Options -->
     <div class="space-y-4">
