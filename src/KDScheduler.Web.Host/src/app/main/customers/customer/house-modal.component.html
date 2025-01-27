@@ -1,216 +1,263 @@
-<div appBsModal #houseModal="bs-modal" class="modal fade create-or-edit-user-modal" tabindex="-1" role="dialog"
-    aria-labelledby="houseModal" aria-hidden="true" [config]="{ backdrop: false, keyboard: !saving }">
+<div
+  appBsModal
+  #houseModal="bs-modal"
+  class="modal fade create-or-edit-user-modal"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="houseModal"
+  aria-hidden="true"
+  [config]="{ backdrop: false, keyboard: !saving }"
+>
+  <div class="modal-dialog" style="min-width: 1100px;">
+    <div class="modal-content">
+      <div>
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <div class="flex items-center gap-3">
+            <img
+              src="../../../../assets/common/images/icons8-house-64.png"
+              alt="Home Icon"
+              class="home-icon"
+            />
+            <h2 class="w-100">
+              House Types (Stored Under Customer Account)
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="btn-close"
+            (click)="close()"
+            [attr.aria-label]="l('Close')"
+            [disabled]="saving"
+          ></button>
+        </div>
 
-    <div class="modal-dialog " style="min-width: 1100px; ">
-        <div class="modal-content">
-            <div >
-
-                <div class="modal-header">
-                    <div  class="flex items-center gap-3">
-                     <img src="../../../assets/common/images/icons8-house-64.png" alt="Home Icon" class="home-icon" />
-                    <h2 class=" w-100">                       
-                        {{ ' House Types (Stored Under Customer Account)' | localize }}
-                    </h2>
-                    </div>
-
-                    <button type="button" class="btn-close" (click)="close()" [attr.aria-label]="l('Close')"
-                        [disabled]="saving"></button>
-                </div>
-                <div class="d-flex" >
-                    <div class="left-section">
-                         
-                        <div class="custom-header">
-                            <h3>House Name</h3>
-                        </div>
-                        <dx-list [dataSource]="GetHouseForViewDto" displayExpr="house.house_name" selectionMode="single"
-                            [scrollByContent]="true" pageLoadMode="scrollBottom" 
-                            (onSelectionChanged)="onHouseSelected($event)"  [(ngModel)]="selectedHouseKey">
-                            <div *dxTemplate="let item of 'item'">
-                                <div [style.fontSize.px]="15">{{ item.house.house_name }}</div>
-                              </div>
-                        </dx-list>
-                    </div>
-                    <div class="right-section">
-                        <div class="d-flex custom-box">
-                            <div class="d-flex">
-                                <label for="house-name" class="bold-label">House Name:</label>
-                                <dx-text-box [(value)]="HouseDto.house_name"
-                                (onFocusOut)="onValueChange(HouseDto.house_name)"></dx-text-box>
-                            </div> 
-                            <div class="ml-auto flex space-x-4">
-                                <dx-button
-                                [disabled]="GetHouseForViewDto.length === 0"
-                                text="Add"
-                               [stylingMode]="'contained'"
-                                [type]="'default'"
-                                [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
-                                (onClick)="addNewRow()"
-                              ></dx-button>
-                              <dx-button
-                              text="Default Services"
-                              [disabled]="GetHouseForViewDto.length === 0"
-                             [stylingMode]="'contained'"
-                              [type]="'default'"
-                              [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
-                              (onClick)="onDefaultService()"
-                            ></dx-button>
-                               
-                            </div>
-                        </div>
-<div style="max-height: 500px; overflow: auto;">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Service</th>
-                                    <th>Length</th>
-                                    <th>Unit App</th>
-                                    <th>Unit Sell</th>
-                                    <th>App Price</th>
-                                    <th>Sell</th>
-                                    <th>Measure</th>
-                                    <th>Delete</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let row of GetHouse_serviceForViewDto; let i = index">
-
-                                    <td >
-                                        <dx-drop-down-box
-                                        style="width: 200px;"
-                                        [(value)]="row.house_service.service_name"
-                                        [dataSource]="AllDefault_GetHouse_serviceForViewDto"
-                                        displayExpr="house_service.service_name"
-                                        valueExpr="house_service.service_name"
-                                        [showClearButton]="false"
-                                        (valueChange)="onEdit('service_name', row, $event)"
-                                        [acceptCustomValue]="true"
-                                      >
-                                      <dx-list
-                                          [dataSource]="AllDefault_GetHouse_serviceForViewDto"
-                                          displayExpr="house_service.service_name"
-                                          (onItemClick)="onItemSelected($event, row)"
-                                        >
-                                        </dx-list>
-                                      </dx-drop-down-box>                                     
-                                    </td>
-                                    <td>
-                                        <input type="text" style="width: 60px;" [(ngModel)]="row.house_service.qty"
-                                            (ngModelChange)="onEdit('qty', row, $event)" />
-                                    </td>
-                                    <td>
-                                        <input type="text" style="width: 60px;"
-                                            [(ngModel)]="row.house_service.unit_cost"
-                                            (ngModelChange)="onEdit('unit_cost', row, $event)" />
-                                    </td>
-                                    <td>
-                                        <input type="text" style="width: 60px;"
-                                            [(ngModel)]="row.house_service.unit_sell"
-                                            (ngModelChange)="onEdit('unit_sell', row, $event)" />
-                                    </td>
-                                    <td>
-                                        <input type="text" style="width: 60px;" [(ngModel)]="row.house_service.price"
-                                            (ngModelChange)="onEdit('price', row, $event)" />
-                                    </td>
-                                    <td>
-                                        <input type="text" style="width: 50px;" [(ngModel)]="row.house_service.sell"
-                                            (ngModelChange)="onEdit('sell', row, $event)" />
-                                    </td>
-                                    <td>
-                                        <input type="checkbox" class="large-checkbox"
-                                            [(ngModel)]="row.house_service.permetre"
-                                            (ngModelChange)="onEdit('permetre', row, $event)">
-                                    </td>
-                                    <td>
-                                        <i class="fas fa-trash-alt"
-                                            style="cursor: pointer; padding-right:8px; font-size:1.3rem" title="Delete"
-                                            (click)="delete(row)"></i>
-                                    </td>
-                                </tr>
-
-                            </tbody>
-                        </table>
-                    </div>
-                    </div>
-                </div>
-                <div class="modal-footer d-flex justify-content-between w-100">
-                    <!-- Left side buttons -->
-                    <div class="d-flex">
-                        <dx-button
-                        text="Delete"
-                        icon="trash"
-                       [stylingMode]="'contained'"
-                        [type]="'danger'"
-                        [elementAttr]="{ class: ' !shadow-md  !text-white !px-4 !py-2 !rounded' }"
-                        (onClick)="deleteHouse()"
-                      ></dx-button>
-                      <dx-button
-                      text="Add"
-                      icon="add"
-                     [stylingMode]="'contained'"
-                      [type]="'default'"
-                      [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-4 !py-2 !rounded' }"
-                      (onClick)="openPopup()"
-                    ></dx-button>
-                        
-                    </div>
-
-                    <!-- Right side buttons -->
-                    <div class="d-flex">
-                        <dx-button
-                        text="Close"
-                        icon="close"
-                       [stylingMode]="'outlined'"
-                        [type]="'danger'"
-                        [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
-                        (onClick)="close()"
-                      ></dx-button>
-                    <dx-button
-                          text="Save"
-                          icon="check"
-                         [stylingMode]="'contained'"
-                          [type]="'success'"
-                          [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
-                          (onClick)="save()"
-                        ></dx-button>
-                        
-                    </div>
-                </div>
-
+        <!-- Main Body Layout: left section with dx-list, right section with the table -->
+        <div class="d-flex">
+          <!-- Left Section -->
+          <div class="left-section" style="margin-right: 20px;">
+            <div class="custom-header">
+              <h3>House Name</h3>
             </div>
-            <div class="popup-overlay" *ngIf="isPopupOpen">
-                <div class="popup-content">
-                  <h3 class="popup-title">Enter House Name</h3>
-                  <input
-                    type="text"
-                    [(ngModel)]="house_name"
-                    class="popup-input"
-                    placeholder="Enter house name"
-                  />
-              
-                  <div class="popup-buttons">
-                    <dx-button
-                    text="cancel"
-                    icon="close"
-                   [stylingMode]="'outlined'"
-                    [type]="'danger'"
-                    [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
-                    (onClick)="cancel()"
-                  ></dx-button>
-                <dx-button
-                      text="Save"
-                      icon="check"
-                     [stylingMode]="'contained'"
-                      [type]="'success'"
-                      [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
-                      (onClick)="saveHouseName()"
-                    ></dx-button>
-                    
-                  </div>
+
+            <!-- dx-list of House Names -->
+            <dx-list
+              [dataSource]="GetHouseForViewDto"
+              displayExpr="house.house_name"
+              selectionMode="single"
+              [scrollByContent]="true"
+              pageLoadMode="scrollBottom"
+              (onSelectionChanged)="onHouseSelected($event)"
+              [(ngModel)]="selectedHouseKey"
+            >
+              <div *dxTemplate="let item of 'item'">
+                <div [style.fontSize.px]="15">
+                  {{ item.house.house_name }}
                 </div>
               </div>
-              
-        </div>
-        
-    </div>
+            </dx-list>
 
+            <!-- Row with Delete on left, Add on right -->
+            <div class="d-flex justify-content-between mt-3">
+              <!-- Delete (left) -->
+              <dx-button
+                text="Delete"
+                icon="trash"
+                [stylingMode]="'contained'"
+                [type]="'danger'"
+                (onClick)="deleteHouse()"
+              ></dx-button>
+
+              <!-- Add (right) -->
+              <dx-button
+                text="Add"
+                icon="add"
+                [stylingMode]="'contained'"
+                [type]="'default'"
+                (onClick)="openPopup()"
+              ></dx-button>
+            </div>
+          </div>
+
+          <!-- Right Section -->
+          <div class="right-section flex-grow-1">
+            <div class="d-flex custom-box">
+              <div class="d-flex">
+                <label for="house-name" class="bold-label">House Name:</label>
+                <dx-text-box
+                  [(value)]="HouseDto.house_name"
+                  (onFocusOut)="onValueChange(HouseDto.house_name)"
+                ></dx-text-box>
+              </div>
+
+              <div class="ml-auto flex space-x-4">
+                <dx-button
+                  [disabled]="GetHouseForViewDto.length === 0"
+                  text="Add"
+                  [stylingMode]="'contained'"
+                  [type]="'default'"
+                  (onClick)="addNewRow()"
+                ></dx-button>
+
+                <dx-button
+                  text="Default Services"
+                  [disabled]="GetHouseForViewDto.length === 0"
+                  [stylingMode]="'contained'"
+                  [type]="'default'"
+                  (onClick)="onDefaultService()"
+                ></dx-button>
+              </div>
+            </div>
+
+            <!-- Table of house services -->
+            <div style="max-height: 500px; overflow: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Length</th>
+                    <th>Unit App</th>
+                    <th>Unit Sell</th>
+                    <th>App Price</th>
+                    <th>Sell</th>
+                    <th>Measure</th>
+                    <th>Delete</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of GetHouse_serviceForViewDto; let i = index">
+                    <td>
+                      <dx-drop-down-box
+                        style="width: 200px;"
+                        [(value)]="row.house_service.service_name"
+                        [dataSource]="AllDefault_GetHouse_serviceForViewDto"
+                        displayExpr="house_service.service_name"
+                        valueExpr="house_service.service_name"
+                        [showClearButton]="false"
+                        (valueChange)="onEdit('service_name', row, $event)"
+                        [acceptCustomValue]="true"
+                      >
+                        <dx-list
+                          [dataSource]="AllDefault_GetHouse_serviceForViewDto"
+                          displayExpr="house_service.service_name"
+                          (onItemClick)="onItemSelected($event, row)"
+                        ></dx-list>
+                      </dx-drop-down-box>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        style="width: 60px;"
+                        [(ngModel)]="row.house_service.qty"
+                        (ngModelChange)="onEdit('qty', row, $event)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        style="width: 60px;"
+                        [(ngModel)]="row.house_service.unit_cost"
+                        (ngModelChange)="onEdit('unit_cost', row, $event)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        style="width: 60px;"
+                        [(ngModel)]="row.house_service.unit_sell"
+                        (ngModelChange)="onEdit('unit_sell', row, $event)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        style="width: 60px;"
+                        [(ngModel)]="row.house_service.price"
+                        (ngModelChange)="onEdit('price', row, $event)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        style="width: 50px;"
+                        [(ngModel)]="row.house_service.sell"
+                        (ngModelChange)="onEdit('sell', row, $event)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="checkbox"
+                        class="large-checkbox"
+                        [(ngModel)]="row.house_service.permetre"
+                        (ngModelChange)="onEdit('permetre', row, $event)"
+                      />
+                    </td>
+                    <td>
+                      <i
+                        class="fas fa-trash-alt"
+                        style="cursor: pointer; padding-right: 8px; font-size: 1.3rem;"
+                        title="Delete"
+                        (click)="delete(row)"
+                      ></i>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer: only Close & Save here -->
+        <div class="modal-footer d-flex justify-content-end w-100">
+          <dx-button
+            text="Close"
+            icon="close"
+            [stylingMode]="'outlined'"
+            [type]="'danger'"
+            [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+            (onClick)="close()"
+          ></dx-button>
+          <dx-button
+            text="Save"
+            icon="check"
+            [stylingMode]="'contained'"
+            [type]="'success'"
+            [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+            (onClick)="save()"
+          ></dx-button>
+        </div>
+      </div>
+
+      <!-- Popup Overlay for adding new House Name -->
+      <div class="popup-overlay" *ngIf="isPopupOpen">
+        <div class="popup-content">
+          <h3 class="popup-title">Enter House Name</h3>
+          <input
+            type="text"
+            [(ngModel)]="house_name"
+            class="popup-input"
+            placeholder="Enter house name"
+          />
+          <div class="popup-buttons">
+            <dx-button
+              text="cancel"
+              icon="close"
+              [stylingMode]="'outlined'"
+              [type]="'danger'"
+              [elementAttr]="{ class: '!shadow-md !px-4 !py-2 !rounded' }"
+              (onClick)="cancel()"
+            ></dx-button>
+            <dx-button
+              text="Save"
+              icon="check"
+              [stylingMode]="'contained'"
+              [type]="'success'"
+              [elementAttr]="{ class: '!shadow-md !text-white !px-4 !py-2 !rounded' }"
+              (onClick)="saveHouseName()"
+            ></dx-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

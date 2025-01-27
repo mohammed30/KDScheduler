@@ -76,7 +76,8 @@
   align-items: center !important;
   justify-content: center !important;
   font-size: 1em !important;
-  padding: 10px !important;
+  padding-top: 10px;
+  padding-left: 2px;
   border-radius: 5px !important;
   vertical-align: middle !important;
 }

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { take } from 'rxjs';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
-import { appointmentUpdateModel } from '../models/calloff-model';
+import { calloffUpdateModel } from '../models/calloff-model';
 import { DateTime } from 'luxon';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
@@ -23,33 +23,7 @@ export class EditOrAddVisitComponent {
 
   addNewSiteVisit: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
-  @Input() callOffData: appointmentUpdateModel = {
-    date: new Date(),
-    staffId: 1,
-    site: '444',
-    endDate: new Date(),
-    typeId: 2,
-    startDate: new Date(),
-    datescheduled: DateTime.fromJSDate(new Date()),
-    callRef: 100,
-    jobNotes: '',
-    noOfStaff: 1,
-    requestBy: '',
-    otherJobs: '',
-    otherPrice: 0,
-    percentageOfDay: 0,
-    fitToCancellation: false,
-    duration: 0,
-    title: '',
-    hideSiteNotes: false,
-    plots: '',
-    hideSpecificationNotes: false,
-    applicatorPrice: 0,
-    am: false,
-    status: 1,
-    notes: '',
-    start_time: 0,
-  };
+  @Input() callOffData: calloffUpdateModel;     
   isSaving: boolean = false;
 
   constructor(

@@ -30,6 +30,7 @@ using Microsoft.EntityFrameworkCore;
 using KDScheduler.CallOffs.Dtos;
 using Abp.UI;
 using KDScheduler.Audits;
+using KDScheduler.House_services.Dtos;
 
 namespace KDScheduler.Customers;
 
@@ -42,8 +43,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<Site_notes> _siteNoteRepository;
     private readonly IRepository<House> _houseRepository;
     private readonly IRepository<Audit> _auditRepository;
+    private readonly IRepository<House_services.House_service> _houseServiceRepository;
 
-    
     private readonly IRepository<Plot> _plotRepository;
     private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
     private readonly IRepository<Site_Contacts.Site_Contact> _siteContactRepository;
@@ -58,6 +59,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Site_notes> siteNoteRepository,
         IRepository<House> houseRepository,
         IRepository<Audit> auditRepository,
+        IRepository<House_services.House_service> houseServiceRepository,
+
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
         IRepository<Site_Contacts.Site_Contact> siteContactRepository,
@@ -74,6 +77,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
         _plotServiceRepository = plotServiceRepository;
+        _houseServiceRepository = houseServiceRepository;
         _staffRepository = staffRepository;
         _customerExcelExporter = customerExcelExporter;
     }
@@ -817,42 +821,18 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             .GetAll()
             .Where(x => x.siteid == inSiteId && x.deleted == false);
         var pagedAndFilteredHouse = filteredHouse;
-        try
-        {
-            var House2 =
-                from o in pagedAndFilteredHouse
-                select new
-                {
-                    //o.Id,
-                    o.house_name,
-                    o.customerid,
-                    o.siteid,
-                    o.deleted,
-                };
-        }
-        catch (Exception e)
-        {
-            var s = e.Message;
-        }
+        
         var House =
             from o in pagedAndFilteredHouse
             select new
             {
-                //o.Id,
+                o.Id,
                 o.house_name,
                 o.customerid,
                 o.siteid,
                 o.deleted,
             };
-        try
-        {
-            var totalCount2 = await filteredHouse.CountAsync();
-        }
-        catch (Exception e)
-        {
-            var s = e.Message;
-            throw;
-        }
+
         var totalCount = await filteredHouse.CountAsync();
 
         var dbList = await House.ToListAsync();
@@ -865,7 +845,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 {
                     House = new HouseDto
                     {
-                        //id = o.Id,
+                        id = o.Id,
                         house_name = o.house_name,
                         customerid = o.customerid,
                         siteid = o.siteid,
@@ -881,22 +861,22 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             var s = e.Message;
             throw;
         }
-        foreach (var o in dbList)
-        {
-            var res = new GetHouseForViewDto()
-            {
-                House = new HouseDto
-                {
-                    //id = o.Id,
-                    house_name = o.house_name,
-                    customerid = o.customerid,
-                    siteid = o.siteid,
-                    deleted = o.deleted,
-                },
-            };
+        //foreach (var o in dbList)
+        //{
+        //    var res = new GetHouseForViewDto()
+        //    {
+        //        House = new HouseDto
+        //        {
+        //            //id = o.Id,
+        //            house_name = o.house_name,
+        //            customerid = o.customerid,
+        //            siteid = o.siteid,
+        //            deleted = o.deleted,
+        //        },
+        //    };
 
-            results.Add(res);
-        }
+        //    results.Add(res);
+        //}
 
         return new PagedResultDto<GetHouseForViewDto>(totalCount, results);
     }
@@ -1035,35 +1015,138 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServicesById(string plotid)
     {
         if (!int.TryParse(plotid, out int inplotid))
+        { 
+            throw new ArgumentException("Invalid Plot ID.");
+        }
+
+        try
+        {
+            var query = _plotServiceRepository.GetAll()
+                                   .Where(ps => ps.plotid == inplotid);
+            var totalCount = await query.CountAsync();
+            var dbList = await query.ToListAsync();
+
+            var results = dbList.Select(item => new GetPlotServiceForViewDto
+            {
+                PlotService = new Plot_serviceDto
+                {
+                    service_name = item.service_name,
+                    unit_cost=item.unit_cost,
+                    qty = item.qty,
+                    price = item.price,
+                    callref = item.callref,
+                    scheduled = item.scheduled,
+                    assigned = item.assigned,
+                    completed = item.completed,
+                    houseID= item.houseID,
+                    status=item.status,
+
+
+                }
+            }).ToList();
+
+            return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log the exception (using a logger if available)
+            throw new Exception($"Error retrieving plot services for Plot ID {plotid}: {e.Message}", e);
+        }
+    }
+    public virtual async Task<PagedResultDto<GetHouseServiceForViewDto>> GetHouseServicesByHouseId(string houseId)
+    {
+        // If you want a hard-coded houseID = 21033, you can skip parsing the input and use 21033 directly.
+        // For a dynamic approach, parse the input like this:
+        if (!int.TryParse(houseId, out int inHouseId))
+        {
+            throw new ArgumentException("Invalid House ID.");
+        }
+
+        try
+        {
+            // If you want strictly houseID = 21033, replace inHouseId with 21033 below.
+            // Otherwise, this uses whatever was passed into the method.
+            var query = _houseServiceRepository.GetAll()
+                .Where(hs => hs.houseID == inHouseId && hs.deleted==false);
+
+            var totalCount = await query.CountAsync();
+            var dbList = await query.ToListAsync();
+
+            var results = dbList.Select(item => new GetHouseServiceForViewDto
+            {
+                HouseService = new House_serviceDto
+                {
+                    Id=item.Id,
+                    service_name = item.service_name,
+                    unit_cost = item.unit_cost,
+                    qty = item.qty,
+                    price = item.price,
+                    deleted=item.deleted,
+                    houseID = item.houseID,
+                    permetre=item.permetre,
+                    sell= item.sell,
+                    //callref = item.callref,
+                    //scheduled = item.scheduled,
+                    //assigned = item.assigned,
+                    //completed = item.completed,
+
+                    //status = item.status,
+                    // Add any other relevant fields here.
+                }
+            }).ToList();
+
+            return new PagedResultDto<GetHouseServiceForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log the exception if you have a logging framework
+            throw new Exception($"Error retrieving house services for House ID {houseId}: {e.Message}", e);
+        }
+    }
+
+    public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotEditCalloffById(string plotid)
+    {
+        // First, ensure plotid isn't null or an empty string
+        if (string.IsNullOrWhiteSpace(plotid))
+        {
+            throw new ArgumentException("Plot ID cannot be null or empty.");
+        }
+
+        // Then ensure it's a valid integer
+        if (!int.TryParse(plotid, out int inplotid))
         {
             throw new ArgumentException("Invalid Plot ID.");
         }
 
         try
         {
-            var query = (from ps in _plotServiceRepository.GetAll().AsNoTracking()
-                         where ps.plotid == inplotid
-                         let childAudit = _auditRepository.GetAll()
-                             .Where(a => a.type == 15 && a.customerid == ps.Id)
-                             .OrderByDescending(a => a.Id)
-                             .FirstOrDefault()
-                         orderby ps.priority
-                         select new
-                         {
-                             ps.service_name,
-                             Description = childAudit != null ? childAudit.description : string.Empty,
-                             FullName = childAudit != null ? childAudit.fullname : string.Empty,
-                             Date = childAudit != null ? childAudit.date : (DateTime?)null,
-                             MoreInfo = ps.assignedid != null,
-                             CallRef = ps.callref,
-                             Psid = ps.Id
-                         });
+            // Query the plot services
+            var query = from ps in _plotServiceRepository.GetAll().AsNoTracking()
+                        where ps.plotid == inplotid
+                        let childAudit = _auditRepository.GetAll()
+                            .Where(a => a.type == 15 && a.customerid == ps.Id)
+                            .OrderByDescending(a => a.Id)
+                            .FirstOrDefault()
+                        orderby ps.priority
+                        select new
+                        {
+                            ps.service_name,
+                            // Safely pull fields from childAudit
+                            Description = childAudit != null ? childAudit.description : string.Empty,
+                            FullName = childAudit != null ? childAudit.fullname : string.Empty,
+                            Date = childAudit != null ? childAudit.date : (DateTime?)null,
 
+                            // Example: MoreInfo is set to true if assignedid is not null
+                            MoreInfo = ps.assignedid != null,
+                            CallRef = ps.callref,
+                            Psid = ps.Id
+                        };
 
-
+            // Materialize the query
             var totalCount = await query.CountAsync();
             var dbList = await query.ToListAsync();
 
+            // Map the results into your DTOs
             var results = dbList.Select(item => new GetPlotServiceForViewDto
             {
                 PlotService = new Plot_serviceDto
@@ -1073,15 +1156,18 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     FullName = item.FullName,
                     Date = item.Date,
                     callref = item.CallRef,
-                    Psid = item.Psid
+                    Psid = item.Psid,
+                    // Map the MoreInfo field to your DTO
+                    MoreInfo = item.MoreInfo
                 }
             }).ToList();
 
+            // Return paged result
             return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
         }
         catch (Exception e)
         {
-            // Log the exception (using a logger if available)
+            // Log if you have a logger
             throw new Exception($"Error retrieving plot services for Plot ID {plotid}: {e.Message}", e);
         }
     }
@@ -1130,7 +1216,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             foreach (var item in paginatedData)
             {
                 var plotDict = new Dictionary<string, object>
-            {
+            {   {"plotid", item.Plot.Id},
                 { "plot_ref", item.Plot.plot_ref },
                 { "house_name", item.Plot.house_name }
             };

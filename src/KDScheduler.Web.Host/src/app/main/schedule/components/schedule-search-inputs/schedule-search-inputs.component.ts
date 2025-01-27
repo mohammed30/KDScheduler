@@ -123,8 +123,8 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   }
 
   tooltipFormat = (value: number) => {
-    if (value === 600) return 'All Day';
-    return `${value} minute${value > 1 ? 's' : ''} per cell`;
+    if (value === 600) return '1 Day';
+    return `${value} minute${value > 1 ? 's' : ''}`;
   };
 
   closeCustomerDialog(): void {

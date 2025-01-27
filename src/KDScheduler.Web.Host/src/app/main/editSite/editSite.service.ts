@@ -195,6 +195,20 @@ export class EditSiteAppServiceProxy {
     // Send a POST request
     return this.http.post(url, body, { headers });
   }
+  GetHouseServicesByHouseId(houseId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetHouseServicesByHouseId`;
+    let params = new HttpParams()
+      .set('houseId', houseId)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
   GetPlotServicesById(plotid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServicesById`;
     let params = new HttpParams()
@@ -390,7 +404,41 @@ SaveNewCallOff(model: CalloffDto): Observable<any> {
       }),
     );
 }
+SaveNewCallOffe(model: CalloffDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/CallOff/CreateNewCallOffe`;
+  const content = JSON.stringify(model);
 
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
 private processSaveNewCallOff(response: HttpResponseBase): Observable<any> {
   const status = response.status;
   const responseBlob =
