@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Injectable, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Injectable, NgZone, ViewChild } from '@angular/core';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
 import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
@@ -6,11 +6,11 @@ import { customerListModel, Resource } from '../models/applicator-model';
 import { tasksModel, Task, AccordionDataUpdate } from '../models/tasks-model';
 import { DateTime } from 'luxon';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
-import { Appointment, appointmentUpdateModel } from '../models/calloff-model';
+import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
 import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
 import { schedulerCommandService } from './scheduler-command.service';
 import { schedulerQueryService } from './scheduler-query.service';
-import { BehaviorSubject, forkJoin, Observable, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, finalize, forkJoin, Observable, switchMap, take, tap } from 'rxjs';
 import { accordionModel } from '../models/accordion-model';
 import { DxSchedulerComponent } from 'devextreme-angular';
 import { throttle } from 'lodash';
@@ -45,43 +45,39 @@ export class SchedulerUtilitiesService {
     this.isFullScreenSubject.next(isFullScreen);
   }
 
+  private cellDurationSubject = new BehaviorSubject<number>(60);
+  cellDuration$ = this.cellDurationSubject.asObservable();
+  setCellDuration(value: number): void {
+    this.isAppointmentFeched = false;
+    this.cellDurationSubject.next(value);
+  }
+  getCellDurationScheduler(): number {
+    return this.cellDurationSubject.getValue();
+  }
+
+  schedulerViews = [
+    this.createSchedulerView('Week View', 'timelineWeek'),
+    this.createSchedulerView('Day View', 'timelineDay'),
+    this.createSchedulerView('Month View', 'timelineMonth'),
+  ];
+
   constructor(
+    private ngZone: NgZone,
     private _schedulerQuery: schedulerQueryService,
     private _schedulerCommand: schedulerCommandService,
   ) {}
-  schedulerViews = [
-    {
-      name: 'Week View',
-      type: 'timelineWeek',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 10,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
 
-    {
-      name: 'Day View',
-      type: 'timelineDay',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 60,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-    {
-      name: 'Month View',
-      type: 'timelineMonth',
-      startDayHour: 8,
-      endDayHour: 18,
-      cellDuration: 60,
-      intervalCount: 1,
-      firstDayOfWeek: 1,
-      groupOrientation: 'vertical',
-    },
-  ];
+  private createSchedulerView(
+    name: string,
+    type: string,
+    startDayHour: number = 8,
+    endDayHour: number = 18,
+    intervalCount: number = 1,
+    firstDayOfWeek: number = 1,
+    groupOrientation: string = 'vertical',
+  ): any {
+    return { name, type, startDayHour, endDayHour, intervalCount, firstDayOfWeek, groupOrientation };
+  }
 
   showErrorMessage(message: string): void {
     this._schedulerCommand.ShowMessage(message, MessagesTypes.error);
@@ -493,6 +489,62 @@ export class SchedulerUtilitiesService {
     return { startDateTime: slotStart, endDateTime: currentSlotEnd, isTaskOverlapping: false };
   }
 
+  adjustAppointmentToAvailablePeriod(
+    slotStart: Date,
+    callOff: Appointment,
+    ownerId: number,
+    slotEnd: Date,
+  ): { startDateTime: Date; endDateTime: Date; isTaskOverlapping: boolean } {
+    const calloffStart = callOff.datescheduled.toJSDate();
+    const callOffEnd = callOff.endDate;
+
+    // Get appointments that overlap the slot
+    const appointmentsInSlot = this.appointmentsData
+      .filter((appointment: Appointment) => {
+        const appointmentStart = new Date(appointment.startDate);
+        const appointmentEnd = new Date(appointment.endDate);
+        return appointment.ownerId[0] === ownerId && appointmentStart < slotEnd && appointmentEnd > slotStart;
+      })
+      .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+
+    // Check for overlap with other appointments or slot bounds
+    const isTaskOverlapping = appointmentsInSlot.some((appointment) => {
+      const appointmentStart = new Date(appointment.startDate);
+      const appointmentEnd = new Date(appointment.endDate);
+
+      return (
+        (calloffStart < appointmentEnd && callOffEnd > appointmentStart) ||
+        calloffStart < slotStart ||
+        callOffEnd > slotEnd
+      );
+    });
+
+    // If overlapping, show an error message
+    if (isTaskOverlapping) {
+      this.showErrorMessage(`The task overlaps with existing appointments or exceeds the slot limits.`);
+      return { startDateTime: calloffStart, endDateTime: callOffEnd, isTaskOverlapping };
+    }
+
+    // Loop to handle multi-day tasks
+    let currentSlotStart = slotStart;
+    let currentSlotEnd = slotEnd;
+    while (callOffEnd > currentSlotEnd) {
+      // Extend the slot to the next working day
+      currentSlotStart = new Date(currentSlotEnd);
+      currentSlotStart.setDate(currentSlotStart.getDate() + 1); // Move to the next day
+      currentSlotStart.setHours(8, 0, 0, 0); // Start of the next working day
+      currentSlotEnd = new Date(currentSlotStart.getTime() + 10 * 60 * 60 * 1000); // 8-hour working day (adjust as needed)
+    }
+
+    // If the task fits after extending the slots
+    if (calloffStart >= slotStart && callOffEnd <= currentSlotEnd) {
+      return { startDateTime: calloffStart, endDateTime: callOffEnd, isTaskOverlapping: false };
+    }
+
+    // Task spans multiple days, return the final extended slot
+    return { startDateTime: slotStart, endDateTime: currentSlotEnd, isTaskOverlapping: false };
+  }
+
   //-------------------------------------------------------- mapping objects ----------------------------------------------
 
   mappTaskModelToAppointmentModel(data: tasksModel): Appointment {
@@ -728,6 +780,59 @@ export class SchedulerUtilitiesService {
   }
 
   //---------------------------------------------------------------------------------------------------------------------------
+  onCallOffSearch(callRef: number, scheduler: DxSchedulerComponent, cdr: ChangeDetectorRef): void {
+    this.isAppointmentFeched = false;
+
+    const appointment = this.appointmentsData.find((x) => x.callref === callRef);
+    if (appointment) {
+      this.handleExistingAppointment(callRef, cdr, appointment, scheduler);
+      return;
+    }
+
+    this.fetchCallOffByReference(callRef, cdr, scheduler);
+  }
+
+  private handleExistingAppointment(
+    callRef: number,
+    cdr: ChangeDetectorRef,
+    appointment: Appointment,
+    scheduler: DxSchedulerComponent,
+  ): void {
+    this.onCurrentDateChange(appointment.startDate, cdr, scheduler, callRef);
+  }
+
+  private fetchCallOffByReference(callRef: number, cdr: ChangeDetectorRef, scheduler: DxSchedulerComponent): void {
+    this._schedulerQuery
+      .getCallOffByReference(callRef)
+      .pipe(
+        finalize(() => {
+          this.ngZone.run(() => {
+            this.isAppointmentFeched = true;
+            cdr.detectChanges();
+          });
+        }),
+        take(1),
+      )
+      .subscribe({
+        next: (callOff) => this.handleFetchedCallOff(callOff, callRef, cdr, scheduler),
+        error: (err) => console.error('Error fetching CallOff:', err),
+      });
+  }
+
+  private handleFetchedCallOff(
+    callOff: CalloffModel,
+    callRef: number,
+    cdr: ChangeDetectorRef,
+    scheduler: DxSchedulerComponent,
+  ): void {
+    if (!callOff) {
+      this.showWarningMessage('CallOff not found');
+      return;
+    }
+
+    const scheduledDate = new Date(callOff.datescheduled);
+    this.onCurrentDateChange(scheduledDate, cdr, scheduler, callRef);
+  }
 
   onRefreshEvent(cdr: ChangeDetectorRef, scheduler: DxSchedulerComponent) {
     this.onCurrentDateChange(this.currentDate, cdr, scheduler);
@@ -739,31 +844,33 @@ export class SchedulerUtilitiesService {
     forkJoin({
       outstandingTasks: this._schedulerQuery.getOutstandingCallOffs().pipe(take(1)),
       cancellationTasks: this._schedulerQuery.getCancellationCallOffs().pipe(take(1)),
-    }).subscribe({
-      next: ({ outstandingTasks, cancellationTasks }) => {
-        this.outStandingTasksForPopup = outstandingTasks;
-        this.outStandingTasks = outstandingTasks.map((task: tasksModel) => ({
-          id: task.id,
-          text: task.callDesc,
-        }));
+    })
+      .pipe(take(1))
+      .subscribe({
+        next: ({ outstandingTasks, cancellationTasks }) => {
+          this.outStandingTasksForPopup = outstandingTasks;
+          this.outStandingTasks = outstandingTasks.map((task: tasksModel) => ({
+            id: task.id,
+            text: task.callDesc,
+          }));
 
-        this.cancellationTasks = cancellationTasks.map((task: tasksModel) => ({
-          id: task.id,
-          text: task.callDesc,
-        }));
+          this.cancellationTasks = cancellationTasks.map((task: tasksModel) => ({
+            id: task.id,
+            text: task.callDesc,
+          }));
 
-        this.currentTasks = outstandingTasks;
-        this.cancellTasks = cancellationTasks;
+          this.currentTasks = outstandingTasks;
+          this.cancellTasks = cancellationTasks;
 
-        this.updateAccordionData({
-          filterCancellationTasks: this.cancellationTasks,
-          filterOutStandingTasks: this.outStandingTasks,
-        });
-      },
-      error: (error) => {
-        console.error(`An error occurred when fetching tasks: ${error}`);
-      },
-    });
+          this.updateAccordionData({
+            filterCancellationTasks: this.cancellationTasks,
+            filterOutStandingTasks: this.outStandingTasks,
+          });
+        },
+        error: (error) => {
+          console.error(`An error occurred when fetching tasks: ${error}`);
+        },
+      });
   }
 
   updateAccordionData(accordionDataUpdate: AccordionDataUpdate) {
@@ -848,10 +955,10 @@ export class SchedulerUtilitiesService {
 
   private fetchTasksAndCustomers(startDate: string, endDate: string, callRef: number, scheduler: DxSchedulerComponent) {
     return this._schedulerQuery.getTasksByDateRange(startDate, endDate).pipe(
-      tap((tasks) => {
-        this.appointmentsData = [...tasks];
+      tap((callOffs) => {
+        this.appointmentsData = callOffs;
         if (callRef > 0) {
-          const task = tasks.find((task) => task.callref === +callRef);
+          const task = callOffs.find((task) => task.callref === +callRef);
           if (task) {
             this.highlightedCallOff = task;
             this.updateSchedulerWithHighlight(scheduler);
@@ -873,70 +980,87 @@ export class SchedulerUtilitiesService {
 
   private updateSchedulerWithHighlight(scheduler: DxSchedulerComponent): void {
     const schedulerInstance = scheduler.instance;
-    schedulerInstance.option('onContentReady', () => {
+    schedulerInstance.option('onContentReady', (args: any) => {
+      const scrollable = args.component.getWorkSpaceScrollable();
+      const scrollInstance = scrollable?.instance();
+
       const appointmentElement = document.querySelector(
         `.dx-scheduler-appointment[data-callref="${this.highlightedCallOff.callref}"]`,
       );
+
       if (appointmentElement) {
         const element = appointmentElement as HTMLElement;
-        element.style.boxShadow = '0 0 10px rgba(0, 0, 255, 0.8)';
-        element.style.border = '2px solid blue';
+        this.applyHighlightStyles(element);
+
+        const startTime = new Date(this.highlightedCallOff.startDate);
+        const cellDuration = this.getCellDuration();
+        const startDayHour = this.getStartDayHour();
+
+        const horizontalOffset = ((startTime.getHours() - startDayHour) * 60 + startTime.getMinutes()) / cellDuration;
+
         const groupIndex = this.applicators.findIndex((x) => x.id === this.highlightedCallOff.ownerId[0]);
-        schedulerInstance.scrollTo(this.highlightedCallOff.startDate, { group: groupIndex }, false);
-        element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-        setTimeout(() => {
-          element.style.boxShadow = '';
-          element.style.border = '';
-        }, 3000);
+        const cellHeight = this.getCellHeight(scheduler);
+        const verticalOffset = groupIndex * cellHeight;
+
+        scrollInstance.scrollTo({
+          left: horizontalOffset * this.getCellWidth(scheduler),
+          top: verticalOffset,
+        });
+
+        setTimeout(() => this.removeHighlightStyles(element), 3000);
       }
     });
+  }
+
+  getCellDuration(): number {
+    const currentView = this.schedulerViews.find((view) => view.name === this.currentView);
+    return currentView ? currentView.cellDuration : 10;
+  }
+
+  private getStartDayHour(): number {
+    const currentView = this.schedulerViews.find((view) => view.name === this.currentView);
+    return currentView ? currentView.startDayHour : 8;
+  }
+
+  private getCellWidth(scheduler: DxSchedulerComponent): number {
+    const schedulerElement = scheduler.instance.element();
+    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-time-panel-cell') as HTMLElement;
+    return timePanelCell?.offsetWidth || 50;
+  }
+
+  getCellHeight(scheduler: DxSchedulerComponent): number {
+    const schedulerElement = scheduler.instance.element();
+    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-group-row-cell') as HTMLElement;
+    return timePanelCell?.offsetHeight || 50;
   }
 
   findTaskDataById(taskId: number) {
     return this.outStandingTasksForPopup.find((x) => x.id === taskId) || this.cancellTasks.find((x) => x.id === taskId);
   }
   //---------------------------------------------------------------------------------
-  focusOnCallOff(callRef: number) {
+
+  focusOnCallOff(callRef: number): void {
     const appointmentElements = document.querySelectorAll(`[data-callref="${callRef}"]`);
 
     appointmentElements.forEach((element) => {
-      const animationCycle = () => {
-        element.classList.add(
-          'shadow-lg',
-          'transition-transform',
-          'duration-500',
-          'translate-x-0',
-          'translate-y-0',
-          'border-4',
-          'border-dashed',
-          'ring',
-          'ring-blue-300',
-        );
-
-        setTimeout(() => {
-          element.classList.remove('translate-x-4', 'translate-y-2');
-          element.classList.add('translate-x-0', 'translate-y-0');
-
-          setTimeout(() => {
-            element.classList.remove(
-              'shadow-lg',
-              'transition-transform',
-              'duration-500',
-              'translate-x-0',
-              'translate-y-0',
-              'border-4',
-              'border-dashed',
-              'ring',
-              'ring-blue-300',
-            );
-          }, 500);
-        }, 500);
-      };
-
-      animationCycle();
-      setTimeout(animationCycle, 700);
+      const htmlElement = element as HTMLElement;
+      this.applyHighlightStyles(htmlElement);
+      setTimeout(() => this.removeHighlightStyles(htmlElement), 3000);
     });
   }
+
+  private applyHighlightStyles(element: HTMLElement): void {
+    element.style.boxShadow = '0 0 10px rgba(0, 0, 255, 0.8)';
+    element.style.border = '2px solid blue';
+    element.style.transition = 'all 0.5s ease-in-out';
+  }
+
+  private removeHighlightStyles(element: HTMLElement): void {
+    element.style.boxShadow = '';
+    element.style.border = '';
+    element.style.transition = '';
+  }
+
   activeLines: HTMLElement[] = [];
   appointmentElements: HTMLElement[] = [];
   initialPositions = new WeakMap<HTMLElement, { top: number; left: number }>();
@@ -997,4 +1121,155 @@ export class SchedulerUtilitiesService {
   }
 
   throttledUpdateLines = throttle(() => this.updateLines(), 50);
+
+  //------------------------------------- add new call-off ---------------------------------------
+
+  updateTaskDates(
+    task: tasksModel,
+    taskStartDate: Date,
+    taskEndDate: Date,
+    slotStartDate: Date,
+    slotEndDate: Date,
+    slotDetails: any,
+  ) {
+    const updatedStartDate = this.adjustStartDate(taskStartDate, slotStartDate);
+    task.dateScheduled = updatedStartDate.toISOString();
+
+    const updatedEndDate = this.calculateEndDate(taskEndDate, updatedStartDate, taskStartDate, slotEndDate);
+    task.endDate = updatedEndDate.toISOString();
+
+    const result = this.adjustTaskToAvailablePeriod(
+      slotDetails.startDate,
+      task,
+      slotDetails.ownerId,
+      slotDetails.endDate,
+    );
+
+    if (result.isTaskOverlapping) {
+      this.getTasks();
+      this.isAppointmentFeched = true;
+      this.showErrorMessage('calloff overlaps with existing calloffs. Please adjust the task.');
+      return;
+    }
+
+    this.saveCallOff(task, result.startDateTime, result.endDateTime, slotDetails.ownerId);
+  }
+
+  updateAppointmentDates(
+    callOff: Appointment,
+    callOffStartDate: Date,
+    callOffEndDate: Date,
+    slotStartDate: Date,
+    slotEndDate: Date,
+    slotDetails: any,
+  ) {
+    const updatedStartDate = this.adjustStartDate(callOffStartDate, slotStartDate);
+    callOff.datescheduled = DateTime.fromJSDate(updatedStartDate);
+
+    const updatedEndDate = this.calculateEndDate(callOffEndDate, updatedStartDate, callOffStartDate, slotEndDate);
+    callOff.endDate = updatedEndDate;
+
+    const result = this.adjustAppointmentToAvailablePeriod(
+      slotDetails.startDate,
+      callOff,
+      slotDetails.ownerId,
+      slotDetails.endDate,
+    );
+
+    if (result.isTaskOverlapping) {
+      this.getTasks();
+      this.isAppointmentFeched = true;
+      this.showErrorMessage('calloff overlaps with existing calloffs. Please adjust the task.');
+      return;
+    }
+
+    this.updateCallOff(callOff);
+  }
+
+  private adjustStartDate(taskStartDate: Date, slotStartDate: Date): Date {
+    const updatedStartDate = new Date(slotStartDate);
+    updatedStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), taskStartDate.getSeconds(), 0);
+    return updatedStartDate;
+  }
+
+  private calculateEndDate(taskEndDate: Date, updatedStartDate: Date, taskStartDate: Date, slotEndDate: Date): Date {
+    if (taskEndDate.getTime() <= slotEndDate.getTime()) {
+      const updatedEndDate = new Date(slotEndDate);
+      updatedEndDate.setHours(taskEndDate.getHours(), taskEndDate.getMinutes(), taskEndDate.getSeconds(), 0);
+      return updatedEndDate;
+    }
+
+    return new Date(updatedStartDate.getTime() + (taskEndDate.getTime() - taskStartDate.getTime()));
+  }
+
+  getDateMismatchMessage(taskDate: Date, slotDate: Date): string {
+    const formattedTaskDate = taskDate ? DateTime.fromJSDate(taskDate).toFormat('dd/MM/yyyy h:mm a') : 'N/A';
+    const formattedSlotDate = slotDate ? DateTime.fromJSDate(slotDate).toFormat('dd/MM/yyyy h:mm a') : 'N/A';
+
+    return `The target date ${formattedTaskDate} does not match the date you are trying to schedule ${formattedSlotDate}. Continue?`;
+  }
+
+  findTaskById(taskId: number): tasksModel | null {
+    const task = [...this.currentTasks, ...this.cancellTasks].find((t) => t.id === taskId);
+    return task || null;
+  }
+
+  private saveCallOff(task: tasksModel, appointmentStart: Date, appointmentEnd: Date, ownerId: number): void {
+    task.staffId = ownerId;
+    task.endDate = appointmentEnd.toISOString();
+    task.dateScheduled = appointmentStart.toISOString();
+    task.isCancellation = this.cancellTasks.some((t) => t.id === task.id);
+
+    this.createAndAddCallOff(task);
+  }
+
+  private createAndAddCallOff(task: tasksModel): void {
+    const model = this.mapTaskModelToCallOffDto(task);
+
+    this._schedulerCommand
+      .createNewCallOff(model)
+      .pipe(
+        take(1),
+        finalize(() => (this.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        next: (res) => {
+          this.getTasks();
+          const appointment = this.mapAppointmentToCalloff(res);
+          this.onNewAppointmentAdded(appointment);
+          this.focusOnCallOff(appointment.callref);
+          this.showSuccessMessage(`CallOff ${res.callref} assigned successfully`);
+        },
+        error: (err) => {
+          this.getTasks();
+          console.error(err);
+          this.showErrorMessage('Failed to create a CallOff task.');
+        },
+      });
+  }
+
+  onNewAppointmentAdded(newAppointment: Appointment) {
+    this.appointmentsData.push(newAppointment);
+  }
+
+  updateCallOff(updatedModel: Appointment): void {
+    const model = this.mapAppointmentModelToCallOffDtoModel(updatedModel);
+
+    this._schedulerCommand
+      .updateSnagCallOff(model)
+      .pipe(
+        take(1),
+        finalize(() => (this.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        next: () => {
+          this.showSuccessMessage(`Meeting ${updatedModel.callref} updated successfully`);
+          this.appointmentsData;
+        },
+        error: (error) => {
+          console.error('Failed to update snag', error);
+          this.showErrorMessage('Failed to update snag');
+        },
+      });
+  }
 }

@@ -130,15 +130,12 @@ export class EditMeetingCallOffComponent {
       )
       .subscribe({
         next: () => {
-          this.schedulerService.ShowMessage(
-            `Meeting ${this.callOffData.callref} updated successfully`,
-            MessagesTypes.success,
-          );
+          this._schedulerUtilities.showSuccessMessage(`Meeting ${this.callOffData.callref} updated successfully`);
           this.closePopup(false);
         },
         error: (error) => {
           console.error('Failed to update snag', error);
-          this.schedulerService.ShowMessage('Failed to update snag', MessagesTypes.error);
+          this._schedulerUtilities.showErrorMessage('Failed to update snag');
         },
       });
   }

@@ -343,7 +343,6 @@ export class schedulerQueryService {
       notes: task.notes,
       status: task.status,
       siteId: task.siteid,
-      siteid: task.siteid,
       colors: task.colours,
       typeId: task.typeid,
       callref: task.callref,

@@ -14,7 +14,6 @@
         <div class="kt-portlet__body kt-portlet__body--fit">
           <app-schedule-search-inputs
             [endDate]="_schedulerUtilities.endDate"
-            (onCallOffSearch)="onCallOffSearch($event)"
             [startDate]="_schedulerUtilities.startDate"
             [customerList]="_schedulerUtilities.customerList"
             (onReinstateEvent)="_schedulerUtilities.getTasks()"
@@ -22,20 +21,26 @@
             [cancellationTasks]="_schedulerUtilities.cancellationTasks"
             (onRefreshEvent)="_schedulerUtilities.onRefreshEvent(cdr, scheduler)"
             (updateAccordionData)="_schedulerUtilities.updateAccordionData($event)"
+            (onCallOffSearch)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
           ></app-schedule-search-inputs>
 
           <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFeched"></dx-load-panel>
 
           <div class="flex space-x-2" [class.overflow-hidden]="isFullScreenMode">
-            <div [ngClass]="{ 'w-full': isFullScreenMode, 'w-4/5': !isFullScreenMode }">
+            <div
+              [ngClass]="{
+                'w-full': isFullScreenMode,
+                'w-4/5': !isFullScreenMode,
+                '!h-[calc(100vh-244px)]': !isFullScreenMode,
+                '!h-[calc(100vh-100px)]': isFullScreenMode,
+              }"
+            >
               <dx-scheduler
                 width="100%"
+                height="100%"
                 id="scheduler"
                 timeZone="UTC"
-                #schedulerElement
                 [groups]="['ownerId']"
-                [showAllDayPanel]="false"
-                [showCurrentTimeIndicator]="true"
                 dataCellTemplate="dataCellTemplate"
                 resourceCellTemplate="resourceCellTemplate"
                 [currentDate]="_schedulerUtilities.currentDate"
@@ -48,39 +53,31 @@
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
                 (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler)"
-                [ngClass]="{ '!h-[calc(100vh-244px)]': !isFullScreenMode, '!h-[calc(100vh-100px)]': isFullScreenMode }"
               >
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
-                <!-- Editing Options -->
-                <dxo-editing
-                  [allowDragging]="true"
-                  [allowResizing]="true"
-                  [allowUpdating]="true"
-                  [allowMoveShape]="true"
-                  [allowResizeShape]="true"
-                  [allowTaskUpdating]="true"
-                ></dxo-editing>
+                <dxo-load-panel [enabled]="true"></dxo-load-panel>
+                <dxo-scrolling mode="standard"></dxo-scrolling>
+                <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
 
                 <!-- Views Configuration -->
                 <dxi-view
+                  *ngFor="let view of _schedulerUtilities.schedulerViews"
                   [name]="view.name"
                   [type]="view.type"
                   [endDayHour]="view.endDayHour"
                   [startDayHour]="view.startDayHour"
-                  [cellDuration]="30"
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
-                  *ngFor="let view of _schedulerUtilities.schedulerViews"
+                  [cellDuration]="cellDuration"
                 ></dxi-view>
 
                 <!-- Appointment Dragging -->
                 <dxo-appointment-dragging
+                  [autoScroll]="true"
                   [onAdd]="onAppointmentAdd"
-                  [group]="_schedulerUtilities.draggingGroupName"
-                  [onDragStart]="onAppointmentDragStart"
-                  [onDragMove]="onAppointmentDragMove"
                   [onDragEnd]="onAppointmentDragEnd"
+                  [onDragStart]="onAppointmentDragStart"
+                  [group]="_schedulerUtilities.draggingGroupName"
                 ></dxo-appointment-dragging>
 
                 <!-- Resources -->
@@ -227,7 +224,7 @@
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
   (onPopupClose)="isPopupInOfficeVisible = false"
-  (onAppointmentCreated)="onNewAppointmentAdded($event)"
+  (onAppointmentCreated)="_schedulerUtilities.onNewAppointmentAdded($event)"
 ></app-in-office-popup>
 
 <app-audit-log-popup

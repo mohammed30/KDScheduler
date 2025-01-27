@@ -32,16 +32,11 @@
 
 /* Date Table Cell */
 ::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-date-table-cell {
-  display: flex;
-  flex-flow: row nowrap;
-  align-items: stretch;
-  flex: 1 1 auto;
   min-height: 100px !important;
 }
 
 /* Group Header Adjustments */
 ::ng-deep .dx-scheduler-group-flex-container .dx-scheduler-group-row:last-child .dx-scheduler-group-header {
-  border-right: 1px solid rgba(221, 221, 221, 0.6);
   width: 100% !important;
 }
 
