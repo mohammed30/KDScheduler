@@ -8,7 +8,7 @@ import { CustomerDataModel } from '@app/main/schedule/components/customer-summar
 import { ScheduleCustomerModel } from '../models/schedule-customer-model';
 import { API_BASE_URL, AuditDto, CalloffDto, ColoursDto, StaffDto } from '@shared/service-proxies/service-proxies';
 import { getDeletedTasksModel, PagedResult } from '../models/get-deleted-tasks-model';
-import { OutStandingCallOffDto, PlotEditCalloffByIdResult, VCalloffService } from '../models/vcall-off-service-model';
+import { VCalloffService } from '../models/vcall-off-service-model';
 import { VSiteNotesModel } from '../models/vsite-notes-model';
 import { CallOffService, SiteResult } from '../models/callOff-models-for-detail';
 import { CallOffType } from '../Enums/call-off-type';
@@ -350,7 +350,6 @@ export class schedulerQueryService {
       notes: task.notes,
       status: task.status,
       siteId: task.siteid,
-      siteid: task.siteid,
       colors: task.colours,
       typeId: task.typeid,
       callref: task.callref,

@@ -19,8 +19,8 @@
         ></side-bar-menu>
       </div>
     </div>
-    <div class="wrapper d-flex flex-column flex-row-fluid" id="kt_wrapper">
-      <div id="kt_header" class="header align-items-stretch">
+    <div [ngClass]="{ wrapper: !isFullScreenMode }" class="d-flex flex-column flex-row-fluid" id="kt_wrapper">
+      <div id="kt_header" class="header align-items-stretch" *ngIf="!isFullScreenMode">
         <div class="header-brand">
           <theme8-brand></theme8-brand>
           <div
@@ -132,7 +132,7 @@
       </div>
       <router-outlet></router-outlet>
 
-      <footer-bar></footer-bar>
+      <footer-bar *ngIf="!isFullScreenMode"></footer-bar>
     </div>
   </div>
 </div>

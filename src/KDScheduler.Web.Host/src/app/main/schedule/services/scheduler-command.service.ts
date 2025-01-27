@@ -97,22 +97,6 @@ export class schedulerCommandService {
     );
   }
 
-  updateCallOffSchedule(payload: CalloffDto): Observable<any> {
-    const url = `${this.apiUrl}Calloff/UpdateCallOffSchedule`;
-    const httpOptions = {
-      headers: new HttpHeaders({
-        'Content-Type': 'application/json',
-      }),
-    };
-
-    return this.http.put<any>(url, payload, httpOptions).pipe(
-      catchError((error: any) => {
-        console.error('Error updating call-off schedule:', error);
-        return throwError(() => new Error('Failed to update call-off schedule.'));
-      }),
-    );
-  }
-
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
     const httpOptions = {

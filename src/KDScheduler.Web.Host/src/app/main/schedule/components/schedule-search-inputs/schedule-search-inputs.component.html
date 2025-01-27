@@ -1,37 +1,57 @@
-<div class="flex justify-between items-center mb-4 w-full">
+<div class="flex flex-wrap justify-between items-center mb-4 w-full">
   <!-- Left Section: Inputs -->
-  <div class="flex space-x-4 w-3/5">
-    <dx-text-box
-      [(value)]="searchCallOffs"
-      placeholder="Search Call-Offs using Call-Off Reference"
-      stylingMode="filled"
-      class="dx-field-value w-1/2"
-      (onValueChanged)="onSearchCallRef($event)"
-    ></dx-text-box>
+  <div class="flex flex-wrap items-center gap-4 w-full md:w-3/5">
+    <!-- Search Call-Offs -->
+    <div class="flex-1">
+      <dx-text-box
+        [(value)]="searchCallOffs"
+        placeholder="Search Call-Offs using Call-Off Reference"
+        stylingMode="filled"
+        class="w-full"
+        (onValueChanged)="onSearchCallRef($event)"
+      ></dx-text-box>
+    </div>
 
-    <dx-autocomplete
-      valueExpr="text"
-      displayExpr="text"
-      stylingMode="filled"
-      #customerAutocomplete
-      [(value)]="searchCustomers"
-      class="dx-field-value w-1/2"
-      placeholder="Search Customers"
-      [dataSource]="filteredCustomerList"
-      (onValueChanged)="filterCustomerList()"
-      (onSelectionChanged)="onCustomerSelected($event)"
-      (onFocusIn)="showAllCustomers(customerAutocomplete)"
-    ></dx-autocomplete>
+    <!-- Search Customers -->
+    <div class="flex-1">
+      <dx-autocomplete
+        valueExpr="text"
+        displayExpr="text"
+        stylingMode="filled"
+        #customerAutocomplete
+        [(value)]="searchCustomers"
+        class="w-full"
+        placeholder="Search Customers"
+        [dataSource]="filteredCustomerList"
+        (onValueChanged)="filterCustomerList()"
+        (onSelectionChanged)="onCustomerSelected($event)"
+        (onFocusIn)="showAllCustomers(customerAutocomplete)"
+      ></dx-autocomplete>
+    </div>
+    <div class="flex-1">
+      <dx-select-box
+        class="w-full"
+        [dataSource]="allowedDurations"
+        [displayExpr]="tooltipFormat"
+        [valueExpr]="null"
+        [value]="60"
+        label="Cell Duration:"
+        [disabled]="isDurationChanged"
+        (onValueChanged)="updateCellDuration($event.value)"
+      ></dx-select-box>
+      <dx-load-panel [visible]="isDurationChanged"></dx-load-panel>
+    </div>
   </div>
 
-  <div class="flex space-x-4 ml-2 m-50">
+  <!-- Right Section: Buttons -->
+  <div class="flex flex-wrap gap-2 mt-4 md:mt-0">
     <dx-button
       icon="trash"
       [type]="'danger'"
       text="Show Deleted"
       [stylingMode]="'contained'"
       (onClick)="openDeletedPopup($event)"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      [elementAttr]="{ class: '!shadow-md !rounded' }"
     ></dx-button>
 
     <dx-button
@@ -40,25 +60,31 @@
       mode="contained"
       text="Show In Office Deleted"
       (onClick)="openInOfficePopup()"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      [elementAttr]="{ class: '!shadow-md !rounded' }"
     ></dx-button>
 
     <dx-button
       mode="contained"
       type="default"
-      (onClick)="isFullScreen.emit()"
-      [icon]="isFullScreenMode ? 'square' : 'fullscreen'"
-      [text]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
-    ></dx-button>
+      [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
+      id="kt_aside_toggle"
+      data-kt-toggle="true"
+      data-kt-toggle-state="active"
+      data-kt-toggle-target="body"
+      data-kt-toggle-name="aside-minimize"
+      (onClick)="toggleFullScreen()"
+      [elementAttr]="{ class: '!shadow-md !px-4 !rounded' }"
+    >
+      <i class="!text-white" [class]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"></i>
+    </dx-button>
 
     <dx-button
-      text="Refresh"
       icon="refresh"
+      hint="Refresh"
       mode="contained"
       [type]="'success'"
       (onClick)="onRefresh()"
-      [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
+      [elementAttr]="{ class: '!shadow-md !px-4 !rounded' }"
     ></dx-button>
   </div>
 </div>

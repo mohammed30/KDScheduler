@@ -1,5 +1,5 @@
 <dx-popup
-  [(visible)]="isMainPopupVisible"
+  [(visible)]="visible"
   [dragEnabled]="true"
   [width]="900"
   [height]="700"
@@ -7,7 +7,7 @@
   title="Admin Calloff Notes"
   class="w-full max-w-lg p-4"
   [showCloseButton]="true"
-  (onHidden)="onClose.emit()"
+  (onHidden)="closePopup(true)"
 >
   <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
     <div class="flex justify-end items-center mb-4">

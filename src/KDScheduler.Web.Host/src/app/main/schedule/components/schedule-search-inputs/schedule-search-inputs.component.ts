@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, output, Output, ViewChild } from '@angular/core';
 import { NotifyService } from 'abp-ng2-module';
 import { AccordionDataUpdate, Task } from '../../models/tasks-model';
 import { customerListModel } from '../../models/applicator-model';
 import { DxAutocompleteComponent } from 'devextreme-angular';
-import { DeletedCalloffsComponent } from '../deleted-calloffs/deleted-calloffs.component';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-schedule-search-inputs',
@@ -14,12 +14,10 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   @Input() endDate!: Date;
   @Input() startDate!: Date;
   @Input() taskIndex!: number;
-  @Input() isFullScreenMode = false;
   @Input() outStandingTasks: Task[] = [];
   @Input() cancellationTasks: Task[] = [];
   @Input() customerList: customerListModel[] = [];
 
-  @Output() isFullScreen = new EventEmitter();
   @Output() onRefreshEvent = new EventEmitter();
   @Output() onReinstateEvent = new EventEmitter();
   @Output() onCallOffSearch = new EventEmitter<number>();
@@ -27,16 +25,25 @@ export class ScheduleSearchInputsComponent implements OnChanges {
 
   searchCallOffs: string;
   searchCustomers: string;
+  isFullScreenMode = false;
+  isDurationChanged = false;
   getDeletedCallOffs = false;
   isCustomerDialogVisible = false;
   isDeletedCalloffsVisible = false;
   filteredOutstandingTasks: Task[] = [];
   filteredCancellationTasks: Task[] = [];
   filteredCustomerList: customerListModel[];
+  allowedDurations: number[] = [10, 30, 60, 600];
   selectedCustomer: customerListModel = new customerListModel();
   @ViewChild('customerAutocomplete', { static: true }) customerAutocomplete!: DxAutocompleteComponent;
 
-  constructor(private notify: NotifyService) {
+  constructor(
+    private notify: NotifyService,
+    public _schedulerUtilities: SchedulerUtilitiesService,
+  ) {
+    this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
+      this.isFullScreenMode = isFullScreen;
+    });
     this.filteredCustomerList = [...this.customerList];
     this.filteredOutstandingTasks = [...this.outStandingTasks];
     this.filteredCancellationTasks = [...this.cancellationTasks];
@@ -47,6 +54,10 @@ export class ScheduleSearchInputsComponent implements OnChanges {
       const index = changes.taskIndex.currentValue;
       this.filteredOutstandingTasks.splice(index, 1);
     }
+  }
+
+  toggleFullScreen(): void {
+    this._schedulerUtilities.setFullScreen(!this.isFullScreenMode);
   }
 
   onSearchCallRef(event: any): void {
@@ -103,6 +114,18 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   onRefresh(): void {
     this.onRefreshEvent.emit();
   }
+
+  updateCellDuration(event: string): void {
+    this.isDurationChanged = true;
+    this._schedulerUtilities.isAppointmentFeched = false;
+    this._schedulerUtilities.setCellDuration(+event);
+    this.isDurationChanged = false;
+  }
+
+  tooltipFormat = (value: number) => {
+    if (value === 600) return 'All Day';
+    return `${value} minute${value > 1 ? 's' : ''} per cell`;
+  };
 
   closeCustomerDialog(): void {
     this.searchCustomers = '';

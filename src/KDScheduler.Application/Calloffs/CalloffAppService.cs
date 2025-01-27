@@ -1045,6 +1045,12 @@ public class CallOffAppService(
                             $"{columnName} changed from '{GetEnumDescription(oldEnumValue)}' to '{GetEnumDescription(newEnumValue)}'";
                         changes.Add(changeDescription);
                     }
+                    else if(columnName == nameof(model.StartDate) || columnName == nameof(model.staffid) )
+                    {
+                        string changeDescription = $"Moved CO: {model.callref} from {oldValue} to {newValue}";
+                        changes.Add(changeDescription);
+                    }
+                   
                     else
                     {
                         changes.Add($"{columnName} changed from '{oldValue}' to '{newValue}'");
