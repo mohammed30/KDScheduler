@@ -38,7 +38,7 @@ const appointmentClassName = '.dx-scheduler-appointment';
   styleUrls: ['./schedule.component.css'],
   animations: [appModuleAnimation()],
 })
-export class ScheduleComponent extends AppComponentBase implements OnDestroy, AfterViewInit {
+export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   @Output() onTaskSelected = new EventEmitter<number>();
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
@@ -75,7 +75,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
   isFullScreenMode = false;
   crossScrollingEnabled = false;
   target = appointmentClassName;
-  cellDuration = 60;
 
   constructor(
     injector: Injector,
@@ -90,18 +89,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
     _schedulerUtilities.onRefreshEvent(cdr, this.scheduler);
     this.onAppointmentDragStart = this.onAppointmentDragStart.bind(this);
     this.onAppointmentDragEnd = this.onAppointmentDragEnd.bind(this);
-  }
-
-  ngAfterViewInit(): void {
-    this._schedulerUtilities.cellDuration$.subscribe({
-      next: (newDuration) => {
-        if (newDuration !== this.cellDuration) {
-          this.cellDuration = newDuration;
-          this.cdr.detectChanges();
-          this._schedulerUtilities.isAppointmentFeched = true;
-        }
-      },
-    });
   }
 
   private fullScreenMode() {
@@ -129,7 +116,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
   //---------------------------------------------------------------------------------------------------
 
   onAppointmentDragStart = (e: DxSchedulerTypes.AppointmentDraggingStartEvent) => {
-    const { callref, typeId, status } = e.itemData;
+    const { callref, typeId, status, startDate, endDate, duration } = e.itemData;
     const conditions = this._schedulerQueryService.getAppointmentCondition(typeId, status);
     if (
       conditions &&
@@ -142,6 +129,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
       e.cancel = true;
       return;
     }
+    this._schedulerUtilities.showDragTooltip(e.event as MouseEvent, startDate, endDate);
 
     this._schedulerUtilities.appointmentElements = Array.from(
       document.querySelectorAll(`[data-callref="${callref}"]`),
@@ -161,28 +149,53 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
     }
   };
 
-  onAppointmentDragEnd = (e: DxSchedulerTypes.AppointmentDraggingEndEvent) => {
-    // const updatedCallOff = e.toItemData as Appointment;
-    // const slotDetails = this._schedulerUtilities.getSlotDetails(updatedCallOff);
+  onAppointmentDragMove = (e: any) => {
+    const { itemData, event } = e;
+    const { offset } = event;
 
-    // const callOffStartDate = updatedCallOff.datescheduled.toJSDate();
-    // const slotStartDate = this._schedulerUtilities.parseDate(slotDetails.startDate);
-    // slotStartDate.setHours(callOffStartDate.getHours(), callOffStartDate.getMinutes(), 0, 0);
-    // const slotEndDate = this._schedulerUtilities.parseDate(slotDetails.endDate);
-    // slotEndDate.setHours(18, 0, 0);
-    // this._schedulerUtilities.updateAppointmentDates(
-    //   updatedCallOff,
-    //   callOffStartDate,
-    //   updatedCallOff.endDate,
-    //   slotStartDate,
-    //   slotEndDate,
-    //   slotDetails,
-    // );
+    if (itemData && offset) {
+      const { startDate, duration } = itemData;
 
+      const cellWidth = this._schedulerUtilities.getCellWidth(this.scheduler);
+      const minutesPerPixel = this._schedulerUtilities.cellDuration / cellWidth;
+
+      const offsetMinutes = offset.x * minutesPerPixel;
+      const updatedStartDate = new Date(startDate.getTime() + offsetMinutes * 60 * 1000);
+      const taskDurationMinutes = (duration / 100) * 600;
+      const updatedEndDate = new Date(updatedStartDate.getTime() + taskDurationMinutes * 60 * 1000);
+
+      this._schedulerUtilities.updateDragTooltip(e.event as MouseEvent, updatedStartDate, updatedEndDate);
+    }
+  };
+
+  onAppointmentDragEnd = (e: any) => {
+    this._schedulerUtilities.hideDragTooltip();
     this._schedulerUtilities.appointmentElements = [];
     this._schedulerUtilities.initialPositions = new WeakMap();
     this._schedulerUtilities.clearLines();
+
+    const { itemData } = e;
+
+    if (this._schedulerUtilities.lastTooltipStartDate && this._schedulerUtilities.lastTooltipEndDate) {
+      itemData.startDate = this._schedulerUtilities.lastTooltipStartDate;
+      itemData.endDate = this._schedulerUtilities.lastTooltipEndDate;
+
+      this.saveUpdatedAppointment(itemData);
+    }
+
+    this._schedulerUtilities.lastTooltipStartDate = null;
+    this._schedulerUtilities.lastTooltipEndDate = null;
   };
+
+  saveUpdatedAppointment(appointment: Appointment) {
+    const index = this._schedulerUtilities.appointmentsData.findIndex(
+      (a: Appointment) => a.id === appointment.id && a.isGhost == appointment.isGhost,
+    );
+
+    if (index !== -1) {
+      this._schedulerUtilities.appointmentsData[index] = { ...appointment };
+    }
+  }
 
   //----------------------------------------------------------------------------------------------------
   onAppointmentTooltipShowing(event: DxSchedulerTypes.AppointmentTooltipShowingEvent): void {

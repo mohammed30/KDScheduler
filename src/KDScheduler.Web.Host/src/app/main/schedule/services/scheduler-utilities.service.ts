@@ -45,15 +45,7 @@ export class SchedulerUtilitiesService {
     this.isFullScreenSubject.next(isFullScreen);
   }
 
-  private cellDurationSubject = new BehaviorSubject<number>(60);
-  cellDuration$ = this.cellDurationSubject.asObservable();
-  setCellDuration(value: number): void {
-    this.isAppointmentFeched = false;
-    this.cellDurationSubject.next(value);
-  }
-  getCellDurationScheduler(): number {
-    return this.cellDurationSubject.getValue();
-  }
+  cellDuration = 600;
 
   schedulerViews = [
     this.createSchedulerView('Week View', 'timelineWeek'),
@@ -1022,7 +1014,7 @@ export class SchedulerUtilitiesService {
     return currentView ? currentView.startDayHour : 8;
   }
 
-  private getCellWidth(scheduler: DxSchedulerComponent): number {
+  getCellWidth(scheduler: DxSchedulerComponent): number {
     const schedulerElement = scheduler.instance.element();
     const timePanelCell = schedulerElement.querySelector('.dx-scheduler-time-panel-cell') as HTMLElement;
     return timePanelCell?.offsetWidth || 50;
@@ -1060,67 +1052,6 @@ export class SchedulerUtilitiesService {
     element.style.border = '';
     element.style.transition = '';
   }
-
-  activeLines: HTMLElement[] = [];
-  appointmentElements: HTMLElement[] = [];
-  initialPositions = new WeakMap<HTMLElement, { top: number; left: number }>();
-
-  drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
-    const startRect = startElement.getBoundingClientRect();
-    const endRect = endElement.getBoundingClientRect();
-
-    const startX = startRect.left + startRect.width / 2;
-    const startY = startRect.bottom;
-    const endX = endRect.left + endRect.width / 2;
-    const endY = endRect.top;
-
-    const length = Math.sqrt((endX - startX) ** 2 + (endY - startY) ** 2);
-    const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
-
-    const line = document.createElement('div');
-    Object.assign(line.style, {
-      position: 'absolute',
-      width: `${length}px`,
-      height: '2px',
-      backgroundColor: 'red',
-      transformOrigin: '0 0',
-      transform: `rotate(${angle}deg)`,
-      top: `${startY}px`,
-      left: `${startX}px`,
-      zIndex: '1000',
-    });
-    return line;
-  }
-
-  updateLines() {
-    this.clearLines();
-
-    const sortedElements = this.appointmentElements
-      .map((el) => ({ element: el, rect: el.getBoundingClientRect() }))
-      .sort((a, b) => a.rect.top - b.rect.top);
-
-    const fragment = document.createDocumentFragment();
-
-    for (let i = 0; i < sortedElements.length - 1; i++) {
-      const startEl = sortedElements[i].element;
-      const endEl = sortedElements[i + 1].element;
-
-      if (!this.initialPositions.has(startEl) || !this.initialPositions.has(endEl)) continue;
-
-      const line = this.drawLineBetweenElements(startEl, endEl);
-      fragment.appendChild(line);
-      this.activeLines.push(line);
-    }
-
-    document.body.appendChild(fragment);
-  }
-
-  clearLines() {
-    this.activeLines.forEach((line) => line.remove());
-    this.activeLines = [];
-  }
-
-  throttledUpdateLines = throttle(() => this.updateLines(), 50);
 
   //------------------------------------- add new call-off ---------------------------------------
 
@@ -1272,4 +1203,177 @@ export class SchedulerUtilitiesService {
         },
       });
   }
+
+  //---------------------------------------- ToolTip ---------------------------------------------------
+
+  private tooltipElement: HTMLElement | null = null;
+  lastTooltipStartDate: Date | null = null;
+  lastTooltipEndDate: Date | null = null;
+
+  showDragTooltip(event: MouseEvent, startDate: Date, endDate: Date) {
+    if (!this.tooltipElement) {
+      this.tooltipElement = document.createElement('div');
+      this.tooltipElement.className =
+        'absolute bg-gray-800 text-white text-sm py-2 px-3 rounded-lg shadow-lg whitespace-pre-line z-50 pointer-events-none';
+      document.body.appendChild(this.tooltipElement);
+    }
+
+    this.lastTooltipStartDate = startDate;
+    this.lastTooltipEndDate = this.calculateEndDateForUpdateCallOff(startDate, endDate);
+
+    this.tooltipElement.innerText = this.formatTooltipText(this.lastTooltipStartDate, this.lastTooltipEndDate);
+    this.updateTooltipPosition(event);
+  }
+
+  updateDragTooltip(event: MouseEvent, startDate: Date, endDate: Date) {
+    if (this.tooltipElement) {
+      this.lastTooltipStartDate = startDate;
+      this.lastTooltipEndDate = this.calculateEndDateForUpdateCallOff(startDate, endDate);
+
+      this.tooltipElement.innerText = this.formatTooltipText(this.lastTooltipStartDate, this.lastTooltipEndDate);
+      this.updateTooltipPosition(event);
+    }
+  }
+
+  hideDragTooltip() {
+    if (this.tooltipElement) {
+      this.tooltipElement.remove();
+      this.tooltipElement = null;
+    }
+  }
+
+  updateTooltipPosition(event: MouseEvent) {
+    if (this.tooltipElement) {
+      this.tooltipElement.style.top = `${event.clientY - 100}px`;
+      this.tooltipElement.style.left = `${event.clientX - 50}px`;
+    }
+  }
+
+  formatTooltipText(startDate: Date, endDate: Date): string {
+    const adjustedEndDate = this.calculateEndDateForUpdateCallOff(startDate, endDate);
+    return `Start: ${this.formatDate(startDate)}\nEnd: ${this.formatDate(adjustedEndDate)}`;
+  }
+
+  private calculateEndDateForUpdateCallOff(startDate: Date, endDate: Date): Date {
+    // Define the workday start and end hours
+    const workDayStartHour = 8;
+    const workDayEndHour = 18;
+    const workDayDurationMinutes = (workDayEndHour - workDayStartHour) * 60;
+
+    // Calculate total task duration in minutes
+    let totalMinutes = (endDate.getTime() - startDate.getTime()) / (1000 * 60);
+
+    // Initialize the current date for calculation
+    let currentStart = new Date(startDate);
+
+    while (totalMinutes > 0) {
+      // Set current day's start and end working hours
+      const currentDayStart = new Date(currentStart);
+      currentDayStart.setHours(workDayStartHour, 0, 0, 0);
+
+      const currentDayEnd = new Date(currentStart);
+      currentDayEnd.setHours(workDayEndHour, 0, 0, 0);
+
+      if (currentStart < currentDayStart) {
+        // If current start is before workday, adjust to workday start
+        currentStart = new Date(currentDayStart);
+      }
+
+      if (currentStart >= currentDayEnd) {
+        // If current start is after the workday, move to the next workday
+        currentStart.setDate(currentStart.getDate() + 1);
+        currentStart.setHours(workDayStartHour, 0, 0, 0);
+        continue;
+      }
+
+      // Calculate available time in the current day
+      const availableMinutes = (currentDayEnd.getTime() - currentStart.getTime()) / (1000 * 60);
+
+      if (totalMinutes <= availableMinutes) {
+        // If task fits in the current day, calculate end time
+        currentStart.setMinutes(currentStart.getMinutes() + totalMinutes);
+        return currentStart;
+      } else {
+        // If task exceeds the current day's working hours, move to the next day
+        totalMinutes -= availableMinutes;
+        currentStart.setDate(currentStart.getDate() + 1);
+        currentStart.setHours(workDayStartHour, 0, 0, 0);
+      }
+    }
+
+    return currentStart;
+  }
+
+  formatDate(date: Date): string {
+    return date.toLocaleString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+  }
+
+  //----------------------------------- RedLines ----------------------------------------------------
+  activeLines: HTMLElement[] = [];
+  appointmentElements: HTMLElement[] = [];
+  initialPositions = new WeakMap<HTMLElement, { top: number; left: number }>();
+
+  drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
+    const startRect = startElement.getBoundingClientRect();
+    const endRect = endElement.getBoundingClientRect();
+
+    const startX = startRect.left + startRect.width / 2;
+    const startY = startRect.bottom;
+    const endX = endRect.left + endRect.width / 2;
+    const endY = endRect.top;
+
+    const length = Math.sqrt((endX - startX) ** 2 + (endY - startY) ** 2);
+    const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
+
+    const line = document.createElement('div');
+    Object.assign(line.style, {
+      position: 'absolute',
+      width: `${length}px`,
+      height: '2px',
+      backgroundColor: 'red',
+      transformOrigin: '0 0',
+      transform: `rotate(${angle}deg)`,
+      top: `${startY}px`,
+      left: `${startX}px`,
+      zIndex: '1000',
+    });
+    return line;
+  }
+
+  updateLines() {
+    this.clearLines();
+
+    const sortedElements = this.appointmentElements
+      .map((el) => ({ element: el, rect: el.getBoundingClientRect() }))
+      .sort((a, b) => a.rect.top - b.rect.top);
+
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < sortedElements.length - 1; i++) {
+      const startEl = sortedElements[i].element;
+      const endEl = sortedElements[i + 1].element;
+
+      if (!this.initialPositions.has(startEl) || !this.initialPositions.has(endEl)) continue;
+
+      const line = this.drawLineBetweenElements(startEl, endEl);
+      fragment.appendChild(line);
+      this.activeLines.push(line);
+    }
+
+    document.body.appendChild(fragment);
+  }
+
+  clearLines() {
+    this.activeLines.forEach((line) => line.remove());
+    this.activeLines = [];
+  }
+
+  throttledUpdateLines = throttle(() => this.updateLines(), 50);
 }

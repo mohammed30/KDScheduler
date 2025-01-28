@@ -21,6 +21,7 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
   selector: 'app-deleted-calloffs',
   templateUrl: './deleted-calloffs.component.html',
   styleUrls: ['./deleted-calloffs.component.css'],
+  providers: [EditSiteAppServiceProxy],
 })
 export class DeletedCalloffsComponent implements OnInit {
   @Input() isPopupVisible: boolean = false;

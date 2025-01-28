@@ -26,7 +26,6 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   searchCallOffs: string;
   searchCustomers: string;
   isFullScreenMode = false;
-  isDurationChanged = false;
   getDeletedCallOffs = false;
   isCustomerDialogVisible = false;
   isDeletedCalloffsVisible = false;
@@ -114,18 +113,6 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   onRefresh(): void {
     this.onRefreshEvent.emit();
   }
-
-  updateCellDuration(event: string): void {
-    this.isDurationChanged = true;
-    this._schedulerUtilities.isAppointmentFeched = false;
-    this._schedulerUtilities.setCellDuration(+event);
-    this.isDurationChanged = false;
-  }
-
-  tooltipFormat = (value: number) => {
-    if (value === 600) return '1 Day';
-    return `${value} minute${value > 1 ? 's' : ''}`;
-  };
 
   closeCustomerDialog(): void {
     this.searchCustomers = '';
