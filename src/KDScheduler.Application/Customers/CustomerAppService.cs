@@ -31,6 +31,8 @@ using KDScheduler.CallOffs.Dtos;
 using Abp.UI;
 using KDScheduler.Audits;
 using KDScheduler.House_services.Dtos;
+using KDScheduler.Plot_services;
+using PayPalCheckoutSdk.Orders;
 
 namespace KDScheduler.Customers;
 
@@ -1446,7 +1448,111 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             return result;
         
     }
+    public async Task<int> SaveNewPlot(PlotDto input)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(input.plot_ref))
+            {
+                throw new UserFriendlyException("Plot reference is required.");
+            }
 
+            if (input.siteid <= 0)
+            {
+                throw new UserFriendlyException("Invalid site ID.");
+            }
+
+            if (input.houseid <= 0)
+            {
+                throw new UserFriendlyException("Invalid house ID.");
+            }
+
+            var plot = new Plot
+            {
+                siteid = input.siteid,
+                plot_ref = input.plot_ref,
+                houseid = input.houseid,
+                plot_status = input.plot_status,
+                customerid = input.customerid,
+                deleted = input.deleted,
+                house_name = input.house_name,
+                tmp = input.tmp,
+            };
+            var insertedPlot = await _plotRepository.InsertAsync(plot);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            return insertedPlot.Id; 
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error saving new plot", ex);
+            throw new UserFriendlyException("An error occurred while saving the plot. Please try again.");
+        }
+    }
+    public async Task SaveNewPlotService(CreateOrEditPlot_serviceDto input)
+    {
+        try
+        {
+            var plotService = new Plot_service
+            {
+                assignedid = input.assignedid,
+                scheduled = input.scheduled,
+                completed = input.completed,
+                service_name=input.service_name,
+                siteid=input.siteid,
+                houseID=input.houseID,
+                priority=input.priority,
+                plotid=input.plotid,
+                price=input.price,
+                sell = input.sell,
+                time = input.time,
+                calloffid_remove = input.calloffid_remove,
+                assigned = input.assigned,
+                callref = input.callref,
+                inisitals = input.inisitals,
+                permetre = input.permetre,
+                qty = input.qty,
+                unit_cost = input.unit_cost,
+                qty_complete = input.qty_complete,
+                duplicated = input.duplicated,
+            };
+
+            await _plotServiceRepository.InsertAsync(plotService);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException("Error saving new plot service", ex.Message);
+        }
+    }
+    [HttpPost]
+    public async Task DeletePlotAsync(string plotId)
+    {
+        try
+        {
+            int intPlotId = Convert.ToInt32(plotId);
+
+            var plot = await _plotRepository.FirstOrDefaultAsync(p => p.Id == intPlotId);
+            if (plot == null)
+            {
+                throw new UserFriendlyException($"Plot with ID {plotId} does not exist.");
+            }
+            plot.deleted = true;
+            await _plotRepository.UpdateAsync(plot);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"Error performing soft delete for plot ID {plotId}", ex);
+            throw new UserFriendlyException("An error occurred while trying to delete the plot. Please try again.");
+        }
+    }
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(
         string siteId
     )

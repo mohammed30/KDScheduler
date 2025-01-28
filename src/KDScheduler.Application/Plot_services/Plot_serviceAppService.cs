@@ -336,6 +336,7 @@ public class Plot_serviceAppService : KDSchedulerAppServiceBase, IPlot_serviceAp
             }
             return new PagedResultDto<GetPlot_serviceForViewDto>(totalCount, results);
                  }
+
     public virtual async Task CreateOrEdit(CreateOrEditPlot_serviceDto input)
     {
         if (input.Id == null)

@@ -2,10 +2,14 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { EditSiteAppServiceProxy } from '../../editSite.service';
-import { calloffUpdateModel, plotUpdateModel } from '../../models/calloff-model';
+import { catchError, take, tap, throwError } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
+import { calloffUpdateModel, plotUpdateModel,plotModel } from '../../models/calloff-model';
 import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '@app/main/schedule/Enums/status-classes';
 import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
-
+import { Plot_serviceDto, PlotDto } from '@shared/service-proxies/service-proxies';
+import { DateTime } from 'luxon';
+import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 @Component({
   selector: 'app-add-edit-plot',
   templateUrl: './add-edit-plot.component.html',
@@ -16,24 +20,62 @@ export class AddEditPlotComponent implements OnInit {
   // @Input() IsEdit: boolean;
   // @Input() plotId: string;
   @Output() onClose = new EventEmitter<boolean>();
-  @Input() callOffData: calloffUpdateModel;
-  @Input() plotData: plotUpdateModel;
+  // @Input() callOffData: calloffUpdateModel;
+  @Input() plotData: plotModel;
+  // plotUpdate =plotUpdateModel
+//  plotmodelData: PlotDto ={
+//    id: 0, // or any default value
+//    plot_ref: '',
+//    houseid: 0,
+//    plot_status: 0,
+//    customerid: 0,
+//    deleted: false,
+//    siteid: 0,
+//    house_name: '',
+//    tmp: 0,
+   
+//  };
+  newplotNId:any;
   isShowAddNewPlotPopupVisible: boolean = true; 
   plotReference: string = ''; 
   houseType: string = ''; 
   plotServiceDataSources: any[] = []; 
-  isSaving = false;
+  isSaving = true;
+  selectedhouse: number | null = null;
   plothouseDataSource: any;
-  selectedhouse: any;
+  plotmodelData: PlotDto;
+
   constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,public _schedulerUtilities: SchedulerUtilitiesService
      ) {}
   ngOnInit(): void {
+    this.plotmodelData = new PlotDto();
+this.plotmodelData.id = 0;
+this.plotmodelData.plot_ref = '';
+this.plotmodelData.houseid = 0;
+this.plotmodelData.plot_status = 0;
+this.plotmodelData.customerid = 0;
+this.plotmodelData.deleted = false;
+this.plotmodelData.siteid = 0;
+this.plotmodelData.house_name = '';
+this.plotmodelData.tmp = 0;
     this.GetHouseDetails(this.plotData.siteId);
-    if (this.plotData.IsEdit== true) {
-      this.plotReference =this.plotData.plotref;
-      this.GetPlotServicesById(this.plotData.plotid);
+     
+  if (this.plotData.IsEdit == true) {
+    this.plotReference = this.plotData.plotref;
+    this.plotmodelData= this.mapPlotModelToDto(this.plotmodelData); // Map to PlotDto
+    this.GetPlotServicesById(this.plotmodelData.id.toString());
+  }
+  }
+  private validateForm(): boolean {
+    if (!this.plotReference.trim()) {
+      return false;
     }
+    if (this.selectedhouse === null) {
+      return false;
+    }
+    // Add more validation as needed
+    return true;
   }
 
   GetHouseDetails(siteid: string) {
@@ -113,18 +155,177 @@ export class AddEditPlotComponent implements OnInit {
       this.onSave();
     },
   };
-  onSave() {
-    // console.log('Saving Data:', this.plotReference, this.houseType, this.services);
-    this.isShowAddNewPlotPopupVisible = false;
+  private mapPlotModelToDto(plotModel: plotUpdateModel): PlotDto {
+    const dto = new PlotDto();
+    dto.id = plotModel.id; // Ensure these properties exist and are compatible
+    dto.siteid = Number(this.plotData.siteId); // Convert if necessary
+    dto.plot_ref = plotModel.plot_ref;
+    dto.houseid = plotModel.houseid;
+    dto.plot_status = plotModel.plot_status;
+    dto.customerid = plotModel.customerid;
+    dto.deleted = plotModel.deleted;
+    dto.house_name = plotModel.house_name;
+    dto.tmp = plotModel.tmp;
+    // Map other necessary fields...
+    return dto;
   }
+  
+  private savePlot(): Observable<number> {
+    this.plotmodelData.plot_ref = this.plotReference.trim();
+    this.plotmodelData.houseid = this.selectedhouse!;
+    this.plotmodelData.plot_status = 0; 
+    this.plotmodelData.customerid = 0; 
+    this.plotmodelData.deleted = false;
+    this.plotmodelData.siteid = Number(this.plotData.siteId);
+    this.plotmodelData.house_name = this.getHouseName(this.selectedhouse).trim();
+    this.plotmodelData.tmp = 0; 
+
+    return this._EditSiteAppServiceProxy.SaveNewPlot(this.plotmodelData)
+      .pipe(
+        take(1),
+        tap((newPlotId: number) => {
+          console.log('Plot saved successfully with ID:', newPlotId);
+          this._schedulerCommand.ShowMessage(`Plot saved successfully`, MessagesTypes.success);
+        }),
+        catchError(error => {
+          console.error('Error saving plot:', error);
+          this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
+          return throwError(error);
+        })
+      );
+}
+
+  private getHouseName(houseId: number): string | undefined {
+    const selectedHouse = this.plothouseDataSource.find(house => house.house_id === houseId);
+    return selectedHouse ? selectedHouse.house_name : undefined;
+  }
+  onSave(): void {
+    // if (this.isSaving) {
+    //   return;
+    // }
+  
+    if (!this.validateForm()) {
+      this._schedulerCommand.ShowMessage('Please fill out all required fields.', MessagesTypes.warning);
+      return;
+    }
+  
+    this.isSaving = true;
+  
+    this.savePlot().subscribe({
+      next: (response: any) => {
+        this.newplotNId=response.result;;
+        
+        const models: Plot_serviceDto[] = this.mapToModels({ result:  this.newplotNId });
+  
+        if (models.length === 0) {
+          this.isSaving = false;
+          this._schedulerCommand.ShowMessage('No services to save.', MessagesTypes.info);
+          this.closePopup(true);
+          return;
+        }
+  
+        const saveObservables = models.map(model => this.saveModel(model));
+  
+        forkJoin(saveObservables).subscribe({
+          next: () => {
+            this._schedulerCommand.ShowMessage('Plot and services added successfully.', MessagesTypes.success);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            console.error('Failed to save plot services:', error);
+            this._schedulerCommand.ShowMessage('Failed to save plot services.', MessagesTypes.error);
+            this.isSaving = false;
+          },
+          complete: () => {
+            this.isSaving = false;
+          }
+        });
+      },
+      error: (error) => {
+        console.error('Failed to save plot:', error);
+        this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
+        this.isSaving = false;
+      }
+    });
+  }
+  
   onHouseTypeSelectionChanged(e) {
     debugger;
+    this.selectedhouse = e.selectedItem ? e.selectedItem.house_id : null;
     var  house_id = e.selectedItem.house_id;
+if (this.plotData.IsEdit== true) {
+  this.GetPlotServicesById(this.plotData.plotid);
+}
+    
     // console.log('House Type Selected:', e.selectedItem.name);
     // this.plotId ="61804"
-    // this.GetPlotServicesById(this.plotData.plotid);
+    
     if (this.plotData.IsEdit== false){
     this.GetHouseServicesByHouseId(house_id);
   }
+  }
+    private mapToModels(plotResponse: { result: number, [key: string]: any }): Plot_serviceDto[] {
+
+    
+      const plotid = plotResponse?.result; 
+    
+      if (typeof plotid !== 'number') {
+        console.error('Invalid plotid in response:', plotResponse);
+        throw new Error('Plot ID is invalid or missing.');
+    }
+
+    const models: Plot_serviceDto[] = [];
+
+    this.plotServiceDataSources.forEach(item => {
+      if (item) {
+      
+        const model = new Plot_serviceDto();
+
+        model.plotReference = this.plotReference;
+        model.houseID = this.selectedhouse!;
+
+        model.serviceID = item.serviceID;
+        model.price = item.price;
+        model.service_name = item.service_name.trim();
+        model.unit_cost = item.unit_cost;
+        model.qty = item.qty;
+        model.callref = item.callref;
+        model.assigned = item.assigned;
+
+        model.id = 0; 
+        model.priority = item.priority || 0;
+        model.plotid = plotid;
+        model.jobid = 0; 
+        model.status = 0; 
+        model.siteid = Number(this.plotData.siteId); 
+        model.deleted = false;
+        model.assignedid = 0; 
+        model.scheduled = DateTime.local();
+        model.completed = DateTime.local();
+        model.sell = item.sell || 0;
+        model.time = item.time || 0;
+        model.calloffid_remove = item.calloffid_remove || 0;
+        model.inisitals =  '0';
+        model.permetre = item.permetre || false;
+        model.qty_complete = item.qty_complete || 0;
+        model.duplicated = item.duplicated || false;
+        // model.last_update = DateTime.local().toISO();
+        model.last_update = "14:30:00" ;
+        models.push(model);
+      }
+    });
+
+    return models;
+  }
+ 
+  /**
+   * Saves a single model via the service.
+   */
+  private saveModel(model: Plot_serviceDto): Observable<any> {
+    if (model.id === 0) {
+      return this._EditSiteAppServiceProxy.SaveNewPlotService(model).pipe(take(1));
+    } else {
+      return this._EditSiteAppServiceProxy.UpdatePlotService(model).pipe(take(1));
+    }
   }
 }

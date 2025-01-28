@@ -2,12 +2,18 @@
   [(visible)]="isShowAddNewPlotPopupVisible"
   [width]="'50%'"
   [height]="'80%'"
-  [title]= "getTitle()"
   [dragEnabled]="true"
   [showCloseButton]="true"
   (onHidden)="closePopup(false)"
   [closeOnOutsideClick]="false"
+  titleTemplate="titleTemplate"
 >
+
+<div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
+  <img src="../../../../../assets/common/images/plot.png" alt="Popup Icon" class="h-8" />
+  <h1>{{ getTitle() }}</h1>
+</div>
+
   <div class="popup-content">
     <!-- Form Fields -->
     <div class="form-group">
@@ -107,7 +113,6 @@ alignment="Center"
   widget="dxButton"
   toolbar="bottom"
   location="after"
-  [disabled]="isSaving"
   [options]="saveButtonOptions"
 ></dxi-toolbar-item>
 </dx-popup>

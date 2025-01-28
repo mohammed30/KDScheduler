@@ -70,6 +70,7 @@
       (onClick)="showAdminSiteNotesPopup()"
     ></dx-button>
     <dx-button
+    [visible]="false"
   #DisableOnOff
   class="toolbar-buttons"
   height="30px"
@@ -111,61 +112,9 @@
       [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
     ></dx-button>
 
-    <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
-    <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
 
-    <!-- <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-screwdriver-48Edit.png" alt="Edit Snag/Extras">
-      <span>Edit Snag / Extras</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-screwdriver-48Delete.png" alt="Deleted Calloffs">
-      <span>Deleted Calloffs</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-worker-48.png" alt="Site Visit">
-      <span>Site Visit</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-meeting-48.png" alt="Meeting">
-      <span>Meeting</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-house-64.png" alt="House Types">
-      <span>House Types</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-notebook-48.png" alt="Admin Notes">
-      <span>Admin Notes</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-no-entry-48.png" alt="Disable NO ON">
-      <span>Disable NO ON</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-warning-48.png" alt="Variation Rules">
-      <span>Variation Rules</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-log-48.png" alt="Audit Log">
-      <span>Audit Log</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-cancel-48.png" alt="Cancel">
-      <span>Cancel</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-save-48.png" alt="Save">
-      <span>Save</span>
-    </button> -->
   </div>
-
-  <!-- Center Title Section -->
-  <!-- <div class="toolbar-title">
-    <img src="../../../assets/common/images/calloff_add.png" alt="Edit Site Icon">
-    <h1>EDIT SITE</h1>
-  </div> -->
-
+ 
   <!-- Right Status Section -->
   <div class="toolbar-status">
     <p>
@@ -283,7 +232,7 @@
         [columnAutoWidth]="true"
         [columnHidingEnabled]="true"
         (onCellClick)="onCellClick($event)"
-        (onCellDblClick)="onCellDblClick($event)"
+        
         (onCellContextMenu)="onCellContextMenu($event)"
         (onRowPrepared)="onRowPrepared($event)"
         (onContextMenuPreparing)="onContextMenuPreparing($event)"
@@ -291,7 +240,7 @@
       <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
       <!-- (onCellClick)="onCellClick($event)" -->
       <!-- (onContextMenuPreparing)="onContextMenuPreparing($event)" -->
-
+      <!-- (onCellDblClick)="onCellDblClick($event)" -->
       <!-- (onRowPrepared)="onRowPrepared($event)" -->
       <!-- (onCellPrepared)="onCellPrepared($event)" -->
         <!-- (onRowPrepared)="onRowPrepared($event)" -->
@@ -350,61 +299,7 @@
         [showPane]="true"
         [showIndicator]="true"
       ></dx-load-panel>
-      <!-- <dx-context-menu
-      [items]="contextMenuTestItems"
-      [(visible)]="isTestMenuVisible"
-      [target]="contextMenuTarget"
-      (onItemClick)="onTestMenuItemClick($event)">
-    </dx-context-menu> -->
-    
-    <!-- Context Menu for other columns -->
-    <!-- <dx-context-menu
-      [items]="contextMenuDefaultItems"
-      [(visible)]="isDefaultMenuVisible"
-      [target]="contextMenuTarget"
-      (onItemClick)="onDefaultMenuItemClick($event)">
-    </dx-context-menu> -->
-      <!-- </dx-load-indicator> -->
-      <!-- <dx-context-menu
-      [items]="items"
-      [(visible)]="isContextMenuVisible"
-      [disabled]="disabled"
-      target="#MainGrid"
-      (onItemClick)="onContextMenuItemClick($event)">
-    </dx-context-menu> -->
-    <dx-tooltip
-  [target]="tooltipTarget"
-  [visible]="tooltipVisible"
-  showEvent=""
-  hideEvent="mouseleave"
-  position="bottom"
-  [width]="600">
-  <div style="background-color: #D9D9FF; padding: 10px; border-radius: 5px;">
-    <div><strong>Calloff Ref:</strong> {{ selectedRowData.calloffRef }}</div>
-    <div><strong>Plots:</strong> {{ selectedRowData.plots }}</div>
-    <div><strong>Services:</strong> {{ selectedRowData.services }}</div>
-    <div><strong>Scheduled Date:</strong> {{ selectedRowData.scheduledDate }}</div>
-    <div><strong>Assigned to:</strong> {{ selectedRowData.assignedTo }}</div>
-    <div><strong>Status:</strong> <span style="font-weight: bold;">{{ selectedRowData.status }}</span></div>
 
-    <div style="margin-top: 10px; display: flex; gap: 5px;">
-      <button> Edit Calloff </button>
-      <button> Edit/Add Notes </button>
-      <button> Audit Log </button>
-      <button> Preview Calloff </button>
-      <button> Email Applicator </button>
-    </div>
-  </div>
-</dx-tooltip>
-    <!-- <dx-tooltip
-  [target]="tooltipTarget"
-  [(visible)]="isTooltipVisible"
-  [showEvent]="''"
-  [hideEvent]="'mouseleave'"
-  position="top"
->
-  <div>{{ tooltipContent }}</div>
-</dx-tooltip> -->
     <dx-context-menu
     [(visible)]="isContextMenuVisible"
     [items]="contextMenuItems"
@@ -412,91 +307,7 @@
     [target]="contextMenuTarget"
     (onItemClick)="onContextMenuItemClick($event)"
   ></dx-context-menu>
-    <!-- <dx-context-menu
-  [(visible)]="isContextMenuVisible1"
-  [items]="contextMenuItems1"
-  [target]="contextMenuTarget"
-  (onItemClick)="onContextMenuItemClick($event)"
->
-</dx-context-menu> -->
-
-<!-- Context Menu for other columns -->
-<!-- <dx-context-menu
-  [(visible)]="isContextMenuVisible2"
-  [items]="contextMenuItems2"
-  [target]="contextMenuTarget"
-  target="#MainGrid"
-  (onItemClick)="onContextMenuItemClick($event)"
->
-</dx-context-menu> -->
-      <dx-popup
-         [(visible)]="isDoubleClickPopupVisible"
-
-        [width]="750"
-        [height]="400"
-        shading="true"
-        [showTitle]="false"
-        showCloseButton="true"
-        title="Cell Details"
-        [closeOnOutsideClick]="true"
-      >
-        <!-- <dxi-popup-toolbar-item
-widget="dxButton"
-toolbar="bottom"
-location="before"
-[options]="emailButtonOptions"
->
-</dxi-popup-toolbar-item>
-<dxi-popup-toolbar-item
-widget="dxButton"
-toolbar="bottom"
-location="after"
-[options]="closeButtonOptions"
->
-</dxi-popup-toolbar-item> -->
-        <div [style.backgroundColor]="getPopupBackgroundColor()" *dxTemplate="let data of 'content'">
-          <div style="padding: 10px">
-            <p>
-              <strong>CalloffRef:</strong>
-              {{ popupData?.Callref }}
-            </p>
-            <br />
-            <p>
-              <strong>Plots:</strong>
-              {{ popupData?.plot_description }}
-            </p>
-            <br />
-            <p>
-              <strong>Services:</strong>
-              {{ popupData?.service_description }}
-            </p>
-            <br />
-            <p>
-              <strong>Scheduled Date:</strong>
-              {{ popupData?.datescheduled }}
-            </p>
-            <br />
-            <p>
-              <strong>Assiggned to:</strong>
-              {{ popupData?.Assinto }}
-            </p>
-            <br />
-            <p>
-              <strong>Status:</strong>
-              {{ getStatusDescription(+popupData?.status) }}
-            </p>
-            <br />
-            <div class="toolbarinpop">
-              <dx-button text="Edit Calloff" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Edit/Add Notes" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Audit Log" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Preview Calloff" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Email Applicator" stylingMode="contained" type="default"></dx-button>
-              <!-- <dx-button  text="Edit Site" stylingMode="contained" type="default" (onClick)="onEditSiteButtonClick(data)"></dx-button> -->
-            </div>
-          </div>
-        </div>
-      </dx-popup>
+    
     </div>
   </div>
 
@@ -568,3 +379,4 @@ location="after"
 <app-create-reminder *ngIf="isShowCreateReminderpopupVisible" (onClose)="closeAddReminder()"></app-create-reminder>
 <app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData"  [isEditCalloff] ="isEditCalloff"(onClose)="closeEditCalloff()" ></app-edit-call-off-site>
 <app-call-off-color-site  *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
+<app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData" ></app-mainGrid-popup>
