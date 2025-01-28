@@ -1,0 +1,66 @@
+<dx-popup
+[(visible)]="isDoubleClickPopupVisible"
+[shading]="false"
+[position]="'top'"
+[width]="750"
+[height]="400"
+[dragEnabled]="true"
+[showTitle]="true"
+[showCloseButton]="true"
+title=""
+(onHidden)="closePopup(false)"
+[closeOnOutsideClick]="true"
+
+>
+<div [style.backgroundColor]="getPopupBackgroundColor()" *dxTemplate="let data of 'content'">
+  <div *ngIf="CalloffDataSource && CalloffDataSource.length > 0" [style.backgroundColor]="getPopupBackgroundColor()">
+
+  <div style="padding: 10px">
+    
+      <strong>CalloffRef:</strong>
+      {{ CalloffDataSource[0]?.callref }}
+
+
+    <br />
+
+      <strong>Plots:</strong>
+      {{ CalloffDataSource[0]?.plot_description }}
+
+    <br />
+
+      <strong>Services:</strong>
+      {{ CalloffDataSource[0]?.service_description }}
+
+    <br />
+
+      <strong>Scheduled Date:</strong>
+      {{ CalloffDataSource[0]?.datescheduled | date:'dd/MM/yyyy' }}
+
+
+    <br />
+
+      <strong>Assigned to:</strong>
+      {{ CalloffDataSource[0]?.staff }}
+ 
+    <br />
+  
+      <strong>Status:</strong>
+      {{ getStatusDescription(CalloffDataSource[0]?.status) }}
+
+    <br />
+    <div class="toolbarinpop">
+      <dx-button text="Edit Calloff" stylingMode="contained"  type="default" (onClick)="showEditCalloff()"></dx-button>
+      <dx-button text="Edit/Add Notes" stylingMode="contained" type="default"(onClick)="ShowAddEditNote()"></dx-button>
+      <dx-button text="Audit Log" stylingMode="contained" type="default" (onClick)="ShowAuditLog()"></dx-button>
+      <dx-button text="Preview Calloff" stylingMode="contained" type="default" (onClick)="selectAll()"></dx-button>
+      <dx-button  *ngIf="CalloffDataSource[0]?.status !== 0"
+      text="Email Applicator" stylingMode="contained"  type="default"></dx-button>
+    </div>
+  </div>
+</div>
+</div>
+</dx-popup>
+
+<app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData"  [isEditCalloff] ="true" (onClose)="closeEditCalloff()" ></app-edit-call-off-site>
+<app-admin-calloff-notes *ngIf="isAuditLogPopupVisiblepopup"  [callRef]="callRef" (onClose)="onCloseAuditLogPopup()"></app-admin-calloff-notes>
+<app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible"  [callRef]="callRef" (onClose)="onCloseAuditLogPopup()"></app-audit-log-calloff-popup>

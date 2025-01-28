@@ -1,0 +1,7 @@
+.note-card {
+  @apply border rounded-lg p-3 shadow-sm transition-all duration-200;
+}
+
+.note-card:hover {
+  @apply bg-gray-100 cursor-pointer;
+}
