@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using KDScheduler.Storage;
 using KDScheduler.Exporting;
+using Microsoft.AspNetCore.Mvc;
 
 namespace KDScheduler.Sites;
 
@@ -41,8 +42,8 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
 
         var filteredSite = _siteRepository.GetAll()
                     .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.company.Contains(input.Filter) || e.site_name.Contains(input.Filter) || e.site_address_1.Contains(input.Filter) || e.site_address_2.Contains(input.Filter) || e.site_address_3.Contains(input.Filter) || e.site_address_4.Contains(input.Filter) || e.site_address_5.Contains(input.Filter) || e.purchase_order.Contains(input.Filter) || e.payment_terms.Contains(input.Filter) || e.notes_site.Contains(input.Filter) || e.notes_internal.Contains(input.Filter) || e.createdby.Contains(input.Filter) || e.notes_preplaster.Contains(input.Filter) || e.notes_ext_frames.Contains(input.Filter) || e.notes_int_frames.Contains(input.Filter) || e.notes_Sanitary.Contains(input.Filter) || e.notes_part_skiting.Contains(input.Filter))
-                        .WhereIf(input.MinidFilter != null, e => e.id >= input.MinidFilter)
-                        .WhereIf(input.MaxidFilter != null, e => e.id <= input.MaxidFilter)
+                        .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
+                        .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
                         .WhereIf(input.MincustomeridFilter != null, e => e.customerid >= input.MincustomeridFilter)
                         .WhereIf(input.MaxcustomeridFilter != null, e => e.customerid <= input.MaxcustomeridFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.companyFilter), e => e.company.Contains(input.companyFilter))
@@ -98,7 +99,7 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                    select new
                    {
 
-                       o.id,
+                       //o.Id,
                        o.customerid,
                        o.company,
                        o.site_name,
@@ -250,8 +251,8 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
 
         var filteredSite = (await _siteRepository.GetAllReadonlyAsync())
                     .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.company.Contains(input.Filter) || e.site_name.Contains(input.Filter) || e.site_address_1.Contains(input.Filter) || e.site_address_2.Contains(input.Filter) || e.site_address_3.Contains(input.Filter) || e.site_address_4.Contains(input.Filter) || e.site_address_5.Contains(input.Filter) || e.purchase_order.Contains(input.Filter) || e.payment_terms.Contains(input.Filter) || e.notes_site.Contains(input.Filter) || e.notes_internal.Contains(input.Filter) || e.createdby.Contains(input.Filter) || e.notes_preplaster.Contains(input.Filter) || e.notes_ext_frames.Contains(input.Filter) || e.notes_int_frames.Contains(input.Filter) || e.notes_Sanitary.Contains(input.Filter) || e.notes_part_skiting.Contains(input.Filter))
-                    .WhereIf(input.MinidFilter != null, e => e.id >= input.MinidFilter)
-                    .WhereIf(input.MaxidFilter != null, e => e.id <= input.MaxidFilter)
+                    .WhereIf(input.MinidFilter != null, e => e.Id >= input.MinidFilter)
+                    .WhereIf(input.MaxidFilter != null, e => e.Id <= input.MaxidFilter)
                     .WhereIf(input.MincustomeridFilter != null, e => e.customerid >= input.MincustomeridFilter)
                     .WhereIf(input.MaxcustomeridFilter != null, e => e.customerid <= input.MaxcustomeridFilter)
                     .WhereIf(!string.IsNullOrWhiteSpace(input.companyFilter), e => e.company.Contains(input.companyFilter))
@@ -458,6 +459,146 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
 
         return new PagedResultDto<GetSiteForViewDto>(totalCount, results);
     }
+    public async Task<int> SaveNewSite(SiteDto input)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(input.site_name))
+            {
+                throw new UserFriendlyException("Site name is required.");
+            }
+
+            if (string.IsNullOrEmpty(input.site_address_1))
+            {
+                throw new UserFriendlyException("Site address is required.");
+            }
+
+            // Create a new Site entity
+            var site = new Site
+            {
+                customerid = input.customerid,
+                company=input.company,
+                site_name = input.site_name,
+                site_address_1 = input.site_address_1,
+                site_address_2 = input.site_address_2,
+                site_address_3 = input.site_address_3,
+                site_address_4 = input.site_address_4,
+                site_address_5 = input.site_address_5,
+                site_status = input.site_status,
+                purchase_order = input.purchase_order,
+                payment_terms = input.payment_terms,
+                notes_site = input.notes_site,
+                notes_internal = input.notes_internal,
+                calloff_notice = input.calloff_notice,
+                deleted = false, // Default to false on new entries
+                date_start = input.date_start,
+                date_complete = input.date_complete,
+                status = input.status,
+                complete = input.complete,
+                createdby = input.createdby,
+                createddate = DateTime.UtcNow, // Set current date/time
+                disable_no = input.disable_no,
+                validation1 = input.validation1,
+                validation2 = input.validation2,
+                validation3 = input.validation3,
+                validation4 = input.validation4,
+                notes_preplaster = input.notes_preplaster,
+                notes_ext_frames = input.notes_ext_frames,
+                notes_int_frames = input.notes_int_frames,
+                notes_Sanitary = input.notes_Sanitary,
+                notes_part_skiting = input.notes_part_skiting,
+                qslimit = input.qslimit,
+                TenantId=1
+
+            };
+
+            // Insert the new site into the repository
+            var insertedSite = await _siteRepository.InsertAsync(site);
+
+            // Save changes to the database
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            return insertedSite.Id; // Return the new site ID
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error saving new site", ex);
+            throw new UserFriendlyException("An error occurred while saving the site. Please try again.");
+        }
+    }
+    [HttpPost]
+    public async Task UpdateSite(SiteDto input)
+    {
+        try
+        {
+            if (input.Id <= 0)
+            {
+                throw new UserFriendlyException("Invalid Site ID.");
+            }
+
+            if (string.IsNullOrEmpty(input.site_name))
+            {
+                throw new UserFriendlyException("Site name is required.");
+            }
+
+            if (string.IsNullOrEmpty(input.site_address_1))
+            {
+                throw new UserFriendlyException("Site address is required.");
+            }
+            var site = await _siteRepository.GetAll().Where(s => s.Id == input.Id).FirstOrDefaultAsync();
+
+            if (site == null)
+            {
+                throw new UserFriendlyException("Site not found.");
+            }
+
+            site.customerid = input.customerid;
+            site.company = input.company;
+            site.site_name = input.site_name;
+            site.site_address_1 = input.site_address_1;
+            site.site_address_2 = input.site_address_2;
+            site.site_address_3 = input.site_address_3;
+            site.site_address_4 = input.site_address_4;
+            site.site_address_5 = input.site_address_5;
+            site.site_status = input.site_status;
+            site.purchase_order = input.purchase_order;
+            site.payment_terms = input.payment_terms;
+            site.notes_site = input.notes_site;
+            site.notes_internal = input.notes_internal;
+            site.calloff_notice = input.calloff_notice;
+            site.date_start = input.date_start;
+            site.date_complete = input.date_complete;
+            site.status = input.status;
+            site.complete = input.complete;
+            site.disable_no = input.disable_no;
+            site.validation1 = input.validation1;
+            site.validation2 = input.validation2;
+            site.validation3 = input.validation3;
+            site.validation4 = input.validation4;
+            site.notes_preplaster = input.notes_preplaster;
+            site.notes_ext_frames = input.notes_ext_frames;
+            site.notes_int_frames = input.notes_int_frames;
+            site.notes_Sanitary = input.notes_Sanitary;
+            site.notes_part_skiting = input.notes_part_skiting;
+            site.qslimit = input.qslimit;
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site", ex);
+            throw new UserFriendlyException("An error occurred while updating the site. Please try again.");
+        }
+    }
+
     public virtual async Task<List<GetSiteForViewDto>> GetSiteDetailsByCustomerIdAsync(string customerId)
     {
         if (!int.TryParse(customerId, out int parsedCustomerId))
@@ -594,56 +735,7 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
     }
 
 
-    //    public virtual async Task<List<GetSiteForViewDto>> GetSiteDetailsByCustomerIdAsync(string customerId)
-    //    {
-    //        if (!int.TryParse(customerId, out int parsedCustomerId))
-    //        {
-    //            throw new ArgumentException("Invalid Customer ID");
-    //        }
-
-    //        var query = from site in _siteRepository.GetAll().AsNoTracking()
-    //                    join customer in _customerRepository.GetAll().AsNoTracking()
-    //                        on site.customerid equals customer.Id
-    //                    where customer.Id == parsedCustomerId
-    //                    let vsco = (from ps in _plotServiceRepository.GetAll().AsNoTracking()
-    //                                where ps.siteid == site.Id && ps.deleted == false && ps.plotid > 0
-    //                                group ps by ps.siteid into g
-    //                                select new
-    //                                {
-    //                                    CalloffTotal = g.Count(),  // Correct total count of non-deleted plots
-    //                                    CalloffScheduled = g.Count(x => x.status > 5)  // Correct scheduled count
-    //                                }).FirstOrDefault()
-    //                    orderby site.site_name
-    //                    select new GetSiteForViewDto
-    //                    {
-    //                        Site = new SiteDto
-    //                        {
-    //                            Id = site.Id,
-    //                            site_name = site.site_name.Trim(),
-    //                            site_address_1 = site.site_address_1.Trim(),
-    //                            site_address_2 = site.site_address_2.Trim(),
-    //                            site_address_3 = site.site_address_3.Trim(),
-    //                            site_address_4 = site.site_address_4.Trim(),
-    //                            site_address_5 = site.site_address_5.Trim(),
-    //                            createddate = site.createddate,
-    //                            createdddateformated=site.createddate.ToString("dd/MM/yyyy"),
-    //                            company = customer.company,
-    //                            customerid = site.customerid,
-    //                            site_status = site.status,
-    //                            complete = site.complete,
-    //                            deleted = site.deleted,
-    //                            Complete_Overide = site.Complete_Overide,
-    //                            CalloffTotal = vsco != null ? vsco.CalloffTotal : 0,
-    //                            CalloffScheduled = vsco != null ? vsco.CalloffScheduled : 0,
-    //                            Scheduled = (vsco != null && vsco.CalloffTotal > 0)
-    //                                ? Math.Round(((double)vsco.CalloffScheduled / vsco.CalloffTotal) * 100, 2)
-    //                                : 0
-    //                        }
-    //                    };
-
-    //        return await query.ToListAsync();
-    //    }
-
+  
 
 
     public virtual async Task<GetSiteForViewDto> GetSiteForView(int id)

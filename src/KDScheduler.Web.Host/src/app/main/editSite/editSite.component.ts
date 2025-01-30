@@ -6,6 +6,7 @@ import { CellInfo, Customer, EditSiteAppServiceProxy, PriorityEntity, SelectedRa
 import { Paginator } from 'primeng/paginator';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 import { DxDataGridComponent, DxTextBoxComponent ,DxPopupModule, DxToolbarModule } from 'devextreme-angular';
 import { GridData, GridDataService2 } from './grid-data.service';
@@ -15,7 +16,7 @@ import { truncateSync } from 'fs';
 import { DxoDataSourceComponent } from '@node_modules/devextreme-angular/ui/nested';
 import CustomStore from 'devextreme/data/custom_store';
 import { DataSourceforGrid } from '../schedule/models/get-deleted-tasks-model';
-import { CellClickEvent, CellDblClickEvent, CellPreparedEvent, ContentReadyEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, CellDblClickEvent, CellPreparedEvent, ContentReadyEvent, RowInsertedEvent, RowUpdatedEvent, RowRemovedEvent } from 'devextreme/ui/data_grid';
 import { Appointment, appointmentUpdateModel } from '../schedule/models/calloff-model';
 import { DateTime } from 'luxon';
 
@@ -29,6 +30,10 @@ import { ThemeSelectionPanelComponent } from '@app/shared/layout/theme-selection
 import { calloffUpdateModel, plotUpdateModel,plotModel } from './models/calloff-model';
 import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
 import { MessagesTypes } from '../schedule/Enums/dev-extreeme-meesages';
+import { Site_ContactDto, SiteDto } from '@shared/service-proxies/service-proxies';
+import { Theme10BrandComponent } from '@app/shared/layout/themes/theme10/theme10-brand.component';
+import { BlockScrollStrategy } from '@node_modules/@angular/cdk/overlay';
+import { SiteContactDto } from './models/SiteContactDto';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -37,10 +42,93 @@ import { MessagesTypes } from '../schedule/Enums/dev-extreeme-meesages';
     animations: [appModuleAnimation()],
 })
 export class EditSiteComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit {
-closeCalloffpopup() {
-  this.isDoubleClickPopupVisible = false;
 
- 
+  onRowRemoved(event: RowRemovedEvent) {
+    debugger;
+    const contactId = event.data.Site_Contact_id;  // Get the ID of the contact
+    // this.message.confirm(
+    //   'Are you sure you want to delete this Plot?',
+    //   '',
+    //   (result: boolean) => {
+    //     if (result) {}
+    // console.log("Soft Deleting Contact ID:", contactId);
+  
+    this._EditSiteAppServiceProxy.DeleteSiteContact(contactId).subscribe({
+      next: () => {
+        console.log("Contact soft-deleted successfully.");
+        // this.loadSiteContacts(); // Refresh grid to reflect changes
+      },
+      error: (error) => {
+        console.error("Error soft deleting contact:", error);
+      }
+    });
+  }
+onRowUpdated(event: RowUpdatedEvent) {
+  debugger;
+  const updatedContact = new Site_ContactDto({
+    id: event.data.Site_Contact_id, // Keep existing ID
+    siteID: Number(this.siteId),
+    fullName: event.data.fullName || '',
+    position: event.data.position || '',
+    fax: event.data.fax || '',
+    notes: event.data.notes || '',
+    telephone: event.data.telephone || '',
+    email: event.data.email || '',
+    deleted: event.data.deleted ?? false, // Ensure 'deleted' is boolean
+  });
+
+
+  this._EditSiteAppServiceProxy.UpdateSiteContact(updatedContact).subscribe({
+    next: (response) => {
+      // console.log("Contact updated successfully:", response);
+      this._schedulerCommand.ShowMessage('Contact updated successfully', MessagesTypes.success);
+      // this.loadSiteContacts(); // Refresh grid
+      this.GetSiteContact(this.siteId);
+    },
+    error: (error) => {
+      // console.error("Error updating contact:", error);
+      this._schedulerCommand.ShowMessage('Failed to updating contact. Please try again.', MessagesTypes.error);
+    }
+  });
+}
+onRowInserted(event: RowInsertedEvent) {
+  // console.log("Inserted Data:", event.data); // Debugging Log
+  debugger;
+
+  const newContact = new Site_ContactDto({
+    id: 0, // ID should be 0 for new contacts
+    siteID: Number(this.siteId),
+    fullName: event.data.fullName || '',
+    position: event.data.position || '',
+    fax: event.data.fax || '',
+    notes: event.data.notes || '',
+    telephone: event.data.telephone || '',
+    email: event.data.email || '',
+    deleted: false, // Always false when adding
+  });
+
+  console.log("Sending to API:", newContact);
+
+  this._EditSiteAppServiceProxy.AddSiteContact(newContact).subscribe({
+    next: (response) => {
+      this._schedulerCommand.ShowMessage('Site added contact successfully', MessagesTypes.success);
+      this.GetSiteContact(this.siteId);
+    },
+    error: (error) => {
+      // console.error("Error adding contact:", error);
+      this._schedulerCommand.ShowMessage('Failed to add contact. Please try again.', MessagesTypes.error);
+    }
+  });
+}
+
+  customerId: any;
+  customerName: any;
+  newSiteId: any;
+  IsEditSite:boolean = false;
+  // @Input() CustomerId: string;
+
+  closeCalloffpopup() {
+  this.isDoubleClickPopupVisible = false;
 }
   
 
@@ -49,21 +137,7 @@ closeCalloffpopup() {
     this.isDoubleClickPopupVisible = false;
   }
 
-  // AddEditCalloff() {
-  //  
-  //   this.isShowEditCalloffpopupVisible= true;
-  // }
-
- 
-  // ShowAddEditNote() {
-  //   this.isAdminSiteNotesPopupVisible = true;
-  //   this.IsAdminSiteNote=false;
-  // }
-  // AddReminder() {
-  //   this.ShowAddReminder();
-  // }
-
-// [x: string]: any;
+private isSelectingZeros = false;
 public plotData: plotModel;
 public callOffData: calloffUpdateModel;
   plotServiceDataSource: any[] = []; // Source for dynamic service names
@@ -114,12 +188,10 @@ public callOffData: calloffUpdateModel;
     dataSource2: DataSource;
     gridDataSource: any[] = [];
     contextMenuItems: any[] = [];
-    // contextMenuTarget: string = '';
     contextMenuVisible: boolean = false;
     MainGridDataSource:  DataSourceforGrid;
     CalloffEditDataSource: any;
     siteDataSource: any;
-    // data: CellInfo[] = [];
     data: SelectedCellInfo[] = [];
     buttonText:string;
     selectedRange:SelectedRange = {};
@@ -138,7 +210,6 @@ public callOffData: calloffUpdateModel;
     isDisabled:boolean =false;
     isDisabledMenu:boolean =false;
     isTooltipVisible:boolean=false;
-    // plotServiceDataSource: any;
     houseDataSource: any;
     AllFilter: boolean = true;
     ActiveCustomersFilter: boolean = false;
@@ -146,7 +217,7 @@ public callOffData: calloffUpdateModel;
     isPopForEditSnag: boolean = false;
     CompleteSiteFilter: boolean = false;
     isLoading: boolean = true;
-    
+    siteData: SiteDto;
     tooltipVisible: boolean = false;
 tooltipTarget: string = '';
 selectedRowData: any = {};
@@ -155,13 +226,6 @@ loadOptions: any = {
   take: 10,     
 };
     siteId: string = '';
-    // items = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot(event)},
-    // { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
-    // { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event,this.loadOptions) },
-    // { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff(event) },
-    // { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors(event) },
-    // { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff(event) },
-    // ];
     priorities = [
         'All',
         'Active Customers',
@@ -210,7 +274,8 @@ loadOptions: any = {
         private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
         private _gridDataService: GridDataService2 ,
         private _schedulerCommand:schedulerCommandService,
-        private route: ActivatedRoute
+        private route: ActivatedRoute,private router: Router
+        
     ) {
         super(injector);
         this.onRefreshEvent();
@@ -297,30 +362,104 @@ loadOptions: any = {
       this.isAdminSiteNotesPopupVisible = false;
     }
     ngOnInit(): void {
-    
-   
-    
-
+      debugger
       this.route.queryParams.subscribe((params) => {
-        const siteId = params['siteId'];
-        this.siteId = siteId; 
-        if (siteId) {
-          this.MainGridDataSource = new DataSourceforGrid();
-          this.MainGridDataSource.key = 'plot_ref';
-          this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
-          console.log(this.MainGridDataSource,'MainGridDataSource')
-          this.GetSiteDetails(siteId); // Your logic to handle the siteId
-          const defaultPageNumber = '1';
-          const defaultPageSize = '10';
-          this.GetHouseDetails(siteId);
-          this.GetSiteContact(siteId);          
-
-          // this.callOffData.colors='green';
+        debugger;
+        console.log("Query Params:", params);
+      
+        // this.IsEditSite = params['IsEditSite'];
+        this.IsEditSite = params['IsEditSite'] === "true";
+        this.siteId = params['siteId'];
+      
+        console.log("IsEditSite:", this.IsEditSite);
+        console.log("Site ID:", this.siteId);
+      
+        if (this.IsEditSite == true ) {
+          if (this.siteId) {
+            this.MainGridDataSource = new DataSourceforGrid();
+            this.MainGridDataSource.key = 'plot_ref';
+            this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
+            console.log(this.MainGridDataSource,'MainGridDataSource')
+            this.GetSiteDetails(this.siteId); // Your logic to handle the siteId
+            const defaultPageNumber = '1';
+            const defaultPageSize = '10';
+            this.GetHouseDetails(this.siteId);
+            this.GetSiteContact(this.siteId);          
+  
+            // this.callOffData.colors='green';
+  
+          } else {
+            console.error('No siteId found in query parameters.');
+          }
+        } else if  (this.IsEditSite == false ) {
+          this.customerName = params['customerName'];
+          this.customerId = params['customerId'];
+          console.log('Customer ID:', this.customerId);
+          console.log('Site ID:', this.siteId);
 
         } else {
-          console.error('No siteId found in query parameters.');
+          console.warn("Missing or invalid siteId");
         }
       });
+      this.siteData = new SiteDto();
+      this.siteData.id = 0;
+      // this.siteData.customerid = Number(this.customerId);
+      this.siteData.customerid = 0;
+
+      this.siteData.company = '';
+      this.siteData.site_name = '';
+      this.siteData.site_address_1 = '';
+      this.siteData.site_address_2 = '';
+      this.siteData.site_address_3 = '';
+      this.siteData.site_address_4 = '';
+      this.siteData.site_address_5 = '';
+      this.siteData.site_status = 0;
+      this.siteData.purchase_order = '';
+      this.siteData.payment_terms = '';
+      this.siteData.notes_site = '';
+      this.siteData.notes_internal = '';
+      this.siteData.calloff_notice = 0;
+      this.siteData.deleted = false;
+      this.siteData.date_start =DateTime.fromJSDate(new Date()),
+      this.siteData.date_complete = DateTime.fromJSDate(new Date()),
+      this.siteData.status = 0;
+      this.siteData.complete = 0;
+      this.siteData.createdby = '';
+      this.siteData.createddate = DateTime.fromJSDate(new Date()),
+      this.siteData.disable_no = false;
+      this.siteData.validation1 = 0;
+      this.siteData.validation2 = 0;
+      this.siteData.validation3 = 0;
+      this.siteData.validation4 = 0;
+      this.siteData.notes_preplaster ='';
+      this.siteData.notes_ext_frames = '';
+      this.siteData.notes_int_frames = '';
+      this.siteData.notes_Sanitary = '';
+      this.siteData.notes_part_skiting = '';
+      this.siteData.qslimit = 0;
+      this.siteData.complete_Overide = false;
+      // this.route.queryParams.subscribe(params => {
+      //   this.IsEditSite = params['IsEditSite'];
+      
+        
+        
+       
+     
+      // });
+      
+
+    
+
+      // this.route.queryParams.subscribe((params) => {
+      //   debugger;
+      //   this.IsEditSite= params['IsEditSite']
+      //   if(this.IsEditSite == true) {
+      //     debugger
+      //   const siteId = params['siteId'];
+      //   this.siteId = siteId; 
+       
+      // }
+      // });
  
         // this.loadPlotServiceData();
         
@@ -897,166 +1036,191 @@ debugger;
 /* ----------------------------------------------------------
    Left-click logic: onCellClick
    ---------------------------------------------------------- */
-   onCellClick(e: CellClickEvent): void {
-    // this.isDoubleClickPopupVisible =false;
-    // Only handle left-click on data rows
-    if (!e || e.rowType !== 'data') return;
-    if (e.event && e.event.button !== 0) return; // 0 = left mouse button
-  
-    // Skip if it's a command column or has no dataField
-    const column = e.column as any;
-    if (!column.dataField || column.command) return;
-  
-    // 1) If column is one of these, do NOT highlight or show a popup
-    if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
-      return;
-    }
-  
-    // The cell value as string
-    const cellValue = e.value;
-    if (cellValue === undefined || cellValue === null) return;
-    const cellStr = cellValue.toString().trim();
-    if (!cellStr) return; // skip empty
-  
-    // 2) If the cell's value starts with '0', highlight only that cell, clear others
-    if (cellStr.startsWith('0')) {
-      this.clearAllSelections(e.component);
-  
-      const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
-      if (cellElement) {
-        cellElement.classList.add('cell-selected');
-        this.data = [
-          {
-            rowIndex: e.rowIndex,
-            columnIndex: e.columnIndex,
-            cellValue: cellStr,
-          },
-        ];
-      }
-      // Because it starts with '0', we do NOT show the popup
-      return;
-    }
-  
-    // 3) Otherwise (non-empty, not starting with '0'):
-    //    If it's already selected => clear everything
-    const isAlreadySelected = this.data.some(
-      (item) => item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex
-    );
-    if (isAlreadySelected) {
-      this.clearAllSelections(e.component);
-      // Do not show a popup if we are just clearing
-      return;
-    }
-  
-    // 4) Highlight all cells with the same content
-    this.clearAllSelections(e.component);
-    const rows = e.component.getVisibleRows();
-    const columns = e.component
-      .getVisibleColumns()
-      .filter((col) => !(col as any).command);
-  
-    rows.forEach((row, rowIndex) => {
-      columns.forEach((col, colIndex) => {
-        const val = e.component.cellValue(rowIndex, colIndex);
-        if (val && val.toString().trim() === cellStr) {
-          const cellElem = e.component.getCellElement(rowIndex, colIndex);
-          if (cellElem) {
-            cellElem.classList.add('cell-selected');
-            this.data.push({
-              rowIndex,
-              columnIndex: colIndex,
-              cellValue: cellStr,
-            });
-          }
-        }
-      });
-    });
-  
-    // 5) Since it's not in plot_ref/house_name/plot_id,
-    //    not empty, and not starting with '0', show popup
-    debugger
-    
-    this.status = this.getStatus(e.displayValue);
-    if (this.status !== '0') {
-      this.popupData =e.displayValue;
-          this.isDoubleClickPopupVisible = true;
 
-      // const cellValue = this.extractSecondValue(e.displayValue);
-      // this.GetCalloffDetails(cellValue);
-          //   this.popupData = {
-          // Callref: this.CalloffDataSource[0]?.callref,
-          // plot_description: this.CalloffDataSource[0]?.plot_description,
-          // service_description: this.CalloffDataSource[0]?.service_description,
-          // datescheduled: this.CalloffDataSource[0]?.formatteddatescheduled,
-          // Assinto: this.CalloffDataSource[0]?.staff,
-          // status: this.CalloffDataSource[0]?.status,
-          // Callref: 555,
-          // plot_description: '555',
-          // service_description: '555',
-          // datescheduled:  '555',
-          // Assinto:  '555',
-          // status:  '555',
-        // };}
-  //       this.isPopupVisible = true;
-    // this.isDoubleClickPopupVisible = true;
-    // Assign whatever data you want for the popup
-  
-  // }
-    }}
-  /** Clear all highlighted cells in the grid. */
-  private clearAllSelections(component: any): void {
-    const selectedCells = component.element().querySelectorAll('.cell-selected');
-    selectedCells.forEach((cell: Element) => {
-      cell.classList.remove('cell-selected');
-    });
-    this.data = []; // reset your tracking array
-  }
-  
+
+
+
+   onCellClick(e: CellClickEvent): void {
+     // 1) If user clicked outside data rows (header, group footer, etc.):
+     if (!e || e.rowType !== 'data') {
+       // Optionally clear zero‐selection if we were in that mode:
+       if (this.isSelectingZeros) {
+         this.clearAllSelections(e.component);
+         this.isSelectingZeros = false;
+       }
+       // If you ALSO want to close the popup when clicking outside, do:
+       // this.isDoubleClickPopupVisible = false;
+       return;
+     }
+   
+     // 2) Only handle left mouse clicks
+     if (e.event && e.event.button !== 0) return;
+   
+     // 3) Skip if it's a command column or has no dataField
+     const column = e.column as any;
+     if (!column.dataField || column.command) return;
+   
+     // 4) Skip certain columns (plot_ref, etc.)
+     if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
+       return;
+     }
+   
+     // 5) Get the cell value (as a string)
+     const cellValue = e.value;
+     if (cellValue === undefined || cellValue === null) return;
+     const cellStr = cellValue.toString().trim();
+     if (!cellStr) return; // empty, ignore
+   
+     // --- A) If the cell's value starts with '0': ---
+     if (cellStr.startsWith('0')) {
+       // If we are not currently in "zero‐selecting" mode, start it
+       this.isDoubleClickPopupVisible=false;
+       if (!this.isSelectingZeros) {
+         this.clearAllSelections(e.component);
+         this.isSelectingZeros = true;
+       }
+       // Highlight this '0' cell if not already highlighted
+       const alreadySelected = this.data.some(
+         (item) => item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex
+       );
+       if (!alreadySelected) {
+         const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
+         if (cellElement) {
+           cellElement.classList.add('cell-selected');
+           this.data.push({
+             rowIndex: e.rowIndex,
+             columnIndex: e.columnIndex,
+             cellValue: cellStr,
+           });
+         }
+       }
+   
+       // IMPORTANT: Decide whether to hide or keep the popup when clicking '0'
+       // If you want the popup to close, do this:
+       // this.isDoubleClickPopupVisible = false;
+       // Otherwise, leave it alone to keep the popup open.
+   
+       // Do NOT show or update popup for '0' cells, then just return:
+       return;
+     }
+   
+     // --- B) The cell does NOT start with '0': ---
+     // If we were in zero‐select mode, clear that out.
+     if (this.isSelectingZeros) {
+       this.clearAllSelections(e.component);
+       this.isSelectingZeros = false;
+     }
+   
+     // 6) Get the second semicolon‐delimited piece (e.g., "33317" from "9;33317;10/04;2")
+     const parts = cellStr.split(';');
+     if (parts.length < 2) {
+       // If there's no second piece, decide what you want to do.
+       // For safety, just return (skip highlighting).
+       return;
+     }
+     const matchKey = parts[1].trim();
+   
+     // 7) Remove code that hides the popup or returns early if the cell is already selected.
+     //    Instead, always re‐highlight and re‐open the popup with updated data.
+   
+     // Clear existing highlights
+     this.clearAllSelections(e.component);
+   
+     // Highlight all cells that share the same second piece
+     const rows = e.component.getVisibleRows();
+     const columns = e.component
+       .getVisibleColumns()
+       .filter((col) => !(col as any).command);
+   
+     rows.forEach((row, rowIndex) => {
+       columns.forEach((col, colIndex) => {
+         const val = e.component.cellValue(rowIndex, colIndex);
+         if (val) {
+           const valStr = val.toString().trim();
+           const valParts = valStr.split(';');
+           const valSecond = valParts[1]?.trim() || '';
+           if (valSecond === matchKey) {
+             const cellElem = e.component.getCellElement(rowIndex, colIndex);
+             if (cellElem) {
+               cellElem.classList.add('cell-selected');
+               this.data.push({
+                 rowIndex,
+                 columnIndex: colIndex,
+                 cellValue: valStr,
+               });
+             }
+           }
+         }
+       });
+     });
+   
+     // 8) Keep the popup open (or reopen it) and UPDATE its data
+     //    so that each new click refreshes the popup content.
+     this.status = this.getStatus(e.displayValue);
+     // If you only want the popup if status != '0':
+     if (this.status !== '0') {
+       // Update or repopulate your popupData from e.displayValue (or from matchKey, etc.)
+       this.popupData = e.displayValue;
+   
+       // Keep the popup visible:
+       this.isDoubleClickPopupVisible = true;
+     }
+   }
+   
+   // Helper: clear all .cell-selected highlights and your tracking array
+   private clearAllSelections(component: any): void {
+     const selectedCells = component.element().querySelectorAll('.cell-selected');
+     selectedCells.forEach((cell: Element) => {
+       cell.classList.remove('cell-selected');
+     });
+     this.data = [];
+   }
+   
   
   
   
   /* ----------------------------------------------------------
      Right-click logic: onContextMenuPreparing
      ---------------------------------------------------------- */
-  onContextMenuPreparing(e: any): void {
-    // Only if it’s a data row
-    if (!e.row || e.row.rowType !== 'data') {
-      e.cancel = true;
-      return;
+     onContextMenuPreparing(e: any): void {
+      // Only if it’s a data row
+      if (!e.row || e.row.rowType !== 'data') {
+        e.cancel = true;
+        return;
+      }
+    
+      // The column dataField
+      const { dataField } = e.column;
+      if (!dataField) {
+        e.cancel = true;
+        return;
+      }
+    
+      // The actual cell value
+      const cellVal = e.row.data[dataField];
+      if (!cellVal) {
+        // Empty cell => no menu
+        e.cancel = true;
+        return;
+      }
+      const cellStr = cellVal.toString().trim();
+    
+      // If the column is one of plot_ref, house_name, or plot_id => show contextMenuForPlot
+      if (['plot_ref', 'house_name', 'plot_id'].includes(dataField)) {
+        e.items = this.contextMenuForPlot;
+        return;
+      }
+    
+      // If content starts with '0' => show zeroStartMenuItems
+      if (cellStr.startsWith('0')) {
+        e.items = this.zeroStartMenuItems;
+        return;
+      }
+    
+      // Otherwise => show contextMenuForOtherColumns
+      e.items = this.contextMenuForOtherColumns;
     }
-  
-    // The column dataField
-    const { dataField } = e.column;
-    if (!dataField) {
-      e.cancel = true;
-      return;
-    }
-  
-    // The actual cell value
-    const cellVal = e.row.data[dataField];
-    if (!cellVal) {
-      // Empty cell => no menu
-      e.cancel = true;
-      return;
-    }
-    const cellStr = cellVal.toString().trim();
-  
-    // 1) If the column is plot_ref, house_name, or plot_id => show contextMenuForPlot
-    //    Don't highlight on right-click
-    if (['plot_ref', 'house_name', 'plot_id'].includes(dataField)) {
-      e.items = this.contextMenuForPlot;
-      return;
-    }
-  
-    // 2) If content starts with '0' => show SelectedtMenuItems
-    if (cellStr.startsWith('0')) {
-      e.items = this.SelectedtMenuItems;
-      return;
-    }
-  
-    // 3) Otherwise => show contextMenuForOtherColumns
-    e.items = this.contextMenuForOtherColumns;
-  }
+    
   
 
  
@@ -1247,8 +1411,104 @@ debugger;
           }
         }
       }}
-   
-
+      onCustomerValueChanged(e: any){
+        debugger
+        this.siteData.company = e.value;
+      }
+      onSiteBoxValueChanged(e: any){
+        this.siteData.site_name = e.value;
+      }
+      onsite_address_1ValueChanged(e: any){
+        this.siteData.site_address_1 = e.value;
+      }
+      onsite_address_2ValueChanged(e: any){
+        this.siteData.site_address_2 = e.value;
+      }
+      onsite_address_3ValueChanged(e: any){
+        this.siteData.site_address_3 = e.value;
+      }
+      onsite_address_4ValueChanged(e: any){
+        this.siteData.site_address_4 = e.value;
+      }
+      onsite_address_5ValueChanged(e: any){
+        this.siteData.site_address_5 = e.value;
+      }
+      onsite_purchase_orderValueChanged(e: any){
+        this.siteData.purchase_order = e.value;
+      }
+      onsite_StartDateValueChanged(e: any){
+        if (e.value) {
+          debugger
+          this.siteData.date_start = DateTime.fromJSDate(e.value); // Store as DateTime
+        } else {
+          this.siteData.date_start  = null; // Handle null case
+        }
+      }
+      onSiteNotesValueChanged(e: any){
+        this.siteData.notes_site = e.value;
+      }
+      oncalloff_noticeValueChanged(e: any){
+        this.siteData.calloff_notice = e.value;
+      }
+      onsiteCompleteByValueChanged(e: any){
+        if (e.value) {
+          this.siteData.date_complete = DateTime.fromJSDate(e.value); // Store as DateTime
+        } else {
+          this.siteData.date_complete = null; // Handle null case
+        }
+        // this.siteData.date_complete = DateTime.fromJSDate(e.value).toFormat('yyyy-MM-dd HH:mm:ss');
+        debugger
+      }
+      formatDate(date: Date): string {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+      
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      }
+      saveOrUpdateSite()
+      {
+        if (this.IsEditSite) {
+          this.updateSite(); // Call update function when editing
+      } else {
+          this.saveNewSite(); // Call save function when adding a new site
+      }
+      }
+      saveNewSite(): void {
+        debugger;
+        this.siteData.customerid = this.customerId;
+        this._EditSiteAppServiceProxy
+            .SaveNewSite(this.siteData)
+            .subscribe({
+                next: (response: any) => { 
+                    this._schedulerCommand.ShowMessage('Site added successfully', MessagesTypes.success);
+                    this.newSiteId=response.result;;
+                    this.router.navigate(['/app/main/editSite'], { queryParams: { siteId: this.newSiteId,IsEditSite:this.IsEditSite=true } });
+                },
+                error: (err) => {
+                    console.error('Error saving site:', err);
+                    this._schedulerCommand.ShowMessage('Failed to add site. Please try again.', MessagesTypes.error);
+                }
+            });
+    }
+    updateSite(): void {
+      debugger;
+          this._EditSiteAppServiceProxy
+          .UpdateSite(this.siteData)
+          .subscribe({
+              next: (response: any) => { 
+                  this._schedulerCommand.ShowMessage('Site updated successfully', MessagesTypes.success);
+              },
+              error: (err) => {
+                  console.error('Error saving site:', err);
+                  this._schedulerCommand.ShowMessage('Failed to update site. Please try again.', MessagesTypes.error);
+              }
+          });
+        
+    }
     GetSiteDetails(siteid: string) {
         this._EditSiteAppServiceProxy
             .GetSiteDetails(siteid)
@@ -1274,7 +1534,7 @@ debugger;
                       typeId: 1,
                       startDate: new Date(),
                       datescheduled: DateTime.fromJSDate(new Date()),
-                      callRef: 7970,
+                      callRef: 0,
                       jobNotes: '',
                       noOfStaff: 1,
                       requestBy: '',
@@ -1296,7 +1556,7 @@ debugger;
                       siteId: '',
                       index_staff_qty:0,
                       requestedBy:'',
-                      sitetext:'Avant',
+                      sitetext:'',
                       job_notes:'',
                       next_available:'',
                       customerName:'',
@@ -1306,7 +1566,12 @@ debugger;
                       description:'',
                       notesprice:0,
                     };
-                   
+                    debugger
+                  this.customerId = this.gridDataSource[0]?.customerid;
+                   this.siteData.customerid =  this.gridDataSource[0]?.customerid;
+                   this.siteData.id = Number(this.siteId);
+                   this.siteData.customerid = Number(this.siteId);
+                   this.siteData.company = this.gridDataSource[0]?.site_name?.trim();
                     this.callOffData.siteId =this.siteId;
                     this.callOffData.sitetext =this.gridDataSource[0]?.site_name?.trim();
                     this.callOffData.customerName =this.gridDataSource[0]?.company?.trim();
@@ -1332,6 +1597,90 @@ debugger;
                 },
             });
     }
+    UpdateSiteDetails(siteid: string) {
+      this._EditSiteAppServiceProxy
+          .GetSiteDetails(siteid)
+          .pipe()
+          .subscribe({
+              next: (response) => {
+                  const itemsArray = response.body.result.items;
+                  this.gridDataSource = itemsArray.map((item) => item.site);
+                  console.log(this.gridDataSource, "this.gridDataSource55");
+                  if (this.gridDataSource[0]?.disabled === 'True') {
+                    this.isDisabled = true;
+                    this.buttonText = 'Disable NO ON';
+                  }
+                  else {
+                    this.isDisabled = false;
+                    this.buttonText = 'Disable NO OFF';
+                  }
+                  this.callOffData  = {
+                    date: new Date(),
+                    staffId: 1,
+                    site: '',
+                    endDate: new Date(),
+                    typeId: 1,
+                    startDate: new Date(),
+                    datescheduled: DateTime.fromJSDate(new Date()),
+                    callRef: 7970,
+                    jobNotes: '',
+                    noOfStaff: 1,
+                    requestBy: '',
+                    otherJobs: '',
+                    otherPrice: 0,
+                    percentageOfDay: 0,
+                    fitToCancellation: false,
+                    duration: 0,
+                    colors: '',
+                    title: '',
+                    hideSiteNotes: false,
+                    plots: '',
+                    hideSpecificationNotes: false,
+                    applicatorPrice: 0,
+                    am: false,
+                    status: 1,
+                    notes: '',
+                    start_time: 0,
+                    siteId: '',
+                    index_staff_qty:0,
+                    requestedBy:'',
+                    sitetext:'Avant',
+                    job_notes:'',
+                    next_available:'',
+                    customerName:'',
+                    address:'',
+                    Reason:'',
+                    plot_description:'',
+                    description:'',
+                    notesprice:0,
+                  };
+                  debugger
+                  this.customerId = this.gridDataSource[0]?.customer_id;
+                  this.callOffData.siteId =this.siteId;
+                  this.callOffData.sitetext =this.gridDataSource[0]?.site_name?.trim();
+                  this.callOffData.customerName =this.gridDataSource[0]?.company?.trim();
+                  this.callOffData.noOfStaff=1;
+                  this.callOffData.address=this.gridDataSource[0]?.site_address_2?.trim() + '  '+ this.gridDataSource[0]?.site_address_3?.trim();
+                  this.tabs = [
+                  { label: 'Original',content: this.gridDataSource[0]?.notes_internal,},
+                  { label: 'Pre Plaster',content: this.gridDataSource[0]?.notes_preplaster,},
+                  { label: 'Ext Frames',content: this.gridDataSource[0]?.notes_ext_frames,},
+                  { label: 'Int Frames',content: this.gridDataSource[0]?.notes_int_frames,},
+                  { label: 'Sanitary',content: this.gridDataSource[0]?.notes_Sanitary,},
+                  { label: 'Part L Skirt',content: this.gridDataSource[0]?.notes_part_skiting,},
+                ];
+                 this.activeTab = this.tabs[0];
+             
+              this.siteName=this.gridDataSource[0]?.site_name?.trim()
+                  this.dataSource2 = new DataSource({
+                      store: new ArrayStore({
+                          data: this.gridDataSource,
+                          key: "siteid",
+                      }),
+                  });
+              },
+          });
+  }
     GetSiteContact(siteid: string) {
       this._EditSiteAppServiceProxy
           .GetSiteContact(siteid)
@@ -1341,7 +1690,7 @@ debugger;
                   const itemsArray = response.body.result.items;
                   // console.log(itemsArray, "itemsArrayGetSiteContact");
                   this.SiteContactDataSource = itemsArray.map((item) => item.site_Contact);
-                  // console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
+                  console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
               },
           });
   }
@@ -1395,11 +1744,7 @@ debugger
         .subscribe({
             next: (response) => {
                 const itemsArray = response.body.result.items;
-                // console.log(itemsArray, "itemsArrayGetSiteContact");
-                // console.log(itemsArray, "this.Sitedfgdfgdg");
 
-                // this.SiteContactDataSource 
-                // const Disable = itemsArray.map((item) => item);
             },
         });
 }

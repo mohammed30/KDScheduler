@@ -24,7 +24,7 @@ import { CustomerComponent } from '../customers/customer/customer.component';
     animations: [appModuleAnimation()],
 })
 export class MainPageComponent extends AppComponentBase implements OnInit, OnDestroy, AfterViewInit {
-    [x: string]: any;
+
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild('SearchBoxSite', { static: false }) txtSearchBoxSite: DxTextBoxComponent;
     @ViewChild('SearchBoxCalloff', { static: false }) txtSearchBoxCalloff: DxTextBoxComponent;
@@ -43,6 +43,7 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     dataSource: DataSource;
     gridDataSource: DataSource;
     loadCustemerVisible: boolean = false;
+    IsEditSite: boolean = false;
     popupVisible = false;
     pageSize: number = 10;
     isLoading = false;
@@ -52,6 +53,11 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     priorityEntities: PriorityEntity[] = [];
     siteId: string;
     customerid: string;
+    addHouseUnderCustomerModal: any;
+    addHouseModal: any;
+    customerId: any;
+data: any;
+    customerName: string;
     constructor(
         injector: Injector,
         private _customerService: CustomerAppServiceProxy,
@@ -59,9 +65,9 @@ export class MainPageComponent extends AppComponentBase implements OnInit, OnDes
     ) {
         super(injector);
     }
-    navigateToEditSite(siteId: string): void {
-      this.router.navigate(['/app/main/editSite'], { queryParams: { siteId: siteId } });
-  }
+//     navigateToEditSite(siteId: string): void {
+//       this.router.navigate(['/app/main/editSite'], { queryParams: { siteId: siteId } });
+//   }
     ngOnInit(): void {
         this.getCustomersData(true, false, false, false);
     }
@@ -156,16 +162,25 @@ onEditHouseButtonClick(): void {
 
 onEditSiteButtonClick(e?: any): void {
     debugger;
-  
+    this.currentCustomer 
     // Check if the event and row exist
-    const siteId = e?.row?.data?.id;
-  
-    if (siteId) {
+    this.siteId = e?.row?.data?.id;
+    this.customerid  = this.currentCustomer.customer_id.toString();
+
+   this.customerName = this.currentCustomer.company;
+
+    if (this.siteId) {
+debugger;
       // Edit existing site with the given siteId
-      this.router.navigate(['/app/main/editSite'], { queryParams: { siteId } });
+      this.router.navigate(['/app/main/editSite'], { queryParams: { siteId:this.siteId,IsEditSite:true } });
     } else {
       // Open the page for creating a new site without any parameters
-      this.router.navigate(['/app/main/editSite']);
+    //   this.router.navigate(['/app/main/editSite']);
+    this.router.navigate(['/app/main/editSite'], {
+
+        queryParams: { customerId: this.customerid,customerName: this.customerName,IsEditSite:false}
+        // queryParams: { customerId: this.customerid,   customerName: this.customerName  }
+      });
     }
   }
 onGoButtonClick(): void {

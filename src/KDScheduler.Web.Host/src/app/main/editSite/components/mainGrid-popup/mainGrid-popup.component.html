@@ -9,7 +9,7 @@
 [showCloseButton]="true"
 title=""
 (onHidden)="closePopup(false)"
-[closeOnOutsideClick]="true"
+[closeOnOutsideClick]="false"
 
 >
 <div [style.backgroundColor]="getPopupBackgroundColor()" *dxTemplate="let data of 'content'">

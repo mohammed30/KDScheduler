@@ -55,7 +55,7 @@
     class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
-      (onClick)="houseModal.show(2061)"
+      (onClick)="houseModal.show(this.customerId)"
       hint="House Types"
       text="House Types"
       icon="../../../assets/common/images/house.svg"
@@ -106,9 +106,10 @@
       height="30px"
       stylingMode="Outlined"
       width="100px"
-      hint="Save"
-      text="Save"
+      hint="{{ IsEditSite ? 'Update' : 'Save' }}"
+      [text]=" IsEditSite ? 'Update' : 'Save'"
       icon="../../../assets/common/images/icons8-save-30.png"
+      (onClick)="saveOrUpdateSite()"
       [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
     ></dx-button>
 
@@ -133,7 +134,7 @@
       <label for="customer">Customer</label>
       <div class="customer-container">
         <div class="div70">
-          <dx-text-box [value]="gridDataSource[0]?.company?.trim() || ''"></dx-text-box>
+          <dx-text-box [value]="gridDataSource[0]?.company?.trim() || customerName  "(onValueChanged)="onCustomerValueChanged($event)"></dx-text-box>
         </div>
         <div class="div30">
           <dx-button
@@ -149,15 +150,15 @@
         </div>
       </div>
       <label for="site">Site</label>
-      <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''"></dx-text-box>
+      <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''" (onValueChanged)="onSiteBoxValueChanged($event)"></dx-text-box>
 
       <label for="address">Address</label>
-      <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''"></dx-text-box>
-      <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''"></dx-text-box>
+      <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''" (onValueChanged)="onsite_address_1ValueChanged($event)"></dx-text-box>
+      <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''" (onValueChanged)="onsite_address_2ValueChanged($event)"></dx-text-box>
       <div class="form-row">
-        <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''"></dx-text-box>
-        <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''"></dx-text-box>
-        <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''"></dx-text-box>
+        <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''" (onValueChanged)="onsite_address_3ValueChanged($event)"></dx-text-box>
+        <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''" (onValueChanged)="onsite_address_4ValueChanged($event)"></dx-text-box>
+        <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''" (onValueChanged)="onsite_address_5ValueChanged($event)"></dx-text-box>
       </div>
     </div>
   </div>
@@ -171,6 +172,7 @@
             width="150px"
             placeholder="PO Number"
             [value]="gridDataSource[0]?.purchase_order?.trim() || ''"
+            (onValueChanged)="onsite_purchase_orderValueChanged($event)"
           ></dx-text-box>
 
           <!-- </div>
@@ -178,19 +180,19 @@
           <div class="inline-field">
             <label for="calloff">Calloff Notice</label>
             <!-- <input type="number" id="calloff" value="7"> -->
-            <dx-text-box width="50px" [value]="gridDataSource[0]?.calloff_notice"></dx-text-box>
+            <dx-text-box width="50px" [value]="gridDataSource[0]?.calloff_notice" (onValueChanged)="oncalloff_noticeValueChanged($event)"></dx-text-box>
             <span class="subtext">(Days)</span>
           </div>
 
           <div class="inline-field">
             <label for="start-date">Start Date</label>
-            <dx-text-box width="100px" [value]="gridDataSource[0]?.formateddate_start"></dx-text-box>
+            <dx-date-box width="200px"  type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.formateddate_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box>
             <!-- <input type="text" id="start-date" placeholder="Start Date"> -->
           </div>
 
           <div class="inline-field">
             <label for="complete-by">Complete By</label>
-            <dx-text-box width="120px" [value]="gridDataSource[0]?.formateddate_complete"></dx-text-box>
+            <dx-date-box width="200px"  type="date" displayFormat="MM/dd/yyyy"  [value]="gridDataSource[0]?.formateddate_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box>
             <!-- <input type="text" id="complete-by" placeholder="Complete By"> -->
           </div>
           <label for="complete-by">Created By</label>
@@ -208,7 +210,18 @@
           [columnHidingEnabled]="true"
           [allowColumnResizing]="true"
           [showBorders]="true"
-        >
+          (onRowInserted)="onRowInserted($event)"
+          (onRowUpdated)="onRowUpdated($event)"
+          (onRowRemoved)="onRowRemoved($event)"
+          keyExpr="Site_Contact_id"  
+          >
+        <dxo-editing mode="row"
+    [allowUpdating]="true"
+    [allowDeleting]="true"
+    [allowAdding]="true"
+  >
+  </dxo-editing>
+  <dxi-column dataField="Site_Contact_id" [visible]="false"  caption="ID"></dxi-column>
           <dxi-column dataField="fullName" caption="Contact"></dxi-column>
           <dxi-column dataField="position" caption="Position"></dxi-column>
           <dxi-column dataField="telephone" caption="Phone"></dxi-column>
@@ -320,6 +333,7 @@
             autoResizeEnabled="true"
             [value]="gridDataSource[0]?.notes_site?.trim() || ''"
             [inputAttr]="{ 'aria-label': 'Notes' }"
+            (onValueChanged)="onSiteNotesValueChanged($event)"
           ></dx-text-area>
         </div>
       </div>

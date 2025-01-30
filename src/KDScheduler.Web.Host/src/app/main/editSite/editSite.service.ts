@@ -2,11 +2,10 @@ import { Injectable, Optional , Inject,  InjectionToken} from '@angular/core';
 import { map, Observable, throwError as _observableThrow, of as _observableOf  } from 'rxjs';
 import { HttpClient, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
 import { environment } from 'environments/environment';
-import { API_BASE_URL, CalloffDto, Plot_serviceDto, PlotDto,  } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, CalloffDto, HouseDto, Plot_serviceDto, PlotDto, Site_ContactDto, SiteDto,  } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../schedule/Enums/call-off-status';
 import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
-import { VSiteNotesModel } from '../schedule/models/vsite-notes-model';
-import { VCalloffService } from '../schedule/models/vcall-off-service-model';
+
 
 @Injectable()
 export class EditSiteAppServiceProxy {
@@ -175,13 +174,7 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
-  // getSiteNotes(sitid: string): Observable<VSiteNotesModel[]> {
-  //   return this.http.get<VCalloffService[]>(`${this.apiUrl}CallOff/GetVSiteNotes?callRef=${sitid}`).pipe(
-  //     map((res: any) => {
-  //       return res.result;
-  //     }),
-  //   );
-  // }
+
   ToggleDisableOn(siteId: string): Observable<any> {
     debugger;
     const url = `${this.baseUrl}/api/services/app/Customer/ToggleDisableNo`;
@@ -290,47 +283,11 @@ export class EditSiteAppServiceProxy {
     }
   }
 
-  /**
-   * @param body (optional)
-   * @return OK
-   */
-  // createOrEdit(body: CreateOrEditCustomerDto | undefined): Observable<void> {
-  //   let url_ = this.baseUrl + '/api/services/app/Customer/CreateOrEdit';
-  //   url_ = url_.replace(/[?&]$/, '');
 
-  //   const content_ = JSON.stringify(body);
 
-  //   let options_: any = {
-  //     body: content_,
-  //     observe: 'response',
-  //     responseType: 'blob',
-  //     headers: new HttpHeaders({
-  //       'Content-Type': 'application/json',
-  //     }),
-  //   };
-
-  //   return this.http
-  //     .request('post', url_, options_)
-  //     .pipe(
-  //       _observableMergeMap((response_: any) => {
-  //         return this.processCreateOrEdit(response_);
-  //       }),
-  //     )
-  //     .pipe(
-  //       _observableCatch((response_: any) => {
-  //         if (response_ instanceof HttpResponseBase) {
-  //           try {
-  //             return this.processCreateOrEdit(response_ as any);
-  //           } catch (e) {
-  //             return _observableThrow(e) as any as Observable<void>;
-  //           }
-  //         } else return _observableThrow(response_) as any as Observable<void>;
-  //       }),
-  //     );
-  // }
   DeletePlot(plotId: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/DeletePlot`;
-    let params = new HttpParams().set('plotId', plotId); // Ensure the parameter matches the backend API's expected format
+    let params = new HttpParams().set('plotId', plotId); 
     const options = {
       observe: 'response' as const,
       responseType: 'json' as const,
@@ -339,7 +296,7 @@ export class EditSiteAppServiceProxy {
       }),
       params: params,
     };
-    return this.http.post(url, null, options); // POST request with no body
+    return this.http.post(url, null, options); 
   }
   GetGridDetailsPaging(siteid: string,strpageNumber:string, strpageSize:string ): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetGridDetailsPaged`;
@@ -373,16 +330,20 @@ GetSiteDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
-// SaveNewCallOff(model: CalloffDto ): Observable<any> {
-//   debugger; 
-//   const url = `${this.baseUrl}/api/services/app/CallOff/CreateNewCallOff`;
-//   const headers = new HttpHeaders({
-//     'Accept': 'application/json',
-//     'Content-Type': 'application/json'
-//   });
-
-//   return this.http.post(url, model, { headers });
-// }
+UpdateSiteDetails(siteid: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/UpdateSiteDetails`;
+  let params = new HttpParams()
+    .set('siteid', siteid)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
+  return this.http.get(url, options);
+}
 SaveNewCallOff(model: CalloffDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/CallOff/CreateNewCallOff`;
   const content = JSON.stringify(model);
@@ -409,6 +370,87 @@ SaveNewCallOff(model: CalloffDto): Observable<any> {
         if (response instanceof HttpResponseBase) {
           try {
             return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
+UpdateSite(model: SiteDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/UpdateSite`;
+  const content = JSON.stringify(model);
+  const options = {
+      body: content,
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+      }),
+  };
+
+  return this.http.request('post', url, options).pipe(
+      _observableMergeMap((response: any) => {
+          return this.processUpdateSite(response);
+      }),
+      _observableCatch((response: any) => {
+          if (response instanceof HttpResponseBase) {
+              try {
+                  return this.processUpdateSite(response as any);
+              } catch (e) {
+                  return _observableThrow(e) as Observable<any>;
+              }
+          } else {
+              return _observableThrow(response) as Observable<any>;
+          }
+      })
+  );
+}
+private processUpdateSite(response: HttpResponseBase): Observable<any> {
+  const status = response.status;
+  const responseBlob =
+      response instanceof HttpResponse ? response.body : (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+  if (status === 200 || status === 204) {
+      return new Observable<any>((observer) => {
+          observer.next(responseBlob);
+          observer.complete();
+      });
+  } else {
+      return new Observable<any>((observer) => {
+          observer.error(new Error('An unexpected server error occurred.'));
+          observer.complete();
+      });
+  }
+}
+SaveNewSite(model: SiteDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/SaveNewSite`;
+  const content = JSON.stringify(model);
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewPlot(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewPlot(response as any);
           } catch (e) {
             return _observableThrow(e) as Observable<any>;
           }
@@ -541,6 +583,87 @@ UpdatePlotService(model: Plot_serviceDto): Observable<any> {
       }),
     );
 }
+DeleteSiteContact(contactId: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/DeleteSiteContact?contactId=${encodeURIComponent(contactId)}`;
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http.post(url, { contactId }, options);
+}
+UpdateSiteContact(model: Site_ContactDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/UpdateSiteContact`;
+  const content = JSON.stringify(model);
+
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
+AddSiteContact(model: Site_ContactDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/AddSiteContact`;
+  const content = JSON.stringify(model);
+
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
 SaveNewCallOffe(model: CalloffDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/CallOff/CreateNewCallOffe`;
   const content = JSON.stringify(model);
@@ -611,6 +734,52 @@ GetHouseDetails(siteid: string): Observable<any> {
     params: params, 
   };
   return this.http.get(url, options);
+}
+// UpdateSite(model: SiteDto): Observable<any> {
+//   const url = `${this.baseUrl}/api/services/app/Site/UpdateSite`;
+//   const content = JSON.stringify(model);
+//   const options = {
+//       body: content,
+//       observe: 'response' as const,
+//       responseType: 'json' as const,
+//       headers: new HttpHeaders({
+//           'Accept': 'application/json',
+//           'Content-Type': 'application/json',
+//       }),
+//   };
+UpdateHouseDetails(model: HouseDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/UpdateHouseDetails`;
+  const content = JSON.stringify(model);
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
 }
 GetCalloffDetails(calloffid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetCalloffDetails`;

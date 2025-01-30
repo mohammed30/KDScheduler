@@ -33,6 +33,7 @@ using KDScheduler.Audits;
 using KDScheduler.House_services.Dtos;
 using KDScheduler.Plot_services;
 using PayPalCheckoutSdk.Orders;
+using KDScheduler.Site_Contacts;
 
 namespace KDScheduler.Customers;
 
@@ -490,7 +491,97 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<Sites.Dtos.GetSiteForViewDto>(totalCount, results);
     }
+    [HttpPost]
+    public async Task AddSiteContact(Site_ContactDto input)
+    {
+        try
+        {
+            var contact = new Site_Contact
+            {
+                //Id = input.id = 500,
+                siteID = input.siteID,
+                FullName = input.FullName,
+                position = input.position,
+                telephone = input.telephone,
+                fax = input.fax,
+                email = input.email,
+                notes = input.notes
+            };
 
+            await _siteContactRepository.InsertAsync(contact);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site ontact", ex);
+            throw new UserFriendlyException("An error occurred while updating the site Contact. Please try again.");
+        }
+    }
+    [HttpPost]
+    public async Task UpdateSiteContact(Site_ContactDto input)
+    {
+        try
+        {
+            if (input.Id <= 0)
+            {
+                throw new UserFriendlyException("Invalid Site Contact ID.");
+            }
+            var siteContact = await _siteContactRepository.GetAll().Where(s => s.Id == input.Id).FirstOrDefaultAsync();
+            if (siteContact == null)
+            {
+                throw new UserFriendlyException("site Contact not found.");
+            }
+            siteContact.siteID = input.siteID;
+            siteContact.FullName = input.FullName;
+            siteContact.position = input.position;
+            siteContact.fax = input.fax;
+            siteContact.notes = input.notes;
+            siteContact.telephone = input.telephone;
+            siteContact.deleted = input.deleted;
+            siteContact.email = input.email;
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site ontact", ex);
+            throw new UserFriendlyException("An error occurred while updating the site Contact. Please try again.");
+        }
+    }
+    [HttpPost]
+    public async Task DeleteSiteContact(string contactId)
+    {
+        try
+        {
+            int inContactId = Convert.ToInt32(contactId);
+            var contact = await _siteContactRepository.FirstOrDefaultAsync(x => x.Id == inContactId);
+
+        //if (contact == null)
+        //    return NotFound("Contact not found.");
+
+        // Perform soft delete
+        contact.deleted = true; // Assuming "IsDeleted" exists
+        await _siteContactRepository.UpdateAsync(contact);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+    }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site ontact", ex);
+            throw new UserFriendlyException("An error occurred while updating the site Contact. Please try again.");
+        }
+    }
     public virtual async Task<PagedResultDto<GetSiteContactForViewDto>> GetSiteContact(
         string siteId
     )
@@ -504,7 +595,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             from o in pagedAndFilteredSiteContact
             select new
             {
-                //o.Id,
+                o.Id,
                 o.siteID,
                 o.FullName,
                 o.position,
@@ -526,7 +617,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             {
                 Site_Contact = new Site_ContactDto
                 {
-                    //id = o.Id,
+                    id = o.Id,
                     siteID = o.siteID,
                     FullName = o.FullName,
                     position = o.position,
@@ -587,7 +678,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         // Find the site record
         var siteToUpdate = await _siteRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.id == inSiteId && !x.deleted);
+            .FirstOrDefaultAsync(x => x.Id == inSiteId && !x.deleted);
 
         // Check if the site exists
         if (siteToUpdate == null)
@@ -740,7 +831,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         int inSiteId = Convert.ToInt32(siteId);
         var DisabledOnOffStatus = _siteRepository
             .GetAll()
-            .Where(x => x.id == inSiteId && x.deleted == false).FirstOrDefault();
+            .Where(x => x.Id == inSiteId && x.deleted == false).FirstOrDefault();
         return DisabledOnOffStatus.disable_no;
     }
     public virtual async Task<PagedResultDto<GetCalloffForEditOutput>> GetCallOffDelete(string siteId)
@@ -863,25 +954,50 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             var s = e.Message;
             throw;
         }
-        //foreach (var o in dbList)
-        //{
-        //    var res = new GetHouseForViewDto()
-        //    {
-        //        House = new HouseDto
-        //        {
-        //            //id = o.Id,
-        //            house_name = o.house_name,
-        //            customerid = o.customerid,
-        //            siteid = o.siteid,
-        //            deleted = o.deleted,
-        //        },
-        //    };
-
-        //    results.Add(res);
-        //}
-
+       
         return new PagedResultDto<GetHouseForViewDto>(totalCount, results);
     }
+    [HttpPost]
+    public async Task UpdateHouse(HouseDto input)
+    {
+        try
+        {
+            if (input.Id <= 0)
+            {
+                throw new UserFriendlyException("Invalid House ID.");
+            }
+
+            if (string.IsNullOrEmpty(input.house_name))
+            {
+                throw new UserFriendlyException("House name is required.");
+            }
+
+
+            var house = await _houseRepository.GetAll().Where(s => s.Id == input.Id).FirstOrDefaultAsync();
+
+            if (house == null)
+            {
+                throw new UserFriendlyException("House not found.");
+            }
+
+            house.customerid = input.customerid;
+            house.siteid = input.siteid;
+            house.deleted = input.deleted;
+            
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating House", ex);
+            throw new UserFriendlyException("An error occurred while updating the House. Please try again.");
+        }
+    }
+
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetCalloffDetails(string calloffid)
     {
         if (!int.TryParse(calloffid, out int inCalloffid))

@@ -11,18 +11,20 @@ public class Site : Entity, IMustHaveTenant
 {
     public int TenantId { get; set; }
 
-    [Required]
-    public virtual int id { get; set; }
+    //[Required]
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public virtual int Id { get; set; }  // Rename 'id' to 'Id'
 
-    [Required]
+    //[Required]
     public virtual int customerid { get; set; }
 
-    [Required]
-    [StringLength(SiteConsts.MaxcompanyLength, MinimumLength = SiteConsts.MincompanyLength)]
+    //[Required]
+    //[StringLength(SiteConsts.MaxcompanyLength, MinimumLength = SiteConsts.MincompanyLength)]
     public virtual string company { get; set; }
 
-    [Required]
-    [StringLength(SiteConsts.Maxsite_nameLength, MinimumLength = SiteConsts.Minsite_nameLength)]
+    //[Required]
+    //[StringLength(SiteConsts.Maxsite_nameLength, MinimumLength = SiteConsts.Minsite_nameLength)]
     public virtual string site_name { get; set; }
 
     [Required]
