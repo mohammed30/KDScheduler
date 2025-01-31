@@ -34,6 +34,9 @@ using KDScheduler.House_services.Dtos;
 using KDScheduler.Plot_services;
 using PayPalCheckoutSdk.Orders;
 using KDScheduler.Site_Contacts;
+using KDScheduler.Maint_services;
+using KDScheduler.Maint_services.Dtos;
+using KDScheduler.Reminder;
 
 namespace KDScheduler.Customers;
 
@@ -46,6 +49,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<Site_notes> _siteNoteRepository;
     private readonly IRepository<House> _houseRepository;
     private readonly IRepository<Audit> _auditRepository;
+    private readonly IRepository<Reminders> _reminderRepository;
+    private readonly IRepository<Maint_service> _maintServicesRepository;
     private readonly IRepository<House_services.House_service> _houseServiceRepository;
 
     private readonly IRepository<Plot> _plotRepository;
@@ -62,8 +67,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Site_notes> siteNoteRepository,
         IRepository<House> houseRepository,
         IRepository<Audit> auditRepository,
+        IRepository<Maint_service> maintServicesRepository,
         IRepository<House_services.House_service> houseServiceRepository,
-
+        IRepository<Reminders> reminderRepository,
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
         IRepository<Site_Contacts.Site_Contact> siteContactRepository,
@@ -77,10 +83,12 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _siteNoteRepository = siteNoteRepository;
         _houseRepository = houseRepository;
         _auditRepository = auditRepository;
+        _maintServicesRepository = maintServicesRepository;
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
         _plotServiceRepository = plotServiceRepository;
         _houseServiceRepository = houseServiceRepository;
+        _reminderRepository = reminderRepository;
         _staffRepository = staffRepository;
         _customerExcelExporter = customerExcelExporter;
     }
@@ -957,6 +965,40 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
        
         return new PagedResultDto<GetHouseForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetMaint_serviceForViewDto>> GetMaintServiceDetails()
+    {
+        try
+        {
+            var filteredMaintService = _maintServicesRepository
+                .GetAll()
+                .Where(x => !x.deleted); 
+
+            var totalCount = await filteredMaintService.CountAsync();
+
+            var dbList = await filteredMaintService
+                .Select(o => new GetMaint_serviceForViewDto
+                {
+                    Maint_service = new Maint_serviceDto
+                    {
+                        Id = o.Id,
+                        service_name = o.service_name,
+                        exclude_no = o.exclude_no,
+                        priority = o.priority, 
+                        unit_cost = o.unit_cost,
+                        unit_sell = o.unit_sell,
+                        deleted = o.deleted,
+                        include = o.include
+                    }
+                })
+                .ToListAsync(); 
+
+            return new PagedResultDto<GetMaint_serviceForViewDto>(totalCount, dbList);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Error retrieving maintenance services: {e.Message}", e);
+        }
+    }
     [HttpPost]
     public async Task UpdateHouse(HouseDto input)
     {
@@ -1360,32 +1402,60 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
         }
     }
-
     private async Task<string> FormatServiceData(dynamic service)
     {
         string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
 
         int? callRef = service.callref;
         int notesCount = 0;
+        int reminderFlag = 0; // Default to 0 (no reminder)
 
         if (callRef.HasValue && callRef.Value != 0)
         {
+            // Count the number of notes associated with this call reference
             notesCount = await _siteNoteRepository.GetAll()
                 .Where(c => c.callref == callRef.Value && !c.deleted)
                 .CountAsync();
-            if (notesCount != 0)
-            {
-                return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
 
-            }
-            else
-            {
-                return $"{service.status};{callRef.Value};{scheduledDate}";
-            }
+            // Check if a reminder exists for this call reference
+            bool reminderExists = await _reminderRepository.GetAll()
+                .AnyAsync(r => r.reference == callRef.Value);
+
+            // If a reminder exists, set reminderFlag to 1
+            reminderFlag = reminderExists ? 1 : 0;
+
+            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount};{reminderFlag}";
         }
 
         return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
     }
+
+    //private async Task<string> FormatServiceData(dynamic service)
+    //{
+    //    string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
+
+    //    int? callRef = service.callref;
+    //    int notesCount = 0;
+
+    //    if (callRef.HasValue && callRef.Value != 0)
+    //    {
+    //        notesCount = await _siteNoteRepository.GetAll()
+    //            .Where(c => c.callref == callRef.Value && !c.deleted)
+    //            .CountAsync();
+    //        if (notesCount != 0)
+    //        {
+
+    //            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
+
+    //        }
+    //        else
+    //        {
+    //            return $"{service.status};{callRef.Value};{scheduledDate}";
+    //        }
+    //    }
+
+    //    return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
+    //}
 
 
 
@@ -1475,6 +1545,54 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
         return results;
     }
 
+    //public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
+    //{
+    //    try
+    //    {
+    //        string normalizedServiceName = serviceName
+    //            .Replace(" ", string.Empty)
+    //            .Replace("-", string.Empty);
+    //        var result = await _plotServiceRepository
+    //            .GetAll()
+    //            .Where(ps =>
+    //                ps.siteid == siteId
+    //                && ps.plotid == plotId
+    //                && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty)
+    //                    == normalizedServiceName
+    //                && ps.deleted == false
+    //            )
+    //            .Select(ps => new DataItemDto
+    //            {
+    //                Scheduled = ps.scheduled,
+    //                CallRef = ps.callref,
+    //                status = ps.status,
+    //                price = ps.price,
+    //            })
+    //            .FirstOrDefaultAsync();
+    //        if (result == null)
+    //        {
+    //            return "";
+    //        }
+
+    //        if (result.CallRef != null && result.CallRef != 0)
+    //        {
+    //            var notesCount = await _siteNoteRepository
+    //                .GetAll()
+    //                .Where(c => c.callref == result.CallRef && c.deleted == false)
+    //                .CountAsync();
+    //            string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
+    //            return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
+    //        }
+
+    //        return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
+    //    }
+    //    catch (Exception e)
+    //    {
+    //        // Log the error (replace with a proper logging mechanism)
+    //        Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
+    //        return "Error occurred while fetching data";
+    //    }
+    //}
     public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
     {
         try
@@ -1482,43 +1600,55 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             string normalizedServiceName = serviceName
                 .Replace(" ", string.Empty)
                 .Replace("-", string.Empty);
+
             var result = await _plotServiceRepository
                 .GetAll()
                 .Where(ps =>
-                    ps.siteid == siteId
-                    && ps.plotid == plotId
-                    && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty)
-                        == normalizedServiceName
-                    && ps.deleted == false
+                    ps.siteid == siteId &&
+                    ps.plotid == plotId &&
+                    ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty) == normalizedServiceName &&
+                    !ps.deleted
                 )
-                .Select(ps => new DataItemDto
+                .Select(ps => new
                 {
-                    Scheduled = ps.scheduled,
-                    CallRef = ps.callref,
-                    status = ps.status,
-                    price = ps.price,
+                    ps.scheduled,
+                    ps.callref,
+                    ps.status,
+                    ps.price
                 })
                 .FirstOrDefaultAsync();
+
             if (result == null)
             {
                 return "";
             }
 
-            if (result.CallRef != null && result.CallRef != 0)
+            if (result.callref != null && result.callref != 0)
             {
-                var notesCount = await _siteNoteRepository
+                // Count the number of notes in the site note table for the given call reference
+                int notesCount = await _siteNoteRepository
                     .GetAll()
-                    .Where(c => c.callref == result.CallRef && c.deleted == false)
+                    .Where(c => c.callref == result.callref && !c.deleted)
                     .CountAsync();
-                string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
-                return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
+
+                // Check if a reminder exists for this call reference
+                bool reminderExists = await _reminderRepository
+                    .GetAll()
+                    .AnyAsync(r => r.reference == result.callref);
+
+                // If a reminder exists, set reminderFlag to 1, otherwise 0
+                int reminderFlag = reminderExists ? 1 : 0;
+
+                string scheduledDate = result.scheduled.ToString("dd/MM") ?? "N/A";
+
+                return $"{result.status};{result.callref};{scheduledDate};{notesCount};{reminderFlag}";
             }
 
             return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
         }
         catch (Exception e)
         {
-            // Log the error (replace with a proper logging mechanism)
+            // Log the error if needed
             Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
             return "Error occurred while fetching data";
         }

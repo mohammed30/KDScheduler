@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
-import { EditSiteAppServiceProxy } from '../../editSite.service';
+import { EditSiteAppServiceProxy, TaskStatus } from '../../editSite.service';
 import { catchError, take, tap, throwError } from 'rxjs';
 import { forkJoin, Observable } from 'rxjs';
 import { calloffUpdateModel, plotUpdateModel,plotModel } from '../../models/calloff-model';
@@ -15,7 +15,8 @@ import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
   templateUrl: './add-edit-plot.component.html',
   styleUrls: ['./add-edit-plot.component.css'],
 })
-export class AddEditPlotComponent implements OnInit {
+export class AddEditPlotComponent implements OnInit ,OnChanges {
+  statuses = TaskStatus.STATUSES;
   @Input() isPopupVisible: boolean;
   // @Input() IsEdit: boolean;
   // @Input() plotId: string;
@@ -44,11 +45,17 @@ export class AddEditPlotComponent implements OnInit {
   selectedhouse: number | null = null;
   plothouseDataSource: any;
   plotmodelData: PlotDto;
+  AllServiceDataSources: any;
 
   constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,public _schedulerUtilities: SchedulerUtilitiesService
      ) {}
+  ngOnChanges(changes: SimpleChanges): void {
+   
+  }
   ngOnInit(): void {
+  //  console.log( this.statuses,'this.statuses')
+   this.GetMaintServiceDetails();
     this.plotmodelData = new PlotDto();
 this.plotmodelData.id = 0;
 this.plotmodelData.plot_ref = '';
@@ -126,9 +133,9 @@ this.plotmodelData.tmp = 0;
       console.log('this.plotServiceDataSources98', this.plotServiceDataSources);
     });
   }
-  GetHouseServicesByHouseId(plotid: string)
+  GetHouseServicesByHouseId(Houseid: string)
   {
-    this._EditSiteAppServiceProxy.GetHouseServicesByHouseId(plotid).subscribe((data) => {
+    this._EditSiteAppServiceProxy.GetHouseServicesByHouseId(Houseid).subscribe((data) => {
       const itemsArray = data.body.result.items;
       // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
       this.plotServiceDataSources = itemsArray.map((item) => item.houseService);
@@ -137,7 +144,13 @@ this.plotmodelData.tmp = 0;
       console.log('this.GetHouseServicesByHouseId', this.plotServiceDataSources);
     });
   }
-  
+  public static readonly STATUSES: TaskStatus[] = [
+    new TaskStatus(1, 'Not Started', 'schedule',     'NOT_STARTED'),
+    new TaskStatus(2, 'In Progress', 'autorenew',   'IN_PROGRESS'),
+    new TaskStatus(3, 'Deferred',    'pause',       'DEFERRED'),
+    new TaskStatus(4, 'Need Assistance', 'help_outline', 'NEED_ASSISTANCE'),
+    new TaskStatus(5, 'Completed',   'check_circle', 'COMPLETED'),
+  ];
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
@@ -261,9 +274,20 @@ if (this.plotData.IsEdit== true) {
     // console.log('House Type Selected:', e.selectedItem.name);
     // this.plotId ="61804"
     
-    if (this.plotData.IsEdit== false){
+    if (this.plotData.IsEdit == true){
+      debugger
     this.GetHouseServicesByHouseId(house_id);
   }
+  }
+  GetMaintServiceDetails(){
+    {
+      this._EditSiteAppServiceProxy.GetMaintServiceDetails().subscribe((data) => {
+        const itemsArray = data.body.result.items;
+        // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
+        this.AllServiceDataSources = itemsArray.map((item) => item.maint_service);
+       console.log('this.AllServiceDataSources', this.AllServiceDataSources);
+      });
+    }
   }
     private mapToModels(plotResponse: { result: number, [key: string]: any }): Plot_serviceDto[] {
 

@@ -176,7 +176,7 @@ export class EditSiteAppServiceProxy {
   }
 
   ToggleDisableOn(siteId: string): Observable<any> {
-    debugger;
+   
     const url = `${this.baseUrl}/api/services/app/Customer/ToggleDisableNo`;
     // Send the request body
     const body = { siteId };
@@ -203,7 +203,17 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
- 
+  GetMaintServiceDetails(): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetMaintServiceDetails`;
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+    };
+    return this.http.get(url, options);
+  }
   GetPlotServicesById(plotid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServicesById`;
     let params = new HttpParams()
@@ -967,4 +977,22 @@ function blobToText(blob: any): Observable<string> {
     static isApiException(obj: any): obj is ApiException {
       return obj.isApiException === true;
     }
+  }
+  export class TaskStatus {
+    constructor(
+      public id: number,
+      public label: string,
+      public icon: string,
+      public value: string
+    ) {}
+  
+    // A static array of available statuses.
+    // You can add or remove items as needed.
+    public static readonly STATUSES: TaskStatus[] = [
+      new TaskStatus(1, 'Not Started', 'schedule', 'NOT_STARTED'),
+      new TaskStatus(2, 'In Progress', 'autorenew', 'IN_PROGRESS'),
+      new TaskStatus(3, 'Deferred', 'pause', 'DEFERRED'),
+      new TaskStatus(4, 'Need Assistance', 'help_outline', 'NEED_ASSISTANCE'),
+      new TaskStatus(5, 'Completed', 'check_circle', 'COMPLETED'),
+    ];
   }
