@@ -60,7 +60,7 @@ this.plotmodelData.siteid = 0;
 this.plotmodelData.house_name = '';
 this.plotmodelData.tmp = 0;
     this.GetHouseDetails(this.plotData.siteId);
-     
+     debugger
   if (this.plotData.IsEdit == true) {
     this.plotReference = this.plotData.plotref;
     this.plotmodelData= this.mapPlotModelToDto(this.plotmodelData); // Map to PlotDto
@@ -255,6 +255,7 @@ this.plotmodelData.tmp = 0;
     var  house_id = e.selectedItem.house_id;
 if (this.plotData.IsEdit== true) {
   this.GetPlotServicesById(this.plotData.plotid);
+  
 }
     
     // console.log('House Type Selected:', e.selectedItem.name);

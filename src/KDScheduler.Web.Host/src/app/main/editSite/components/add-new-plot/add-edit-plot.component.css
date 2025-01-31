@@ -1,18 +1,35 @@
-
+/* 
 .popup-content {
     display: flex;
     flex-direction: column;
     gap: 20px;
   }
-  
-  .form-group {
+   */
+  /* .form-group {
     display: flex;
     align-items: center;
     gap: 10px;
   }
-  
-  .action-buttons {
+   */
+   .form-container {
     display: flex;
-    justify-content: flex-end;
-    gap: 10px;
+    flex-direction: column; /* Stack rows */
+    gap: 10px; /* Space between rows */
+  }
+  
+  .form-group {
+    display: flex;
+    align-items: center; /* Align label & input in the same row */
+    gap: 10px; /* Space between label & input */
+  }
+  
+  label {
+    width: 120px; /* Adjust label width */
+    text-align: right;
+    font-weight: bold;
+  }
+  
+  dx-text-box, dx-select-box {
+    flex-grow: 1; /* Makes input take full width */
+    width: 200px; /* Adjust as needed */
   }

@@ -253,7 +253,7 @@ loadOptions: any = {
     SelectedtMenuItems = [
       { text: 'Add to Current Call off', icon: 'add', onItemClick: () => this.AddEditCalloff(event) },
     ];
-    
+
       isPopupVisible = false;
       popupData: { Callref: number; plot_description: string; service_description: string; datescheduled:string; Assinto:string; status:string;} | null = null;
 
@@ -837,14 +837,15 @@ debugger;
       this.isShowAddNewPlotPopupVisible=true;
     }
   
-    ShowEditPlot(selectedRow: any): void {
-      if (selectedRow && selectedRow.plotid) {
-        this.plotData.plotid=selectedRow.plotid
-        this.plotData.plotref=selectedRow.plot_ref;
+    ShowEditPlot(selectedRowData: any): void {
+      debugger
+      // if (selectedRow && selectedRow.plotid) {
+        this.plotData.plotid=selectedRowData.plotid
+        this.plotData.plotref=selectedRowData.plot_ref;
         this.plotData.IsEdit =true;
         this.plotData.siteId= this.siteId;
       this.isShowAddNewPlotPopupVisible=true;
-      }
+      // }
     }
   
     ShowDeletePlot(selectedRow: any, loadOptions: any): void {
@@ -1033,10 +1034,6 @@ debugger;
   }
  
 
-/* ----------------------------------------------------------
-   Left-click logic: onCellClick
-   ---------------------------------------------------------- */
-
 
 
 
@@ -1183,43 +1180,79 @@ debugger;
      Right-click logic: onContextMenuPreparing
      ---------------------------------------------------------- */
      onContextMenuPreparing(e: any): void {
-      // Only if it’s a data row
+      // 1) Only if it’s a data row:
       if (!e.row || e.row.rowType !== 'data') {
         e.cancel = true;
         return;
       }
+      
+      // Row data
+      const rowData = e.row.data;
     
-      // The column dataField
-      const { dataField } = e.column;
+      // 2) The cell value
+      const dataField = e.column?.dataField;
       if (!dataField) {
         e.cancel = true;
         return;
       }
     
-      // The actual cell value
-      const cellVal = e.row.data[dataField];
+      const cellVal = rowData[dataField];
       if (!cellVal) {
-        // Empty cell => no menu
+        // Empty => no menu
         e.cancel = true;
         return;
       }
+    
       const cellStr = cellVal.toString().trim();
     
-      // If the column is one of plot_ref, house_name, or plot_id => show contextMenuForPlot
+      // 3) If this column is one of your "plot" columns
       if (['plot_ref', 'house_name', 'plot_id'].includes(dataField)) {
-        e.items = this.contextMenuForPlot;
+        // Example: override the items or insert a special "Edit Plot" item
+        // that receives the rowData:
+        // e.items = [
+        //   {
+        //     text: 'Edit Plot',
+        //     icon: 'edittableheader',
+        //     onItemClick: () => this.ShowEditPlot(rowData),
+        //   },
+          // You can still merge in your existing contextMenuForPlot, e.g.:
+          // ...this.contextMenuForPlot
+        // ];
         return;
       }
     
-      // If content starts with '0' => show zeroStartMenuItems
+      // 4) If the cell's content starts with '0'
       if (cellStr.startsWith('0')) {
-        e.items = this.zeroStartMenuItems;
+        // If we've highlighted some NON-zero cell earlier
+        // (i.e., isSelectingZeros = false, and we have non-empty this.data)
+        if (!this.isSelectingZeros && this.data && this.data.length > 0) {
+          // Show your "selected" menu items,
+          // passing rowData to the handler if needed.
+          e.items = [
+            {
+              text: 'Add to Current Call off',
+              icon: 'add',
+              onItemClick: () => this.AddEditCalloff(rowData),
+            },
+            // or spread your existing this.SelectedtMenuItems, 
+            // if they also need `rowData` passed in, do similarly:
+            // ...this.SelectedtMenuItems.map(item => ({ 
+            //   ...item, 
+            //   onItemClick: () => item.onItemClick(rowData) 
+            // })),
+          ];
+        } else {
+          // Otherwise keep existing zeroStartMenuItems
+          e.items = this.zeroStartMenuItems;
+        }
         return;
       }
     
-      // Otherwise => show contextMenuForOtherColumns
+      // 5) Otherwise => show contextMenuForOtherColumns
       e.items = this.contextMenuForOtherColumns;
     }
+    
+    
     
   
 
