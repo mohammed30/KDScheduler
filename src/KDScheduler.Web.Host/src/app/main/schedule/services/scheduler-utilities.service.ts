@@ -1016,13 +1016,13 @@ export class SchedulerUtilitiesService {
 
   getCellWidth(scheduler: DxSchedulerComponent): number {
     const schedulerElement = scheduler.instance.element();
-    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-time-panel-cell') as HTMLElement;
+    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-date-table-cell') as HTMLElement;
     return timePanelCell?.offsetWidth || 50;
   }
 
   getCellHeight(scheduler: DxSchedulerComponent): number {
     const schedulerElement = scheduler.instance.element();
-    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-group-row-cell') as HTMLElement;
+    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-cell-sizes-vertical') as HTMLElement;
     return timePanelCell?.offsetHeight || 50;
   }
 
@@ -1207,8 +1207,8 @@ export class SchedulerUtilitiesService {
   //---------------------------------------- ToolTip ---------------------------------------------------
 
   private tooltipElement: HTMLElement | null = null;
-  lastTooltipStartDate: Date | null = null;
-  lastTooltipEndDate: Date | null = null;
+  lastStartDate: Date | null = null;
+  lastEndDate: Date | null = null;
 
   showDragTooltip(event: MouseEvent, startDate: Date, endDate: Date) {
     if (!this.tooltipElement) {
@@ -1218,93 +1218,108 @@ export class SchedulerUtilitiesService {
       document.body.appendChild(this.tooltipElement);
     }
 
-    this.lastTooltipStartDate = startDate;
-    this.lastTooltipEndDate = this.calculateEndDateForUpdateCallOff(startDate, endDate);
+    this.lastStartDate = startDate;
+    this.lastEndDate = endDate;
 
-    this.tooltipElement.innerText = this.formatTooltipText(this.lastTooltipStartDate, this.lastTooltipEndDate);
+    this.tooltipElement.innerText = this.formatTooltipText(this.lastStartDate, this.lastEndDate);
     this.updateTooltipPosition(event);
   }
 
   updateDragTooltip(event: MouseEvent, startDate: Date, endDate: Date) {
     if (this.tooltipElement) {
-      this.lastTooltipStartDate = startDate;
-      this.lastTooltipEndDate = this.calculateEndDateForUpdateCallOff(startDate, endDate);
-
-      this.tooltipElement.innerText = this.formatTooltipText(this.lastTooltipStartDate, this.lastTooltipEndDate);
+      this.lastStartDate = startDate;
+      this.lastEndDate = endDate;
+      this.tooltipElement.innerText = this.formatTooltipText(this.lastStartDate, this.lastEndDate);
       this.updateTooltipPosition(event);
     }
   }
 
-  hideDragTooltip() {
-    if (this.tooltipElement) {
-      this.tooltipElement.remove();
-      this.tooltipElement = null;
-    }
-  }
-
-  updateTooltipPosition(event: MouseEvent) {
-    if (this.tooltipElement) {
-      this.tooltipElement.style.top = `${event.clientY - 100}px`;
-      this.tooltipElement.style.left = `${event.clientX - 50}px`;
-    }
-  }
-
-  formatTooltipText(startDate: Date, endDate: Date): string {
-    const adjustedEndDate = this.calculateEndDateForUpdateCallOff(startDate, endDate);
-    return `Start: ${this.formatDate(startDate)}\nEnd: ${this.formatDate(adjustedEndDate)}`;
-  }
-
-  private calculateEndDateForUpdateCallOff(startDate: Date, endDate: Date): Date {
-    // Define the workday start and end hours
+  calculateUpdatedDate(baseDate: Date, minutesToAdd: number): Date {
     const workDayStartHour = 8;
     const workDayEndHour = 18;
-    const workDayDurationMinutes = (workDayEndHour - workDayStartHour) * 60;
 
-    // Calculate total task duration in minutes
-    let totalMinutes = (endDate.getTime() - startDate.getTime()) / (1000 * 60);
+    let currentDate = new Date(baseDate);
+    let remainingMinutes = minutesToAdd;
 
-    // Initialize the current date for calculation
-    let currentStart = new Date(startDate);
-
-    while (totalMinutes > 0) {
-      // Set current day's start and end working hours
-      const currentDayStart = new Date(currentStart);
+    while (remainingMinutes !== 0) {
+      const currentDayStart = new Date(currentDate);
       currentDayStart.setHours(workDayStartHour, 0, 0, 0);
 
-      const currentDayEnd = new Date(currentStart);
+      const currentDayEnd = new Date(currentDate);
       currentDayEnd.setHours(workDayEndHour, 0, 0, 0);
 
-      if (currentStart < currentDayStart) {
-        // If current start is before workday, adjust to workday start
-        currentStart = new Date(currentDayStart);
-      }
+      if (remainingMinutes > 0) {
+        // Handle forward drag (positive minutesToAdd)
+        if (currentDate < currentDayStart) {
+          currentDate = new Date(currentDayStart);
+        }
 
-      if (currentStart >= currentDayEnd) {
-        // If current start is after the workday, move to the next workday
-        currentStart.setDate(currentStart.getDate() + 1);
-        currentStart.setHours(workDayStartHour, 0, 0, 0);
-        continue;
-      }
+        if (currentDate >= currentDayEnd) {
+          currentDate.setDate(currentDate.getDate() + 1);
+          currentDate.setHours(workDayStartHour, 0, 0, 0);
+          continue;
+        }
 
-      // Calculate available time in the current day
-      const availableMinutes = (currentDayEnd.getTime() - currentStart.getTime()) / (1000 * 60);
+        const availableMinutes = (currentDayEnd.getTime() - currentDate.getTime()) / (1000 * 60);
 
-      if (totalMinutes <= availableMinutes) {
-        // If task fits in the current day, calculate end time
-        currentStart.setMinutes(currentStart.getMinutes() + totalMinutes);
-        return currentStart;
+        if (remainingMinutes <= availableMinutes) {
+          currentDate.setMinutes(currentDate.getMinutes() + remainingMinutes);
+          remainingMinutes = 0;
+        } else {
+          remainingMinutes -= availableMinutes;
+          currentDate.setDate(currentDate.getDate() + 1);
+          currentDate.setHours(workDayStartHour, 0, 0, 0);
+        }
       } else {
-        // If task exceeds the current day's working hours, move to the next day
-        totalMinutes -= availableMinutes;
-        currentStart.setDate(currentStart.getDate() + 1);
-        currentStart.setHours(workDayStartHour, 0, 0, 0);
+        // Handle backward drag (negative minutesToAdd)
+        if (currentDate > currentDayEnd) {
+          currentDate = new Date(currentDayEnd);
+        }
+
+        if (currentDate <= currentDayStart) {
+          currentDate.setDate(currentDate.getDate() - 1);
+          currentDate.setHours(workDayEndHour, 0, 0, 0);
+          continue;
+        }
+
+        const availableMinutes = (currentDate.getTime() - currentDayStart.getTime()) / (1000 * 60);
+
+        if (Math.abs(remainingMinutes) <= availableMinutes) {
+          currentDate.setMinutes(currentDate.getMinutes() + remainingMinutes);
+          remainingMinutes = 0;
+        } else {
+          remainingMinutes += availableMinutes;
+          currentDate.setDate(currentDate.getDate() - 1);
+          currentDate.setHours(workDayEndHour, 0, 0, 0);
+        }
       }
     }
 
-    return currentStart;
+    return currentDate;
   }
 
-  formatDate(date: Date): string {
+  private updateTooltipPosition(event: MouseEvent) {
+    if (!this.tooltipElement) return;
+
+    const tooltipRect = this.tooltipElement.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+
+    let top = event.clientY - tooltipRect.height - 30;
+    let left = event.clientX - tooltipRect.width / 2;
+
+    if (top < 0) top = event.clientY + 20;
+    if (left < 0) left = 10;
+    if (left + tooltipRect.width > viewportWidth) left = viewportWidth - tooltipRect.width - 10;
+
+    this.tooltipElement.style.top = `${top}px`;
+    this.tooltipElement.style.left = `${left}px`;
+  }
+
+  private formatTooltipText(startDate: Date, endDate: Date): string {
+    return `Start: ${this.formatDate(startDate)}\nEnd: ${this.formatDate(endDate)}`;
+  }
+
+  private formatDate(date: Date): string {
     return date.toLocaleString('en-GB', {
       day: '2-digit',
       month: '2-digit',
@@ -1315,10 +1330,16 @@ export class SchedulerUtilitiesService {
     });
   }
 
+  hideDragTooltip() {
+    if (this.tooltipElement) {
+      this.tooltipElement.remove();
+      this.tooltipElement = null;
+    }
+  }
+
   //----------------------------------- RedLines ----------------------------------------------------
   activeLines: HTMLElement[] = [];
   appointmentElements: HTMLElement[] = [];
-  initialPositions = new WeakMap<HTMLElement, { top: number; left: number }>();
 
   drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
     const startRect = startElement.getBoundingClientRect();
@@ -1344,10 +1365,11 @@ export class SchedulerUtilitiesService {
       left: `${startX}px`,
       zIndex: '1000',
     });
+
     return line;
   }
 
-  updateLines() {
+  updateLines(targetElement: HTMLElement) {
     this.clearLines();
 
     const sortedElements = this.appointmentElements
@@ -1356,15 +1378,12 @@ export class SchedulerUtilitiesService {
 
     const fragment = document.createDocumentFragment();
 
-    for (let i = 0; i < sortedElements.length - 1; i++) {
-      const startEl = sortedElements[i].element;
-      const endEl = sortedElements[i + 1].element;
-
-      if (!this.initialPositions.has(startEl) || !this.initialPositions.has(endEl)) continue;
-
-      const line = this.drawLineBetweenElements(startEl, endEl);
-      fragment.appendChild(line);
-      this.activeLines.push(line);
+    for (let i = 0; i < sortedElements.length; i++) {
+      if (sortedElements[i].element !== targetElement) {
+        const line = this.drawLineBetweenElements(targetElement, sortedElements[i].element);
+        fragment.appendChild(line);
+        this.activeLines.push(line);
+      }
     }
 
     document.body.appendChild(fragment);
@@ -1375,5 +1394,25 @@ export class SchedulerUtilitiesService {
     this.activeLines = [];
   }
 
-  throttledUpdateLines = throttle(() => this.updateLines(), 50);
+  //--------------------------------------------------------------------
+  checkForOverlap(newStartDate: Date, newEndDate: Date, ownerId: number, appointmentId: number): boolean {
+    const appointmentsForOwner = this.appointmentsData.filter(
+      (appointment: Appointment) => appointment.ownerId[0] === ownerId && appointment.id !== appointmentId,
+    );
+
+    for (const appointment of appointmentsForOwner) {
+      const existingStart = new Date(appointment.startDate);
+      const existingEnd = new Date(appointment.endDate);
+
+      if (
+        (newStartDate >= existingStart && newStartDate < existingEnd) ||
+        (newEndDate > existingStart && newEndDate <= existingEnd) ||
+        (newStartDate <= existingStart && newEndDate >= existingEnd)
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
 }

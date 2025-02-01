@@ -21,7 +21,7 @@
 /* Cell Sizes */
 ::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-cell-sizes-vertical,
 ::ng-deep .dx-scheduler-date-table .dx-scheduler-cell-sizes-vertical {
-  height: 100px !important;
+  height: 80px !important;
 }
 
 /* Group Header Adjustments */
@@ -65,8 +65,7 @@
   align-items: center !important;
   justify-content: center !important;
   font-size: 1em !important;
-  padding-top: 10px;
-  padding-left: 2px;
+  padding: 5px;
   border-radius: 5px !important;
   vertical-align: middle !important;
 }

@@ -88,12 +88,19 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
     _schedulerUtilities.onRefreshEvent(cdr, this.scheduler);
     this.onAppointmentDragStart = this.onAppointmentDragStart.bind(this);
+    this.onAppointmentDragMove = this.onAppointmentDragMove.bind(this);
     this.onAppointmentDragEnd = this.onAppointmentDragEnd.bind(this);
   }
 
   private fullScreenMode() {
     this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
-      this.isFullScreenMode = isFullScreen;
+      if (this.isFullScreenMode !== isFullScreen) {
+        this.isFullScreenMode = isFullScreen;
+
+        if (this.scheduler && this.scheduler.instance) {
+          this.scheduler.instance.repaint();
+        }
+      }
     });
   }
 
@@ -116,7 +123,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   //---------------------------------------------------------------------------------------------------
 
   onAppointmentDragStart = (e: DxSchedulerTypes.AppointmentDraggingStartEvent) => {
-    const { callref, typeId, status, startDate, endDate, duration } = e.itemData;
+    const { callref, typeId, status, startDate, endDate } = e.itemData;
     const conditions = this._schedulerQueryService.getAppointmentCondition(typeId, status);
     if (
       conditions &&
@@ -131,22 +138,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
     this._schedulerUtilities.showDragTooltip(e.event as MouseEvent, startDate, endDate);
 
+    // redlines
     this._schedulerUtilities.appointmentElements = Array.from(
       document.querySelectorAll(`[data-callref="${callref}"]`),
     ) as HTMLElement[];
     if (this._schedulerUtilities.appointmentElements.length <= 1) return;
-
-    this._schedulerUtilities.clearLines();
-    if (e.event.target instanceof HTMLElement) {
-      this._schedulerUtilities.initialPositions = new WeakMap();
-      this._schedulerUtilities.appointmentElements.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        this._schedulerUtilities.initialPositions.set(el, { top: rect.top, left: rect.left });
-      });
-      this._schedulerUtilities.throttledUpdateLines();
-    } else {
-      console.error('The event target is not a valid HTMLElement.');
-    }
+    this._schedulerUtilities.updateLines(e.itemElement[0] as HTMLElement);
   };
 
   onAppointmentDragMove = (e: any) => {
@@ -158,33 +155,44 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
       const cellWidth = this._schedulerUtilities.getCellWidth(this.scheduler);
       const minutesPerPixel = this._schedulerUtilities.cellDuration / cellWidth;
-
       const offsetMinutes = offset.x * minutesPerPixel;
-      const updatedStartDate = new Date(startDate.getTime() + offsetMinutes * 60 * 1000);
-      const taskDurationMinutes = (duration / 100) * 600;
-      const updatedEndDate = new Date(updatedStartDate.getTime() + taskDurationMinutes * 60 * 1000);
+      const snappedOffsetMinutes = Math.round(offsetMinutes / 10) * 10;
+
+      const updatedStartDate = this._schedulerUtilities.calculateUpdatedDate(startDate, snappedOffsetMinutes);
+      const appointmentDuration = this._schedulerUtilities.cellDuration * (duration / 100.0);
+      const updatedEndDate = this._schedulerUtilities.calculateUpdatedDate(updatedStartDate, appointmentDuration);
 
       this._schedulerUtilities.updateDragTooltip(e.event as MouseEvent, updatedStartDate, updatedEndDate);
     }
   };
 
   onAppointmentDragEnd = (e: any) => {
+    this._schedulerUtilities.clearLines();
     this._schedulerUtilities.hideDragTooltip();
     this._schedulerUtilities.appointmentElements = [];
-    this._schedulerUtilities.initialPositions = new WeakMap();
-    this._schedulerUtilities.clearLines();
 
-    const { itemData } = e;
+    const { itemData, toItemData } = e;
 
-    if (this._schedulerUtilities.lastTooltipStartDate && this._schedulerUtilities.lastTooltipEndDate) {
-      itemData.startDate = this._schedulerUtilities.lastTooltipStartDate;
-      itemData.endDate = this._schedulerUtilities.lastTooltipEndDate;
+    if (this._schedulerUtilities.lastStartDate && this._schedulerUtilities.lastEndDate) {
+      const newStartDate = this._schedulerUtilities.lastStartDate;
+      const newEndDate = this._schedulerUtilities.lastEndDate;
+      const newOwnerId = toItemData ? toItemData.ownerId : itemData.ownerId;
 
-      this.saveUpdatedAppointment(itemData);
+      const isOverlap = this._schedulerUtilities.checkForOverlap(newStartDate, newEndDate, newOwnerId, itemData.id);
+
+      if (isOverlap) {
+        this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
+        this._schedulerUtilities.lastStartDate = null;
+        this._schedulerUtilities.lastEndDate = null;
+        return;
+      } else {
+        itemData.startDate = newStartDate;
+        itemData.endDate = newEndDate;
+        if (toItemData) itemData.ownerId = newOwnerId;
+
+        this.saveUpdatedAppointment(itemData);
+      }
     }
-
-    this._schedulerUtilities.lastTooltipStartDate = null;
-    this._schedulerUtilities.lastTooltipEndDate = null;
   };
 
   saveUpdatedAppointment(appointment: Appointment) {

@@ -31,7 +31,7 @@
               [ngClass]="{
                 'w-full': isFullScreenMode,
                 'w-4/5': !isFullScreenMode,
-                '!h-[calc(100vh-244px)]': !isFullScreenMode,
+                '!h-[calc(100vh-247px)]': !isFullScreenMode,
                 '!h-[calc(100vh-100px)]': isFullScreenMode,
               }"
             >
@@ -128,7 +128,7 @@
             </div>
 
             <!-- Accordion -->
-            <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreenMode">
+            <div id="accordion" class="w-1/4 bg-gray-100" [class.hidden]="isFullScreenMode">
               <dx-accordion
                 [multiple]="false"
                 [collapsible]="true"
@@ -143,7 +143,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[calc(100vh-393px)] overflow-y-auto">
+                  <dx-scroll-view class="w-full max-h-[calc(100vh-376px)] overflow-y-auto">
                     <dx-draggable
                       data="dropArea"
                       (onDragStart)="onListDragStart($event)"
