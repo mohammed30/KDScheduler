@@ -1415,4 +1415,75 @@ export class SchedulerUtilitiesService {
 
     return false;
   }
+
+  saveUpdatedAppointment(appointment: Appointment, e: any) {
+    const hoursDifference = appointment.startDate.getHours() - 8;
+    const minutesDifference = appointment.startDate.getMinutes();
+    appointment.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
+    const model = this.mapAppointmentModelToCallOffDtoModel(appointment);
+    const originalAppointment = { ...appointment };
+    const index = this.appointmentsData.findIndex(
+      (a: Appointment) => a.id === appointment.id && a.isGhost == appointment.isGhost,
+    );
+
+    if (index !== -1) {
+      this.appointmentsData[index] = { ...appointment };
+      this.lastStartDate = null;
+      this.lastEndDate = null;
+    }
+
+    this._schedulerCommand
+      .UpdateCallOffStartTimeAndStaff(model)
+      .pipe(
+        take(1),
+        finalize(() => (this.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        error: (err) => {
+          console.error(err.message);
+          if (index !== -1) this.appointmentsData[index] = { ...originalAppointment };
+          e.cancel = true;
+        },
+      });
+  }
+
+  printPopupAsPDF(callOffId: number, callRef: number) {
+    this.isAppointmentFeched = false;
+    this._schedulerQuery
+      .exportCallOffToPdf(callOffId)
+      .pipe(
+        take(1),
+        finalize(() => (this.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        next: (base64Pdf) => {
+          const byteCharacters = atob(base64Pdf);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          const file = new Blob([byteArray], { type: 'application/pdf' });
+          const fileURL = URL.createObjectURL(file);
+          const newTab = window.open();
+
+          if (newTab) {
+            newTab.document.write(`
+            <html>
+              <head>
+                <title>Call Off Report ${callRef}</title>
+              </head>
+              <body style="margin:0;">
+                <embed src="${fileURL}" type="application/pdf" width="100%" height="100%"/>
+              </body>
+            </html>
+          `);
+            newTab.document.close();
+          }
+        },
+        error: (err) => {
+          this.showErrorMessage(`Error generating PDF: ${err.message}`);
+        },
+      });
+  }
 }

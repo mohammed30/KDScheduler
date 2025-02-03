@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from '@angular/core';
 import { catchError, forkJoin, map, Observable, of } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { applicatorModel, customerListModel, Resource } from '../models/applicator-model';
 import { Appointment, CalloffModel } from '../models/calloff-model';
 import { tasksModel } from '../models/tasks-model';
@@ -305,11 +305,9 @@ export class schedulerQueryService {
   }
 
   getStaffForCallOff(callRef: number): Observable<StaffDto[]> {
-    return this.http.get<StaffDto[]>(`${this.apiUrl}Calloff/GetStaffForCallOff?callRef=${callRef}`).pipe(
-      map((res: any) => {
-        return res.result;
-      }),
-    );
+    return this.http
+      .get<StaffDto[]>(`${this.apiUrl}Calloff/GetStaffForCallOff?callRef=${callRef}`)
+      .pipe(map((res: any) => res.result));
   }
 
   getAppointmentCondition(typeId: CallOffType, status: CallOffStatus): AppointmentCondition | null {
@@ -326,19 +324,20 @@ export class schedulerQueryService {
   }
 
   getcolores(): Observable<ColoursDto[]> {
-    return this.http.get<any>(`${this.apiUrl}Colours/GetAllColours`).pipe(
-      map((res) => {
-        return res.result;
-      }),
-    );
+    return this.http.get<any>(`${this.apiUrl}Colours/GetAllColours`).pipe(map((res) => res.result));
   }
 
   getServicesDeleted(callRef: number): Observable<VCalloffServiceDeleted[]> {
-    return this.http.get<any>(`${this.apiUrl}Calloff/GetServicesDeleted?callRef=${callRef}`).pipe(
-      map((res) => {
-        return res.result;
-      }),
-    );
+    return this.http
+      .get<any>(`${this.apiUrl}Calloff/GetServicesDeleted?callRef=${callRef}`)
+      .pipe(map((res) => res.result));
+  }
+
+  exportCallOffToPdf(callOffId: number): Observable<string> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http
+      .post(`${this.apiUrl}Calloff/ExportCallOffToPdf?callOffId=${callOffId}`, { headers })
+      .pipe(map((res: any) => res.result));
   }
 
   //----------------------------------------------------------

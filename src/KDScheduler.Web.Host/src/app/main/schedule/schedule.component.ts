@@ -1,20 +1,10 @@
-import {
-  AfterViewInit,
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Injector,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
 import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerComponent, DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { tasksModel } from './models/tasks-model';
-import { DateTime } from 'luxon';
 import { finalize, take } from 'rxjs';
 import { Resource } from './models/applicator-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
@@ -30,6 +20,9 @@ import { VCalloffService } from './models/vcall-off-service-model';
 import { CompleteParams, SelectedServiceDto } from './models/selected-service-dto';
 import { ContextMenuItemKey, ContextMenuItemsConfig } from './Enums/ContextMenuItemKey';
 import { SchedulerUtilitiesService } from './services/scheduler-utilities.service';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
 
@@ -182,49 +175,16 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       if (this._schedulerUtilities.checkForOverlap(newStartDate, newEndDate, newOwnerId, itemData.id)) {
         this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
         e.cancel = true;
+        this._schedulerUtilities.isAppointmentFeched = true;
         return;
       }
       itemData.startDate = newStartDate;
       itemData.endDate = newEndDate;
       if (toItemData) itemData.ownerId = [newOwnerId];
 
-      this.saveUpdatedAppointment(itemData, e);
+      this._schedulerUtilities.saveUpdatedAppointment(itemData, e);
     }
   };
-
-  saveUpdatedAppointment(appointment: Appointment, e: any) {
-    const hoursDifference = appointment.startDate.getHours() - 8;
-    const minutesDifference = appointment.startDate.getMinutes();
-    appointment.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-
-    const model = this._schedulerUtilities.mapAppointmentModelToCallOffDtoModel(appointment);
-
-    const originalAppointment = { ...appointment };
-
-    const index = this._schedulerUtilities.appointmentsData.findIndex(
-      (a: Appointment) => a.id === appointment.id && a.isGhost == appointment.isGhost,
-    );
-
-    if (index !== -1) {
-      this._schedulerUtilities.appointmentsData[index] = { ...appointment };
-      this._schedulerUtilities.lastStartDate = null;
-      this._schedulerUtilities.lastEndDate = null;
-    }
-
-    this._schedulerCommand
-      .UpdateCallOffStartTimeAndStaff(model)
-      .pipe(
-        take(1),
-        finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
-      )
-      .subscribe({
-        error: (err) => {
-          console.error(err.message);
-          if (index !== -1) this._schedulerUtilities.appointmentsData[index] = { ...originalAppointment };
-          e.cancel = true;
-        },
-      });
-  }
 
   onScedulerClick(e: any) {
     console.log(e);
@@ -511,7 +471,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       },
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.Preview],
-        onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
+        onItemClick: () => this._schedulerUtilities.printPopupAsPDF(element.id, element.callref),
       },
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.ViewAuditLog],

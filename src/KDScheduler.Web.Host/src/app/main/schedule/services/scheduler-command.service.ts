@@ -70,11 +70,7 @@ export class schedulerCommandService {
           headers,
         },
       )
-      .pipe(
-        map((res: any) => {
-          return res.result;
-        }),
-      );
+      .pipe(map((res: any) => res.result));
   }
 
   updateSiteNote(noteId: number, note: string, important: boolean): Observable<any> {

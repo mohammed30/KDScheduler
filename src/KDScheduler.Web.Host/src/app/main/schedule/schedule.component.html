@@ -42,6 +42,7 @@
                 timeZone="UTC"
                 [groups]="['ownerId']"
                 dataCellTemplate="dataCellTemplate"
+                (onCellClick)="onScedulerClick($event)"
                 resourceCellTemplate="resourceCellTemplate"
                 [currentDate]="_schedulerUtilities.currentDate"
                 [currentView]="_schedulerUtilities.currentView"
@@ -49,7 +50,6 @@
                 [views]="['Day View', 'Week View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 [dataSource]="_schedulerUtilities.appointmentsData"
-                (onCellClick)="onScedulerClick($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
@@ -207,6 +207,7 @@
 ></app-edit-or-add-snag-calloff>
 
 <app-more-detail-for-callOff
+  class="popup-container"
   *ngIf="isPopupDetailforSelectedTaskVisible"
   [selectedAppointment]="selectedAppointment"
   [isPopupVisible]="isPopupDetailforSelectedTaskVisible"
