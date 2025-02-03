@@ -17,7 +17,7 @@ export enum ContextMenuItemKey {
 
 export const ContextMenuItemsConfig: Record<ContextMenuItemKey, { text: string; icon: string }> = {
   [ContextMenuItemKey.Edit]: { text: 'Edit', icon: 'dx-icon-edit' },
-  [ContextMenuItemKey.Preview]: { text: 'Preview', icon: 'dx-icon-find' },
+  [ContextMenuItemKey.Preview]: { text: 'Preview', icon: 'dx-icon-print' },
   [ContextMenuItemKey.ViewAuditLog]: { text: 'View Audit Log', icon: 'dx-icon-folder' },
   [ContextMenuItemKey.Delete]: { text: 'Delete', icon: 'dx-icon-trash' },
   [ContextMenuItemKey.DeleteSingle]: { text: 'Delete Single', icon: 'dx-icon-trash' },
