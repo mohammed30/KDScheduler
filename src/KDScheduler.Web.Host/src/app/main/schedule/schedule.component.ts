@@ -167,6 +167,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   };
 
   onAppointmentDragEnd = (e: any) => {
+    this._schedulerUtilities.isAppointmentFeched = false;
     this._schedulerUtilities.clearLines();
     this._schedulerUtilities.hideDragTooltip();
     this._schedulerUtilities.appointmentElements = [];
@@ -178,31 +179,58 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       const newEndDate = this._schedulerUtilities.lastEndDate;
       const newOwnerId = toItemData ? toItemData.ownerId : itemData.ownerId;
 
-      const isOverlap = this._schedulerUtilities.checkForOverlap(newStartDate, newEndDate, newOwnerId, itemData.id);
-
-      if (isOverlap) {
+      if (this._schedulerUtilities.checkForOverlap(newStartDate, newEndDate, newOwnerId, itemData.id)) {
         this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
-        this._schedulerUtilities.lastStartDate = null;
-        this._schedulerUtilities.lastEndDate = null;
+        e.cancel = true;
         return;
-      } else {
-        itemData.startDate = newStartDate;
-        itemData.endDate = newEndDate;
-        if (toItemData) itemData.ownerId = newOwnerId;
-
-        this.saveUpdatedAppointment(itemData);
       }
+      itemData.startDate = newStartDate;
+      itemData.endDate = newEndDate;
+      if (toItemData) itemData.ownerId = [newOwnerId];
+
+      this.saveUpdatedAppointment(itemData, e);
     }
   };
 
-  saveUpdatedAppointment(appointment: Appointment) {
+  saveUpdatedAppointment(appointment: Appointment, e: any) {
+    const hoursDifference = appointment.startDate.getHours() - 8;
+    const minutesDifference = appointment.startDate.getMinutes();
+    appointment.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
+
+    const model = this._schedulerUtilities.mapAppointmentModelToCallOffDtoModel(appointment);
+
+    const originalAppointment = { ...appointment };
+
     const index = this._schedulerUtilities.appointmentsData.findIndex(
       (a: Appointment) => a.id === appointment.id && a.isGhost == appointment.isGhost,
     );
 
     if (index !== -1) {
       this._schedulerUtilities.appointmentsData[index] = { ...appointment };
+      this._schedulerUtilities.lastStartDate = null;
+      this._schedulerUtilities.lastEndDate = null;
     }
+
+    this._schedulerCommand
+      .UpdateCallOffStartTimeAndStaff(model)
+      .pipe(
+        take(1),
+        finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        error: (err) => {
+          console.error(err.message);
+          if (index !== -1) this._schedulerUtilities.appointmentsData[index] = { ...originalAppointment };
+          e.cancel = true;
+        },
+      });
+  }
+
+  onScedulerClick(e: any) {
+    console.log(e);
+
+    e.cancel = true;
+    return;
   }
 
   //----------------------------------------------------------------------------------------------------

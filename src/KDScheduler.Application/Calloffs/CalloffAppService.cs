@@ -1078,6 +1078,71 @@ public class CallOffAppService(
         };
     }
     #endregion
+
+    #region UpdateCallOffStartTimeAndStaff
+    public async Task UpdateCallOffStartTimeAndStaff(CalloffDto model)
+    {
+        var callOff = await callOffRepository.FirstOrDefaultAsync(c => c.Id == model.Id);
+        if (callOff is null) return;
+
+        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+        var createdByName = staff?.fullname.Trim() ?? "admin";
+        bool isUpdated = false;
+
+        if (callOff.start_time != model.start_time || callOff.datescheduled.Date != model.StartDate.Date)
+        {
+            callOff.start_time = model.start_time;
+            isUpdated = true;
+
+            if (callOff.datescheduled.Date != model.StartDate.Date)
+            {
+                await InsertAuditEntry(callOff, createdByName,
+                    $"Moved CO: {callOff.callref} From {callOff.datescheduled.Date:dd/MM/yyyy} To {model.StartDate.Date:dd/MM/yyyy}");
+                callOff.datescheduled = model.StartDate.Date;
+            }
+        }
+
+        if (callOff.staffid != model.staffid)
+        {
+            var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == model.staffid);
+            if (assignedStaff is not null)
+            {
+                await InsertAuditEntry(callOff, createdByName,
+                    $"Moved CO: {callOff.callref} From {callOff.staff.Trim()} To {assignedStaff.fullname.Trim()}");
+            }
+
+            callOff.staffid = model.staffid;
+            callOff.staff = assignedStaff.fullname.Trim();
+            isUpdated = true;
+        }
+
+        if (isUpdated)
+        {
+            await callOffRepository.UpdateAsync(callOff);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+    }
+
+    private async Task InsertAuditEntry(CallOff callOff, string createdByName, string description)
+    {
+        var auditEntry = new Audit
+        {
+            siteid = callOff.siteid,
+            plotid = 0,
+            customerid = 0,
+            callref = callOff.callref,
+            description = description,
+            type = 1,
+            fullname = createdByName,
+            staffid = (int)AbpSession.UserId,
+            date = DateTime.Now,
+            fulldescription = null
+        };
+
+        await auditRepository.InsertAsync(auditEntry);
+    }
+    #endregion
+
     public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
     {
         var callOff = ObjectMapper.Map<CallOff>(model);

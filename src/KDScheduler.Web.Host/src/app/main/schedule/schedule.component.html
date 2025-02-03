@@ -49,6 +49,7 @@
                 [views]="['Day View', 'Week View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 [dataSource]="_schedulerUtilities.appointmentsData"
+                (onCellClick)="onScedulerClick($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
