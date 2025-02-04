@@ -281,35 +281,23 @@ public class CallOffAppService(
     #region Export CallOff To Pdf
     public async Task<string> ExportCallOffToPdf(int callOffId)
     {
-        try
+        using var memoryStream = new MemoryStream();
+        var writer = new PdfWriter(memoryStream);
+        var pdf = new PdfDocument(writer);
+
+        using (var document = new Document(pdf))
         {
-            using var memoryStream = new MemoryStream();
-            var writer = new PdfWriter(memoryStream);
-            var pdf = new PdfDocument(writer);
-
-            using (var document = new Document(pdf))
-            {
-                var styles = new PdfStyles();
-
-                await AddPdfContent(document, callOffId, styles);
-                AddPageNumbers(pdf, styles.DefaultFont);
-            }
-
-            return Convert.ToBase64String(memoryStream.ToArray());
+            var styles = new PdfStyles();
+            AddReportTitle(document, styles);
+            await AddPdfContent(document, callOffId, styles);
+            AddPageNumbers(pdf, styles.DefaultFont);
         }
-        catch (Exception ex)
-        {
-            throw new UserFriendlyException(
-                $"Error generating PDF report for Call Off ID {callOffId}.",
-                ex
-            );
-        }
+
+        return Convert.ToBase64String(memoryStream.ToArray());
     }
 
     private async Task AddPdfContent(Document document, int callOffId, PdfStyles styles)
     {
-        AddReportTitle(document, styles);
-
         var callOff = await vCallOffRepository.FirstOrDefaultAsync(c => c.Id == callOffId);
         if (callOff != null)
         {
@@ -407,13 +395,20 @@ public class CallOffAppService(
         var plots = await CallOffReportRepository
             .GetAll()
             .Where(x => x.Id == callOffId)
-            .OrderBy(x => x.Priority)
+            .OrderBy(x => x.Priority ?? int.MaxValue)
             .ToListAsync();
 
-        if (plots.Count == 0)
+        if (plots == null || plots.Count == 0)
             return;
 
-        var allServices = plots.Select(p => p.ServiceName.Trim()).Distinct().ToList();
+        var allServices = plots
+            .Where(p => !string.IsNullOrWhiteSpace(p.ServiceName))
+            .Select(p => p.ServiceName.Trim())
+            .Distinct()
+            .ToList();
+
+        if (allServices.Count == 0)
+            return;
 
         int totalServiceGroups = (int)Math.Ceiling(allServices.Count / 3.0);
         AddSectionHeader(document, "Services Detail", styles);
@@ -436,6 +431,7 @@ public class CallOffAppService(
 
             document.Add(new LineSeparator(new SolidLine()).SetMarginBottom(10));
 
+            // Add Table Headers
             plotTable.AddHeaderCell(CreateHeaderCell("Plot", styles));
             plotTable.AddHeaderCell(CreateHeaderCell("House Type", styles));
             foreach (var service in serviceSubset)
@@ -443,22 +439,34 @@ public class CallOffAppService(
                 plotTable.AddHeaderCell(CreateHeaderCell(service, styles));
             }
 
-            var groupedPlots = plots.GroupBy(p => new { p.PlotRef, p.HouseName }).ToList();
+            // Group plots
+            var groupedPlots = plots
+                .Where(p =>
+                    !string.IsNullOrWhiteSpace(p.PlotRef) && !string.IsNullOrWhiteSpace(p.HouseName)
+                ) // Ensure valid data
+                .GroupBy(p => new { PlotRef = p.PlotRef.Trim(), HouseName = p.HouseName.Trim() })
+                .ToList();
 
+            if (groupedPlots.Count == 0)
+                continue;
+
+            int rowIndex = 0;
             foreach (var group in groupedPlots)
             {
                 var plot = group.Key;
-                var rowColor = GetRowColor(0, styles);
+                var rowColor = GetRowColor(rowIndex++, styles);
 
-                plotTable.AddCell(CreateDataCell(plot.PlotRef.Trim(), rowColor));
-                plotTable.AddCell(CreateDataCell(plot.HouseName.Trim(), rowColor));
+                plotTable.AddCell(CreateDataCell(plot.PlotRef, rowColor));
+                plotTable.AddCell(CreateDataCell(plot.HouseName, rowColor));
 
                 foreach (var service in serviceSubset)
                 {
                     var serviceData =
                         group
-                            .Where(p => p.ServiceName.Trim() == service)
-                            .Select(p => $"{p.UnitCost * p.Qty} - {p.Qty} M")
+                            .Where(p => p.ServiceName?.Trim() == service)
+                            .Select(p =>
+                                $"{(p.UnitCost ?? 0) * (p.Qty ?? 0)} - {(p.Qty ?? 0)} M" // Avoid null values
+                            )
                             .FirstOrDefault() ?? "-";
 
                     plotTable.AddCell(CreateDataCell(serviceData, rowColor));
@@ -479,7 +487,8 @@ public class CallOffAppService(
                 .SetFontSize(10)
                 .SetKeepTogether(true);
 
-            document.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+            //document.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+            document.Add(new Paragraph("\n").SetMarginTop(20));
             AddSectionHeader(document, "Site Note:", styles);
             document.Add(siteNoteParagraph);
         }
