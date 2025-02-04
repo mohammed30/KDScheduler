@@ -28,19 +28,6 @@
         (onFocusIn)="showAllCustomers(customerAutocomplete)"
       ></dx-autocomplete>
     </div>
-    <div class="flex-1">
-      <dx-select-box
-        class="w-full"
-        [dataSource]="allowedDurations"
-        [displayExpr]="tooltipFormat"
-        [valueExpr]="null"
-        [value]="60"
-        label="Cell Duration:"
-        [disabled]="isDurationChanged"
-        (onValueChanged)="updateCellDuration($event.value)"
-      ></dx-select-box>
-      <dx-load-panel [visible]="isDurationChanged"></dx-load-panel>
-    </div>
   </div>
 
   <!-- Right Section: Buttons -->

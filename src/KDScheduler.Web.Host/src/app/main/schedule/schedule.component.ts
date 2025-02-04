@@ -1,20 +1,10 @@
-import {
-  AfterViewInit,
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Injector,
-  OnDestroy,
-  Output,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
 import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerComponent, DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { tasksModel } from './models/tasks-model';
-import { DateTime } from 'luxon';
 import { finalize, take } from 'rxjs';
 import { Resource } from './models/applicator-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
@@ -30,6 +20,9 @@ import { VCalloffService } from './models/vcall-off-service-model';
 import { CompleteParams, SelectedServiceDto } from './models/selected-service-dto';
 import { ContextMenuItemKey, ContextMenuItemsConfig } from './Enums/ContextMenuItemKey';
 import { SchedulerUtilitiesService } from './services/scheduler-utilities.service';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
 
@@ -38,7 +31,7 @@ const appointmentClassName = '.dx-scheduler-appointment';
   styleUrls: ['./schedule.component.css'],
   animations: [appModuleAnimation()],
 })
-export class ScheduleComponent extends AppComponentBase implements OnDestroy, AfterViewInit {
+export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   @Output() onTaskSelected = new EventEmitter<number>();
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
@@ -75,7 +68,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
   isFullScreenMode = false;
   crossScrollingEnabled = false;
   target = appointmentClassName;
-  cellDuration = 60;
 
   constructor(
     injector: Injector,
@@ -89,24 +81,19 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
 
     _schedulerUtilities.onRefreshEvent(cdr, this.scheduler);
     this.onAppointmentDragStart = this.onAppointmentDragStart.bind(this);
+    this.onAppointmentDragMove = this.onAppointmentDragMove.bind(this);
     this.onAppointmentDragEnd = this.onAppointmentDragEnd.bind(this);
-  }
-
-  ngAfterViewInit(): void {
-    this._schedulerUtilities.cellDuration$.subscribe({
-      next: (newDuration) => {
-        if (newDuration !== this.cellDuration) {
-          this.cellDuration = newDuration;
-          this.cdr.detectChanges();
-          this._schedulerUtilities.isAppointmentFeched = true;
-        }
-      },
-    });
   }
 
   private fullScreenMode() {
     this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
-      this.isFullScreenMode = isFullScreen;
+      if (this.isFullScreenMode !== isFullScreen) {
+        this.isFullScreenMode = isFullScreen;
+
+        if (this.scheduler && this.scheduler.instance) {
+          this.scheduler.instance.repaint();
+        }
+      }
     });
   }
 
@@ -129,7 +116,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
   //---------------------------------------------------------------------------------------------------
 
   onAppointmentDragStart = (e: DxSchedulerTypes.AppointmentDraggingStartEvent) => {
-    const { callref, typeId, status } = e.itemData;
+    const { callref, typeId, status, startDate, endDate } = e.itemData;
     const conditions = this._schedulerQueryService.getAppointmentCondition(typeId, status);
     if (
       conditions &&
@@ -142,47 +129,69 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
       e.cancel = true;
       return;
     }
+    this._schedulerUtilities.showDragTooltip(e.event as MouseEvent, startDate, endDate);
 
+    // redlines
     this._schedulerUtilities.appointmentElements = Array.from(
       document.querySelectorAll(`[data-callref="${callref}"]`),
     ) as HTMLElement[];
     if (this._schedulerUtilities.appointmentElements.length <= 1) return;
+    this._schedulerUtilities.updateLines(e.itemElement[0] as HTMLElement);
+  };
 
-    this._schedulerUtilities.clearLines();
-    if (e.event.target instanceof HTMLElement) {
-      this._schedulerUtilities.initialPositions = new WeakMap();
-      this._schedulerUtilities.appointmentElements.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        this._schedulerUtilities.initialPositions.set(el, { top: rect.top, left: rect.left });
-      });
-      this._schedulerUtilities.throttledUpdateLines();
-    } else {
-      console.error('The event target is not a valid HTMLElement.');
+  onAppointmentDragMove = (e: any) => {
+    const { itemData, event } = e;
+    const { offset } = event;
+
+    if (itemData && offset) {
+      const { startDate, duration } = itemData;
+
+      const cellWidth = this._schedulerUtilities.getCellWidth(this.scheduler);
+      const minutesPerPixel = this._schedulerUtilities.cellDuration / cellWidth;
+      const offsetMinutes = offset.x * minutesPerPixel;
+      const snappedOffsetMinutes = Math.round(offsetMinutes / 10) * 10;
+
+      const updatedStartDate = this._schedulerUtilities.calculateUpdatedDate(startDate, snappedOffsetMinutes);
+      const appointmentDuration = this._schedulerUtilities.cellDuration * (duration / 100.0);
+      const updatedEndDate = this._schedulerUtilities.calculateUpdatedDate(updatedStartDate, appointmentDuration);
+
+      this._schedulerUtilities.updateDragTooltip(e.event as MouseEvent, updatedStartDate, updatedEndDate);
     }
   };
 
-  onAppointmentDragEnd = (e: DxSchedulerTypes.AppointmentDraggingEndEvent) => {
-    // const updatedCallOff = e.toItemData as Appointment;
-    // const slotDetails = this._schedulerUtilities.getSlotDetails(updatedCallOff);
-
-    // const callOffStartDate = updatedCallOff.datescheduled.toJSDate();
-    // const slotStartDate = this._schedulerUtilities.parseDate(slotDetails.startDate);
-    // slotStartDate.setHours(callOffStartDate.getHours(), callOffStartDate.getMinutes(), 0, 0);
-    // const slotEndDate = this._schedulerUtilities.parseDate(slotDetails.endDate);
-    // slotEndDate.setHours(18, 0, 0);
-    // this._schedulerUtilities.updateAppointmentDates(
-    //   updatedCallOff,
-    //   callOffStartDate,
-    //   updatedCallOff.endDate,
-    //   slotStartDate,
-    //   slotEndDate,
-    //   slotDetails,
-    // );
-
-    this._schedulerUtilities.appointmentElements = [];
-    this._schedulerUtilities.initialPositions = new WeakMap();
+  onAppointmentDragEnd = (e: any) => {
+    this._schedulerUtilities.isAppointmentFeched = false;
     this._schedulerUtilities.clearLines();
+    this._schedulerUtilities.hideDragTooltip();
+    this._schedulerUtilities.appointmentElements = [];
+
+    const { itemData, toItemData } = e;
+
+    if (this._schedulerUtilities.lastStartDate && this._schedulerUtilities.lastEndDate) {
+      const newStartDate = this._schedulerUtilities.lastStartDate;
+      const newEndDate = this._schedulerUtilities.lastEndDate;
+      const newOwnerId = toItemData ? toItemData.ownerId : itemData.ownerId;
+
+      if (this._schedulerUtilities.checkForOverlap(newStartDate, newEndDate, newOwnerId, itemData.id)) {
+        this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
+        e.cancel = true;
+        this._schedulerUtilities.isAppointmentFeched = true;
+        return;
+      }
+      itemData.startDate = newStartDate;
+      itemData.endDate = newEndDate;
+      if (toItemData) itemData.ownerId = [newOwnerId];
+
+      this._schedulerUtilities.saveUpdatedAppointment(itemData, e);
+    }
   };
+
+  onScedulerClick(e: any) {
+    console.log(e);
+
+    e.cancel = true;
+    return;
+  }
 
   //----------------------------------------------------------------------------------------------------
   onAppointmentTooltipShowing(event: DxSchedulerTypes.AppointmentTooltipShowingEvent): void {
@@ -462,7 +471,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy, Af
       },
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.Preview],
-        onItemClick: () => scheduler.showAppointmentPopup(appointmentData),
+        onItemClick: () => this._schedulerUtilities.printPopupAsPDF(element.id, element.callref),
       },
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.ViewAuditLog],

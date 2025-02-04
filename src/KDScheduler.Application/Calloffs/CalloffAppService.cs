@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Text;
@@ -9,8 +10,17 @@ using System.Threading.Tasks;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.UI;
+using iText.IO.Font.Constants;
+using iText.Kernel.Colors;
+using iText.Kernel.Font;
+using iText.Kernel.Pdf;
+using iText.Kernel.Pdf.Canvas.Draw;
+using iText.Layout;
+using iText.Layout.Element;
+using iText.Layout.Properties;
 using KDScheduler.Audits;
 using KDScheduler.Authorization;
+using KDScheduler.CallOff_Report;
 using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CalloffServiceDeleted;
@@ -19,6 +29,8 @@ using KDScheduler.Plot_service_deleteds;
 using KDScheduler.Plot_services;
 using KDScheduler.Plots;
 using KDScheduler.Reminder;
+using KDScheduler.Site_Contacts;
+using KDScheduler.Site_note;
 using KDScheduler.Sites;
 using KDScheduler.Staff_bankholidays;
 using KDScheduler.Staff_holidays;
@@ -44,7 +56,9 @@ public class CallOffAppService(
     IRepository<Reminders> reminderRepository,
     IRepository<VSiteNotes> VSiteNotesRepository,
     IRepository<Plot_service> plot_serviceRepository,
+    IRepository<Site_Contact> Site_ContactRepository,
     IRepository<Staff_holiday> staff_holidayRepository,
+    IRepository<CallOffReport> CallOffReportRepository,
     IRepository<CallOffService> callOffServiceRepository,
     IRepository<VCalloffService> vCallOffServiceRepository,
     IRepository<Staff_bankholiday> staff_bankHolidayRepository,
@@ -261,6 +275,266 @@ public class CallOffAppService(
             ftc_start_time = callOff.ftc_start_time,
             ftc_duration = callOff.ftc_duration,
         };
+    }
+    #endregion
+
+    #region Export CallOff To Pdf
+    public async Task<string> ExportCallOffToPdf(int callOffId)
+    {
+        try
+        {
+            using var memoryStream = new MemoryStream();
+            var writer = new PdfWriter(memoryStream);
+            var pdf = new PdfDocument(writer);
+
+            using (var document = new Document(pdf))
+            {
+                var styles = new PdfStyles();
+
+                await AddPdfContent(document, callOffId, styles);
+                AddPageNumbers(pdf, styles.DefaultFont);
+            }
+
+            return Convert.ToBase64String(memoryStream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException(
+                $"Error generating PDF report for Call Off ID {callOffId}.",
+                ex
+            );
+        }
+    }
+
+    private async Task AddPdfContent(Document document, int callOffId, PdfStyles styles)
+    {
+        AddReportTitle(document, styles);
+
+        var callOff = await vCallOffRepository.FirstOrDefaultAsync(c => c.Id == callOffId);
+        if (callOff != null)
+        {
+            AddCallOffDetails(document, callOff, styles);
+            await AddContactInformation(document, callOff.SiteId, styles);
+            await AddPlotDetails(document, callOffId, styles);
+            AddSiteNotes(document, callOff.NotesSite, styles);
+        }
+    }
+
+    private class PdfStyles()
+    {
+        public readonly PdfFont DefaultFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA);
+        public readonly PdfFont BoldFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD);
+        public readonly Color HeaderBackground = new DeviceRgb(44, 62, 80);
+        public readonly Color HeaderText = ColorConstants.WHITE;
+        public readonly Color AlternateRow = new DeviceRgb(245, 245, 245);
+    }
+
+    private static void AddReportTitle(Document document, PdfStyles styles)
+    {
+        document.Add(
+            new Paragraph("Call Off Report")
+                .SetFont(styles.BoldFont)
+                .SetFontSize(20)
+                .SetTextAlignment(TextAlignment.CENTER)
+                .SetMarginBottom(30)
+        );
+    }
+
+    private static void AddCallOffDetails(Document document, VCalloff callOff, PdfStyles styles)
+    {
+        var table = new Table(2).UseAllAvailableWidth();
+
+        table
+            .AddHeaderCell(CreateHeaderCell("Field", styles))
+            .AddHeaderCell(CreateHeaderCell("Value", styles));
+
+        var details = new Dictionary<string, string>
+        {
+            ["Work Date:"] = callOff.DateScheduled.ToString("dd/MM/yyyy"),
+            ["Company:"] = callOff.Company,
+            ["Site:"] = callOff.SiteText,
+            ["Address:"] = callOff.SiteAddress1,
+        };
+
+        foreach (var (label, value) in details)
+        {
+            table
+                .AddCell(CreateBoldCell(label, styles))
+                .AddCell(new Cell().Add(new Paragraph(value)));
+        }
+
+        document.Add(table.SetMarginBottom(30));
+    }
+
+    private async Task AddContactInformation(Document document, int siteId, PdfStyles styles)
+    {
+        var contacts = await Site_ContactRepository
+            .GetAll()
+            .Where(c => c.siteID == siteId && !c.deleted)
+            .Select(c => new
+            {
+                c.FullName,
+                c.telephone,
+                c.email,
+            })
+            .ToListAsync();
+
+        if (contacts.Count == 0)
+            return;
+
+        AddSectionHeader(document, "Contact Information", styles);
+
+        var table = new Table(3).UseAllAvailableWidth();
+        table.AddHeaderCell(CreateHeaderCell("Name", styles));
+        table.AddHeaderCell(CreateHeaderCell("Phone", styles));
+        table.AddHeaderCell(CreateHeaderCell("Email", styles));
+
+        for (var i = 0; i < contacts.Count; i++)
+        {
+            var contact = contacts[i];
+            var rowColor = GetRowColor(i, styles);
+
+            table.AddCell(CreateDataCell(contact.FullName, rowColor));
+            table.AddCell(CreateDataCell(contact.telephone, rowColor));
+            table.AddCell(CreateDataCell(contact.email, rowColor));
+        }
+
+        document.Add(table.SetMarginBottom(30));
+    }
+
+    private async Task AddPlotDetails(Document document, int callOffId, PdfStyles styles)
+    {
+        var plots = await CallOffReportRepository
+            .GetAll()
+            .Where(x => x.Id == callOffId)
+            .OrderBy(x => x.Priority)
+            .ToListAsync();
+
+        if (plots.Count == 0)
+            return;
+
+        var allServices = plots.Select(p => p.ServiceName.Trim()).Distinct().ToList();
+
+        int totalServiceGroups = (int)Math.Ceiling(allServices.Count / 3.0);
+        AddSectionHeader(document, "Services Detail", styles);
+
+        for (int i = 0; i < totalServiceGroups; i++)
+        {
+            var serviceSubset = allServices.Skip(i * 3).Take(3).ToList();
+
+            float[] columnWidths = new float[2 + serviceSubset.Count];
+            columnWidths[0] = 1.5f;
+            columnWidths[1] = 2f;
+            for (int j = 2; j < columnWidths.Length; j++)
+            {
+                columnWidths[j] = 2f;
+            }
+
+            Table plotTable = new Table(
+                UnitValue.CreatePercentArray(columnWidths)
+            ).UseAllAvailableWidth();
+
+            document.Add(new LineSeparator(new SolidLine()).SetMarginBottom(10));
+
+            plotTable.AddHeaderCell(CreateHeaderCell("Plot", styles));
+            plotTable.AddHeaderCell(CreateHeaderCell("House Type", styles));
+            foreach (var service in serviceSubset)
+            {
+                plotTable.AddHeaderCell(CreateHeaderCell(service, styles));
+            }
+
+            var groupedPlots = plots.GroupBy(p => new { p.PlotRef, p.HouseName }).ToList();
+
+            foreach (var group in groupedPlots)
+            {
+                var plot = group.Key;
+                var rowColor = GetRowColor(0, styles);
+
+                plotTable.AddCell(CreateDataCell(plot.PlotRef.Trim(), rowColor));
+                plotTable.AddCell(CreateDataCell(plot.HouseName.Trim(), rowColor));
+
+                foreach (var service in serviceSubset)
+                {
+                    var serviceData =
+                        group
+                            .Where(p => p.ServiceName.Trim() == service)
+                            .Select(p => $"{p.UnitCost * p.Qty} - {p.Qty} M")
+                            .FirstOrDefault() ?? "-";
+
+                    plotTable.AddCell(CreateDataCell(serviceData, rowColor));
+                }
+            }
+
+            document.Add(plotTable.SetMarginBottom(10));
+            document.Add(new LineSeparator(new SolidLine()).SetMarginTop(10));
+        }
+    }
+
+    private static void AddSiteNotes(Document document, string NotesSite, PdfStyles styles)
+    {
+        if (!string.IsNullOrWhiteSpace(NotesSite))
+        {
+            var siteNoteParagraph = new Paragraph(NotesSite)
+                .SetFont(styles.DefaultFont)
+                .SetFontSize(10)
+                .SetKeepTogether(true);
+
+            document.Add(new AreaBreak(AreaBreakType.NEXT_PAGE));
+            AddSectionHeader(document, "Site Note:", styles);
+            document.Add(siteNoteParagraph);
+        }
+    }
+
+    private static Cell CreateHeaderCell(string text, PdfStyles styles)
+    {
+        return new Cell()
+            .Add(new Paragraph(text).SetFont(styles.BoldFont))
+            .SetBackgroundColor(styles.HeaderBackground)
+            .SetFontColor(styles.HeaderText);
+    }
+
+    private static Cell CreateBoldCell(string text, PdfStyles styles) =>
+        new Cell().Add(new Paragraph(text).SetFont(styles.BoldFont));
+
+    private static Cell CreateDataCell(string text, Color backgroundColor) =>
+        new Cell().Add(new Paragraph(text)).SetBackgroundColor(backgroundColor);
+
+    private static Color GetRowColor(int index, PdfStyles styles) =>
+        index % 2 == 0 ? styles.AlternateRow : ColorConstants.WHITE;
+
+    private static void AddSectionHeader(Document document, string text, PdfStyles styles) =>
+        document.Add(
+            new Paragraph(text).SetFont(styles.BoldFont).SetFontSize(14).SetMarginBottom(10)
+        );
+
+    private static void AddPageNumbers(PdfDocument pdf, PdfFont font)
+    {
+        var totalPages = pdf.GetNumberOfPages();
+
+        if (totalPages == 0)
+            return;
+
+        for (var i = 1; i <= totalPages; i++)
+        {
+            var page = pdf.GetPage(i);
+            if (page == null)
+                continue;
+
+            var pageSize = page.GetPageSize();
+            var canvas = new Canvas(page, pageSize);
+
+            canvas.ShowTextAligned(
+                new Paragraph($"Page {i} of {totalPages}").SetFont(font).SetFontSize(10),
+                pageSize.GetWidth() - 60,
+                30,
+                i,
+                TextAlignment.RIGHT,
+                VerticalAlignment.BOTTOM,
+                0
+            );
+
+            canvas.Close();
+        }
     }
     #endregion
 
@@ -1045,12 +1319,15 @@ public class CallOffAppService(
                             $"{columnName} changed from '{GetEnumDescription(oldEnumValue)}' to '{GetEnumDescription(newEnumValue)}'";
                         changes.Add(changeDescription);
                     }
-                    else if(columnName == nameof(model.StartDate) || columnName == nameof(model.staffid) )
+                    else if (
+                        columnName == nameof(model.StartDate)
+                        || columnName == nameof(model.staffid)
+                    )
                     {
-                        string changeDescription = $"Moved CO: {model.callref} from {oldValue} to {newValue}";
+                        string changeDescription =
+                            $"Moved CO: {model.callref} from {oldValue} to {newValue}";
                         changes.Add(changeDescription);
                     }
-                   
                     else
                     {
                         changes.Add($"{columnName} changed from '{oldValue}' to '{newValue}'");
@@ -1078,6 +1355,83 @@ public class CallOffAppService(
         };
     }
     #endregion
+
+    #region UpdateCallOffStartTimeAndStaff
+    public async Task UpdateCallOffStartTimeAndStaff(CalloffDto model)
+    {
+        var callOff = await callOffRepository.FirstOrDefaultAsync(c => c.Id == model.Id);
+        if (callOff is null)
+            return;
+
+        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+        var createdByName = staff?.fullname.Trim() ?? "admin";
+        bool isUpdated = false;
+
+        if (
+            callOff.start_time != model.start_time
+            || callOff.datescheduled.Date != model.StartDate.Date
+        )
+        {
+            callOff.start_time = model.start_time;
+            isUpdated = true;
+
+            if (callOff.datescheduled.Date != model.StartDate.Date)
+            {
+                await InsertAuditEntry(
+                    callOff,
+                    createdByName,
+                    $"Moved CO: {callOff.callref} From {callOff.datescheduled.Date:dd/MM/yyyy} To {model.StartDate.Date:dd/MM/yyyy}"
+                );
+                callOff.datescheduled = model.StartDate.Date;
+            }
+        }
+
+        if (callOff.staffid != model.staffid)
+        {
+            var assignedStaff = await staffRepository.FirstOrDefaultAsync(x =>
+                x.Id == model.staffid
+            );
+            if (assignedStaff is not null)
+            {
+                await InsertAuditEntry(
+                    callOff,
+                    createdByName,
+                    $"Moved CO: {callOff.callref} From {callOff.staff.Trim()} To {assignedStaff.fullname.Trim()}"
+                );
+            }
+
+            callOff.staffid = model.staffid;
+            callOff.staff = assignedStaff.fullname.Trim();
+            isUpdated = true;
+        }
+
+        if (isUpdated)
+        {
+            await callOffRepository.UpdateAsync(callOff);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+    }
+
+    private async Task InsertAuditEntry(CallOff callOff, string createdByName, string description)
+    {
+        var auditEntry = new Audit
+        {
+            siteid = callOff.siteid,
+            plotid = 0,
+            customerid = 0,
+            callref = callOff.callref,
+            description = description,
+            type = 1,
+            fullname = createdByName,
+            staffid = (int)AbpSession.UserId,
+            date = DateTime.Now,
+            fulldescription = null,
+        };
+
+        await auditRepository.InsertAsync(auditEntry);
+    }
+    #endregion
+
     public async Task<CalloffDto> CreateNewCallOff(CalloffDto model)
     {
         var callOff = ObjectMapper.Map<CallOff>(model);
@@ -1110,6 +1464,7 @@ public class CallOffAppService(
 
         return MapToCallOffDto(callOff, startDateTime, endDateTime);
     }
+
     private async Task SaveCallOffAsync(CallOff callOff)
     {
         try
@@ -1122,11 +1477,12 @@ public class CallOffAppService(
             throw new Exception("Error creating CallOff", ex);
         }
     }
+
     private static CalloffDto MapToCallOffDto(
-       CallOff callOff,
-       DateTime startDateTime,
-       DateTime endDateTime
-   )
+        CallOff callOff,
+        DateTime startDateTime,
+        DateTime endDateTime
+    )
     {
         return new CalloffDto
         {
@@ -1149,6 +1505,7 @@ public class CallOffAppService(
             Text = GetDescriptionForTasks(callOff, string.Empty),
         };
     }
+
     #region Created New CallOff
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]

@@ -9,6 +9,7 @@ using KDScheduler.Audits;
 using KDScheduler.Authorization.Delegation;
 using KDScheduler.Authorization.Roles;
 using KDScheduler.Authorization.Users;
+using KDScheduler.CallOff_Report;
 using KDScheduler.CallOffs;
 using KDScheduler.CalloffServiceDeleted;
 using KDScheduler.CallOffServicePath;
@@ -120,12 +121,14 @@ public class KDSchedulerDbContext
 
     public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
 
+    //----------------------- Views ------------------------------------
     public DbSet<VCalloff> VCalloff { get; set; }
     public DbSet<CallOffService> CallOffService { get; set; }
     public DbSet<VSiteNotes> VSiteNotes { get; set; }
     public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
     public DbSet<VCalloffServiceDeleted> VCallOffServiceDeleted { get; set; }
+    public DbSet<CallOffReport> callOffReports { get; set; }
 
     public KDSchedulerDbContext(DbContextOptions<KDSchedulerDbContext> options)
         : base(options) { }

@@ -45,15 +45,7 @@ export class SchedulerUtilitiesService {
     this.isFullScreenSubject.next(isFullScreen);
   }
 
-  private cellDurationSubject = new BehaviorSubject<number>(60);
-  cellDuration$ = this.cellDurationSubject.asObservable();
-  setCellDuration(value: number): void {
-    this.isAppointmentFeched = false;
-    this.cellDurationSubject.next(value);
-  }
-  getCellDurationScheduler(): number {
-    return this.cellDurationSubject.getValue();
-  }
+  cellDuration = 600;
 
   schedulerViews = [
     this.createSchedulerView('Week View', 'timelineWeek'),
@@ -1022,15 +1014,15 @@ export class SchedulerUtilitiesService {
     return currentView ? currentView.startDayHour : 8;
   }
 
-  private getCellWidth(scheduler: DxSchedulerComponent): number {
+  getCellWidth(scheduler: DxSchedulerComponent): number {
     const schedulerElement = scheduler.instance.element();
-    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-time-panel-cell') as HTMLElement;
+    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-date-table-cell') as HTMLElement;
     return timePanelCell?.offsetWidth || 50;
   }
 
   getCellHeight(scheduler: DxSchedulerComponent): number {
     const schedulerElement = scheduler.instance.element();
-    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-group-row-cell') as HTMLElement;
+    const timePanelCell = schedulerElement.querySelector('.dx-scheduler-cell-sizes-vertical') as HTMLElement;
     return timePanelCell?.offsetHeight || 50;
   }
 
@@ -1060,67 +1052,6 @@ export class SchedulerUtilitiesService {
     element.style.border = '';
     element.style.transition = '';
   }
-
-  activeLines: HTMLElement[] = [];
-  appointmentElements: HTMLElement[] = [];
-  initialPositions = new WeakMap<HTMLElement, { top: number; left: number }>();
-
-  drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
-    const startRect = startElement.getBoundingClientRect();
-    const endRect = endElement.getBoundingClientRect();
-
-    const startX = startRect.left + startRect.width / 2;
-    const startY = startRect.bottom;
-    const endX = endRect.left + endRect.width / 2;
-    const endY = endRect.top;
-
-    const length = Math.sqrt((endX - startX) ** 2 + (endY - startY) ** 2);
-    const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
-
-    const line = document.createElement('div');
-    Object.assign(line.style, {
-      position: 'absolute',
-      width: `${length}px`,
-      height: '2px',
-      backgroundColor: 'red',
-      transformOrigin: '0 0',
-      transform: `rotate(${angle}deg)`,
-      top: `${startY}px`,
-      left: `${startX}px`,
-      zIndex: '1000',
-    });
-    return line;
-  }
-
-  updateLines() {
-    this.clearLines();
-
-    const sortedElements = this.appointmentElements
-      .map((el) => ({ element: el, rect: el.getBoundingClientRect() }))
-      .sort((a, b) => a.rect.top - b.rect.top);
-
-    const fragment = document.createDocumentFragment();
-
-    for (let i = 0; i < sortedElements.length - 1; i++) {
-      const startEl = sortedElements[i].element;
-      const endEl = sortedElements[i + 1].element;
-
-      if (!this.initialPositions.has(startEl) || !this.initialPositions.has(endEl)) continue;
-
-      const line = this.drawLineBetweenElements(startEl, endEl);
-      fragment.appendChild(line);
-      this.activeLines.push(line);
-    }
-
-    document.body.appendChild(fragment);
-  }
-
-  clearLines() {
-    this.activeLines.forEach((line) => line.remove());
-    this.activeLines = [];
-  }
-
-  throttledUpdateLines = throttle(() => this.updateLines(), 50);
 
   //------------------------------------- add new call-off ---------------------------------------
 
@@ -1269,6 +1200,289 @@ export class SchedulerUtilitiesService {
         error: (error) => {
           console.error('Failed to update snag', error);
           this.showErrorMessage('Failed to update snag');
+        },
+      });
+  }
+
+  //---------------------------------------- ToolTip ---------------------------------------------------
+
+  private tooltipElement: HTMLElement | null = null;
+  lastStartDate: Date | null = null;
+  lastEndDate: Date | null = null;
+
+  showDragTooltip(event: MouseEvent, startDate: Date, endDate: Date) {
+    if (!this.tooltipElement) {
+      this.tooltipElement = document.createElement('div');
+      this.tooltipElement.className =
+        'absolute bg-gray-800 text-white text-sm py-2 px-3 rounded-lg shadow-lg whitespace-pre-line z-50 pointer-events-none';
+      document.body.appendChild(this.tooltipElement);
+    }
+
+    this.lastStartDate = startDate;
+    this.lastEndDate = endDate;
+
+    this.tooltipElement.innerText = this.formatTooltipText(this.lastStartDate, this.lastEndDate);
+    this.updateTooltipPosition(event);
+  }
+
+  updateDragTooltip(event: MouseEvent, startDate: Date, endDate: Date) {
+    if (this.tooltipElement) {
+      this.lastStartDate = startDate;
+      this.lastEndDate = endDate;
+      this.tooltipElement.innerText = this.formatTooltipText(this.lastStartDate, this.lastEndDate);
+      this.updateTooltipPosition(event);
+    }
+  }
+
+  calculateUpdatedDate(baseDate: Date, minutesToAdd: number): Date {
+    const workDayStartHour = 8;
+    const workDayEndHour = 18;
+
+    let currentDate = new Date(baseDate);
+    let remainingMinutes = minutesToAdd;
+
+    while (remainingMinutes !== 0) {
+      const currentDayStart = new Date(currentDate);
+      currentDayStart.setHours(workDayStartHour, 0, 0, 0);
+
+      const currentDayEnd = new Date(currentDate);
+      currentDayEnd.setHours(workDayEndHour, 0, 0, 0);
+
+      if (remainingMinutes > 0) {
+        // Handle forward drag (positive minutesToAdd)
+        if (currentDate < currentDayStart) {
+          currentDate = new Date(currentDayStart);
+        }
+
+        if (currentDate >= currentDayEnd) {
+          currentDate.setDate(currentDate.getDate() + 1);
+          currentDate.setHours(workDayStartHour, 0, 0, 0);
+          continue;
+        }
+
+        const availableMinutes = (currentDayEnd.getTime() - currentDate.getTime()) / (1000 * 60);
+
+        if (remainingMinutes <= availableMinutes) {
+          currentDate.setMinutes(currentDate.getMinutes() + remainingMinutes);
+          remainingMinutes = 0;
+        } else {
+          remainingMinutes -= availableMinutes;
+          currentDate.setDate(currentDate.getDate() + 1);
+          currentDate.setHours(workDayStartHour, 0, 0, 0);
+        }
+      } else {
+        // Handle backward drag (negative minutesToAdd)
+        if (currentDate > currentDayEnd) {
+          currentDate = new Date(currentDayEnd);
+        }
+
+        if (currentDate <= currentDayStart) {
+          currentDate.setDate(currentDate.getDate() - 1);
+          currentDate.setHours(workDayEndHour, 0, 0, 0);
+          continue;
+        }
+
+        const availableMinutes = (currentDate.getTime() - currentDayStart.getTime()) / (1000 * 60);
+
+        if (Math.abs(remainingMinutes) <= availableMinutes) {
+          currentDate.setMinutes(currentDate.getMinutes() + remainingMinutes);
+          remainingMinutes = 0;
+        } else {
+          remainingMinutes += availableMinutes;
+          currentDate.setDate(currentDate.getDate() - 1);
+          currentDate.setHours(workDayEndHour, 0, 0, 0);
+        }
+      }
+    }
+
+    return currentDate;
+  }
+
+  private updateTooltipPosition(event: MouseEvent) {
+    if (!this.tooltipElement) return;
+
+    const tooltipRect = this.tooltipElement.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+
+    let top = event.clientY - tooltipRect.height - 30;
+    let left = event.clientX - tooltipRect.width / 2;
+
+    if (top < 0) top = event.clientY + 20;
+    if (left < 0) left = 10;
+    if (left + tooltipRect.width > viewportWidth) left = viewportWidth - tooltipRect.width - 10;
+
+    this.tooltipElement.style.top = `${top}px`;
+    this.tooltipElement.style.left = `${left}px`;
+  }
+
+  private formatTooltipText(startDate: Date, endDate: Date): string {
+    return `Start: ${this.formatDate(startDate)}\nEnd: ${this.formatDate(endDate)}`;
+  }
+
+  private formatDate(date: Date): string {
+    return date.toLocaleString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+  }
+
+  hideDragTooltip() {
+    if (this.tooltipElement) {
+      this.tooltipElement.remove();
+      this.tooltipElement = null;
+    }
+  }
+
+  //----------------------------------- RedLines ----------------------------------------------------
+  activeLines: HTMLElement[] = [];
+  appointmentElements: HTMLElement[] = [];
+
+  drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
+    const startRect = startElement.getBoundingClientRect();
+    const endRect = endElement.getBoundingClientRect();
+
+    const startX = startRect.left + startRect.width / 2;
+    const startY = startRect.bottom;
+    const endX = endRect.left + endRect.width / 2;
+    const endY = endRect.top;
+
+    const length = Math.sqrt((endX - startX) ** 2 + (endY - startY) ** 2);
+    const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
+
+    const line = document.createElement('div');
+    Object.assign(line.style, {
+      position: 'absolute',
+      width: `${length}px`,
+      height: '2px',
+      backgroundColor: 'red',
+      transformOrigin: '0 0',
+      transform: `rotate(${angle}deg)`,
+      top: `${startY}px`,
+      left: `${startX}px`,
+      zIndex: '1000',
+    });
+
+    return line;
+  }
+
+  updateLines(targetElement: HTMLElement) {
+    this.clearLines();
+
+    const sortedElements = this.appointmentElements
+      .map((el) => ({ element: el, rect: el.getBoundingClientRect() }))
+      .sort((a, b) => a.rect.top - b.rect.top);
+
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < sortedElements.length; i++) {
+      if (sortedElements[i].element !== targetElement) {
+        const line = this.drawLineBetweenElements(targetElement, sortedElements[i].element);
+        fragment.appendChild(line);
+        this.activeLines.push(line);
+      }
+    }
+
+    document.body.appendChild(fragment);
+  }
+
+  clearLines() {
+    this.activeLines.forEach((line) => line.remove());
+    this.activeLines = [];
+  }
+
+  //--------------------------------------------------------------------
+  checkForOverlap(newStartDate: Date, newEndDate: Date, ownerId: number, appointmentId: number): boolean {
+    const appointmentsForOwner = this.appointmentsData.filter(
+      (appointment: Appointment) => appointment.ownerId[0] === ownerId && appointment.id !== appointmentId,
+    );
+
+    for (const appointment of appointmentsForOwner) {
+      const existingStart = new Date(appointment.startDate);
+      const existingEnd = new Date(appointment.endDate);
+
+      if (
+        (newStartDate >= existingStart && newStartDate < existingEnd) ||
+        (newEndDate > existingStart && newEndDate <= existingEnd) ||
+        (newStartDate <= existingStart && newEndDate >= existingEnd)
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  saveUpdatedAppointment(appointment: Appointment, e: any) {
+    const hoursDifference = appointment.startDate.getHours() - 8;
+    const minutesDifference = appointment.startDate.getMinutes();
+    appointment.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
+    const model = this.mapAppointmentModelToCallOffDtoModel(appointment);
+    const originalAppointment = { ...appointment };
+    const index = this.appointmentsData.findIndex(
+      (a: Appointment) => a.id === appointment.id && a.isGhost == appointment.isGhost,
+    );
+
+    if (index !== -1) {
+      this.appointmentsData[index] = { ...appointment };
+      this.lastStartDate = null;
+      this.lastEndDate = null;
+    }
+
+    this._schedulerCommand
+      .UpdateCallOffStartTimeAndStaff(model)
+      .pipe(
+        take(1),
+        finalize(() => (this.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        error: (err) => {
+          console.error(err.message);
+          if (index !== -1) this.appointmentsData[index] = { ...originalAppointment };
+          e.cancel = true;
+        },
+      });
+  }
+
+  printPopupAsPDF(callOffId: number, callRef: number) {
+    this.isAppointmentFeched = false;
+    this._schedulerQuery
+      .exportCallOffToPdf(callOffId)
+      .pipe(
+        take(1),
+        finalize(() => (this.isAppointmentFeched = true)),
+      )
+      .subscribe({
+        next: (base64Pdf) => {
+          const byteCharacters = atob(base64Pdf);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          const file = new Blob([byteArray], { type: 'application/pdf' });
+          const fileURL = URL.createObjectURL(file);
+          const newTab = window.open();
+
+          if (newTab) {
+            newTab.document.write(`
+            <html>
+              <head>
+                <title>Call Off Report ${callRef}</title>
+              </head>
+              <body style="margin:0;">
+                <embed src="${fileURL}" type="application/pdf" width="100%" height="100%"/>
+              </body>
+            </html>
+          `);
+            newTab.document.close();
+          }
+        },
+        error: (err) => {
+          this.showErrorMessage(`Error generating PDF: ${err.message}`);
         },
       });
   }

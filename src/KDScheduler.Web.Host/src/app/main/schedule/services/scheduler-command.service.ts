@@ -70,11 +70,7 @@ export class schedulerCommandService {
           headers,
         },
       )
-      .pipe(
-        map((res: any) => {
-          return res.result;
-        }),
-      );
+      .pipe(map((res: any) => res.result));
   }
 
   updateSiteNote(noteId: number, note: string, important: boolean): Observable<any> {
@@ -99,6 +95,22 @@ export class schedulerCommandService {
 
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, payload, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off Snag:', error);
+        return throwError(() => new Error('Failed to update call-off Snag.'));
+      }),
+    );
+  }
+
+  UpdateCallOffStartTimeAndStaff(payload: CalloffDto): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOffStartTimeAndStaff`;
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',

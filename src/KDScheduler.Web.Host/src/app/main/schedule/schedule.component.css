@@ -21,18 +21,7 @@
 /* Cell Sizes */
 ::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-cell-sizes-vertical,
 ::ng-deep .dx-scheduler-date-table .dx-scheduler-cell-sizes-vertical {
-  height: 50px;
-}
-
-::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-cell-sizes-horizontal,
-::ng-deep .dx-scheduler-timeline .dx-scheduler-header-panel .dx-scheduler-cell-sizes-horizontal,
-::ng-deep .dx-scheduler-date-table .dx-scheduler-cell-sizes-horizontal {
-  width: 4px;
-}
-
-/* Date Table Cell */
-::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-date-table-cell {
-  min-height: 100px !important;
+  height: 80px !important;
 }
 
 /* Group Header Adjustments */
@@ -46,15 +35,15 @@
 }
 
 ::ng-deep .dx-scheduler-timeline.dx-scheduler-work-space-grouped .dx-scheduler-sidebar-scrollable {
-  width: 10% !important;
+  width: 15% !important;
 }
 
 ::ng-deep .dx-scheduler-group-column-count-one .dx-scheduler-header-panel-empty-cell {
-  width: 10% !important;
+  width: 15% !important;
 }
 
 ::ng-deep .dx-scheduler-timeline.dx-scheduler-work-space-grouped .dx-scheduler-date-table-scrollable {
-  width: 90% !important;
+  width: 85% !important;
 }
 
 ::ng-deep .dx-scheduler-group-flex-container .dx-scheduler-group-row {
@@ -76,14 +65,9 @@
   align-items: center !important;
   justify-content: center !important;
   font-size: 1em !important;
-  padding: 10px !important;
+  padding: 5px;
   border-radius: 5px !important;
   vertical-align: middle !important;
-}
-
-/* Date Table Cell */
-::ng-deep .dx-scheduler-date-table-cell {
-  height: 100px !important;
 }
 
 /* Disabled Dates in Header Panel */
