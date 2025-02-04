@@ -6,6 +6,7 @@ import { schedulerCommandService } from '../../services/scheduler-command.servic
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
+import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
 
 @Component({
   selector: 'app-edit-or-add-snag-calloff',
@@ -26,6 +27,7 @@ export class EditOrAddSnagCalloffComponent {
   ];
   constructor(
     private _schedulerQuery: schedulerQueryService,
+    private _schedulerMapper: SchedulerMapperService,
     private _schedulerCommand: schedulerCommandService,
     private _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
@@ -55,7 +57,7 @@ export class EditOrAddSnagCalloffComponent {
     if (this.isSaving) return;
 
     this.isSaving = true;
-    const model = this._schedulerUtilities.mapAppointmentModelToCallOffDtoModel(this.callOffData);
+    const model = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 
     if (this.addNewSnag) {
     } else {

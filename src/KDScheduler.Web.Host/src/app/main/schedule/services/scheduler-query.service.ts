@@ -16,12 +16,17 @@ import { CallOffStatus } from '../Enums/call-off-status';
 import { AppointmentCondition } from '../Enums/appointment-condition';
 import { VCalloffServiceDeleted } from '../models/vCall-off-plot-services-deleted';
 import { DateTime } from 'luxon';
+import { SchedulerMapperService } from './scheduler-mapper.service';
 
 @Injectable()
 export class schedulerQueryService {
   private apiUrl: string;
   private http: HttpClient;
-  constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
+  constructor(
+    @Inject(HttpClient) http: HttpClient,
+    private _schedulerMapper: SchedulerMapperService,
+    @Optional() @Inject(API_BASE_URL) baseUrl?: string,
+  ) {
     this.http = http;
     this.apiUrl = baseUrl ? `${baseUrl}/api/services/app/` : '';
   }
@@ -43,7 +48,7 @@ export class schedulerQueryService {
 
     return this.http
       .get<{ result: CalloffModel[] }>(url)
-      .pipe(map((response) => this.mapCallOffModelToAppointment(response.result)));
+      .pipe(map((response) => this._schedulerMapper.mapCallOffModelToAppointment(response.result)));
   }
 
   getCallOffByReference(callRef: number): Observable<CalloffModel> {
@@ -338,52 +343,5 @@ export class schedulerQueryService {
     return this.http
       .post(`${this.apiUrl}Calloff/ExportCallOffToPdf?callOffId=${callOffId}`, { headers })
       .pipe(map((res: any) => res.result));
-  }
-
-  //----------------------------------------------------------
-
-  private mapCallOffModelToAppointment(tasks: CalloffModel[]): Appointment[] {
-    return tasks.map((task) => ({
-      id: task.id,
-      am: task.am,
-      notes: task.notes,
-      status: task.status,
-      siteId: task.siteid,
-      colors: task.colours,
-      typeId: task.typeid,
-      callref: task.callref,
-      sitetext: task.sitetext,
-      ownerId: !task.isGhost ? [task.staffid] : [task.ftc_staffid],
-      duration: task.duration,
-      job_notes: task.job_notes,
-      createdBy: task.created_by,
-      ftcStatus: task.ftc_status,
-      note_count: task.note_count,
-      notesprice: task.notesprice,
-      totalprice: task.totalprice,
-      start_time: task.start_time,
-      requestedBy: task.requested_by,
-      endDate: new Date(task.endDate),
-      startDate: new Date(task.startDate),
-      next_available: task.next_available,
-      index_staff_qty: task.index_staff_qty,
-      hide_site_notes: task.hide_site_notes,
-      hide_spec_notes: task.hide_spec_notes,
-      description: task.service_description,
-      plot_description: task.plot_description.trim(),
-      datescheduled: DateTime.fromISO(task.datescheduled),
-      text: this.formatTaskText(task),
-      ftc_datescheduled: task.ftc_datescheduled,
-      ftc_duration: task.ftc_duration,
-      ftc_staffid: task.ftc_staffid,
-      ftc_start_time: task.ftc_start_time,
-      ftc_status: task.ftc_status,
-      isGhost: task.isGhost,
-    }));
-  }
-
-  private formatTaskText(task: any): string {
-    const isSpecialType = [CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeid);
-    return isSpecialType ? task.text : `${task.text}\n${task.sitetext}`;
   }
 }

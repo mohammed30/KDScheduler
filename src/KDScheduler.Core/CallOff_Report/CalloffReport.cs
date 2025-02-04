@@ -28,10 +28,10 @@ public class CallOffReport : Entity
     public int CallRef { get; set; }
 
     [Column("status")]
-    public int Status { get; set; }
+    public int? Status { get; set; }
 
     [Column("qty")]
-    public int Qty { get; set; }
+    public int? Qty { get; set; }
 
     [Column("unit_cost")]
     public decimal? UnitCost { get; set; }
@@ -40,5 +40,5 @@ public class CallOffReport : Entity
     public string ServiceName { get; set; }
 
     [Column("priority")]
-    public int Priority { get; set; }
+    public int? Priority { get; set; }
 }
