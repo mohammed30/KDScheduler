@@ -1,19 +1,18 @@
-import { ChangeDetectorRef, Injectable, NgZone, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Injectable, NgZone } from '@angular/core';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
 import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
 import { customerListModel, Resource } from '../models/applicator-model';
 import { tasksModel, Task, AccordionDataUpdate } from '../models/tasks-model';
 import { DateTime } from 'luxon';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
-import { Appointment, appointmentUpdateModel, CalloffModel } from '../models/calloff-model';
+import { Appointment, CalloffModel } from '../models/calloff-model';
 import { MessagesTypes } from '../Enums/dev-extreeme-meesages';
 import { schedulerCommandService } from './scheduler-command.service';
 import { schedulerQueryService } from './scheduler-query.service';
 import { BehaviorSubject, finalize, forkJoin, Observable, switchMap, take, tap } from 'rxjs';
 import { accordionModel } from '../models/accordion-model';
 import { DxSchedulerComponent } from 'devextreme-angular';
-import { throttle } from 'lodash';
+import { SchedulerMapperService } from './scheduler-mapper.service';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 @Injectable()
@@ -36,7 +35,6 @@ export class SchedulerUtilitiesService {
   outStandingTasksForPopup: tasksModel[] = [];
   highlightedCallOff: Appointment | null = null;
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
-
   private isFullScreenSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   get isFullScreen$(): Observable<boolean> {
     return this.isFullScreenSubject.asObservable();
@@ -46,16 +44,25 @@ export class SchedulerUtilitiesService {
   }
 
   cellDuration = 600;
-
   schedulerViews = [
     this.createSchedulerView('Week View', 'timelineWeek'),
     this.createSchedulerView('Day View', 'timelineDay'),
     this.createSchedulerView('Month View', 'timelineMonth'),
   ];
 
+  //----------- ToolTip ------------------------
+  private tooltipElement: HTMLElement | null = null;
+  lastStartDate: Date | null = null;
+  lastEndDate: Date | null = null;
+
+  //---------- Redline --------------------------
+  activeLines: HTMLElement[] = [];
+  appointmentElements: HTMLElement[] = [];
+
   constructor(
     private ngZone: NgZone,
     private _schedulerQuery: schedulerQueryService,
+    private _schedulerMapper: SchedulerMapperService,
     private _schedulerCommand: schedulerCommandService,
   ) {}
 
@@ -537,240 +544,6 @@ export class SchedulerUtilitiesService {
     return { startDateTime: slotStart, endDateTime: currentSlotEnd, isTaskOverlapping: false };
   }
 
-  //-------------------------------------------------------- mapping objects ----------------------------------------------
-
-  mappTaskModelToAppointmentModel(data: tasksModel): Appointment {
-    const appointment = new Appointment();
-    appointment.id = data.id;
-    appointment.am = data.aM;
-    appointment.start_time = data.startTime;
-    appointment.duration = data.duration;
-    appointment.notes = data.notes;
-    appointment.text = data.callDesc;
-    appointment.text = data.callDesc;
-    appointment.status = data.status;
-    appointment.typeId = data.typeId;
-    appointment.callref = data.callRef;
-    appointment.ownerId = [data.staffId];
-    appointment.sitetext = data.siteText;
-    appointment.duration = data.duration;
-    appointment.job_notes = data.jobNotes;
-    appointment.totalprice = data.totalPrice;
-    appointment.requestedBy = data.requestedBy;
-    appointment.endDate = new Date(data.endDate);
-    appointment.next_available = data.nextAvailable;
-    appointment.hide_site_notes = data.hideSiteNotes;
-    appointment.description = data.serviceDescription;
-    appointment.index_staff_qty = data.indexStaffQty;
-    appointment.hide_spec_notes = data.hideSpecNotes;
-    appointment.plot_description = data.plotDescription;
-    appointment.startDate = new Date(data.dateScheduled);
-
-    return appointment;
-  }
-
-  mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
-    return {
-      am: appointmentData.am,
-      siteId: appointmentData.siteId,
-      colors: appointmentData.colors,
-      staffId: appointmentData.ownerId[0],
-      otherPrice: appointmentData.notesprice,
-      start_time: appointmentData.start_time,
-      status: appointmentData.status,
-      typeId: appointmentData.typeId,
-      date: appointmentData.startDate,
-      callRef: appointmentData.callref,
-      endDate: appointmentData.endDate,
-      duration: appointmentData.duration,
-      notes: appointmentData.notes?.trim(),
-      startDate: appointmentData.startDate,
-      site: appointmentData.sitetext.trim(),
-      otherJobs: appointmentData.notes?.trim(),
-      percentageOfDay: appointmentData.duration,
-      title: appointmentData.description.trim(),
-      noOfStaff: appointmentData.index_staff_qty,
-      jobNotes: appointmentData.job_notes?.trim(),
-      applicatorPrice: appointmentData.totalprice,
-      datescheduled: appointmentData.datescheduled,
-      requestBy: appointmentData.requestedBy.trim(),
-      hideSiteNotes: appointmentData.hide_site_notes,
-      plots: appointmentData.plot_description.trim(),
-      fitToCancellation: appointmentData.next_available,
-      hideSpecificationNotes: appointmentData.hide_spec_notes,
-    } as appointmentUpdateModel;
-  }
-
-  mapModelToAppointmentData(appointmentUpdateModel: appointmentUpdateModel): Appointment {
-    return {
-      am: appointmentUpdateModel.am,
-      siteId: appointmentUpdateModel.siteId,
-      colors: appointmentUpdateModel.colors,
-      ownerId: [appointmentUpdateModel.staffId],
-      notesprice: appointmentUpdateModel.otherPrice,
-      start_time: appointmentUpdateModel.start_time,
-      status: appointmentUpdateModel.status,
-      typeId: appointmentUpdateModel.typeId,
-      startDate: appointmentUpdateModel.date,
-      callref: appointmentUpdateModel.callRef,
-      endDate: appointmentUpdateModel.endDate,
-      duration: appointmentUpdateModel.duration,
-      notes: appointmentUpdateModel.notes?.trim(),
-      sitetext: appointmentUpdateModel.site?.trim(),
-      description: appointmentUpdateModel.title?.trim(),
-      index_staff_qty: appointmentUpdateModel.noOfStaff,
-      job_notes: appointmentUpdateModel.jobNotes?.trim(),
-      totalprice: appointmentUpdateModel.applicatorPrice,
-      datescheduled: appointmentUpdateModel.datescheduled,
-      requestedBy: appointmentUpdateModel.requestBy?.trim(),
-      hide_site_notes: appointmentUpdateModel.hideSiteNotes,
-      plot_description: appointmentUpdateModel.plots?.trim(),
-      next_available: appointmentUpdateModel.fitToCancellation,
-      hide_spec_notes: appointmentUpdateModel.hideSpecificationNotes,
-    } as Appointment;
-  }
-
-  mapAppointmentUpdateModelToCallOffDTO(callOffData: appointmentUpdateModel): CalloffDto {
-    const model = new CalloffDto();
-
-    model.am = callOffData.am;
-    model.notes = callOffData.notes;
-    model.status = callOffData.status;
-    model.sitetext = callOffData.site;
-    model.typeid = callOffData.typeId;
-    model.colours = callOffData.colors;
-    model.callref = callOffData.callRef;
-    model.duration = callOffData.duration;
-    model.job_notes = callOffData.jobNotes;
-    model.notesprice = callOffData.otherPrice;
-    model.requested_by = callOffData.requestBy;
-    model.plot_description = callOffData.plots;
-    model.service_description = callOffData.title;
-    model.index_staff_qty = callOffData.noOfStaff;
-    model.totalprice = callOffData.applicatorPrice;
-    model.datescheduled = callOffData.datescheduled;
-    model.hide_site_notes = callOffData.hideSiteNotes;
-    model.next_available = callOffData.fitToCancellation;
-    model.hide_spec_notes = callOffData.hideSpecificationNotes;
-
-    const baseStartHour = 8;
-    const hoursDifference = callOffData.startDate.getHours() - baseStartHour;
-    const minutesDifference = callOffData.startDate.getMinutes();
-
-    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-
-    return model;
-  }
-
-  mapAppointmentModelToCallOffDtoModel(task: Appointment): CalloffDto {
-    const model = new CalloffDto();
-    model.id = task.id;
-    model.am = task.am;
-    model.colours = task.colors;
-    model.notes = task.notes;
-    model.status = task.status;
-    model.siteid = task.siteId;
-    model.typeid = task.typeId;
-    model.callref = task.callref;
-    model.duration = task.duration;
-    model.sitetext = task.sitetext;
-    model.staffid = task.ownerId[0];
-    model.ftc_staffid = task.ownerId[1];
-    model.created_by = task.createdBy;
-    model.ftc_status = task.ftcStatus;
-    model.totalprice = task.totalprice;
-    model.job_notes = task.job_notes;
-    model.note_count = task.note_count;
-    model.notesprice = task.notesprice;
-    model.requested_by = task.requestedBy;
-    model.datescheduled = task.datescheduled;
-    model.next_available = task.next_available;
-    model.index_staff_qty = task.index_staff_qty;
-    model.hide_site_notes = task.hide_site_notes;
-    model.hide_spec_notes = task.hide_spec_notes;
-    model.service_description = task.description;
-    model.endDate = DateTime.fromJSDate(task.endDate);
-    model.startDate = DateTime.fromJSDate(task.startDate);
-    model.plot_description = task.plot_description.trim();
-    model.text = ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(task.typeId)
-      ? `${task.text}\n${task.sitetext}`
-      : task.text;
-
-    const baseStartHour = 8;
-    const hoursDifference = task.startDate.getHours() - baseStartHour;
-    const minutesDifference = task.startDate.getMinutes();
-
-    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-    model.ftc_datescheduled = task.ftc_datescheduled;
-    model.ftc_duration = task.ftc_duration;
-    model.ftc_start_time = task.ftc_start_time;
-    model.ftc_status = task.ftc_status;
-    return model;
-  }
-
-  mapAppointmentToCalloff(model: CalloffDto): Appointment {
-    const task = new Appointment();
-    task.id = model.id;
-    task.am = model.am;
-    task.colors = model.colours;
-    task.notes = model.notes;
-    task.status = model.status;
-    task.siteId = model.siteid;
-    task.typeId = model.typeid;
-    task.callref = model.callref;
-    task.duration = model.duration;
-    task.sitetext = model.sitetext;
-    task.ownerId = [model.staffid, model.ftc_staffid];
-    task.createdBy = model.created_by;
-    task.ftcStatus = model.ftc_status;
-    task.totalprice = model.totalprice;
-    task.job_notes = model.job_notes;
-    task.note_count = model.note_count;
-    task.notesprice = model.notesprice;
-    task.requestedBy = model.requested_by;
-    task.datescheduled = model.datescheduled;
-    task.next_available = model.next_available;
-    task.index_staff_qty = model.index_staff_qty;
-    task.hide_site_notes = model.hide_site_notes;
-    task.hide_spec_notes = model.hide_spec_notes;
-    task.description = model.service_description;
-    task.endDate = model.endDate instanceof DateTime ? model.endDate.toJSDate() : new Date(model.endDate);
-    task.startDate = model.startDate instanceof DateTime ? model.startDate.toJSDate() : new Date(model.startDate);
-    task.plot_description = model.plot_description;
-    task.text = ![CallOffType.Snag, CallOffType.Extra, CallOffType.SnagExtra].includes(model.typeid)
-      ? `${model.text}\n${model.sitetext}`
-      : model.text;
-    task.start_time = model.start_time;
-    task.ftc_datescheduled = model.ftc_datescheduled;
-    task.ftc_duration = model.ftc_duration;
-    task.ftc_start_time = model.ftc_start_time;
-    task.isGhost = model.ftc_staffid > 0 && model.staffid === 0;
-    return task;
-  }
-
-  mapTaskModelToCallOffDto(task: tasksModel): CalloffDto {
-    const model = new CalloffDto();
-    model.id = task.id;
-    model.callref = task.callRef;
-    model.created_by = task.createdBy;
-    model.index_staff_qty = task.indexStaffQty;
-
-    const baseStartHour = 8;
-    const startDateTime = DateTime.fromISO(task.dateScheduled);
-    const hoursDifference = startDateTime.hour - baseStartHour;
-    const minutesDifference = startDateTime.minute;
-
-    if (task.isCancellation) model.ftc_staffid = task.staffId;
-    else model.staffid = task.staffId;
-
-    model.status = task.status;
-    model.duration = task.duration;
-    model.datescheduled = DateTime.fromISO(task.dateScheduled);
-    model.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-
-    return model;
-  }
-
   //---------------------------------------------------------------------------------------------------------------------------
   onCallOffSearch(callRef: number, scheduler: DxSchedulerComponent, cdr: ChangeDetectorRef): void {
     this.isAppointmentFeched = false;
@@ -898,7 +671,7 @@ export class SchedulerUtilitiesService {
     newDate: Date,
     cdr: ChangeDetectorRef,
     scheduler: DxSchedulerComponent,
-    callRef: number = 0,
+    callRef: number = -1,
   ): void {
     this.isAppointmentFeched = false;
     this.currentDate = newDate;
@@ -924,7 +697,7 @@ export class SchedulerUtilitiesService {
     this.getTasksByDateRange(startDateISO, endDateISO, callRef, cdr, scheduler);
   }
 
-  getTasksByDateRange(
+  private getTasksByDateRange(
     startDate: string,
     endDate: string,
     callRef: number,
@@ -985,11 +758,9 @@ export class SchedulerUtilitiesService {
         this.applyHighlightStyles(element);
 
         const startTime = new Date(this.highlightedCallOff.startDate);
-        const cellDuration = this.getCellDuration();
         const startDayHour = this.getStartDayHour();
-
+        const cellDuration = this.getCellDuration();
         const horizontalOffset = ((startTime.getHours() - startDayHour) * 60 + startTime.getMinutes()) / cellDuration;
-
         const groupIndex = this.applicators.findIndex((x) => x.id === this.highlightedCallOff.ownerId[0]);
         const cellHeight = this.getCellHeight(scheduler);
         const verticalOffset = groupIndex * cellHeight;
@@ -1004,7 +775,7 @@ export class SchedulerUtilitiesService {
     });
   }
 
-  getCellDuration(): number {
+  private getCellDuration(): number {
     const currentView = this.schedulerViews.find((view) => view.name === this.currentView);
     return currentView ? currentView.cellDuration : 10;
   }
@@ -1155,7 +926,7 @@ export class SchedulerUtilitiesService {
   }
 
   private createAndAddCallOff(task: tasksModel): void {
-    const model = this.mapTaskModelToCallOffDto(task);
+    const model = this._schedulerMapper.mapTaskModelToCallOffDto(task);
 
     this._schedulerCommand
       .createNewCallOff(model)
@@ -1166,7 +937,7 @@ export class SchedulerUtilitiesService {
       .subscribe({
         next: (res) => {
           this.getTasks();
-          const appointment = this.mapAppointmentToCalloff(res);
+          const appointment = this._schedulerMapper.mapAppointmentToCalloff(res);
           this.onNewAppointmentAdded(appointment);
           this.focusOnCallOff(appointment.callref);
           this.showSuccessMessage(`CallOff ${res.callref} assigned successfully`);
@@ -1184,7 +955,7 @@ export class SchedulerUtilitiesService {
   }
 
   updateCallOff(updatedModel: Appointment): void {
-    const model = this.mapAppointmentModelToCallOffDtoModel(updatedModel);
+    const model = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(updatedModel);
 
     this._schedulerCommand
       .updateSnagCallOff(model)
@@ -1205,10 +976,6 @@ export class SchedulerUtilitiesService {
   }
 
   //---------------------------------------- ToolTip ---------------------------------------------------
-
-  private tooltipElement: HTMLElement | null = null;
-  lastStartDate: Date | null = null;
-  lastEndDate: Date | null = null;
 
   showDragTooltip(event: MouseEvent, startDate: Date, endDate: Date) {
     if (!this.tooltipElement) {
@@ -1338,8 +1105,6 @@ export class SchedulerUtilitiesService {
   }
 
   //----------------------------------- RedLines ----------------------------------------------------
-  activeLines: HTMLElement[] = [];
-  appointmentElements: HTMLElement[] = [];
 
   drawLineBetweenElements(startElement: HTMLElement, endElement: HTMLElement) {
     const startRect = startElement.getBoundingClientRect();
@@ -1395,6 +1160,7 @@ export class SchedulerUtilitiesService {
   }
 
   //--------------------------------------------------------------------
+
   checkForOverlap(newStartDate: Date, newEndDate: Date, ownerId: number, appointmentId: number): boolean {
     const appointmentsForOwner = this.appointmentsData.filter(
       (appointment: Appointment) => appointment.ownerId[0] === ownerId && appointment.id !== appointmentId,
@@ -1420,7 +1186,7 @@ export class SchedulerUtilitiesService {
     const hoursDifference = appointment.startDate.getHours() - 8;
     const minutesDifference = appointment.startDate.getMinutes();
     appointment.start_time = hoursDifference * 6 + Math.floor(minutesDifference / 10);
-    const model = this.mapAppointmentModelToCallOffDtoModel(appointment);
+    const model = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(appointment);
     const originalAppointment = { ...appointment };
     const index = this.appointmentsData.findIndex(
       (a: Appointment) => a.id === appointment.id && a.isGhost == appointment.isGhost,
@@ -1443,46 +1209,6 @@ export class SchedulerUtilitiesService {
           console.error(err.message);
           if (index !== -1) this.appointmentsData[index] = { ...originalAppointment };
           e.cancel = true;
-        },
-      });
-  }
-
-  printPopupAsPDF(callOffId: number, callRef: number) {
-    this.isAppointmentFeched = false;
-    this._schedulerQuery
-      .exportCallOffToPdf(callOffId)
-      .pipe(
-        take(1),
-        finalize(() => (this.isAppointmentFeched = true)),
-      )
-      .subscribe({
-        next: (base64Pdf) => {
-          const byteCharacters = atob(base64Pdf);
-          const byteNumbers = new Array(byteCharacters.length);
-          for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-          }
-          const byteArray = new Uint8Array(byteNumbers);
-          const file = new Blob([byteArray], { type: 'application/pdf' });
-          const fileURL = URL.createObjectURL(file);
-          const newTab = window.open();
-
-          if (newTab) {
-            newTab.document.write(`
-            <html>
-              <head>
-                <title>Call Off Report ${callRef}</title>
-              </head>
-              <body style="margin:0;">
-                <embed src="${fileURL}" type="application/pdf" width="100%" height="100%"/>
-              </body>
-            </html>
-          `);
-            newTab.document.close();
-          }
-        },
-        error: (err) => {
-          this.showErrorMessage(`Error generating PDF: ${err.message}`);
         },
       });
   }

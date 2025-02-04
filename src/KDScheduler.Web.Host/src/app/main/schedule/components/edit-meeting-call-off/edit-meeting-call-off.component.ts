@@ -2,8 +2,8 @@ import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core
 import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { finalize, take } from 'rxjs';
-import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
+import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
 
 @Component({
   selector: 'app-edit-meeting-call-off',
@@ -64,6 +64,7 @@ export class EditMeetingCallOffComponent {
     },
   };
   constructor(
+    private _schedulerMapper: SchedulerMapperService,
     private schedulerService: schedulerCommandService,
     private _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
@@ -120,7 +121,7 @@ export class EditMeetingCallOffComponent {
 
   saveCallOff(): void {
     this.isSaving = true;
-    const model = this._schedulerUtilities.mapAppointmentModelToCallOffDtoModel(this.callOffData);
+    const model = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 
     this.schedulerService
       .updateSnagCallOff(model)

@@ -9,6 +9,7 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 import { ColoursDto } from '@shared/service-proxies/service-proxies';
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
+import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
 
 @Component({
   selector: 'app-edit-call-off',
@@ -65,6 +66,7 @@ export class EditCallOffComponent implements OnChanges {
 
   constructor(
     private _scedulerQuery: schedulerQueryService,
+    private _schedulerMapper: SchedulerMapperService,
     private _schedulerCommand: schedulerCommandService,
     public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
@@ -119,7 +121,7 @@ export class EditCallOffComponent implements OnChanges {
     else model.reminderDate = null;
     model.updatedServices = this.updatedService;
     model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
-    model.input = this._schedulerUtilities.mapAppointmentModelToCallOffDtoModel(this.callOffData);
+    model.input = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 
     this._schedulerCommand
       .UpdateCallOff(model)

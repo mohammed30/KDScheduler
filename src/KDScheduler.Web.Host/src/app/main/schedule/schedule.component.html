@@ -42,7 +42,7 @@
                 timeZone="UTC"
                 [groups]="['ownerId']"
                 dataCellTemplate="dataCellTemplate"
-                (onCellClick)="onScedulerClick($event)"
+                (onCellClick)="onCellClick($event)"
                 resourceCellTemplate="resourceCellTemplate"
                 [currentDate]="_schedulerUtilities.currentDate"
                 [currentView]="_schedulerUtilities.currentView"
@@ -56,7 +56,7 @@
                 (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler)"
               >
                 <dxo-scrolling mode="standard"></dxo-scrolling>
-                <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
+                <dxo-editing [allowDragging]="true" [allowResizing]="false" [allowUpdating]="true"></dxo-editing>
 
                 <!-- Views Configuration -->
                 <dxi-view
@@ -73,7 +73,6 @@
 
                 <!-- Appointment Dragging -->
                 <dxo-appointment-dragging
-                  [autoScroll]="true"
                   [onAdd]="onAppointmentAdd"
                   [onDragEnd]="onAppointmentDragEnd"
                   [onDragMove]="onAppointmentDragMove"
@@ -115,7 +114,7 @@
               <dx-context-menu
                 [target]="target"
                 [disabled]="disabled"
-                [items]="contextMenuItems"
+                [items]="_schedulerContextMenu.contextMenuItems"
                 (onItemClick)="onContextMenuItemClick($event)"
               >
                 <div *dxTemplate="let e of 'item'">
@@ -153,7 +152,7 @@
                       <dx-draggable
                         [clone]="true"
                         [data]="task"
-                        (click)="onTaskClick(task)"
+                        (click)="_schedulerContextMenu.onTaskClick(task)"
                         *ngFor="let task of section.tasks"
                         (onDragEnd)="onItemDragEnd($event)"
                         (onDragStart)="onItemDragStart($event)"
@@ -185,69 +184,69 @@
 </div>
 
 <app-edit-call-off
-  *ngIf="isPopupEditCallOffVisible"
-  [isPopupVisible]="isPopupEditCallOffVisible"
-  (onClose)="onCloseEditCallOffPopup($event)"
-  [callOffData]="selectedAppointmentToUpdate"
+  *ngIf="_schedulerContextMenu.isPopupEditCallOffVisible"
+  [isPopupVisible]="_schedulerContextMenu.isPopupEditCallOffVisible"
+  (onClose)="_schedulerContextMenu.onCloseEditCallOffPopup($event, scheduler)"
+  [callOffData]="_schedulerContextMenu.selectedAppointmentToUpdate"
 ></app-edit-call-off>
 
 <app-edit-meeting-call-off
-  *ngIf="isPopupEditMeetingVisible"
-  [callOffData]="selectedAppointmentToUpdate"
-  [isPopupVisible]="isPopupEditMeetingVisible"
-  (onClose)="onCloseEditCallOffPopup($event)"
+  *ngIf="_schedulerContextMenu.isPopupEditMeetingVisible"
+  [callOffData]="_schedulerContextMenu.selectedAppointmentToUpdate"
+  [isPopupVisible]="_schedulerContextMenu.isPopupEditMeetingVisible"
+  (onClose)="_schedulerContextMenu.onCloseEditCallOffPopup($event, scheduler)"
 ></app-edit-meeting-call-off>
 
 <app-edit-or-add-snag-calloff
   [addNewSnag]="false"
-  *ngIf="isPopForEditSnag"
-  [isPopupVisible]="isPopForEditSnag"
-  (onClose)="onCloseEditCallOffPopup($event)"
-  [callOffData]="selectedAppointmentToUpdate"
+  *ngIf="_schedulerContextMenu.isPopForEditSnag"
+  [isPopupVisible]="_schedulerContextMenu.isPopForEditSnag"
+  (onClose)="_schedulerContextMenu.onCloseEditCallOffPopup($event, scheduler)"
+  [callOffData]="_schedulerContextMenu.selectedAppointmentToUpdate"
 ></app-edit-or-add-snag-calloff>
 
 <app-more-detail-for-callOff
   class="popup-container"
-  *ngIf="isPopupDetailforSelectedTaskVisible"
-  [selectedAppointment]="selectedAppointment"
-  [isPopupVisible]="isPopupDetailforSelectedTaskVisible"
-  (onClosePopup)="isPopupDetailforSelectedTaskVisible = false; selectedAppointment = null"
+  *ngIf="_schedulerContextMenu.isPopupDetailforSelectedTaskVisible"
+  [selectedAppointment]="_schedulerContextMenu.selectedAppointment"
+  [isPopupVisible]="_schedulerContextMenu.isPopupDetailforSelectedTaskVisible"
+  (onClosePopup)="_schedulerContextMenu.onCloseDetailPopup()"
 ></app-more-detail-for-callOff>
 
 <app-outstanding-task-popup
-  *ngIf="popupForAddVisible"
-  [(isVisible)]="popupForAddVisible"
+  *ngIf="_schedulerContextMenu.popupForAddVisible"
+  [(isVisible)]="_schedulerContextMenu.popupForAddVisible"
   (onClose)="handleTaskCreated($event)"
   [selectedApplicator]="selectedApplicator"
 ></app-outstanding-task-popup>
 
 <app-in-office-popup
-  [popupData]="popupInOfficData"
-  *ngIf="isPopupInOfficeVisible"
-  [isVisible]="isPopupInOfficeVisible"
-  (onPopupClose)="isPopupInOfficeVisible = false"
+  [popupData]="_schedulerContextMenu.popupInOfficData"
+  *ngIf="_schedulerContextMenu.isPopupInOfficeVisible"
+  [isVisible]="_schedulerContextMenu.isPopupInOfficeVisible"
+  (onPopupClose)="_schedulerContextMenu.isPopupInOfficeVisible = false"
   (onAppointmentCreated)="_schedulerUtilities.onNewAppointmentAdded($event)"
 ></app-in-office-popup>
 
 <app-audit-log-popup
-  [callRef]="selectedCallref"
-  *ngIf="isPopupAuditLogVisible"
-  [showPopup]="isPopupAuditLogVisible"
-  (closePopup)="isPopupAuditLogVisible = false"
+  [callRef]="_schedulerContextMenu.selectedCallref"
+  *ngIf="_schedulerContextMenu.isPopupAuditLogVisible"
+  [showPopup]="_schedulerContextMenu.isPopupAuditLogVisible"
+  (closePopup)="_schedulerContextMenu.isPopupAuditLogVisible = false"
 ></app-audit-log-popup>
 
 <app-admin-calloff-notes
-  [callRef]="selectedCallref"
-  *ngIf="isPopopNotesVisible"
-  [visible]="isPopopNotesVisible"
-  (onClose)="onNotePopupClose($event)"
+  [callRef]="_schedulerContextMenu.selectedCallref"
+  *ngIf="_schedulerContextMenu.isPopopNotesVisible"
+  [visible]="_schedulerContextMenu.isPopopNotesVisible"
+  (onClose)="_schedulerContextMenu.onNotePopupClose($event, scheduler)"
 ></app-admin-calloff-notes>
 
 <app-confirmation-popup
-  [callRef]="selectedCallref"
-  [showPartComplete]="showPartComplete"
-  (confirm)="handleConfirmation($event)"
-  *ngIf="isPopupForConfirmCompelteVisiable"
-  [isVisible]="isPopupForConfirmCompelteVisiable"
-  (cancel)="isPopupForConfirmCompelteVisiable = false"
+  [callRef]="_schedulerContextMenu.selectedCallref"
+  [showPartComplete]="_schedulerContextMenu.showPartComplete"
+  (confirm)="_schedulerContextMenu.handleConfirmation($event, this.scheduler.instance, this.message)"
+  *ngIf="_schedulerContextMenu.isPopupForConfirmCompelteVisiable"
+  [isVisible]="_schedulerContextMenu.isPopupForConfirmCompelteVisiable"
+  (cancel)="_schedulerContextMenu.isPopupForConfirmCompelteVisiable = false"
 ></app-confirmation-popup>

@@ -191,7 +191,7 @@ export class schedulerCommandService {
     notify({
       message: message,
       type: messageType,
-      displayTime: 5000,
+      displayTime: 10000,
       position: {
         my: 'center top',
         at: 'center top',
