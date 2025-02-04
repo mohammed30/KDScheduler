@@ -31,7 +31,7 @@
               [ngClass]="{
                 'w-full': isFullScreenMode,
                 'w-4/5': !isFullScreenMode,
-                '!h-[calc(100vh-244px)]': !isFullScreenMode,
+                '!h-[calc(100vh-247px)]': !isFullScreenMode,
                 '!h-[calc(100vh-100px)]': isFullScreenMode,
               }"
             >
@@ -42,6 +42,7 @@
                 timeZone="UTC"
                 [groups]="['ownerId']"
                 dataCellTemplate="dataCellTemplate"
+                (onCellClick)="onScedulerClick($event)"
                 resourceCellTemplate="resourceCellTemplate"
                 [currentDate]="_schedulerUtilities.currentDate"
                 [currentView]="_schedulerUtilities.currentView"
@@ -54,7 +55,6 @@
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
                 (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler)"
               >
-                <dxo-load-panel [enabled]="true"></dxo-load-panel>
                 <dxo-scrolling mode="standard"></dxo-scrolling>
                 <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
 
@@ -68,7 +68,7 @@
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
-                  [cellDuration]="cellDuration"
+                  [cellDuration]="_schedulerUtilities.cellDuration"
                 ></dxi-view>
 
                 <!-- Appointment Dragging -->
@@ -76,6 +76,7 @@
                   [autoScroll]="true"
                   [onAdd]="onAppointmentAdd"
                   [onDragEnd]="onAppointmentDragEnd"
+                  [onDragMove]="onAppointmentDragMove"
                   [onDragStart]="onAppointmentDragStart"
                   [group]="_schedulerUtilities.draggingGroupName"
                 ></dxo-appointment-dragging>
@@ -128,7 +129,7 @@
             </div>
 
             <!-- Accordion -->
-            <div id="accordion" class="w-1/4 bg-gray-100 p-2" [class.hidden]="isFullScreenMode">
+            <div id="accordion" class="w-1/4 bg-gray-100" [class.hidden]="isFullScreenMode">
               <dx-accordion
                 [multiple]="false"
                 [collapsible]="true"
@@ -143,7 +144,7 @@
                 </div>
 
                 <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[calc(100vh-393px)] overflow-y-auto">
+                  <dx-scroll-view class="w-full max-h-[calc(100vh-376px)] overflow-y-auto">
                     <dx-draggable
                       data="dropArea"
                       (onDragStart)="onListDragStart($event)"
@@ -206,6 +207,7 @@
 ></app-edit-or-add-snag-calloff>
 
 <app-more-detail-for-callOff
+  class="popup-container"
   *ngIf="isPopupDetailforSelectedTaskVisible"
   [selectedAppointment]="selectedAppointment"
   [isPopupVisible]="isPopupDetailforSelectedTaskVisible"
