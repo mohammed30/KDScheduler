@@ -37,6 +37,7 @@ using KDScheduler.Site_Contacts;
 using KDScheduler.Maint_services;
 using KDScheduler.Maint_services.Dtos;
 using KDScheduler.Reminder;
+using KDScheduler.Reminder.Dtos;
 
 namespace KDScheduler.Customers;
 
@@ -1693,6 +1694,53 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
                 .ToListAsync();
             return result;
         
+    }
+    public async Task<int> createReminder(RemindersDto input)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(input.reference.ToString()))
+            {
+                throw new UserFriendlyException("Reminders reference is required.");
+            }
+
+            //if (input.siteid <= 0)
+            //{
+            //    throw new UserFriendlyException("Invalid site ID.");
+            //}
+
+            //if (input.houseid <= 0)
+            //{
+            //    throw new UserFriendlyException("Invalid house ID.");
+            //}
+
+            var reminder = new Reminders
+            {
+                reference = input.reference,
+                description = input.description,
+                date = input.date,
+                ignore = input.ignore,
+                repeat = input.repeat,
+                deleted = input.deleted,
+                remove = input.remove,
+                notes = input.notes,
+                type=input.type,
+            };
+            var insertedReminder = await _reminderRepository.InsertAsync(reminder);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            return insertedReminder.Id;
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error saving new plot", ex);
+            throw new UserFriendlyException("An error occurred while saving the plot. Please try again.");
+        }
     }
     public async Task<int> SaveNewPlot(PlotDto input)
     {

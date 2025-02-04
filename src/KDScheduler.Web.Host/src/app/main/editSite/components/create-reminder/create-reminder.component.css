@@ -19,4 +19,10 @@
     gap: 10px;
     justify-content: flex-start;
   }
-  
+  ::ng-deep .dx-drawer-content {
+    display: flex;
+  }
+  .drawer-content {
+    padding: 20px;
+    width: 100%;
+  }

@@ -54,7 +54,7 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
    
   }
   ngOnInit(): void {
-  //  console.log( this.statuses,'this.statuses')
+debugger
    this.GetMaintServiceDetails();
     this.plotmodelData = new PlotDto();
 this.plotmodelData.id = 0;
@@ -69,7 +69,15 @@ this.plotmodelData.tmp = 0;
     this.GetHouseDetails(this.plotData.siteId);
      debugger
   if (this.plotData.IsEdit == true) {
+    
     this.plotReference = this.plotData.plotref;
+    this.selectedhouse =Number(this.plotData.houseType);
+    // this.GetHouseDetails(this.plotData.siteId).then(() => {
+    //   if (this.plotData.IsEdit) {
+    //     this.selectedhouse = Number(this.plotData.houseType);
+    //   }
+    // });
+
     this.plotmodelData= this.mapPlotModelToDto(this.plotmodelData); // Map to PlotDto
     this.GetPlotServicesById(this.plotmodelData.id.toString());
   }
@@ -84,19 +92,37 @@ this.plotmodelData.tmp = 0;
     // Add more validation as needed
     return true;
   }
-
-  GetHouseDetails(siteid: string) {
-    this._EditSiteAppServiceProxy
-        .GetHouseDetails(siteid)
-        .pipe()
+  GetHouseDetails(siteid: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this._EditSiteAppServiceProxy.GetHouseDetails(siteid)
+        .pipe(take(1))
         .subscribe({
-            next: (response) => {
-                const itemsArray = response.body.result.items;
-                this.plothouseDataSource = itemsArray.map((item) => item.house);
-                console.log('plothouseDataSource',this.plothouseDataSource )
-            },
+          next: (response) => {
+            const itemsArray = response.body.result.items;
+            this.plothouseDataSource = itemsArray.map((item) => item.house);
+            console.log('Loaded House Details:', this.plothouseDataSource);
+            resolve(); 
+          },
+          error: (error) => {
+            console.error('Error loading house details:', error);
+            reject(error); 
+          }
         });
-}
+    });
+  }
+  
+//   GetHouseDetails(siteid: string) {
+//     this._EditSiteAppServiceProxy
+//         .GetHouseDetails(siteid)
+//         .pipe()
+//         .subscribe({
+//             next: (response) => {
+//                 const itemsArray = response.body.result.items;
+//                 this.plothouseDataSource = itemsArray.map((item) => item.house);
+//                 console.log('plothouseDataSource',this.plothouseDataSource )
+//             },
+//         });
+// }
   getTitle(): string {
     if (this.plotData.IsEdit ==true) {
       return 'Edit Plot'
@@ -241,12 +267,12 @@ this.plotmodelData.tmp = 0;
   
         forkJoin(saveObservables).subscribe({
           next: () => {
-            this._schedulerCommand.ShowMessage('Plot and services added successfully.', MessagesTypes.success);
+            this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
             this.closePopup(true);
           },
           error: (error) => {
             console.error('Failed to save plot services:', error);
-            this._schedulerCommand.ShowMessage('Failed to save plot services.', MessagesTypes.error);
+            this._schedulerCommand.ShowMessage('Failed to save plot .', MessagesTypes.error);
             this.isSaving = false;
           },
           complete: () => {

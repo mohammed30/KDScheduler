@@ -1,11 +1,12 @@
-import { AfterViewInit, Component, Injector, Input, OnDestroy, OnInit, ViewChild ,EventEmitter, Output } from '@angular/core';
+import { AfterViewInit, Component, Injector, Input, OnDestroy, OnInit, ViewChild ,EventEmitter, Output,ChangeDetectorRef } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { map, Subject, takeUntil } from 'rxjs';
+import { finalize, map, Subject, take, takeUntil } from 'rxjs';
 import { CellInfo, Customer, EditSiteAppServiceProxy, PriorityEntity, SelectedRange } from './editSite.service';
 import { Paginator } from 'primeng/paginator';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { confirm as dxConfirm } from 'devextreme/ui/dialog';
 
 import { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 import { DxDataGridComponent, DxTextBoxComponent ,DxPopupModule, DxToolbarModule, DxDrawerComponent } from 'devextreme-angular';
@@ -27,13 +28,16 @@ import { SelectedCellInfo } from './models/SelectedCellInfo';
 import dxButton from '@node_modules/devextreme/ui/button';
 import { SnagPramaters } from './models/snag-Pramaters';
 import { ThemeSelectionPanelComponent } from '@app/shared/layout/theme-selection/theme-selection-panel.component';
-import { calloffUpdateModel, plotUpdateModel,plotModel } from './models/calloff-model';
+import { calloffUpdateModel, plotUpdateModel,plotModel, RemindersUpdateModel } from './models/calloff-model';
 import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
 import { MessagesTypes } from '../schedule/Enums/dev-extreeme-meesages';
 import { Site_ContactDto, SiteDto } from '@shared/service-proxies/service-proxies';
 import { Theme10BrandComponent } from '@app/shared/layout/themes/theme10/theme10-brand.component';
 import { BlockScrollStrategy } from '@node_modules/@angular/cdk/overlay';
 import { SiteContactDto } from './models/SiteContactDto';
+import { VSiteNotesModel } from '../schedule/models/vsite-notes-model';
+import { DomSanitizer, SafeHtml } from '@node_modules/@angular/platform-browser';
+import { schedulerQueryService } from '../schedule/services/scheduler-query.service';
 
 @Component({
     templateUrl: './editSite.component.html',
@@ -43,6 +47,8 @@ import { SiteContactDto } from './models/SiteContactDto';
 })
 export class EditSiteComponent extends AppComponentBase implements OnInit, OnDestroy,AfterViewInit {
   @ViewChild(DxDrawerComponent, { static: false }) drawer: DxDrawerComponent;
+  dataSourceAuditLog: any;
+  isMainPopupVisible: boolean;
 
   onRowRemoved(event: RowRemovedEvent) {
    
@@ -82,13 +88,13 @@ onRowUpdated(event: RowUpdatedEvent) {
   this._EditSiteAppServiceProxy.UpdateSiteContact(updatedContact).subscribe({
     next: (response) => {
       // console.log("Contact updated successfully:", response);
-      this._schedulerCommand.ShowMessage('Contact updated successfully', MessagesTypes.success);
+      this._schedulerCommandService.ShowMessage('Contact updated successfully', MessagesTypes.success);
       // this.loadSiteContacts(); // Refresh grid
       this.GetSiteContact(this.siteId);
     },
     error: (error) => {
       // console.error("Error updating contact:", error);
-      this._schedulerCommand.ShowMessage('Failed to updating contact. Please try again.', MessagesTypes.error);
+      this._schedulerCommandService.ShowMessage('Failed to updating contact. Please try again.', MessagesTypes.error);
     }
   });
 }
@@ -112,12 +118,12 @@ onRowInserted(event: RowInsertedEvent) {
 
   this._EditSiteAppServiceProxy.AddSiteContact(newContact).subscribe({
     next: (response) => {
-      this._schedulerCommand.ShowMessage('Site added contact successfully', MessagesTypes.success);
+      this._schedulerCommandService.ShowMessage('Site added contact successfully', MessagesTypes.success);
       this.GetSiteContact(this.siteId);
     },
     error: (error) => {
       // console.error("Error adding contact:", error);
-      this._schedulerCommand.ShowMessage('Failed to add contact. Please try again.', MessagesTypes.error);
+      this._schedulerCommandService.ShowMessage('Failed to add contact. Please try again.', MessagesTypes.error);
     }
   });
 }
@@ -141,6 +147,7 @@ onRowInserted(event: RowInsertedEvent) {
 private isSelectingZeros = false;
 public plotData: plotModel;
 public callOffData: calloffUpdateModel;
+public reminderData: RemindersUpdateModel;
   plotServiceDataSource: any[] = []; // Source for dynamic service names
   plotDataSource: any[] = []; // Data for rows in the grid
   staticColumns: any[] = []; // Static columns like plot_ref and house_name
@@ -221,12 +228,14 @@ public callOffData: calloffUpdateModel;
     isLoading: boolean = true;
     siteData: SiteDto;
     tooltipVisible: boolean = false;
+    callRef: number =0;
 tooltipTarget: string = '';
 selectedRowData: any = {};
 loadOptions: any = {
   skip: 0,      
   take: 10,     
 };
+// selectedRowData: any = null;
     siteId: string = '';
     priorities = [
         'All',
@@ -234,7 +243,15 @@ loadOptions: any = {
         'Inactive Customers',
         'Complete Site',
     ];
-
+    showDeleted = false;
+    isDataLoaded = false;
+    flagAsImportant = false;
+    reloadAppointments = false;
+    newNoteText: string = '';
+    isTextEditorPopupVisible = false;
+    notes: VSiteNotesModel[] = [];
+    filteredNotes: VSiteNotesModel[] = [];
+    currentEditedNote: VSiteNotesModel | null = null;
     contextMenuForPlot = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot(event)},
       { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
       { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event,this.loadOptions) },
@@ -275,8 +292,11 @@ loadOptions: any = {
         injector: Injector,
         private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
         private _gridDataService: GridDataService2 ,
-        private _schedulerCommand:schedulerCommandService,
-        private route: ActivatedRoute,private router: Router
+        private _schedulerQueryService: schedulerQueryService,
+        private _schedulerCommandService:schedulerCommandService,
+        private route: ActivatedRoute,private router: Router,
+        private cdr: ChangeDetectorRef,
+            private sanitizer: DomSanitizer,
         
     ) {
         super(injector);
@@ -301,6 +321,7 @@ loadOptions: any = {
           },
         };
         this.closeButtonOptions = {
+          icon: 'email',
           text: 'Close',
           stylingMode: 'outlined',
           type: 'normal',
@@ -355,7 +376,16 @@ loadOptions: any = {
     onCloseVariationRulesPopup() {
       this.isVariationRulesPopupVisible = false;
     }
-     
+    addButtonOptions = this.createButtonOptions(
+      'Add',
+      'success',
+      'plus',
+      () => ((this.isTextEditorPopupVisible = true), this.clearTextBox()),
+    );
+    closeButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup2(), 'outlined');
+    saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.saveNewNote());
+    cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
+  
     showAdminSiteNotesPopup() {
       this.isAdminSiteNotesPopupVisible = true;
       this.IsAdminSiteNote=true;
@@ -364,7 +394,7 @@ loadOptions: any = {
       this.isAdminSiteNotesPopupVisible = false;
     }
     ngOnInit(): void {
-     
+      this.IsAdminSiteNote==true;
       this.route.queryParams.subscribe((params) => {
        
         console.log("Query Params:", params);
@@ -387,9 +417,11 @@ loadOptions: any = {
             const defaultPageSize = '10';
             this.GetHouseDetails(this.siteId);
             this.GetSiteContact(this.siteId);          
-  
+           
             // this.callOffData.colors='green';
-  
+            debugger;
+            this.loadNotes(this.siteId);
+            var  t  = this.IsAdminSiteNote;
           } else {
             console.error('No siteId found in query parameters.');
           }
@@ -485,7 +517,7 @@ loadOptions: any = {
       }
       emailButtonOptions: Record<string, unknown>;
 
-  closeButtonOptions: Record<string, unknown>;
+  // closeButtonOptions: Record<string, unknown>;
    fillEmptyCell(columnName: string, rowData: any): string {
     if (columnName === 'house_name' && !rowData[columnName]) {
       return 'Unknown House'; // Default value for house_name
@@ -520,6 +552,191 @@ loadOptions: any = {
   closeMeating(){
     this.isMeatingPopupVisible = false;  
   }
+  sanitizeHtml(html: string): SafeHtml {
+      return this.sanitizer.bypassSecurityTrustHtml(html);
+    }
+    private createButtonOptions(
+      text: string,
+      type: string,
+      icon: string,
+      onClick: () => void,
+      stylingMode = 'contained',
+    ) {
+      return {
+        text,
+        type,
+        stylingMode: stylingMode,
+        icon,
+        onClick,
+      };
+    }
+    toggleDeleted(): void {
+      this.showDeleted = !this.showDeleted;
+    }
+  
+    private loadNotes(sietId: string) {
+      debugger;
+      
+      this.isDataLoaded = false;
+      if (this.IsAdminSiteNote === true)
+        {
+      this._schedulerQueryService
+        .getSiteNotes(sietId)
+        .pipe(
+          take(1),
+          finalize(() => (this.isDataLoaded = true)),
+        )
+        .subscribe({
+          next: (notes) => {
+            this.notes = notes;
+            this.filterNotes();
+          },
+          error: (error) => {
+            console.error('Failed to load notes', error);
+            this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
+          },
+        });
+      }
+      else{
+        this._schedulerQueryService
+        .getVSiteNotes(64447)
+        .pipe(
+          take(1),
+          finalize(() => (this.isDataLoaded = true)),
+        )
+        .subscribe({
+          next: (notes) => {
+            this.notes = notes;
+            this.filterNotes();
+          },
+          error: (error) => {
+            console.error('Failed to load notes', error);
+            this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
+          },
+        });
+      }
+    }
+   private filterNotes() {
+       this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);
+       this.cdr.detectChanges();
+     }
+   
+     formatDate(date: string | null): string {
+       return date ? DateTime.fromISO(date).toFormat('dd/MM/yyyy') : 'No Date Provided';
+     }
+   
+     onOptionChanged(event: any) {
+       if (event.value !== undefined) {
+         this.filterNotes();
+       }
+     }
+   
+     toggleImportance(note: any): void {
+       note.important = !note.important;
+       this.updateNote(note, true);
+     }
+   
+     saveNewNote() {
+       if (!this.newNoteText.trim()) {
+         this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
+         return;
+       }
+   
+       if (this.currentEditedNote) {
+         this.currentEditedNote.notes = this.newNoteText;
+         this.currentEditedNote.important = this.flagAsImportant;
+         this.updateNote(this.currentEditedNote);
+       } else this.addNewNote();
+     }
+     private addNewNote() {
+      this._schedulerCommandService
+        .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommandService.ShowMessage('New note added successfully!', MessagesTypes.success);
+            this.reloadAppointments = true;
+            this.loadNotes(this.siteId);
+            this.isTextEditorPopupVisible = false;
+          },
+          error: (error) => {
+            console.error('Failed to save note', error);
+            this._schedulerCommandService.ShowMessage('Failed to save note', MessagesTypes.error);
+          },
+          complete: () => {
+            this.clearTextBox();
+            this.closeTextEditor();
+          },
+        });
+    }
+  
+    private updateNote(note: VSiteNotesModel, isImportanceUpdate = false) {
+      this._schedulerCommandService
+        .updateSiteNote(note.id, note.notes, note.important)
+        .pipe(take(1))
+        .subscribe({
+          next: () => {
+            this._schedulerCommandService.ShowMessage('Note importance updated successfully!', MessagesTypes.success);
+            this.loadNotes(this.siteId);
+            this.isTextEditorPopupVisible = false;
+            this.cdr.detectChanges();
+          },
+          error: (error) => {
+            if (isImportanceUpdate) note.important = !note.important;
+            console.error('Failed to update note importance', error);
+            this._schedulerCommandService.ShowMessage('Failed to update note importance', MessagesTypes.error);
+            this.cdr.detectChanges();
+          },
+        });
+    }
+  
+    deleteNote(note: VSiteNotesModel) {
+      dxConfirm('Are you sure you want to delete this note?', 'Delete Note').then((dialogResult) => {
+          if (dialogResult) {
+              this._schedulerCommandService
+                  .deleteSiteNoteById(note.id, this.callRef)
+                  .pipe(take(1))
+                  .subscribe({
+                      next: () => {
+                          this._schedulerCommandService.ShowMessage('Note deleted successfully!', MessagesTypes.success);
+                          this.reloadAppointments = true;
+                          this.loadNotes(this.siteId);
+                      },
+                      error: (error) => {
+                          console.error('Failed to delete note', error);
+                          this._schedulerCommandService.ShowMessage('Failed to delete note', MessagesTypes.error);
+                      },
+                  });
+          }
+      });
+  }
+  
+    editNote(note: VSiteNotesModel) {
+      this.currentEditedNote = note;
+      this.newNoteText = note.notes;
+      this.flagAsImportant = note.important || false;
+      this.isTextEditorPopupVisible = true;
+    }
+  
+    onNoteTextChange(newText: string) {
+      this.newNoteText = newText;
+    }
+  
+    clearTextBox() {
+      this.newNoteText = '';
+      this.flagAsImportant = false;
+    }
+  
+    closeTextEditor() {
+      this.isTextEditorPopupVisible = false;
+      this.clearTextBox();
+      this.currentEditedNote = null;
+    }
+  
+    closePopup2() {
+      this.isMainPopupVisible = false;
+      this.onClose.emit(this.reloadAppointments);
+    }
   onRefreshEvent() {
     // this.onCurrentDateChange(this.currentDate);
     // this.getTasks();
@@ -763,6 +980,8 @@ debugger;
         this.IsEdit = false;
       }
       else if (action === 'Edit Plot') {
+        debugger
+       var s = this.selectedRowData
         this.ShowAddNewPlot(event)
         this.IsEdit = true;
       }
@@ -837,16 +1056,25 @@ debugger;
     }
   
     AddReminder(selectedRow: any): void {
+      debugger
+  
+
       this.isShowCreateReminderpopupVisible= true;
       //  console.log('Adding reminder for row:', selectedRow);
-      // Implement your logic
     }
   
     ShowAddEditNote(selectedRow: any): void {
+      this.isShowEditCalloffpopupVisible= true;
      
-      // Implement your logic
     }
-  
+    onRowSelectionChanged(e: any) {
+      if (e.selectedRowsData.length > 0) {
+        this.selectedRowData = e.selectedRowsData[0]; // Get first selected row
+        console.log('Selected Row:', this.selectedRowData);
+      } else {
+        this.selectedRowData = null; // No row selected
+      }
+    }
     ShowAddNewPlot(selectedRow: any): void {
       this.plotData.plotid=selectedRow.plotid;
       this.plotData.IsEdit =false;
@@ -855,10 +1083,12 @@ debugger;
     }
   
     ShowEditPlot(selectedRowData: any): void {
-     
+     debugger
+     var o = this.selectedRowData
       // if (selectedRow && selectedRow.plotid) {
-        this.plotData.plotid=selectedRowData.plotid
-        this.plotData.plotref=selectedRowData.plot_ref;
+        this.plotData.plotid=this.selectedRowData.plotid
+        this.plotData.plotref=this.selectedRowData.plot_ref;
+        this.plotData.houseType=this.selectedRowData.house_name;
         this.plotData.IsEdit =true;
         this.plotData.siteId= this.siteId;
       this.isShowAddNewPlotPopupVisible=true;
@@ -1054,126 +1284,104 @@ debugger;
 
 
 
-  onCellClick(e: CellClickEvent): void {
-    // 1) If user clicked outside data rows (header, group footer, etc.):
-    if (!e || e.rowType !== 'data') {
-      // Optionally clear zero-selection if we were in that mode:
-      if (this.isSelectingZeros) {
-        this.clearAllSelections(e.component);
-        this.isSelectingZeros = false;
-      }
-      // Close popup if needed:
-      // this.isDoubleClickPopupVisible = false;
-      return;
+onCellClick(e: CellClickEvent): void {
+  // 1) If user clicked outside data rows (header, group footer, etc.), do nothing special:
+  if (!e || e.rowType !== 'data') {
+    return;
+  }
+
+  // 2) Only handle left mouse clicks:
+  if (e.event && e.event.button !== 0) return;
+
+  // 3) Skip if it's a command column or has no dataField:
+  const column = e.column as any;
+  if (!column.dataField || column.command) return;
+
+  // 4) Skip certain columns:
+  if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
+    return;
+  }
+
+  // 5) Get the cell value as string:
+  const cellValue = e.value;
+  if (cellValue === undefined || cellValue === null) return;
+  const cellStr = cellValue.toString().trim();
+  if (!cellStr) return; // empty cell
+
+  // --- A) If the cell starts with '0', keep it selected ---
+  if (cellStr.startsWith('0')) {
+    // Enter zero-select mode if not already
+    if (!this.isSelectingZeros) {
+      this.isSelectingZeros = true;
     }
-  
-    // 2) Only handle left mouse clicks:
-    if (e.event && e.event.button !== 0) return;
-  
-    // 3) Skip if it's a command column or has no dataField:
-    const column = e.column as any;
-    if (!column.dataField || column.command) return;
-  
-    // 4) Skip certain columns (plot_ref, house_name, plot_id, etc.):
-    if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
-      return;
+
+    // Always highlight this zero cell (no toggling)
+    const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
+    if (cellElement) {
+      cellElement.classList.add('cell-selected');
+      this.data.push({
+        rowIndex: e.rowIndex,
+        columnIndex: e.columnIndex,
+        cellValue: cellStr,
+      });
     }
-  
-    // 5) Get the cell value (as a string):
-    const cellValue = e.value;
-    if (cellValue === undefined || cellValue === null) return;
-    const cellStr = cellValue.toString().trim();
-    if (!cellStr) return; // empty, ignore
-  
-    // --- A) If the cell's value starts with '0': ---
-    if (cellStr.startsWith('0')) {
-      // If not currently selecting zeros, enable zero-select mode:
-      if (!this.isSelectingZeros) {
-        this.isSelectingZeros = true;
-      }
-      // Toggle highlight for this cell:
-      const existingIndex = this.data.findIndex(
-        (item) => item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex
-      );
-  
-      const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
-      if (existingIndex >= 0) {
-        // Already highlighted -> remove highlight
-        if (cellElement) {
-          cellElement.classList.remove('cell-selected');
-        }
-        this.data.splice(existingIndex, 1);
-      } else {
-        // Not highlighted yet -> add highlight
-        if (cellElement) {
-          cellElement.classList.add('cell-selected');
-          this.data.push({
-            rowIndex: e.rowIndex,
-            columnIndex: e.columnIndex,
-            cellValue: cellStr,
-          });
-        }
-      }
-  
-      // Do NOT show or update popup for '0' cells:
-      // If you want to close the popup, uncomment the next line:
-      // this.isDoubleClickPopupVisible = false;
-      return;
-    }
-  
-    // --- B) The cell does NOT start with '0': ---
-    // If we were in zero-select mode, clear that out.
-    if (this.isSelectingZeros) {
-      this.clearAllSelections(e.component);
-      this.isSelectingZeros = false;
-    }
-  
-    // 6) Get the second semicolon-delimited piece (e.g. "33317" from "9;33317;10/04;2"):
-    const parts = cellStr.split(';');
-    if (parts.length < 2) {
-      // If there's no second piece, decide what you want to do.
-      return;
-    }
-    const matchKey = parts[1].trim();
-  
-    // 7) Clear existing highlights:
+    // No popup for zero cells
+    return;
+  }
+
+  // --- B) If the cell does NOT start with '0', clear any zero highlights ---
+  if (this.isSelectingZeros) {
     this.clearAllSelections(e.component);
-  
-    // Highlight all cells that share the same second piece:
-    const rows = e.component.getVisibleRows();
-    const columns = e.component
-      .getVisibleColumns()
-      .filter((col) => !(col as any).command);
-  
-    rows.forEach((row, rowIndex) => {
-      columns.forEach((col, colIndex) => {
-        const val = e.component.cellValue(rowIndex, colIndex);
-        if (val) {
-          const valStr = val.toString().trim();
-          const valParts = valStr.split(';');
-          const valSecond = valParts[1]?.trim() || '';
-          if (valSecond === matchKey) {
-            const cellElem = e.component.getCellElement(rowIndex, colIndex);
-            if (cellElem) {
-              cellElem.classList.add('cell-selected');
-              this.data.push({
-                rowIndex,
-                columnIndex: colIndex,
-                cellValue: valStr,
-              });
-            }
+    this.isSelectingZeros = false;
+  }
+
+  // (Your original logic for matching second piece of semicolon data):
+  const parts = cellStr.split(';');
+  if (parts.length < 2) {
+    // No second piece found
+    return;
+  }
+  const matchKey = parts[1].trim();
+
+  // Clear existing highlights (if any leftover):
+  this.clearAllSelections(e.component);
+
+  // Highlight all cells in the grid that share the same second piece:
+  const rows = e.component.getVisibleRows();
+  const columns = e.component
+    .getVisibleColumns()
+    .filter((col) => !(col as any).command);
+
+  rows.forEach((row, rowIndex) => {
+    columns.forEach((col, colIndex) => {
+      const val = e.component.cellValue(rowIndex, colIndex);
+      if (val) {
+        const valStr = val.toString().trim();
+        const valParts = valStr.split(';');
+        const valSecond = valParts[1]?.trim() || '';
+        if (valSecond === matchKey) {
+          const cellElem = e.component.getCellElement(rowIndex, colIndex);
+          if (cellElem) {
+            cellElem.classList.add('cell-selected');
+            this.data.push({
+              rowIndex,
+              columnIndex: colIndex,
+              cellValue: valStr,
+            });
           }
         }
-      });
+      }
     });
-  
-    // 8) Keep popup open (or reopen) and update its data:
-    this.status = this.getStatus(e.displayValue);
-    if (this.status !== '0') {
-      this.popupData = e.displayValue;
-      this.isDoubleClickPopupVisible = true;
-    }
+  });
+
+  // Show your popup:
+  this.status = this.getStatus(e.displayValue);
+  if (this.status !== '0') {
+    this.popupData = e.displayValue;
+    this.isDoubleClickPopupVisible = true;
   }
+}
+
   
   // Helper: clear all .cell-selected highlights and your tracking array
   private clearAllSelections(component: any): void {
@@ -1506,7 +1714,7 @@ debugger;
         // this.siteData.date_complete = DateTime.fromJSDate(e.value).toFormat('yyyy-MM-dd HH:mm:ss');
        
       }
-      formatDate(date: Date): string {
+      formatDateCustom(date: Date): string {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
         const day = String(date.getDate()).padStart(2, '0');
@@ -1531,13 +1739,13 @@ debugger;
             .SaveNewSite(this.siteData)
             .subscribe({
                 next: (response: any) => { 
-                    this._schedulerCommand.ShowMessage('Site added successfully', MessagesTypes.success);
+                    this._schedulerCommandService.ShowMessage('Site added successfully', MessagesTypes.success);
                     this.newSiteId=response.result;;
                     this.router.navigate(['/app/main/editSite'], { queryParams: { siteId: this.newSiteId,IsEditSite:this.IsEditSite=true } });
                 },
                 error: (err) => {
                     console.error('Error saving site:', err);
-                    this._schedulerCommand.ShowMessage('Failed to add site. Please try again.', MessagesTypes.error);
+                    this._schedulerCommandService.ShowMessage('Failed to add site. Please try again.', MessagesTypes.error);
                 }
             });
     }
@@ -1547,11 +1755,11 @@ debugger;
           .UpdateSite(this.siteData)
           .subscribe({
               next: (response: any) => { 
-                  this._schedulerCommand.ShowMessage('Site updated successfully', MessagesTypes.success);
+                  this._schedulerCommandService.ShowMessage('Site updated successfully', MessagesTypes.success);
               },
               error: (err) => {
                   console.error('Error saving site:', err);
-                  this._schedulerCommand.ShowMessage('Failed to update site. Please try again.', MessagesTypes.error);
+                  this._schedulerCommandService.ShowMessage('Failed to update site. Please try again.', MessagesTypes.error);
               }
           });
         
@@ -1613,7 +1821,31 @@ debugger;
                       description:'',
                       notesprice:0,
                     };
-                   
+                    this.reminderData = {
+                      targetDate: new Date(),
+                      staffId: 0,
+                      staffNumber: '',
+                      percentageOfDay: 0,
+                      site: '',
+                      totalValue: 0,
+                      callRef: 0,
+                      noOfStaff: 0,
+                      requestBy: '',
+                      remindEveryDay: false,
+                      plots: '',
+                      services: null,
+                      am: false,
+                      status: 0,
+                      notes: '',
+                      start_time: 0,
+                      colors: '',
+                      index_staff_qty: 0,
+                      requestedBy: '',
+                      sitetext: '',
+                      reminderMessage: '',
+                      next_available: '',
+                    };
+                    
                   this.customerId = this.gridDataSource[0]?.customerid;
                    this.siteData.customerid =  this.gridDataSource[0]?.customerid;
                    this.siteData.id = Number(this.siteId);
@@ -1741,6 +1973,25 @@ debugger;
               },
           });
   }
+  fullDescription: string = '';
+
+  showFullDescription(description: string): void {
+    this.fullDescription = description;
+    // this.isPopupVisible = true;
+  }
+  GetAuditLogForSite(siteid: string) {
+    this._EditSiteAppServiceProxy
+        .GetAuditLogForSite(siteid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                // console.log(itemsArray, "itemsArrayGetSiteContact");
+                this.dataSourceAuditLog = itemsArray.map((item) => item.calloff);
+                console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
+            },
+        });
+}
 DeletePlot(plotId: string, loadOptions: any): void {
  
   this._EditSiteAppServiceProxy
@@ -1750,7 +2001,7 @@ DeletePlot(plotId: string, loadOptions: any): void {
       next: (response) => {
         if (response?.success) {
           console.log(response,'response');
-          this._schedulerCommand.ShowMessage('Plot deleted successfully.', MessagesTypes.success);
+          this._schedulerCommandService.ShowMessage('Plot deleted successfully.', MessagesTypes.success);
 debugger
           // Reload the data grid after successful deletion
        
@@ -1761,7 +2012,7 @@ debugger
             console.log('Data grid refreshed successfully after deletion.');
           }).catch((error) => {
             console.error('Failed to refresh data grid:', error);
-            this._schedulerCommand.ShowMessage('Failed to refresh data grid.', MessagesTypes.error);
+            this._schedulerCommandService.ShowMessage('Failed to refresh data grid.', MessagesTypes.error);
           });
           // this._schedulerCommand.ShowMessage('Failed to delete plot.', MessagesTypes.error);
           // this.MainGridDataSource = this.MainGridDataSource.filter((item: any) => item.plotid !== plotId);
@@ -1773,13 +2024,13 @@ debugger
           })
           .catch((error) => {
             console.error('Failed to refresh data grid:', error);
-            this._schedulerCommand.ShowMessage('Failed to refresh data grid.', MessagesTypes.error);
+            this._schedulerCommandService.ShowMessage('Failed to refresh data grid.', MessagesTypes.error);
           });
         }
       },
       error: (error) => {
         console.error('Error deleting plot:', error);
-        this._schedulerCommand.ShowMessage('An error occurred while deleting the plot.', MessagesTypes.error);
+        this._schedulerCommandService.ShowMessage('An error occurred while deleting the plot.', MessagesTypes.error);
       },
     });
 }
@@ -1851,7 +2102,7 @@ debugger
   // Function to toggle the drawer
   toggleAuditLogDrawer() {
     this.isAuditLogDrawerOpen = !this.isAuditLogDrawerOpen;
-    console.log('Drawer toggled:', this.isAuditLogDrawerOpen); // Debugging
+        console.log('Drawer toggled:', this.isAuditLogDrawerOpen); // Debugging
   }
   // showAuditLogDrawer() {
   //   debugger

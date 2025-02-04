@@ -1,5 +1,4 @@
 <div class="toolbar">
-  <!-- Left Icons Section -->
   <div class="toolbar-icons">
     <dx-button
       class="toolbar-buttons"
@@ -62,7 +61,7 @@
       hint="Admin Notes"
       text="Admin Notes"
       icon="../../../assets/common/images/Notes2.png"
-      (onClick)="showAdminSiteNotesPopup()"
+      (onClick)="toggleAuditLogDrawer()  "
     ></dx-button>
     <dx-button
       [visible]="false"
@@ -93,7 +92,7 @@
       hint="Audit Log"
       text="Audit Log"
       icon="../../../assets/common/images/icons8-log-40.png"
-      (onClick)="toggleAuditLogDrawer()"
+      (onClick)="showAuditLogPopup()"
     ></dx-button>
     <dx-button
       class="toolbar-buttons"
@@ -107,8 +106,8 @@
       [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
     ></dx-button>
   </div>
-
-  <!-- Right Status Section -->
+  <!-- (onClick)="toggleAuditLogDrawer()  -->
+  <!-- (onClick)="showAdminSiteNotesPopup()" -->
   <div class="toolbar-status">
     <p>
       Status:
@@ -118,29 +117,22 @@
   </div>
 </div>
 
-<div id="container">
-  <!-- Right Drawer Section -->
-  <!-- <dx-drawer
-    [(opened)]="isAuditLogDrawerOpen"
-    [position]="'right'"
-    [revealMode]="'expand'"
-    [openedStateMode]="'shrink'"
-    [shading]="false"
-    [closeOnOutsideClick]="true"
-    class="audit-log-drawer"
-    [minSize]="500"
-    [height]="540"
 
-  >
-
-  </dx-drawer> -->
-
-  <!-- Main Content Section -->
-  <div class="content-container">
+ <dx-drawer
+ [(opened)]="isAuditLogDrawerOpen"
+ [position]="'right'"
+ [revealMode]="'expand'"
+ [openedStateMode]="'push'"
+ [shading]="false"
+ [closeOnOutsideClick]="true"
+ [height]="'100%'"
+ [width]="'100%'"
+ template="template"
+>
+ <div>
+   <div class="content-container">
     <div class="content">
-      <p>Your main page content goes here...</p>
       <div style="display: flex; gap: 10px; padding: 10px">
-        <!-- Left Child Section -->
         <div class="child left-child" style="flex: 0 0 30%">
           <div class="form-section">
             <label for="customer">Customer</label>
@@ -174,7 +166,6 @@
           </div>
         </div>
 
-        <!-- Right Child Section -->
         <div class="child left-child" style="flex: 0 0 70%">
           <div>
             <div class="form-section">
@@ -205,7 +196,7 @@
               </div>
             </div>
 
-            <!-- Data Grid Section -->
+
             <div name="grid">
               <dx-data-grid
                 [height]="200"
@@ -233,7 +224,6 @@
         </div>
       </div>
 
-      <!-- Contacts Section -->
       <div class="contacts-section">
         <div>
           <dx-data-grid
@@ -248,6 +238,7 @@
             (onCellContextMenu)="onCellContextMenu($event)"
             (onRowPrepared)="onRowPrepared($event)"
             (onContextMenuPreparing)="onContextMenuPreparing($event)"
+            (onSelectionChanged)="onRowSelectionChanged($event)"
             [allowColumnResizing]="true"
           >
             <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
@@ -316,7 +307,6 @@
         </div>
       </div>
 
-      <!-- Notes Section -->
       <div class="contacts-section">
         <div class="notecontainer" style="display: flex; gap: 10px">
           <div class="child left-child">
@@ -346,7 +336,188 @@
       </div>
     </div>
   </div>
+ </div>
+
+ <!-- The side drawer content -->
+ <!-- style="width: 400px"  -->
+  
+ <div *dxTemplate="let data of 'template'" style="width: 400px"  class="p-4 bg-gray-100 rounded-lg">
+    <div class="flex justify-end items-center mb-4">
+      <dx-check-box
+        [(value)]="showDeleted"
+        (onValueChanged)="onOptionChanged($event)"
+        text="Show Deleted"
+        class="ml-4"
+      ></dx-check-box>
+    </div>
+
+    <div *ngIf="isDataLoaded; else loadingTemplate" class="space-y-3">
+      <div
+        *ngFor="let note of filteredNotes"
+        class="note-card border p-3 rounded-lg !space-y-4"
+        [ngClass]="{
+          'border-gray-400 bg-gray-200': note.deleted,
+          'border-gray-300 bg-white': !note.deleted,
+          'bg-yellow-50 border-yellow-400': note.important && !note.deleted,
+        }"
+        (mouseenter)="note.isHovered = true"
+        (mouseleave)="note.isHovered = false"
+      >
+        <div class="flex justify-between items-center">
+          <div class="flex space-x-2">
+         
+            <span *ngIf="note.important && !note.deleted">
+              <i
+                class="fas fa-star !text-yellow-500 cursor-pointer"
+                title="Mark as Not Important"
+                (click)="toggleImportance(note)"
+              ></i>
+            </span>
+            <span *ngIf="!note.important && note.isHovered && !note.deleted">
+              <i
+                class="fas fa-star !text-gray-300 hover:!text-yellow-500 cursor-pointer"
+                title="Mark as Important"
+                (click)="toggleImportance(note)"
+              ></i>
+            </span>
+
+         
+            <p
+              class="font-bold text-gray-800 whitespace-normal"
+              [ngClass]="{
+                'line-through text-gray-500': note.deleted && note.isHovered,
+              }"
+              [innerHTML]="sanitizeHtml(note.notes)"
+            ></p>
+          </div>
+
+     
+          <div class="flex space-x-2" *ngIf="note.isHovered">
+            <dx-button icon="edit" stylingMode="text" (onClick)="editNote(note)" hint="Edit"></dx-button>
+            <dx-button
+              *ngIf="!note.deleted"
+              icon="trash"
+              stylingMode="text"
+              type="danger"
+              (onClick)="deleteNote(note)"
+              hint="Delete"
+            ></dx-button>
+          </div>
+        </div>
+
+
+        <p class="text-sm text-gray-600 italic">{{ note.staff }} - {{ formatDate(note.date) }}</p>
+      </div>
+
+   
+      <div *ngIf="filteredNotes.length === 0" class="p-4 bg-gray-50 text-center text-gray-500">No notes found.</div>
+    </div>
+
+    <ng-template #loadingTemplate>
+      <div class="text-center p-4">
+        <dx-load-indicator [visible]="true"></dx-load-indicator>
+      </div>
+    </ng-template>
+  </div> 
+<!-- popupdrawer -->
+<dx-popup
+[(visible)]="isTextEditorPopupVisible"
+[showTitle]="true"
+[dragEnabled]="true"
+[width]="800"
+[height]="600"
+title="Add New Note"
+class="w-full max-w-md p-4"
+[showCloseButton]="true"
+(onHidden)="isTextEditorPopupVisible = false"
+>
+<div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
+  <div class="flex justify-between items-center mb-4">
+    <dx-check-box [(value)]="flagAsImportant" text="Flag as Important"></dx-check-box>
+  </div>
+
+  <dx-html-editor [(value)]="newNoteText" [height]="400" (valueChange)="onNoteTextChange($event)">
+    <dxo-toolbar [multiline]="true">
+      <dxi-item name="undo"></dxi-item>
+      <dxi-item name="redo"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item
+        name="size"
+        [acceptedValues]="['8pt', '10pt', '12pt', '14pt', '18pt', '24pt', '36pt']"
+        [options]="{ inputAttr: { 'aria-label': 'Font size' } }"
+      ></dxi-item>
+      <dxi-item
+        name="font"
+        [acceptedValues]="[
+          'Arial',
+          'Courier New',
+          'Georgia',
+          'Impact',
+          'Lucida Console',
+          'Tahoma',
+          'Times New Roman',
+          'Verdana',
+        ]"
+        [options]="{ inputAttr: { 'aria-label': 'Font family' } }"
+      ></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="bold"></dxi-item>
+      <dxi-item name="italic"></dxi-item>
+      <dxi-item name="strike"></dxi-item>
+      <dxi-item name="underline"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="alignLeft"></dxi-item>
+      <dxi-item name="alignCenter"></dxi-item>
+      <dxi-item name="alignRight"></dxi-item>
+      <dxi-item name="alignJustify"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="orderedList"></dxi-item>
+      <dxi-item name="bulletList"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item
+        name="header"
+        [acceptedValues]="[false, 1, 2, 3, 4, 5]"
+        [options]="{ inputAttr: { 'aria-label': 'Header' } }"
+      ></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="color"></dxi-item>
+      <dxi-item name="background"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="link"></dxi-item>
+      <dxi-item name="image"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="clear"></dxi-item>
+      <dxi-item name="codeBlock"></dxi-item>
+      <dxi-item name="blockquote"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="insertTable"></dxi-item>
+      <dxi-item name="deleteTable"></dxi-item>
+      <dxi-item name="insertRowAbove"></dxi-item>
+      <dxi-item name="insertRowBelow"></dxi-item>
+      <dxi-item name="deleteRow"></dxi-item>
+      <dxi-item name="insertColumnLeft"></dxi-item>
+      <dxi-item name="insertColumnRight"></dxi-item>
+      <dxi-item name="deleteColumn"></dxi-item>
+    </dxo-toolbar>
+    <dxo-media-resizing [enabled]="true"></dxo-media-resizing>
+    <dxo-image-upload [tabs]="'url'" fileUploadMode="base64"></dxo-image-upload>
+  </dx-html-editor>
 </div>
+
+<dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="cancelButtonOptions"
+></dxi-toolbar-item>
+<dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="saveButtonOptions"
+></dxi-toolbar-item>
+</dx-popup>
+</dx-drawer>
 
 <!-- Popups and Modals -->
 <app-edit-meeting-call-off-site *ngIf="isMeatingPopupVisible" [callOffData]="callOffData" (onClose)="closeMeating()"></app-edit-meeting-call-off-site>
@@ -354,6 +525,8 @@
   <servicesModal></servicesModal>
 </dx-popup>
 <dx-popup
+  [width]="800"
+  [height]="700"
   [(visible)]="loadCustemerVisible"
   shading="false"
   [showTitle]="true"
@@ -361,7 +534,7 @@
   title="Customers"
   [closeOnOutsideClick]="true"
 >
-  <app-customer></app-customer>
+  <app-popup-customer></app-popup-customer>
 </dx-popup>
 <app-edit-or-add-visit *ngIf="isSyteVisitsPopupVisible" [callOffData]="callOffData" [isPopupVisible]="isSyteVisitsPopupVisible" (onClose)="onCloseVisiPopup($event)"></app-edit-or-add-visit>
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
@@ -374,7 +547,7 @@
 <app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
 <app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote" [callOffData]="callOffData" [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
 <app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>
-<app-create-reminder *ngIf="isShowCreateReminderpopupVisible" (onClose)="closeAddReminder()"></app-create-reminder>
+<app-create-reminder *ngIf="isShowCreateReminderpopupVisible" [reminderData]="reminderData" (onClose)="closeAddReminder()"></app-create-reminder>
 <app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData" [isEditCalloff]="isEditCalloff" (onClose)="closeEditCalloff()"></app-edit-call-off-site>
 <app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
 <app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>

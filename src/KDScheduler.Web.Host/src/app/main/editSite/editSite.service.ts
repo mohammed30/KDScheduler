@@ -1,10 +1,10 @@
 import { Injectable, Optional , Inject,  InjectionToken} from '@angular/core';
 import { map, Observable, throwError as _observableThrow, of as _observableOf  } from 'rxjs';
 import { HttpClient, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
-import { environment } from 'environments/environment';
 import { API_BASE_URL, CalloffDto, HouseDto, Plot_serviceDto, PlotDto, Site_ContactDto, SiteDto,  } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../schedule/Enums/call-off-status';
 import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
+import { RemindersDto } from '@shared/service-proxies/service-proxies';
 
 
 @Injectable()
@@ -353,6 +353,40 @@ UpdateSiteDetails(siteid: string): Observable<any> {
     params: params, 
   };
   return this.http.get(url, options);
+}
+createReminder(model: RemindersDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/createReminder`;
+  const content = JSON.stringify(model);
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
 }
 SaveNewCallOff(model: CalloffDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/CallOff/CreateNewCallOff`;
@@ -996,3 +1030,33 @@ function blobToText(blob: any): Observable<string> {
       new TaskStatus(5, 'Completed', 'check_circle', 'COMPLETED'),
     ];
   }
+  export class Tab {
+    id: number;
+  
+    text: string;
+  
+    icon: string;
+  }
+  const employees = [
+    {
+      id: 0,
+      icon: 'user',
+      text: 'Exesting Calloff',
+      notes: '',
+    },
+    {
+      id: 1,
+      icon: 'user',
+      text: 'Part Complete',
+      notes: '',
+    },
+
+  ];
+  
+  @Injectable()
+  export class TabService {
+    getEmployees(): Tab[] {
+      return employees;
+    }
+  }
+  
