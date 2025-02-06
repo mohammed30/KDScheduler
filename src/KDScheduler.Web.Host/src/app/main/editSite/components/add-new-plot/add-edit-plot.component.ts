@@ -5,7 +5,7 @@ import { EditSiteAppServiceProxy, TaskStatus } from '../../editSite.service';
 import { catchError, take, tap, throwError } from 'rxjs';
 import { forkJoin, Observable } from 'rxjs';
 import { calloffUpdateModel, plotUpdateModel,plotModel } from '../../models/calloff-model';
-import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '@app/main/schedule/Enums/status-classes';
+import { StatusClassesSite, StatusClassesWithGradient, StatusClassesWithoutGradient } from '@app/main/schedule/Enums/status-classes';
 import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
 import { Plot_serviceDto, PlotDto } from '@shared/service-proxies/service-proxies';
 import { DateTime } from 'luxon';
@@ -54,18 +54,18 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
    
   }
   ngOnInit(): void {
-debugger
-   this.GetMaintServiceDetails();
+
+    this.GetMaintServiceDetails();
     this.plotmodelData = new PlotDto();
-this.plotmodelData.id = 0;
-this.plotmodelData.plot_ref = '';
-this.plotmodelData.houseid = 0;
-this.plotmodelData.plot_status = 0;
-this.plotmodelData.customerid = 0;
-this.plotmodelData.deleted = false;
-this.plotmodelData.siteid = 0;
-this.plotmodelData.house_name = '';
-this.plotmodelData.tmp = 0;
+    this.plotmodelData.id = 0;
+    this.plotmodelData.plot_ref = '';
+    this.plotmodelData.houseid = 0;
+    this.plotmodelData.plot_status = 0;
+    this.plotmodelData.customerid = 0;
+    this.plotmodelData.deleted = false;
+    this.plotmodelData.siteid = 0;
+    this.plotmodelData.house_name = '';
+    this.plotmodelData.tmp = 0;
     this.GetHouseDetails(this.plotData.siteId);
      debugger
   if (this.plotData.IsEdit == true) {
@@ -79,7 +79,8 @@ this.plotmodelData.tmp = 0;
     // });
 
     this.plotmodelData= this.mapPlotModelToDto(this.plotmodelData); // Map to PlotDto
-    this.GetPlotServicesById(this.plotmodelData.id.toString());
+    // this.GetPlotServicesById(this.plotmodelData.id.toString());
+    this.GetPlotServicesById(this.plotData.plotid.toString());
   }
   }
   private validateForm(): boolean {
@@ -136,7 +137,7 @@ this.plotmodelData.tmp = 0;
        const status = e.data.status;
        const typeId = e.data.typeId;
  
-       e.rowElement.classList.remove(...Object.values(StatusClassesWithoutGradient).flatMap((cls) => cls.split(' ')));
+       e.rowElement.classList.remove(...Object.values(StatusClassesSite).flatMap((cls) => cls.split(' ')));
        const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
        colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
      }
@@ -148,6 +149,17 @@ this.plotmodelData.tmp = 0;
     this.isPopupVisible = false;
     this.onClose.emit(refreshData);
   }
+  validateUniqueServiceName = (e: any) => {
+    const serviceName = e.value; // Get current value being validated
+    if (!serviceName) return false;
+  
+    // Check if the service_name already exists in gridDataSource
+    const existingItem = this.plotServiceDataSources.find(
+      (item) => item.service_name === serviceName
+    );
+  
+    return !existingItem; // Return false if duplicate exists
+  };
   GetPlotServicesById(plotid: string)
   {
     this._EditSiteAppServiceProxy.GetPlotServicesById(plotid).subscribe((data) => {

@@ -326,6 +326,34 @@ export class EditSiteAppServiceProxy {
       console.log(res);
       return res.body.result;}));
   }
+  GetSiteExestingCalloffById(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetSiteExestingCalloffById`;
+    let params = new HttpParams()
+      .set('siteid', siteid)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
+  GetSitePartCompleteById(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetSitePartCompleteById`;
+    let params = new HttpParams()
+      .set('siteid', siteid)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
 GetSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
   let params = new HttpParams()
@@ -353,6 +381,17 @@ UpdateSiteDetails(siteid: string): Observable<any> {
     params: params, 
   };
   return this.http.get(url, options);
+}
+Deleteeminder(reference: number): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/DeleteReminder?reference=${encodeURIComponent(reference)}`;
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http.post(url, { reference }, options);
 }
 createReminder(model: RemindersDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/createReminder`;

@@ -163,7 +163,7 @@ export class RemindersUpdateModel {
   staffId: number;
   staffNumber: string;
   percentageOfDay: number;
-  site: string;
+  siteid: string;
   totalValue: number;
   callRef: number;
   noOfStaff: number;

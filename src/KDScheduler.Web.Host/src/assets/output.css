@@ -1285,7 +1285,7 @@ video {
 }
 
 .uppercase {
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .text-gray-600 {

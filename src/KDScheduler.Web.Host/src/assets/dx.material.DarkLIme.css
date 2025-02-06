@@ -3799,7 +3799,7 @@
   column-gap: 8px;
   line-height: 1.714286;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .dx-swatch-DarkLIme .dx-tab .dx-tab-text .dx-tab-text-span-pseudo {
   display: none;
@@ -15581,7 +15581,7 @@
   font-size: 18px;
 }
 .dx-swatch-DarkLIme .dx-pivotgridfieldchooser .dx-area .dx-area-caption {
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 12px;
   font-weight: 500;
   color: rgba(255,255,255,.54);
@@ -19820,7 +19820,7 @@
 .dx-swatch-DarkLIme .dx-fa-button.dx-fa-button-main .dx-overlay-content .dx-fa-button-label {
   padding: 0 24px 0 8px;
   font-size: 14px;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 1.25px;
   font-weight: 500;
 }
@@ -20943,7 +20943,7 @@
   padding-right: 12px;
 }
 .dx-swatch-DarkLIme .dx-diagram-toolbox-panel .dx-accordion .dx-item-content.dx-accordion-item-title .dx-accordion-item-title-caption {
-  text-transform: uppercase;
+  text-transform: none;
 }
 .dx-swatch-DarkLIme .dx-diagram-toolbox-panel .dx-accordion .dx-item-content.dx-accordion-item-title::before {
   inset-inline-end: 12px;
@@ -20959,7 +20959,7 @@
   padding: 0;
 }
 .dx-swatch-DarkLIme .dx-diagram-properties-popup .dx-diagram-properties-panel-group-title {
-  text-transform: uppercase;
+  text-transform: none;
   padding: 16px;
 }
 .dx-swatch-DarkLIme .dx-diagram-properties-popup .dx-diagram-properties-panel-group-toolbar {

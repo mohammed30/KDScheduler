@@ -122,7 +122,7 @@
  [(opened)]="isAuditLogDrawerOpen"
  [position]="'right'"
  [revealMode]="'expand'"
- [openedStateMode]="'push'"
+ [openedStateMode]="'shrink'"
  [shading]="false"
  [closeOnOutsideClick]="true"
  [height]="'100%'"
@@ -239,8 +239,11 @@
             (onRowPrepared)="onRowPrepared($event)"
             (onContextMenuPreparing)="onContextMenuPreparing($event)"
             (onSelectionChanged)="onRowSelectionChanged($event)"
+           
             [allowColumnResizing]="true"
           >
+          <!-- <dxi-column dataField="plot_id" caption="Plot ID" [visible]="false"></dxi-column> -->
+
             <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
             <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
             <dxo-paging [pageSize]="10"></dxo-paging>
@@ -342,14 +345,29 @@
  <!-- style="width: 400px"  -->
   
  <div *dxTemplate="let data of 'template'" style="width: 400px"  class="p-4 bg-gray-100 rounded-lg">
-    <div class="flex justify-end items-center mb-4">
+
+
+    <div class="flex justify-between items-center mb-4">
+      <!-- Left-aligned Add Note Button -->
+      <dx-button
+        class="toolbar-buttons"
+        height="30px"
+        stylingMode="Outlined"
+        width="100px"
+        hint="'Add note'"
+        [text]="'Add note'"
+        (onClick)="saveNote()"
+        [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
+      ></dx-button>
+      <!-- (onClick)="addNewNote()" -->
+      <!-- Right-aligned Show Deleted Checkbox -->
       <dx-check-box
         [(value)]="showDeleted"
         (onValueChanged)="onOptionChanged($event)"
         text="Show Deleted"
-        class="ml-4"
       ></dx-check-box>
     </div>
+
 
     <div *ngIf="isDataLoaded; else loadingTemplate" class="space-y-3">
       <div

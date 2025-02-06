@@ -38,6 +38,7 @@ using KDScheduler.Maint_services;
 using KDScheduler.Maint_services.Dtos;
 using KDScheduler.Reminder;
 using KDScheduler.Reminder.Dtos;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace KDScheduler.Customers;
 
@@ -1172,7 +1173,80 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSitePartCompleteById(string siteid)
+    {
+        if (!int.TryParse(siteid, out int insiteid))
+        {
+            throw new ArgumentException("Invalid site ID.");
+        }
 
+        try
+        {
+            var query = _calloffRepository.GetAll()
+                                   .Where(ps => ps.siteid == insiteid && ps.status==9 && ps.deleted == 0);
+            var totalCount = await query.CountAsync();
+            var dbList = await query.ToListAsync();
+
+            var results = dbList.Select(item => new GetCalloffForViewDto
+            {
+                Calloff = new CalloffDto
+                {
+                    Id = item.Id,
+                    datescheduled = item.datescheduled,
+                    staff = item.staff,
+                    callref = item.callref,
+                    typeid = item.typeid,
+                    deleted=item.deleted,
+                    status = item.status,
+                }
+            }).ToList();
+
+            return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log the exception (using a logger if available)
+            throw new Exception($"Error retrievingfor site ID {siteid}: {e.Message}", e);
+        }
+    }
+    public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSiteExestingCalloffById(string siteid)
+    {
+        if (!int.TryParse(siteid, out int insiteid))
+        {
+            throw new ArgumentException("Invalid site ID.");
+        }
+
+        try
+        {
+            var query = _calloffRepository.GetAll()
+                                   .Where(ps => ps.siteid == insiteid && ps.deleted == 0
+          && (ps.typeid == 0 || ps.typeid == 9)
+          && (ps.status == 4 || ps.status == 6));
+            var totalCount = await query.CountAsync();
+            var dbList = await query.ToListAsync();
+
+            var results = dbList.Select(item => new GetCalloffForViewDto
+            {
+                Calloff = new CalloffDto
+                {
+                    Id = item.Id,
+                    datescheduled = item.datescheduled,
+                    staff = item.staff,
+                    callref = item.callref,
+                    typeid = item.typeid,
+                    deleted = item.deleted,
+                    status = item.status,
+                }
+            }).ToList();
+
+            return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log the exception (using a logger if available)
+            throw new Exception($"Error retrievingfor site ID {siteid}: {e.Message}", e);
+        }
+    }
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServicesById(string plotid)
     {
         if (!int.TryParse(plotid, out int inplotid))
@@ -1742,6 +1816,31 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("An error occurred while saving the plot. Please try again.");
         }
     }
+
+     public async Task DeleteReminder(int reference)
+        {
+            try
+            {
+
+                var reminder = await _reminderRepository.FirstOrDefaultAsync(r => r.reference == reference);
+                if (reminder == null)
+                {
+                    throw new UserFriendlyException($"No reminder found with reference = {reference}.");
+                }
+                await _reminderRepository.DeleteAsync(reminder);
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+            catch (UserFriendlyException)
+            {
+                //throw; Error deleting the reminder
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error deleting the reminder", ex);
+                throw new UserFriendlyException("An error occurred while deleting the reminder. Please try again.");
+            }
+        }
+
     public async Task<int> SaveNewPlot(PlotDto input)
     {
         try

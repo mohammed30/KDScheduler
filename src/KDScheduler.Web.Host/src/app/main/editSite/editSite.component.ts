@@ -231,6 +231,7 @@ public reminderData: RemindersUpdateModel;
     callRef: number =0;
 tooltipTarget: string = '';
 selectedRowData: any = {};
+selectedCellValue: any = {};
 loadOptions: any = {
   skip: 0,      
   take: 10,     
@@ -263,6 +264,7 @@ loadOptions: any = {
     contextMenuForOtherColumns = [
       { text: 'Edit Call off', icon: 'info', onItemClick: () => this.AddEditCalloff(event) },
       { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(event) },
+      { text: 'Delete Reminder', icon: 'bell', onItemClick: () => this.DeleteReminder(event) },
       { text: 'Add Edit Note', icon: 'add', onItemClick: () => this.ShowAddEditNote(event) },
     ];
     zeroStartMenuItems = [
@@ -385,7 +387,10 @@ loadOptions: any = {
     closeButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup2(), 'outlined');
     saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.saveNewNote());
     cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
-  
+    saveNote() {
+      this.isTextEditorPopupVisible = true;
+      this.clearTextBox();
+    }
     showAdminSiteNotesPopup() {
       this.isAdminSiteNotesPopupVisible = true;
       this.IsAdminSiteNote=true;
@@ -417,9 +422,7 @@ loadOptions: any = {
             const defaultPageSize = '10';
             this.GetHouseDetails(this.siteId);
             this.GetSiteContact(this.siteId);          
-           
-            // this.callOffData.colors='green';
-            debugger;
+
             this.loadNotes(this.siteId);
             var  t  = this.IsAdminSiteNote;
           } else {
@@ -502,19 +505,37 @@ loadOptions: any = {
             this.Cdata = data;
         });
     }
-      fetchData(loadOptions: any): Promise<any> {
-        const pageIndex = Math.floor(loadOptions.skip / this.pageSize) + 1;
-        const pageSize = loadOptions.take;
-        return this._EditSiteAppServiceProxy
-          .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
-          .pipe(
-            map((response) => ({
-              data: response.data,
-              totalCount: response.totalCount,
-            })),
-          )
-          .toPromise();
-      }
+    fetchData(loadOptions: any): Promise<any> {
+      const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
+      const pageSize = loadOptions.take || this.pageSize; // Use default if not provided
+    
+      return this._EditSiteAppServiceProxy
+        .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
+        .pipe(
+          map((response) => ({
+            data: response.data || [],  // Ensure data is an array
+            totalCount: response.totalCount || 0, // Ensure total count is valid
+          })),
+        )
+        .toPromise()
+        .catch((error) => {
+          console.error('Error fetching data:', error);
+          return { data: [], totalCount: 0 }; // Return empty array in case of failure
+        });
+    }
+      // fetchData(loadOptions: any): Promise<any> {
+      //   const pageIndex = Math.floor(loadOptions.skip / this.pageSize) + 1;
+      //   const pageSize = loadOptions.take;
+      //   return this._EditSiteAppServiceProxy
+      //     .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
+      //     .pipe(
+      //       map((response) => ({
+      //         data: response.data,
+      //         totalCount: response.totalCount,
+      //       })),
+      //     )
+      //     .toPromise();
+      // }
       emailButtonOptions: Record<string, unknown>;
 
   // closeButtonOptions: Record<string, unknown>;
@@ -575,8 +596,7 @@ loadOptions: any = {
     }
   
     private loadNotes(sietId: string) {
-      debugger;
-      
+      this.IsAdminSiteNote=true;
       this.isDataLoaded = false;
       if (this.IsAdminSiteNote === true)
         {
@@ -597,24 +617,24 @@ loadOptions: any = {
           },
         });
       }
-      else{
-        this._schedulerQueryService
-        .getVSiteNotes(64447)
-        .pipe(
-          take(1),
-          finalize(() => (this.isDataLoaded = true)),
-        )
-        .subscribe({
-          next: (notes) => {
-            this.notes = notes;
-            this.filterNotes();
-          },
-          error: (error) => {
-            console.error('Failed to load notes', error);
-            this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
-          },
-        });
-      }
+      // else{
+        // this._schedulerQueryService
+        // .getVSiteNotes(64447)
+        // .pipe(
+        //   take(1),
+        //   finalize(() => (this.isDataLoaded = true)),
+        // )
+        // .subscribe({
+        //   next: (notes) => {
+        //     this.notes = notes;
+        //     this.filterNotes();
+        //   },
+        //   error: (error) => {
+        //     console.error('Failed to load notes', error);
+        //     this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
+        //   },
+        // });
+      // }
     }
    private filterNotes() {
        this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);
@@ -648,9 +668,9 @@ loadOptions: any = {
          this.updateNote(this.currentEditedNote);
        } else this.addNewNote();
      }
-     private addNewNote() {
+      private addNewNote() {
       this._schedulerCommandService
-        .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
+        .addNewNoteToSite(this.siteId, this.newNoteText, this.flagAsImportant)
         .pipe(take(1))
         .subscribe({
           next: () => {
@@ -694,7 +714,7 @@ loadOptions: any = {
       dxConfirm('Are you sure you want to delete this note?', 'Delete Note').then((dialogResult) => {
           if (dialogResult) {
               this._schedulerCommandService
-                  .deleteSiteNoteById(note.id, this.callRef)
+                  .deleteSiteNote(note.id, this.siteId)
                   .pipe(take(1))
                   .subscribe({
                       next: () => {
@@ -839,7 +859,6 @@ onCloseDeleteSnagPopup() {
       if (event) this.onRefreshEvent();
     }
      closeDeleteCalloffDialog(): void {
-debugger;
         this.isDeleteSnagPopupVisible = false;
       }
     onCloseEditSnagePopup(event: boolean) {
@@ -858,8 +877,7 @@ debugger;
       // Combine static and dynamic columns
       this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
     }
-    
-    
+
     onRowPrepared(e: any): void {
       this.showLoadPanel(); // Show the loading indicator at the start
     
@@ -980,7 +998,6 @@ debugger;
         this.IsEdit = false;
       }
       else if (action === 'Edit Plot') {
-        debugger
        var s = this.selectedRowData
         this.ShowAddNewPlot(event)
         this.IsEdit = true;
@@ -1057,12 +1074,28 @@ debugger;
   
     AddReminder(selectedRow: any): void {
       debugger
-  
+     var y = this.selectedCellValue
+      this.callRef=Number( this.extractSecondValue(this.selectedCellValue));
+      this.reminderData.callRef = this.callRef;
+      this.reminderData.siteid = this.siteId;
+      this.reminderData.sitetext=this.gridDataSource[0]?.site_name?.trim();
+      // const value = e.component.cellValue(rowIndex, columnIndex);
 
       this.isShowCreateReminderpopupVisible= true;
       //  console.log('Adding reminder for row:', selectedRow);
     }
-  
+    DeleteReminder(selectedRow: any): void {
+      debugger
+     var y = this.selectedCellValue
+      this.callRef=Number( this.extractSecondValue(this.selectedCellValue));
+      this.reminderData.callRef = this.callRef;
+      this.reminderData.siteid = this.siteId;
+      this.reminderData.sitetext=this.gridDataSource[0]?.site_name?.trim();
+      // const value = e.component.cellValue(rowIndex, columnIndex);
+
+      this.isShowCreateReminderpopupVisible= true;
+      //  console.log('Adding reminder for row:', selectedRow);
+    }
     ShowAddEditNote(selectedRow: any): void {
       this.isShowEditCalloffpopupVisible= true;
      
@@ -1083,12 +1116,12 @@ debugger;
     }
   
     ShowEditPlot(selectedRowData: any): void {
-     debugger
      var o = this.selectedRowData
       // if (selectedRow && selectedRow.plotid) {
-        this.plotData.plotid=this.selectedRowData.plotid
-        this.plotData.plotref=this.selectedRowData.plot_ref;
-        this.plotData.houseType=this.selectedRowData.house_name;
+        this.plotData.plotref = String(this.selectedRowData.plot_ref).replace(/\s/g, "");
+        this.plotData.plotid=this.selectedRowData.plotid;
+        this.plotData.plotref=this.selectedRowData.plot_ref.replace(/^\s+|\s+$/g, '');
+        this.plotData.houseType=this.selectedRowData.house_name.replace(/^\s+|\s+$/g, '');
         this.plotData.IsEdit =true;
         this.plotData.siteId= this.siteId;
       this.isShowAddNewPlotPopupVisible=true;
@@ -1123,44 +1156,19 @@ debugger;
         return;
       }
     
-      const allowedColumns = ['house_name', 'plot_ref'];  // Allowed columns for context menu
+      const allowedColumns = ['house_name', 'plot_ref']; 
     
       if (allowedColumns.includes(e.column.dataField)) {
-        e.event.preventDefault();  // Prevent default browser context menu
+        e.event.preventDefault(); 
     
-        const cellData = e.data;  // Access the entire row data
-        const applicatorId = +cellData.ownerId;  // Assuming ownerId is part of the data
-    
-        // this.selectedApplicator = this.applicators.find((x) => x.id === applicatorId);
-        // const canAddNewCallOff = this.checkOverlappingAppointments(cellData.startDate, cellData.endDate, applicatorId);
-    
-        // Define context menu items
-        // this.contextMenuItems = [
-        //   {
-        //     text: 'Schedule Call Off',
-        //     onItemClick: () => this.showPopupForAddNewTask(canAddNewCallOff),
-        //   },
-        //   {
-        //     text: 'Schedule In Office',
-        //     onItemClick: () => this.openInOfficeDialog(cellData.startDate, [applicatorId]),
-        //   },
-        //   {
-        //     text: 'Schedule Unavailable',
-        //     onItemClick: () => this.openUnavailableDialog(cellData.startDate, [applicatorId]),
-        //   },
-        //   {
-        //     text: 'Go to Today',
-        //     onItemClick: () => {
-        //       this.currentDate = new Date();
-        //     },
-        //   },
-        // ];
-    
-        // Show context menu at the clicked position
+        // const cellData = e.data;  // Access the entire row data
+        this.selectedCellValue = e.component.cellValue(e.rowIndex, e.columnIndex);
+        this.selectedRowData = e.data;
+       
         this.contextMenuTarget = e.event.target;
         this.isContextMenuVisible = true;
       } else {
-        this.isContextMenuVisible = false;  // Hide menu if clicked outside allowed columns
+        this.isContextMenuVisible = false;
       }
     }
     
@@ -1203,6 +1211,7 @@ debugger;
     }
     ngAfterViewInit(){
       const dataGridElement = this.dataGrid.instance.element();
+      this.hidePlotIdColumn();
       dataGridElement.addEventListener("touchmove", (args:any)=>{
         const event=args.touches[0],
         element = document.elementFromPoint(event.clientX, event.clientY),
@@ -1213,6 +1222,10 @@ debugger;
           this.showSelection(this.dataGrid.instance, this.selectedRange);  
         }
       });
+    }
+    hidePlotIdColumn(): void {
+      debugger
+      this.dataGrid.instance.columnOption('Plotid', 'visible', false);
     }
     getStatusDescription(status: number): string {
       switch (status) {
@@ -1281,106 +1294,216 @@ debugger;
   }
  
 
-
-
-
-onCellClick(e: CellClickEvent): void {
-  // 1) If user clicked outside data rows (header, group footer, etc.), do nothing special:
-  if (!e || e.rowType !== 'data') {
-    return;
-  }
-
-  // 2) Only handle left mouse clicks:
-  if (e.event && e.event.button !== 0) return;
-
-  // 3) Skip if it's a command column or has no dataField:
-  const column = e.column as any;
-  if (!column.dataField || column.command) return;
-
-  // 4) Skip certain columns:
-  if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
-    return;
-  }
-
-  // 5) Get the cell value as string:
-  const cellValue = e.value;
-  if (cellValue === undefined || cellValue === null) return;
-  const cellStr = cellValue.toString().trim();
-  if (!cellStr) return; // empty cell
-
-  // --- A) If the cell starts with '0', keep it selected ---
-  if (cellStr.startsWith('0')) {
-    // Enter zero-select mode if not already
-    if (!this.isSelectingZeros) {
-      this.isSelectingZeros = true;
+  onCellClick(e: CellClickEvent): void {
+    // 1) If user clicked outside data rows (header, group footer, etc.), do nothing special:
+    if (!e || e.rowType !== 'data') {
+      return;
     }
-
-    // Always highlight this zero cell (no toggling)
-    const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
-    if (cellElement) {
-      cellElement.classList.add('cell-selected');
-      this.data.push({
-        rowIndex: e.rowIndex,
-        columnIndex: e.columnIndex,
-        cellValue: cellStr,
-      });
+  
+    // 2) Only handle left mouse clicks:
+    if (e.event && e.event.button !== 0) return;
+  
+    // 3) Skip if it's a command column or has no dataField:
+    const column = e.column as any;
+    if (!column.dataField || column.command) return;
+  
+    // 4) Skip certain columns:
+    if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
+      return;
     }
-    // No popup for zero cells
-    return;
-  }
-
-  // --- B) If the cell does NOT start with '0', clear any zero highlights ---
-  if (this.isSelectingZeros) {
+  
+    // 5) Get the cell value as string:
+    const cellValue = e.value;
+    if (cellValue === undefined || cellValue === null) return;
+    const cellStr = cellValue.toString().trim();
+    if (!cellStr) return; // empty cell
+  
+    // --- A) If the cell starts with '0', keep it selected ---
+    if (cellStr.startsWith('0')) {
+      // Enter zero-select mode if not already
+      if (!this.isSelectingZeros) {
+        this.isSelectingZeros = true;
+      }
+  
+      // Always highlight this zero cell (no toggling)
+      const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
+      if (cellElement) {
+        cellElement.classList.add('cell-selected');
+        this.data.push({
+          rowIndex: e.rowIndex,
+          columnIndex: e.columnIndex,
+          cellValue: cellStr,
+        });
+      }
+      // No popup for zero cells
+      return;
+    }
+  
+    // --- B) If the cell does NOT start with '0', clear any zero highlights ---
+    if (this.isSelectingZeros) {
+      this.clearAllSelections(e.component);
+      this.isSelectingZeros = false;
+    }
+  
+    // (Your original logic for matching second piece of semicolon data):
+    const parts = cellStr.split(';');
+    if (parts.length < 2) {
+      // No second piece found
+      return;
+    }
+    const matchKey = parts[1].trim();
+  
+    // Clear existing highlights (if any leftover):
     this.clearAllSelections(e.component);
-    this.isSelectingZeros = false;
-  }
-
-  // (Your original logic for matching second piece of semicolon data):
-  const parts = cellStr.split(';');
-  if (parts.length < 2) {
-    // No second piece found
-    return;
-  }
-  const matchKey = parts[1].trim();
-
-  // Clear existing highlights (if any leftover):
-  this.clearAllSelections(e.component);
-
-  // Highlight all cells in the grid that share the same second piece:
-  const rows = e.component.getVisibleRows();
-  const columns = e.component
-    .getVisibleColumns()
-    .filter((col) => !(col as any).command);
-
-  rows.forEach((row, rowIndex) => {
-    columns.forEach((col, colIndex) => {
-      const val = e.component.cellValue(rowIndex, colIndex);
-      if (val) {
-        const valStr = val.toString().trim();
-        const valParts = valStr.split(';');
-        const valSecond = valParts[1]?.trim() || '';
-        if (valSecond === matchKey) {
-          const cellElem = e.component.getCellElement(rowIndex, colIndex);
-          if (cellElem) {
-            cellElem.classList.add('cell-selected');
-            this.data.push({
-              rowIndex,
-              columnIndex: colIndex,
-              cellValue: valStr,
-            });
+  
+    // Highlight all cells in the grid that share the same second piece:
+    const rows = e.component.getVisibleRows();
+    const columns = e.component
+      .getVisibleColumns()
+      .filter((col) => !(col as any).command);
+  
+    rows.forEach((row, rowIndex) => {
+      columns.forEach((col, colIndex) => {
+        const val = e.component.cellValue(rowIndex, colIndex);
+        if (val) {
+          const valStr = val.toString().trim();
+          const valParts = valStr.split(';');
+          const valSecond = valParts[1]?.trim() || '';
+          if (valSecond === matchKey) {
+            const cellElem = e.component.getCellElement(rowIndex, colIndex);
+            if (cellElem) {
+              cellElem.classList.add('cell-selected');
+              this.data.push({
+                rowIndex,
+                columnIndex: colIndex,
+                cellValue: valStr,
+              });
+            }
           }
         }
-      }
+      });
     });
-  });
-
-  // Show your popup:
-  this.status = this.getStatus(e.displayValue);
-  if (this.status !== '0') {
-    this.popupData = e.displayValue;
-    this.isDoubleClickPopupVisible = true;
+  
+    // Show your popup:
+    this.status = this.getStatus(e.displayValue);
+    if (this.status !== '0') {
+      this.popupData = e.displayValue;
+      this.isDoubleClickPopupVisible = true;
+    }
+  
+    // Extract and use the cell value
+    const cellContent = e.value; // This is the cell value
+    console.log('Cell Content:', cellContent);
+  
+    // You can now use the cell content as needed
+    this.useCellContent(cellContent);
   }
-}
+  
+  useCellContent(cellContent: any): void {
+    // Implement your logic to use the cell content
+    console.log('Using cell content:', cellContent);
+    // For example, you can store it in a property or pass it to another method
+    this.selectedCellValue = cellContent;
+  }
+
+
+// onCellClick(e: CellClickEvent): void {
+//   // 1) If user clicked outside data rows (header, group footer, etc.), do nothing special:
+//   if (!e || e.rowType !== 'data') {
+//     return;
+//   }
+
+//   // 2) Only handle left mouse clicks:
+//   if (e.event && e.event.button !== 0) return;
+
+//   // 3) Skip if it's a command column or has no dataField:
+//   const column = e.column as any;
+//   if (!column.dataField || column.command) return;
+
+//   // 4) Skip certain columns:
+//   if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
+//     return;
+//   }
+
+//   // 5) Get the cell value as string:
+//   const cellValue = e.value;
+//   if (cellValue === undefined || cellValue === null) return;
+//   const cellStr = cellValue.toString().trim();
+//   if (!cellStr) return; // empty cell
+
+//   // --- A) If the cell starts with '0', keep it selected ---
+//   if (cellStr.startsWith('0')) {
+//     // Enter zero-select mode if not already
+//     if (!this.isSelectingZeros) {
+//       this.isSelectingZeros = true;
+//     }
+
+//     // Always highlight this zero cell (no toggling)
+//     const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
+//     if (cellElement) {
+//       cellElement.classList.add('cell-selected');
+//       this.data.push({
+//         rowIndex: e.rowIndex,
+//         columnIndex: e.columnIndex,
+//         cellValue: cellStr,
+//       });
+//     }
+//     // No popup for zero cells
+//     return;
+//   }
+
+//   // --- B) If the cell does NOT start with '0', clear any zero highlights ---
+//   if (this.isSelectingZeros) {
+//     this.clearAllSelections(e.component);
+//     this.isSelectingZeros = false;
+//   }
+
+//   // (Your original logic for matching second piece of semicolon data):
+//   const parts = cellStr.split(';');
+//   if (parts.length < 2) {
+//     // No second piece found
+//     return;
+//   }
+//   const matchKey = parts[1].trim();
+
+//   // Clear existing highlights (if any leftover):
+//   this.clearAllSelections(e.component);
+
+//   // Highlight all cells in the grid that share the same second piece:
+//   const rows = e.component.getVisibleRows();
+//   const columns = e.component
+//     .getVisibleColumns()
+//     .filter((col) => !(col as any).command);
+
+//   rows.forEach((row, rowIndex) => {
+//     columns.forEach((col, colIndex) => {
+//       const val = e.component.cellValue(rowIndex, colIndex);
+//       if (val) {
+//         const valStr = val.toString().trim();
+//         const valParts = valStr.split(';');
+//         const valSecond = valParts[1]?.trim() || '';
+//         if (valSecond === matchKey) {
+//           const cellElem = e.component.getCellElement(rowIndex, colIndex);
+//           if (cellElem) {
+//             cellElem.classList.add('cell-selected');
+//             this.data.push({
+//               rowIndex,
+//               columnIndex: colIndex,
+//               cellValue: valStr,
+//             });
+//           }
+//         }
+//       }
+//     });
+//   });
+
+//   // Show your popup:
+//   this.status = this.getStatus(e.displayValue);
+//   if (this.status !== '0') {
+//     this.popupData = e.displayValue;
+//     this.isDoubleClickPopupVisible = true;
+//   }
+// }
 
   
   // Helper: clear all .cell-selected highlights and your tracking array
@@ -1423,9 +1546,13 @@ onCellClick(e: CellClickEvent): void {
         e.cancel = true;
         return;
       }
-    
+      debugger
+      // const containsOne = cellVal.split(';').pop()?.trim() === '1';
+      const lastPart = cellVal.split(';').pop()?.trim();
+
+      const showDeleteReminder = lastPart === '1';
+      const showAddReminder = lastPart === '0';
       const cellStr = cellVal.toString().trim();
-    
       // 3) If this column is one of your "plot" columns
       if (['plot_ref', 'house_name', 'plot_id'].includes(dataField)) {
         // Example: override the items or insert a special "Edit Plot" item
@@ -1442,7 +1569,7 @@ onCellClick(e: CellClickEvent): void {
         // ];
         return;
       }
-    
+  
       // 4) If the cell's content starts with '0'
       if (cellStr.startsWith('0')) {
         // If we've highlighted some NON-zero cell earlier
@@ -1470,8 +1597,14 @@ onCellClick(e: CellClickEvent): void {
         return;
       }
     
-      // 5) Otherwise => show contextMenuForOtherColumns
-      e.items = this.contextMenuForOtherColumns;
+      // e.items = this.contextMenuForOtherColumns;
+      e.items = [
+        { text: 'Edit Call off', icon: 'edit', onItemClick: () => this.AddEditCalloff(e.row.data) },
+        showAddReminder && { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(e.row.data) },
+        showDeleteReminder && { text: 'Delete Reminder', icon: 'trash', onItemClick: () => this.DeleteReminder(e.row.data) },
+        { text: 'Add Edit Note', icon: 'plus', onItemClick: () => this.ShowAddEditNote(e.row.data) },
+      ].filter(Boolean); // Removes 'false' entries if 'containsOne' is true
+    
     }
     
     
@@ -1826,7 +1959,7 @@ onCellClick(e: CellClickEvent): void {
                       staffId: 0,
                       staffNumber: '',
                       percentageOfDay: 0,
-                      site: '',
+                      siteid: this.siteId,
                       totalValue: 0,
                       callRef: 0,
                       noOfStaff: 0,
@@ -2002,7 +2135,6 @@ DeletePlot(plotId: string, loadOptions: any): void {
         if (response?.success) {
           console.log(response,'response');
           this._schedulerCommandService.ShowMessage('Plot deleted successfully.', MessagesTypes.success);
-debugger
           // Reload the data grid after successful deletion
        
         } else {
@@ -2093,33 +2225,15 @@ debugger
     console.log('Drawer opened:', this.isAuditLogDrawerOpen); // Debugging
   }
 
-  // Function to close the drawer
   closeAuditLogDrawer() {
     this.isAuditLogDrawerOpen = false;
     console.log('Drawer closed:', this.isAuditLogDrawerOpen); // Debugging
   }
 
-  // Function to toggle the drawer
   toggleAuditLogDrawer() {
     this.isAuditLogDrawerOpen = !this.isAuditLogDrawerOpen;
         console.log('Drawer toggled:', this.isAuditLogDrawerOpen); // Debugging
   }
-  // showAuditLogDrawer() {
-  //   debugger
-  //   // this.isDrawerOpen = !this.isDrawerOpen;
-  //   if (this.isAuditLogDrawerOpen == true) {
-  //     this.isAuditLogDrawerOpen = false;
-  //   }
-  //   else {    
-  //     this.isAuditLogDrawerOpen = true;
-  //   }
-    
-  // }
-  
-  // closeAuditLogDrawer() {
-  //   this.isAuditLogDrawerOpen = false;
-  // }
-  
   onDrawerOptionChanged(e: any) {
     if (e.name === 'opened' && e.value === false) {
       this.closeAuditLogDrawer();

@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Injectable, NgZone, ViewChild } from '@angular/core';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
-import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
+import { StatusClassesSite, StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
 import { customerListModel, Resource } from '../models/applicator-model';
 import { tasksModel, Task, AccordionDataUpdate } from '../models/tasks-model';
 import { DateTime } from 'luxon';
@@ -133,7 +133,23 @@ export class SchedulerUtilitiesService {
       (isAppointment ? StatusClassesWithGradient.Default : StatusClassesWithoutGradient.Default)
     );
   }
-
+  private getBaseStatusSiteClass(status: number, typeId?: number): string {
+    const statusClassMap: Record<number, () => string> = {
+      0: () => StatusClassesSite.UnAssigned,
+      2: () => StatusClassesSite.Unauthorised,
+      4: () => StatusClassesSite.UnAssigned2,
+      5: () => StatusClassesSite.Reminder,
+      6: () => StatusClassesSite.Assigned,
+      7: () => StatusClassesSite.PartAssigned,
+      8: () => StatusClassesSite.Confirmed,
+      9: () => StatusClassesSite.PartComplete,
+      10: () => StatusClassesSite.Complete,
+      11: () => StatusClassesSite.CompleteSplit,
+    };
+  
+    // Fallback to Default if status doesn't match any defined case
+    return statusClassMap[status]?.() ?? StatusClassesSite.UnAssigned;
+  }
   private getAssignedStatusClass(typeId?: number, isAppointment = false, isCustomerPopup = false): string {
     const statusClassMap: Record<number, () => string> = {
       [CallOffType.UnAvailable]: () =>

@@ -662,7 +662,7 @@ progress {
 
 .initialism {
   font-size: 0.875em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .blockquote {

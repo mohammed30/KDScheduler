@@ -12,9 +12,9 @@ public class Site : Entity, IMustHaveTenant
     public int TenantId { get; set; }
 
     //[Required]
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public virtual int Id { get; set; }  // Rename 'id' to 'Id'
+    //[Key]
+    //[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    //public virtual int Id { get; set; }  // Rename 'id' to 'Id'
 
     //[Required]
     public virtual int customerid { get; set; }

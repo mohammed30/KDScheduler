@@ -8,6 +8,8 @@ import { EditSiteAppServiceProxy, Tab, TabService } from '../../editSite.service
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { DateTime } from 'luxon';
 import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
+import { StatusClassesSite, StatusClassesWithoutGradient } from '@app/main/schedule/Enums/status-classes';
 @Component({
   selector: 'app-create-reminder',
   templateUrl: './create-reminder.component.html',
@@ -22,31 +24,20 @@ throw new Error('Method not implemented.');
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<boolean>();
   isSaving: boolean = false;
+  
   @Input() reminderData: RemindersUpdateModel;
   employees: Tab[];
   isShowCreateReminderpopupVisible : boolean = true;
-  dataSourceAuditLog: any;
-
+  dataSourceExestingCalloff: any;
+  dataSourcePartComplete: any;
   constructor(   private _schedulerCommand: schedulerCommandService,
-      private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private TabService: TabService) {
+      private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private TabService: TabService,public _schedulerUtilities: SchedulerUtilitiesService) {
     this.employees = TabService.getEmployees();
   }
   ngOnInit(): void {
-    this.GetAuditLogForSite('544'); 
+    this.GetSitePartCompleteById(this.reminderData.siteid);
+    this.GetSiteExestingCalloffById(this.reminderData.siteid);
   }
-  GetAuditLogForSite(siteid: string) {
-    this._EditSiteAppServiceProxy
-        .GetAuditLogForSite(siteid)
-        .pipe()
-        .subscribe({
-            next: (response) => {
-                const itemsArray = response.body.result.items;
-                // console.log(itemsArray, "itemsArrayGetSiteContact");
-                this.dataSourceAuditLog = itemsArray.map((item) => item.calloff);
-                console.log(this.dataSourceAuditLog, "this.dataSourceAuditLog");
-            },
-        });
-}
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
@@ -73,18 +64,92 @@ throw new Error('Method not implemented.');
     this.isPopupVisible = false;
     this.onClose.emit(refreshData);
   }
+   onRowPrepared(e: any): void {
+       if (e.rowType === 'data') {
+         const status = e.data.status;
+         const typeId = e.data.typeId;
+   
+         e.rowElement.classList.remove(...Object.values(StatusClassesSite).flatMap((cls) => cls.split(' ')));
+         const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
+         colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
+       }
+     }
+     getCallOffTypeName(typeIdObj: { typeid?: number }): string {
+      const callOffTypeMap = {
+        0: 'CallOff',
+        1: 'Snag',
+        2: 'SiteVisit',
+        3: 'Extra',
+        4: 'SnagExtra',
+        5: 'Meeting',
+        6: 'InOffice',
+        7: 'SickAndHoliday',
+        9: 'SnagCallOff',
+        10: 'UnAvailable'
+      };
+    
+      return typeIdObj && typeIdObj.typeid !== undefined 
+        ? callOffTypeMap[typeIdObj.typeid] || 'Unknown' 
+        : 'Unknown';
+    }
+    
+  GetSitePartCompleteById(siteId: string) {
+     this._EditSiteAppServiceProxy.GetSitePartCompleteById(siteId).subscribe({
+      next: (response) => {
+        const itemsArray = response.body.result.items;
+        this.dataSourcePartComplete = itemsArray.map((item) => item.calloff);
+        console.log(this.dataSourcePartComplete, "this.dataSourcePartComplete5");
+      },
+      error: (err) => {
+          console.error('Error saving reminder:', err);
+      },
+  });
+}
+GetSiteExestingCalloffById(siteId: string) {
+  this._EditSiteAppServiceProxy.GetSiteExestingCalloffById(siteId).subscribe({
+   next: (response) => {
+     const itemsArray = response.body.result.items;
+     this.dataSourceExestingCalloff = itemsArray.map((item) => item.calloff);
+     console.log(this.dataSourceExestingCalloff, "this.dataSourceExestingCalloff");
+   },
+   error: (err) => {
+       console.error('Error saving reminder:', err);
+   },
+});
+}
+  
+deleteReminder() {
+  if (!this.reminderData) {
+    console.error('Reminder data is missing.');
+    return;
+}
+    this._EditSiteAppServiceProxy.Deleteeminder(this.reminderData.callRef).subscribe({
+      next: (response) => {
+        // this._schedulerCommand.ShowMessage('Reminder added successfully.', MessagesTypes.success);
+        // this.isSaving = false;
+        // this.isPopupVisible = false;
+        // this.onClose.emit(true); 
+    },
+    error: (err) => {
+        // this._schedulerCommand.ShowMessage('Failed to save Reminder.', MessagesTypes.error);
+        // this.isSaving = false;
+    },
+});
+
+
+}
   saveReminder() {
     if (!this.reminderData) {
         console.error('Reminder data is missing.');
         return;
     }
 
-    this.isSaving = true; // Show loading state
+    this.isSaving = true; 
     const model = new RemindersDto({
-      id: 0,  // Assuming a new reminder (adjust if needed)
-      reference: 13002,  // Provide a reference number (adjust accordingly)
+      id: 0,  
+      reference: this.reminderData.callRef, 
       date: this.reminderData.targetDate ? DateTime.fromJSDate(this.reminderData.targetDate) : DateTime.now(),
-      type: 'Calloff', // Example: adjust based on your logic
+      type: 'Calloff',
       description: this.reminderData.reminderMessage || '',
       notes: this.reminderData.notes || '',
       deleted: false,
@@ -92,17 +157,14 @@ throw new Error('Method not implemented.');
       remove: false,
       repeat: false
   });
- 
-    // Send the correct DTO to the backend
     this._EditSiteAppServiceProxy.createReminder(model).subscribe({
         next: (response) => {
             this._schedulerCommand.ShowMessage('Reminder added successfully.', MessagesTypes.success);
             this.isSaving = false;
             this.isPopupVisible = false;
-            this.onClose.emit(true); // Emit event to parent if needed
+            this.onClose.emit(true); 
         },
         error: (err) => {
-            // console.error('Error saving reminder:', err);
             this._schedulerCommand.ShowMessage('Failed to save Reminder.', MessagesTypes.error);
 
             this.isSaving = false;

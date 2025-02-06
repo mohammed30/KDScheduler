@@ -18,7 +18,7 @@
   </div>
 
   <!-- Right Side: Menu Button -->
-  <dx-button icon="menu" text =' '(click)="toggleDrawer()"></dx-button>
+  <dx-button icon="menu" text =' Show Call offs'(click)="toggleDrawer()"></dx-button>
 </div>
 <dx-drawer
 [(opened)]="isDrawerOpen"
@@ -124,7 +124,7 @@
       <div id="demo-items-container">
         <div class="content dx-fieldset">
           <div class="dx-field">
-            <dx-tabs #tabs [dataSource]="employees" [selectedItem]="employees[0]">
+            <dx-tabs #tabs [dataSource]="employees" style="text-transform: math-auto"  [selectedItem]="employees[0]">
             </dx-tabs>
           </div>
           <div class="dx-field multiview-container">
@@ -142,29 +142,21 @@
                   height="100%"
                   [showBorders]="false"
                   [columnAutoWidth]="true"
-                  [dataSource]="dataSourceAuditLog"
+                  [dataSource]="dataSourceExestingCalloff"
                   [allowColumnResizing]="true"
                   [rowAlternationEnabled]="true"
+                  (onRowPrepared)="onRowPrepared($event)"
                 >
                   <dxo-paging [pageSize]="100"></dxo-paging>
                   <dxo-load-panel [enabled]="true"></dxo-load-panel>
                   <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[50, 70, 100]" [showInfo]="true"></dxo-pager>
                   <dxo-search-panel [visible]="false" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
-            
-                  <dxi-column dataField="notes" caption="Event Description"></dxi-column>
-                  <dxi-column caption="" cellTemplate="cellTemplate"></dxi-column>
-                  <div *dxTemplate="let data of 'cellTemplate'">
-                    <button
-                      *ngIf="data.data.fulldescription"
-                      class="p-2 hover:text-primary d-flex align-items-center hover:cursor-pointer"
-                      (click)="showFullDescription(data.data.fulldescription)"
-                    >
-                      <img src="../../../../../assets/icons/info-icon.svg" alt="info" class="w-6 mr-2" />
-                    </button>
-                  </div>
-            
-                  <dxi-column dataField="staff" caption="Actioned By"></dxi-column>
-                  <dxi-column dataField="date_created" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
+                  <dxi-column dataField="id" [visible]="false" caption="Id"></dxi-column>
+
+                  <dxi-column dataField="callref" caption="Calloff"></dxi-column>
+                  <dxi-column dataField="datescheduled" caption="Scheduled"  dataType="date" format="dd/MM/yyyy"></dxi-column>
+                  <dxi-column dataField="staff" caption="Assigned To"></dxi-column>
+                  <dxi-column dataField="typeid" caption="Type" [calculateCellValue]="getCallOffTypeName"></dxi-column>
                 </dx-data-grid>
                 </div>
           
@@ -175,29 +167,21 @@
                   height="100%"
                   [showBorders]="false"
                   [columnAutoWidth]="true"
-                  [dataSource]="dataSourceAuditLog"
+                  [dataSource]="dataSourcePartComplete"
                   [allowColumnResizing]="true"
                   [rowAlternationEnabled]="true"
+                  (onRowPrepared)="onRowPrepared($event)"
                 >
                   <dxo-paging [pageSize]="100"></dxo-paging>
                   <dxo-load-panel [enabled]="true"></dxo-load-panel>
                   <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[50, 70, 100]" [showInfo]="true"></dxo-pager>
                   <dxo-search-panel [visible]="false" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
-            
-                  <dxi-column dataField="notes" caption="Event Description"></dxi-column>
-                  <dxi-column caption="" cellTemplate="cellTemplate"></dxi-column>
-                  <div *dxTemplate="let data of 'cellTemplate'">
-                    <button
-                      *ngIf="data.data.fulldescription"
-                      class="p-2 hover:text-primary d-flex align-items-center hover:cursor-pointer"
-                      (click)="showFullDescription(data.data.fulldescription)"
-                    >
-                      <img src="../../../../../assets/icons/info-icon.svg" alt="info" class="w-6 mr-2" />
-                    </button>
-                  </div>
-            
-                  <dxi-column dataField="staff" caption="Actioned By"></dxi-column>
-                  <dxi-column dataField="date_created" caption="Date Actioned" dataType="date" format="dd/MM/yyyy HH:mm"></dxi-column>
+                  <dxi-column dataField="id" [visible]="false" caption="Id"></dxi-column>
+
+                  <dxi-column dataField="callref" caption="calloff"></dxi-column>
+                  <dxi-column dataField="datescheduled" caption="scheduled"  dataType="date" format="dd/MM/yyyy"></dxi-column>
+                  <dxi-column dataField="staff" caption="Assigned To"></dxi-column>
+                  <dxi-column dataField="typeid" caption="Type" [calculateCellValue]="getCallOffTypeName"></dxi-column>
                 </dx-data-grid>
                 </div>
               </div>
