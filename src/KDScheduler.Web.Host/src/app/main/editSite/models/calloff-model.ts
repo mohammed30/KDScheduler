@@ -157,3 +157,28 @@ export class calloffUpdateModel {
   description:string;
   notesprice:number;
 }
+
+export class RemindersUpdateModel {
+  targetDate: Date;
+  staffId: number;
+  staffNumber: string;
+  percentageOfDay: number;
+  siteid: string;
+  totalValue: number;
+  callRef: number;
+  noOfStaff: number;
+  requestBy: string;
+  remindEveryDay: boolean;
+  plots: string;
+  services: any;
+  am: boolean;
+  status: number;
+  notes: string;
+  start_time: number;
+  colors: string;
+  index_staff_qty:number;
+  requestedBy: string;
+  sitetext: string;
+  reminderMessage:string;
+  next_available:string;
+}

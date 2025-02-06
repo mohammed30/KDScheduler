@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { take } from 'rxjs';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { EditSiteAppServiceProxy } from '../../editSite.service';
@@ -14,7 +14,7 @@ import { DateTime } from 'luxon';
   styleUrls: ['./mainGrid-popup.component.css'],
   providers: [EditSiteAppServiceProxy],
 })
-export class MainGridComponent implements OnInit {
+export class MainGridComponent implements OnInit ,OnChanges {
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<boolean>();
   isDoubleClickPopupVisible : boolean = true;
@@ -79,6 +79,51 @@ export class MainGridComponent implements OnInit {
    const cellValue = this.extractSecondValue(displayValue);
        this.GetCalloffDetails(cellValue);
 
+  }
+  ngOnChanges(): void {
+    var  displayValue = this.popupData;
+   this.callOffData  = {
+    date: new Date(),
+    staffId: 1,
+    site: '',
+    endDate: new Date(),
+    typeId: 1,
+    startDate: new Date(),
+    datescheduled: DateTime.fromJSDate(new Date()),
+    callRef: 7970,
+    jobNotes: '',
+    noOfStaff: 1,
+    requestBy: '',
+    otherJobs: '',
+    otherPrice: 0,
+    percentageOfDay: 0,
+    fitToCancellation: false,
+    duration: 0,
+    colors: '',
+    title: '',
+    hideSiteNotes: false,
+    plots: '',
+    hideSpecificationNotes: false,
+    applicatorPrice: 0,
+    am: false,
+    status: 1,
+    notes: '',
+    start_time: 0,
+    siteId: '',
+    index_staff_qty:0,
+    requestedBy:'',
+    sitetext:'Avant',
+    job_notes:'',
+    next_available:'',
+    customerName:'',
+    address:'',
+    Reason:'',
+    plot_description:'',
+    description:'',
+    notesprice:0,
+  };
+   const cellValue = this.extractSecondValue(displayValue);
+       this.GetCalloffDetails(cellValue);
   }
   GetCalloffDetails(calloffid: string) {
     this._EditSiteAppServiceProxy

@@ -72,7 +72,17 @@ export class schedulerCommandService {
       )
       .pipe(map((res: any) => res.result));
   }
-
+  addNewNoteToSite(siteid: string, note: string, important: boolean): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http
+      .post(
+        `${this.apiUrl}Site_notes/AddNewSiteNote?siteid=${siteid}&note=${encodeURIComponent(note)}&important=${important}`,
+        {
+          headers,
+        },
+      )
+      .pipe(map((res: any) => res.result));
+  }
   updateSiteNote(noteId: number, note: string, important: boolean): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     const params = new HttpParams()
@@ -92,7 +102,13 @@ export class schedulerCommandService {
       }),
     );
   }
-
+  deleteSiteNote(noteId: number, siteId: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}Site_notes/DeleteNote?noteId=${noteId}&siteId=${siteId}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
     const httpOptions = {

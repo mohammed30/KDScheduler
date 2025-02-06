@@ -5,7 +5,7 @@ namespace KDScheduler.Maint_services.Dtos
 {
     public class Maint_serviceDto : EntityDto
     {
-       // public int id { get; set; }
+        public int Id { get; set; }
 
         public string service_name { get; set; }
 

@@ -1,45 +1,224 @@
 /* create-reminder.component.html */
 <dx-popup
   [(visible)]="isShowCreateReminderpopupVisible"
-  [width]="800"
-  [height]="800"
-  title="Create Reminder"
+  [width]="'50%'"
+  [height]="'80%'"
   [showCloseButton]="true"
   [dragEnabled]="true"
   [closeOnOutsideClick]="false"
   (onHidden)="closePopup(false)"
+  titleTemplate="titleTemplate"
 
 >
-  <div class="popup-content">
-    <div class="left-panel">
-      <dx-form>
-        <dxi-item dataField="targetDate" editorType="dxDateBox" [editorOptions]="{ placeholder: 'Select date' }" label="Target Date"></dxi-item>
-        <dxi-item dataField="staffNumber" editorType="dxNumberBox" [editorOptions]="{ min: 1 }" label="No. of Staff"></dxi-item>
-        <dxi-item dataField="percentageOfDay" editorType="dxNumberBox" [editorOptions]="{ min: 0, max: 100 }" label="% of day"></dxi-item>
-        <dxi-item dataField="totalValue" editorType="dxTextBox" [editorOptions]="{ readOnly: true }" label="Total Value"></dxi-item>
-        <dxi-item dataField="requestBy" editorType="dxTextBox" label="Request By"></dxi-item>
-        <dxi-item dataField="site" editorType="dxTextBox" label="Site"></dxi-item>
-        <dxi-item dataField="plots" editorType="dxTextBox" label="Plots"></dxi-item>
-        <dxi-item dataField="services" editorType="dxTextBox" label="Services"></dxi-item>
-        <dxi-item dataField="reminderMessage" editorType="dxTextArea" label="Reminder Message"></dxi-item>
-        <dxi-item dataField="remindEveryDay" editorType="dxCheckBox" label="Remind every day"></dxi-item>
-      </dx-form>
-      <div class="button-group">
-        <dx-button text="Cancel" type="danger" (onClick)="cancel()"></dx-button>
-        <dx-button text="Save" type="success" (onClick)="saveReminder()"></dx-button>
+<div *dxTemplate="let data of 'titleTemplate'" class="flex items-center justify-between gap-3 w-full">
+  <!-- Left Side: Icon + Title -->
+  <div class="flex items-center gap-3">
+    <img src="../../../../../assets/icons/reminder.png" alt="Popup Icon" class="h-8" />
+    <h1 class="text-left font-semibold">Create Reminder</h1>
+  </div>
+
+  <!-- Right Side: Menu Button -->
+  <dx-button icon="menu" text =' Show Call offs'(click)="toggleDrawer()"></dx-button>
+</div>
+<dx-drawer
+[(opened)]="isDrawerOpen"
+  [position]="'right'"
+  [revealMode]="'expand'"
+  [openedStateMode]="'push'"  
+  [shading]="false"               
+  [closeOnOutsideClick]="true"
+  [height]="'100%'"
+  [width]="'100%'"
+  template="templatecontent"
+>
+  <div class="drawer-content">
+    <h2>Main Content</h2>
+    <div class="p-6 bg-white rounded-lg space-y-6">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col">
+        <label class="font-semibold text-gray-700">Target Date</label>
+        <dx-date-box 
+          [(value)]="reminderData.targetDate" 
+          displayFormat="dd/MM/yyyy"
+        ></dx-date-box>
+      </div>
+    
+
+      <div class="flex flex-col">
+        <label class="font-semibold text-gray-700">% of day</label>
+        <dx-number-box 
+          [(value)]="reminderData.percentageOfDay" 
+          [showSpinButtons]="false"
+        ></dx-number-box>
+      </div>
+    
+
+      <div class="flex flex-col">
+        <label class="font-semibold text-gray-700">No. of Staff</label>
+        <dx-number-box 
+          [(value)]="reminderData.staffNumber" 
+          [showSpinButtons]="false"
+        ></dx-number-box>
+      </div>
+    
+
+      <div class="flex flex-col">
+        <label class="font-semibold text-gray-700">Total Value</label>
+        <dx-number-box 
+          [(value)]="reminderData.totalValue" 
+          [showSpinButtons]="false"
+        ></dx-number-box>
+      </div>
+    
+
+      <div class="flex flex-col">
+        <label class="font-semibold text-gray-700">Request By</label>
+        <dx-text-box 
+          [(value)]="reminderData.requestBy"
+          class="w-60"
+        ></dx-text-box>
+      </div>
+    
+      <div class="flex items-center pt-6">
+        <dx-check-box [(value)]="reminderData.am" text="AM"></dx-check-box>
+      </div>
+    
+    </div>
+ 
+
+    <label class="block font-semibold text-gray-700">Site</label>
+    <dx-text-box [(value)]="reminderData.sitetext"  [readOnly]="true"></dx-text-box>
+
+
+  <div>
+    <label class="block font-semibold text-gray-700">Plots</label>
+    <dx-text-box [(value)]="reminderData.plots"></dx-text-box>
+  </div>
+
+
+
+
+  <div>
+    <div class="flex items-center justify-between mb-2">
+      <label class="font-semibold text-gray-700">
+        Reminder Message
+      </label>
+      <div class="flex items-center gap-2">
+        <dx-check-box [(value)]="reminderData.remindEveryDay"></dx-check-box>
+        <span class="font-semibold text-gray-700">Remind Every Day</span>
       </div>
     </div>
-    <div class="right-panel">
-      <dx-tab-panel>
-        <dxi-item title="Existing CallOff">
-          <dx-data-grid [dataSource]="callOffData" [showBorders]="true">
-            <dxi-column dataField="calloff" caption="Calloff"></dxi-column>
-            <dxi-column dataField="scheduled" caption="Scheduled"></dxi-column>
-            <dxi-column dataField="assignedTo" caption="Assigned To"></dxi-column>
-            <dxi-column dataField="type" caption="Type"></dxi-column>
-          </dx-data-grid>
-        </dxi-item>
-      </dx-tab-panel>
-    </div>
+
+    <dx-text-area 
+      class="w-full"
+      [(value)]="reminderData.reminderMessage" 
+      [height]="90"
+    ></dx-text-area>
   </div>
+  </div>
+  <div>
+    
+</div>
+  <div  *dxTemplate="let data of 'templatecontent'" style="width: 400px">
+    <div id="center-content">
+      <div id="demo-items-container">
+        <div class="content dx-fieldset">
+          <div class="dx-field">
+            <dx-tabs #tabs [dataSource]="employees" style="text-transform: math-auto"  [selectedItem]="employees[0]">
+            </dx-tabs>
+          </div>
+          <div class="dx-field multiview-container">
+            <dx-multi-view
+            height="100%"
+              [dataSource]="employees"
+              [(selectedItem)]="tabs.selectedItem"
+              [loop]="false"
+              [animationEnabled]="true"
+            >
+              <div *dxTemplate="let data of 'item'">
+                <div *ngIf="data.text === 'Exesting Calloff'">
+                  <dx-data-grid
+                  width="100%"
+                  height="100%"
+                  [showBorders]="false"
+                  [columnAutoWidth]="true"
+                  [dataSource]="dataSourceExestingCalloff"
+                  [allowColumnResizing]="true"
+                  [rowAlternationEnabled]="true"
+                  (onRowPrepared)="onRowPrepared($event)"
+                >
+                  <dxo-paging [pageSize]="100"></dxo-paging>
+                  <dxo-load-panel [enabled]="true"></dxo-load-panel>
+                  <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[50, 70, 100]" [showInfo]="true"></dxo-pager>
+                  <dxo-search-panel [visible]="false" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
+                  <dxi-column dataField="id" [visible]="false" caption="Id"></dxi-column>
+
+                  <dxi-column dataField="callref" caption="Calloff"></dxi-column>
+                  <dxi-column dataField="datescheduled" caption="Scheduled"  dataType="date" format="dd/MM/yyyy"></dxi-column>
+                  <dxi-column dataField="staff" caption="Assigned To"></dxi-column>
+                  <dxi-column dataField="typeid" caption="Type" [calculateCellValue]="getCallOffTypeName"></dxi-column>
+                </dx-data-grid>
+                </div>
+          
+                <!-- Show this div if employees.text is 'Part Complete' -->
+                <div *ngIf="data.text === 'Part Complete'">
+                  <dx-data-grid
+                  width="100%"
+                  height="100%"
+                  [showBorders]="false"
+                  [columnAutoWidth]="true"
+                  [dataSource]="dataSourcePartComplete"
+                  [allowColumnResizing]="true"
+                  [rowAlternationEnabled]="true"
+                  (onRowPrepared)="onRowPrepared($event)"
+                >
+                  <dxo-paging [pageSize]="100"></dxo-paging>
+                  <dxo-load-panel [enabled]="true"></dxo-load-panel>
+                  <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[50, 70, 100]" [showInfo]="true"></dxo-pager>
+                  <dxo-search-panel [visible]="false" [width]="250" [placeholder]="'Search audit log events...'"></dxo-search-panel>
+                  <dxi-column dataField="id" [visible]="false" caption="Id"></dxi-column>
+
+                  <dxi-column dataField="callref" caption="calloff"></dxi-column>
+                  <dxi-column dataField="datescheduled" caption="scheduled"  dataType="date" format="dd/MM/yyyy"></dxi-column>
+                  <dxi-column dataField="staff" caption="Assigned To"></dxi-column>
+                  <dxi-column dataField="typeid" caption="Type" [calculateCellValue]="getCallOffTypeName"></dxi-column>
+                </dx-data-grid>
+                </div>
+              </div>
+            </dx-multi-view>
+          </div>
+    
+          <div class="icon-container">
+            <!-- <span class="dx-icon dx-icon-info"></span> -->
+          </div>
+        </div>
+      </div>
+    </div>
+  
+  
+     
+  
+  
+      
+    </div>
+    <dx-load-panel [visible]="isSaving"></dx-load-panel>
+  </div>
+</dx-drawer>
+ 
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
+
+
+
 </dx-popup>

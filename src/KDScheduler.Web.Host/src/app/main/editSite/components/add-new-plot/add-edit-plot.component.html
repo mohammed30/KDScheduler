@@ -41,11 +41,23 @@
       [height]="300"
       (onRowPrepared)="onRowPrepared($event)"
     >
-    <dxi-column
+    <dxi-column dataField="service_name" width="200" editorOptions="statusTemplate">
+      <dxo-lookup [dataSource]="AllServiceDataSources"
+      displayExpr="service_name"
+      valueExpr="service_name">
+      </dxo-lookup>
+      <dxi-validation-rule type="required"></dxi-validation-rule>
+  <dxi-validation-rule 
+    type="custom" 
+    [validationCallback]="validateUniqueServiceName" 
+    message="Service Name must be unique">
+  </dxi-validation-rule>
+    </dxi-column>
+    <!-- <dxi-column
     dataField="service_name"
     caption="Service name"
     alignment="Center">
-  </dxi-column>
+  </dxi-column> -->
   <dxi-column
   dataField="unit_cost"
   caption="Price/m"
@@ -83,25 +95,20 @@ dataField="completed"
 caption="Completed"
 alignment="Center"
 ></dxi-column> -->
+<div *dxTemplate="let status of 'statusTemplate'">
+  <div *ngIf="status === null" ; else elseBlock>
+    <span>(All)</span>
+  </div>
+  <div dx-template #elseBlock>
+    <img
+      src="images/icons/status-{{ status.id }}.svg"
+      class="status-icon middle"
+    />
+    <span class="middle">{{ status.name }}</span>
+  </div>
+</div>
     </dx-data-grid>
 
-    <!-- Action Buttons -->
-    <!-- <div class="action-buttons">
-      <dx-button
-        text="Cancel"
-        icon="close"
-        stylingMode="contained"
-        type="danger"
-        (onClick)="onCancel()"
-      ></dx-button>
-      <dx-button
-        text="Save"
-        icon="save"
-        stylingMode="contained"
-        type="success"
-        (onClick)="onSave()"
-      ></dx-button>
-    </div> -->
   </div>
   <dxi-toolbar-item
   widget="dxButton"

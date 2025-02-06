@@ -1966,12 +1966,12 @@ public class CallOffAppService(
 
     private async Task UpdateSiteStatusAsync(int siteId)
     {
-        var site = await siteRepository.FirstOrDefaultAsync(x => x.id == siteId);
+        var site = await siteRepository.FirstOrDefaultAsync(x => x.Id == siteId);
 
         if (site == null)
             return;
 
-        var completionPercentage = await CalculateCompleteSite(site.id);
+        var completionPercentage = await CalculateCompleteSite(site.Id);
         site.status = 0;
         site.complete = (int)completionPercentage;
 
@@ -2071,7 +2071,7 @@ public class CallOffAppService(
 
     private async Task UpdateSiteStatus(int siteId, SiteStatus status)
     {
-        var site = await siteRepository.FirstOrDefaultAsync(x => x.id == siteId);
+        var site = await siteRepository.FirstOrDefaultAsync(x => x.Id == siteId);
         if (site != null)
         {
             site.status = (int)status;

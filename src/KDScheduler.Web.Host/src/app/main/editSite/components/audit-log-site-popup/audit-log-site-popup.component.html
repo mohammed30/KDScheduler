@@ -10,6 +10,7 @@
   (onHidden)="closePopup(false)"
 >
   <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg overflow-auto h-full">
+    <!-- <div  class="p-6 bg-white rounded-lg overflow-auto h-full"> -->
     <dx-data-grid
       width="100%"
       [showBorders]="true"
@@ -55,11 +56,11 @@
     <div class="whitespace-pre-wrap overflow-auto">
       {{ fullDescription }}
     </div>
-  </div>
-  <!-- <dxi-toolbar-item
+  </div> 
+ <dxi-toolbar-item
   widget="dxButton"
   toolbar="bottom"
   location="after"
   [options]="closeButtonOptions"
-></dxi-toolbar-item> -->
-</dx-popup>
+></dxi-toolbar-item>
+ </dx-popup>

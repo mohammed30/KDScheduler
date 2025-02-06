@@ -28,8 +28,10 @@ debugger;
 
   constructor(private schedulerquery: schedulerQueryService ,private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,) {}
   ngOnInit(): void {
+    debugger
     this.isLoading = true;
      {
+      debugger
       this._EditSiteAppServiceProxy
         .GetAuditLogForSite(this.siteId)
         .pipe(take(1))
@@ -45,6 +47,7 @@ debugger;
     }
   }
   ngOnChanges(): void {
+    debugger
     // this.isLoading = true;
     // if (this.callRef) {
     //   this._EditSiteAppServiceProxy
@@ -66,23 +69,23 @@ debugger;
     this.isPopupVisible = true;
   }
  
-  // closeAuditLogPopup(): void {
-  //   this.showPopup = false;
-  //   this.closePopup.emit();
-  // }
-  // closeButtonOptions = {
-  //   text: 'Close',
-  //   stylingMode: 'outlined',
-  //   type: 'danger',
-  //   icon: 'close',
-  //   onClick: () => new this.closePopup(false),
-  // };
-  closePopup(refreshData: boolean): void {
-    this.isPopupVisible = false;
-    this.onClose.emit(refreshData);
+  closeAuditLogPopup(): void {
+    this.showPopup = false;
+    // this.closePopup.emit();
   }
+  closeButtonOptions = {
+    text: 'Close',
+    stylingMode: 'outlined',
+    type: 'danger',
+    icon: 'close',
+    onClick: () => new this.closePopup(false),
+  };
   // closePopup(refreshData: boolean): void {
   //   this.isPopupVisible = false;
   //   this.onClose.emit(refreshData);
   // }
+  closePopup(refreshData: boolean): void {
+    this.isPopupVisible = false;
+    this.onClose.emit(refreshData);
+  }
 }

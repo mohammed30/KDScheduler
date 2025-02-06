@@ -73,7 +73,7 @@ export class HouseModalComponent extends AppComponentBase {
   }
 
   show(customerId?: number): void {
-    //console.log('Customer ID house:', customerId);
+    console.log('Customer ID house:', customerId);
     if (customerId != undefined) {
       this.customerId = customerId
       this.GetAllHouses()

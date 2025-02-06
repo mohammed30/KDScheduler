@@ -8,10 +8,11 @@ import { HouseModalComponent } from './house-modal.component';
 import { ServicesModalComponent } from './services-modal.component';
 import { MaterialModule } from '@app/shared/modules/material.module';
 import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
+import { CustomerPopupComponent } from './customer.popup.component';
 
 @NgModule({
-  declarations: [CustomerComponent, CreateOrEditCustomerModalComponent,HouseModalComponent,ServicesModalComponent],
+  declarations: [CustomerComponent, CustomerPopupComponent,CreateOrEditCustomerModalComponent,HouseModalComponent,ServicesModalComponent],
   imports: [AppSharedModule, CustomerRoutingModule, AdminSharedModule,DevExtreemModule],
-  exports: [CustomerComponent, CreateOrEditCustomerModalComponent,HouseModalComponent,ServicesModalComponent],
+  exports: [CustomerComponent, CreateOrEditCustomerModalComponent,HouseModalComponent,ServicesModalComponent,CustomerPopupComponent],
 })
 export class CustomerModule {}
