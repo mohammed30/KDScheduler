@@ -6,6 +6,7 @@ import { finalize, take } from 'rxjs';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { Appointment } from '../../models/calloff-model';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
+import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 
 @Component({
   selector: 'app-in-office-popup',
@@ -13,7 +14,10 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
   styleUrls: ['./in-office-popup.component.css'],
 })
 export class InOfficePopupComponent {
-  constructor(private _scehdulerCommand: schedulerCommandService) {}
+  constructor(
+    private _scehdulerCommand: schedulerCommandService,
+    private _schedulerUtilities: SchedulerUtilitiesService,
+  ) {}
   @Input() isVisible: boolean = false;
   @Input() popupData!: PopupInOffecDataModel;
   @Output() onPopupClose = new EventEmitter<void>();
@@ -64,6 +68,15 @@ export class InOfficePopupComponent {
 
     this.isDataSaved = true;
     const model = this.createCalloffModel();
+    if (
+      this._schedulerUtilities.checkPeriodConflict(this.popupData.startDate, model.duration, this.popupData.ownerId[0])
+    ) {
+      this._schedulerUtilities.showErrorMessage(
+        'calloff cannot be added: Duration exceeds available time or conflicts with existing calloff.',
+      );
+      this.isDataSaved = false;
+      return;
+    }
 
     this._scehdulerCommand
       .checkConflictBeforeInsert(model)

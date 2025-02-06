@@ -32,7 +32,7 @@ export class schedulerCommandService {
 
   createNewCallOff(payload: CalloffDto): Observable<CalloffDto> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    return this.http.post<any>(`${this.apiUrl}Calloff/CreateNewCallOff`, payload, { headers }).pipe(
+    return this.http.post<any>(`${this.apiUrl}Calloff/CreateNewCallOffe`, payload, { headers }).pipe(
       map((res: any) => res.result),
       catchError((error: any) => {
         const errorMessage = this.getErrorMessage(error);

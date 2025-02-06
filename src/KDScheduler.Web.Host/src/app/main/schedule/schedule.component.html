@@ -43,6 +43,7 @@
                 [groups]="['ownerId']"
                 dataCellTemplate="dataCellTemplate"
                 (onCellClick)="onCellClick($event)"
+                (onAppointmentDblClick)="onCellClick($event)"
                 resourceCellTemplate="resourceCellTemplate"
                 [currentDate]="_schedulerUtilities.currentDate"
                 [currentView]="_schedulerUtilities.currentView"
@@ -129,52 +130,7 @@
 
             <!-- Accordion -->
             <div id="accordion" class="w-1/4 bg-gray-100" [class.hidden]="isFullScreenMode">
-              <dx-accordion
-                [multiple]="false"
-                [collapsible]="true"
-                [deferRendering]="false"
-                [animationDuration]="300"
-                [activeStateEnabled]="true"
-                [dataSource]="_schedulerUtilities.accordionData"
-                [selectedItemKeys]="[_schedulerUtilities.accordionData[0]]"
-              >
-                <div *dxTemplate="let section of 'title'">
-                  <div class="font-sans font-bold">{{ section.title }}</div>
-                </div>
-
-                <div *dxTemplate="let section of 'item'">
-                  <dx-scroll-view class="w-full max-h-[calc(100vh-376px)] overflow-y-auto">
-                    <dx-draggable
-                      data="dropArea"
-                      (onDragStart)="onListDragStart($event)"
-                      [group]="_schedulerUtilities.draggingGroupName"
-                    >
-                      <dx-draggable
-                        [clone]="true"
-                        [data]="task"
-                        (click)="_schedulerContextMenu.onTaskClick(task)"
-                        *ngFor="let task of section.tasks"
-                        (onDragEnd)="onItemDragEnd($event)"
-                        (onDragStart)="onItemDragStart($event)"
-                        [group]="_schedulerUtilities.draggingGroupName"
-                        class="mb-3 dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
-                      >
-                        <img
-                          [src]="_schedulerUtilities.getTaskIcon(task, _schedulerUtilities.currentTasks)"
-                          alt="Task Icon"
-                          class="w-6"
-                        />
-                        <span
-                          [title]="task.text"
-                          class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2"
-                        >
-                          {{ task.text }}
-                        </span>
-                      </dx-draggable>
-                    </dx-draggable>
-                  </dx-scroll-view>
-                </div>
-              </dx-accordion>
+              <app-scheduler-accordion></app-scheduler-accordion>
             </div>
           </div>
         </div>
@@ -185,9 +141,9 @@
 
 <app-edit-call-off
   *ngIf="_schedulerContextMenu.isPopupEditCallOffVisible"
+  [callOffData]="_schedulerContextMenu.selectedAppointmentToUpdate"
   [isPopupVisible]="_schedulerContextMenu.isPopupEditCallOffVisible"
   (onClose)="_schedulerContextMenu.onCloseEditCallOffPopup($event, scheduler)"
-  [callOffData]="_schedulerContextMenu.selectedAppointmentToUpdate"
 ></app-edit-call-off>
 
 <app-edit-meeting-call-off
@@ -201,16 +157,15 @@
   [addNewSnag]="false"
   *ngIf="_schedulerContextMenu.isPopForEditSnag"
   [isPopupVisible]="_schedulerContextMenu.isPopForEditSnag"
-  (onClose)="_schedulerContextMenu.onCloseEditCallOffPopup($event, scheduler)"
   [callOffData]="_schedulerContextMenu.selectedAppointmentToUpdate"
+  (onClose)="_schedulerContextMenu.onCloseEditCallOffPopup($event, scheduler)"
 ></app-edit-or-add-snag-calloff>
 
 <app-more-detail-for-callOff
-  class="popup-container"
+  (onClosePopup)="_schedulerContextMenu.onCloseDetailPopup()"
   *ngIf="_schedulerContextMenu.isPopupDetailforSelectedTaskVisible"
   [selectedAppointment]="_schedulerContextMenu.selectedAppointment"
   [isPopupVisible]="_schedulerContextMenu.isPopupDetailforSelectedTaskVisible"
-  (onClosePopup)="_schedulerContextMenu.onCloseDetailPopup()"
 ></app-more-detail-for-callOff>
 
 <app-outstanding-task-popup
@@ -245,8 +200,8 @@
 <app-confirmation-popup
   [callRef]="_schedulerContextMenu.selectedCallref"
   [showPartComplete]="_schedulerContextMenu.showPartComplete"
-  (confirm)="_schedulerContextMenu.handleConfirmation($event, this.scheduler.instance, this.message)"
   *ngIf="_schedulerContextMenu.isPopupForConfirmCompelteVisiable"
   [isVisible]="_schedulerContextMenu.isPopupForConfirmCompelteVisiable"
   (cancel)="_schedulerContextMenu.isPopupForConfirmCompelteVisiable = false"
+  (confirm)="_schedulerContextMenu.handleConfirmation($event, this.scheduler.instance, this.message)"
 ></app-confirmation-popup>

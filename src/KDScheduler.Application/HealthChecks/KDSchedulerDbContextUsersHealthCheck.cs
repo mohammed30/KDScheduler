@@ -9,19 +9,13 @@ using KDScheduler.EntityFrameworkCore;
 
 namespace KDScheduler.HealthChecks
 {
-    public class KDSchedulerDbContextUsersHealthCheck : IHealthCheck
+    public class KDSchedulerDbContextUsersHealthCheck(
+        IDbContextProvider<KDSchedulerDbContext> dbContextProvider,
+        IUnitOfWorkManager unitOfWorkManager
+            ) : IHealthCheck
     {
-        private readonly IDbContextProvider<KDSchedulerDbContext> _dbContextProvider;
-        private readonly IUnitOfWorkManager _unitOfWorkManager;
-
-        public KDSchedulerDbContextUsersHealthCheck(
-            IDbContextProvider<KDSchedulerDbContext> dbContextProvider,
-            IUnitOfWorkManager unitOfWorkManager
-            )
-        {
-            _dbContextProvider = dbContextProvider;
-            _unitOfWorkManager = unitOfWorkManager;
-        }
+        private readonly IDbContextProvider<KDSchedulerDbContext> _dbContextProvider = dbContextProvider;
+        private readonly IUnitOfWorkManager _unitOfWorkManager = unitOfWorkManager;
 
         public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = new CancellationToken())
         {

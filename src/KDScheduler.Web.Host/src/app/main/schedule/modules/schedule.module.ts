@@ -22,6 +22,7 @@ import { CallOffColorComponent } from '../components/call-off-color/call-off-col
 import { SchedulerUtilitiesService } from '../services/scheduler-utilities.service';
 import { SchedulerContextMenuService } from '../services/scheduler-context-menu.service';
 import { SchedulerMapperService } from '../services/scheduler-mapper.service';
+import { SchedulerAccordionComponent } from '../components/scheduler-accordion/scheduler-accordion.component';
 
 @NgModule({
   providers: [
@@ -41,6 +42,7 @@ import { SchedulerMapperService } from '../services/scheduler-mapper.service';
     AdminCalloffNotesComponent,
     ConfirmationPopupComponent,
     EditMeetingCallOffComponent,
+    SchedulerAccordionComponent,
     ScheduleSearchInputsComponent,
     MoreDetailForCallOffComponent,
     CustomerSummaryPopupComponent,
