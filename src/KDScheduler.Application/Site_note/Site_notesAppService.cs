@@ -198,7 +198,29 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
             throw;
         }
     }
+    [AbpAuthorize(AppPermissions.Pages_Site_notes_Create)]
+    public async Task AddNewSiteNoteAsync(string siteid, string note, bool important)
+    {
+       int insiteid = Convert.ToInt32(siteid);
+        var callOffs = await _site_notesRepository
+            .GetAll()
+            .Where(x => x.siteid == insiteid)
+            .ToListAsync();
 
+        if (callOffs.Count == 0)
+            return;
+
+        await AddSiteNoteAsync(siteid,  note, important);
+        //await UpdateCallOffNoteCountsAsync(callOffs);
+        try
+        {
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
+    }
     private async Task AddSiteNoteAsync(int siteId, int callRef, string note, bool important)
     {
         var siteNote = new Site_notes
@@ -208,6 +230,21 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
             notes = note,
             date = DateTime.Now,
             callref = callRef,
+            important = important,
+        };
+
+        await _site_notesRepository.InsertAsync(siteNote);
+    }
+    private async Task AddSiteNoteAsync(string siteId, string note, bool important)
+    {
+        int intsiteId = Convert.ToInt32(siteId);
+        var siteNote = new Site_notes
+        {
+            siteid = intsiteId,
+            staffid = (int)AbpSession.UserId,
+            notes = note,
+            callref=0,
+            date = DateTime.Now,
             important = important,
         };
 
@@ -258,6 +295,29 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
             {
                 currentCallOff.note_count--;
                 await _callOffRepository.UpdateAsync(currentCallOff);
+            }
+            await CurrentUnitOfWork?.SaveChangesAsync();
+        }
+    }
+    [AbpAuthorize(AppPermissions.Pages_Site_notes_Delete)]
+    public async Task DeleteNote(int noteId, string siteid)
+    {
+        int intsiteid = Convert.ToInt32(siteid);
+        var currentNote = await _site_notesRepository
+            .GetAll()
+            .FirstOrDefaultAsync(x => x.Id == noteId);
+        if (currentNote is not null)
+        {
+            currentNote.deleted = true;
+            await _site_notesRepository.UpdateAsync(currentNote);
+
+            var currentSiteNote = await _site_notesRepository
+                .GetAll()
+                .FirstOrDefaultAsync(_ => _.siteid == intsiteid);
+            if (currentSiteNote is not null)
+            {
+                //currentCallOff.note_count--;
+                await _site_notesRepository.UpdateAsync(currentSiteNote);
             }
             await CurrentUnitOfWork?.SaveChangesAsync();
         }

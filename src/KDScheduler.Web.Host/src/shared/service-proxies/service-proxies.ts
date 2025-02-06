@@ -50443,6 +50443,7 @@ export class Plot_serviceDto implements IPlot_serviceDto {
   qty_complete!: number;
   duplicated!: boolean;
   last_update!: string | undefined;
+  plotReference: string;
 
   constructor(data?: IPlot_serviceDto) {
     if (data) {

@@ -27,7 +27,7 @@ export class AuditLogCalloffPopupComponent implements OnChanges,OnInit  {
     this.isLoading = true;
     if (this.callRef) {
       this.schedulerquery
-        .getAuditLogForCallRef(61809)
+        .getAuditLogForCallRef(this.callRef)
         .pipe(take(1))
         .subscribe((data) => {
           this.dataSource = data;

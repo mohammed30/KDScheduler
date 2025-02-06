@@ -35,3 +35,39 @@ export enum StatusClassesWithoutGradient {
   ConfirmedSnag = '!bg-status-confirmedSnag !text-black !border !border-status-confirmedSnag',
   Ghost = '!bg-status-ghost !text-white !border !border-status-ghost',
 }
+
+export enum StatusClassesSite {
+  UnAssigned = '!bg-status-UnAssigned !text-black !border !border-status-UnAssigned',
+  Unauthorised = '!bg-status-Unauthorised !text-black !border !border-status-Unauthorised',
+  UnAssigned2 = '!bg-status-assigned2 !text-black !border !border-status-assigned2',
+  Reminder = '!bg-status-Reminder !text-black !border !border-status-Reminder',
+  Assigned = '!bg-status-Assigned !text-black !border !border-status-Assigned',
+  PartAssigned = '!bg-status-PartAssigned !text-black !border !border-status-PartAssigned',
+  Confirmed = '!bg-status-Confirmed !text-black !border !border-status-Confirmed',
+  PartComplete = '!bg-status-PartComplete !text-black !border !border-status-PartComplete',
+  Complete = '!bg-status-Complete !text-black !border !border-status-Complete',
+  CompleteSplit = '!bg-status-CompleteSplit !text-black !border !border-status-CompleteSplit',
+  Unknown = '!bg-status-Unknown !text-black !border !border-status-Unknown',
+
+  //   return '*UnAssigned*';
+  // case 2:
+  //   return 'Unauthorised';
+  // case 4:
+  //   return 'UnAssigned';
+  //   case 5:
+  //     return 'Reminder';
+  // case 6:
+  //   return 'Assigned';
+  // case 7:
+  //   return 'Part Assigned';
+  // case 8:
+  //   return 'Confirmed';
+  // case 9:
+  //   return 'Part Complete';
+  // case 10:
+  //   return 'Complete';
+  // case 11:
+  //   return 'Complete (Split)';
+  // default:
+  //   return 'Unknown'; // Default case
+}

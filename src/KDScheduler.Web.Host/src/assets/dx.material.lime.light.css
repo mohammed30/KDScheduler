@@ -18902,7 +18902,7 @@ input.dx-hidden {
 }
 
 .dx-pivotgridfieldchooser .dx-area .dx-area-caption {
-    text-transform: uppercase;
+    text-transform: none;
     font-size: 12px;
     font-weight: 500;
     color: rgba(0, 0, 0, .54);
@@ -24094,7 +24094,7 @@ input.dx-hidden {
 .dx-fa-button.dx-fa-button-main .dx-overlay-content .dx-fa-button-label {
     padding: 0 24px 0 8px;
     font-size: 14px;
-    text-transform: uppercase;
+    text-transform: none;
     letter-spacing: 1.25px;
     font-weight: 500
 }
@@ -25499,7 +25499,7 @@ input.dx-hidden {
 }
 
 .dx-diagram-properties-popup .dx-diagram-properties-panel-group-title {
-    text-transform: uppercase;
+    text-transform: none;
     padding: 16px
 }
 
@@ -26327,6 +26327,6 @@ input.dx-hidden {
     font-weight: 700;
     font-size: 13px;
     letter-spacing: 1px;
-    text-transform: uppercase;
+    text-transform: none;
     /* border-radius: 25px; */
 }

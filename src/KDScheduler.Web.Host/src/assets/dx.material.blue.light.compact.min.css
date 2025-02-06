@@ -3874,7 +3874,7 @@
   column-gap: 8px;
   line-height: 1.714286;
   font-weight: 500;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .dx-tab .dx-tab-text .dx-tab-text-span-pseudo {
   display: none;
@@ -13341,10 +13341,9 @@ input.dx-hidden {
 .dx-hidden-cell {
   visibility: hidden;
 }
- > td,
- > tr > td {
-  border: none;
-}
+
+
+
 .dx-treelist-content .dx-treelist-table {
   border-collapse: collapse;
   border-spacing: 0;
@@ -16563,7 +16562,7 @@ input.dx-hidden {
   font-size: 16px;
 }
 .dx-pivotgridfieldchooser .dx-area .dx-area-caption {
-  text-transform: uppercase;
+  text-transform: none;
   font-size: 12px;
   font-weight: 500;
   color: rgba(0, 0, 0, 0.54);
@@ -21234,7 +21233,7 @@ input.dx-hidden {
 .dx-fa-button.dx-fa-button-main .dx-overlay-content .dx-fa-button-label {
   padding: 0 20px 0 8px;
   font-size: 13px;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 1.25px;
   font-weight: 500;
 }
@@ -22476,7 +22475,7 @@ input.dx-hidden {
   padding-right: 10px;
 }
 .dx-diagram-toolbox-panel .dx-accordion .dx-item-content.dx-accordion-item-title .dx-accordion-item-title-caption {
-  text-transform: uppercase;
+  text-transform: none;
 }
 .dx-diagram-toolbox-panel .dx-accordion .dx-item-content.dx-accordion-item-title::before {
   inset-inline-end: 10px;
@@ -22492,7 +22491,7 @@ input.dx-hidden {
   padding: 6px;
 }
 .dx-diagram-properties-popup .dx-diagram-properties-panel-group-title {
-  text-transform: uppercase;
+  text-transform: none;
   padding: 8px;
 }
 .dx-diagram-properties-popup .dx-diagram-properties-panel-group-toolbar {

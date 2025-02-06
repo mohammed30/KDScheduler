@@ -988,3 +988,107 @@ table tbody tr:nth-child(even) {
 
   /* background: red; */
 }
+
+.audit-log-drawer {
+  width: 300px;
+  background-color: #f5f5f5;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+}
+::ng-deep .dx-drawer-content {
+  display: flex;
+}
+.drawer-content {
+  padding: 20px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  background-color: #e0e0e0;
+}
+
+.toolbar-icons {
+  display: flex;
+  gap: 10px;
+}
+
+.toolbar-status {
+  text-align: right;
+}
+
+/* .content-container {
+  padding: 20px;
+} */
+/* Ensure the container takes up the full height of the viewport */
+/* #container {
+  height: 100vh;
+  position: relative;
+  display: flex;
+} */
+
+/* Style the drawer to take up the full height of the container */
+/* .dx-drawer {
+  height: 100%;
+} */
+
+/* Ensure the main content takes up the remaining space */
+::ng-deep .demo-container {
+  overflow: visible;
+}
+
+::ng-deep .flex-container {
+  display: flex;
+  flex-direction: column;
+}
+
+::ng-deep .dx-drawer-content {
+  display: flex;
+}
+
+::ng-deep #toolbar {
+  background-color: var(--dx-component-color-bg);
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.12), 0 2px 2px 0 rgba(0, 0, 0, 0.08);
+  padding: 5px 10px;
+  z-index: 10000;
+}
+
+::ng-deep .dx-list.panel-list {
+  height: 400px;
+  padding-top: 12px;
+  background-color: var(--dx-color-main-bg);
+}
+
+.options {
+  padding: 20px;
+  background-color: rgba(191, 191, 191, 0.15);
+}
+
+::ng-deep .options-container {
+  display: flex;
+  align-items: center;
+}
+
+.caption {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.option {
+  margin-top: 10px;
+  display: inline-block;
+  margin-right: 50px;
+}
+
+::ng-deep label {
+  font-weight: bold;
+}
+
+::ng-deep #content {
+  padding: 0 24px;
+  background-color: var(--dx-component-color-bg);
+}
+
+::ng-deep #content h2 {
+  font-size: 26px;
+}

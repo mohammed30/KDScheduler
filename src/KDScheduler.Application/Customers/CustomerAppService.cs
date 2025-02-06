@@ -31,6 +31,14 @@ using KDScheduler.CallOffs.Dtos;
 using Abp.UI;
 using KDScheduler.Audits;
 using KDScheduler.House_services.Dtos;
+using KDScheduler.Plot_services;
+using PayPalCheckoutSdk.Orders;
+using KDScheduler.Site_Contacts;
+using KDScheduler.Maint_services;
+using KDScheduler.Maint_services.Dtos;
+using KDScheduler.Reminder;
+using KDScheduler.Reminder.Dtos;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace KDScheduler.Customers;
 
@@ -43,6 +51,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<Site_notes> _siteNoteRepository;
     private readonly IRepository<House> _houseRepository;
     private readonly IRepository<Audit> _auditRepository;
+    private readonly IRepository<Reminders> _reminderRepository;
+    private readonly IRepository<Maint_service> _maintServicesRepository;
     private readonly IRepository<House_services.House_service> _houseServiceRepository;
 
     private readonly IRepository<Plot> _plotRepository;
@@ -59,8 +69,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Site_notes> siteNoteRepository,
         IRepository<House> houseRepository,
         IRepository<Audit> auditRepository,
+        IRepository<Maint_service> maintServicesRepository,
         IRepository<House_services.House_service> houseServiceRepository,
-
+        IRepository<Reminders> reminderRepository,
         IRepository<Plot> plotRepository,
         IRepository<Plot_services.Plot_service> plotServiceRepository,
         IRepository<Site_Contacts.Site_Contact> siteContactRepository,
@@ -74,10 +85,12 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _siteNoteRepository = siteNoteRepository;
         _houseRepository = houseRepository;
         _auditRepository = auditRepository;
+        _maintServicesRepository = maintServicesRepository;
         _siteContactRepository = siteContactRepository;
         _plotRepository = plotRepository;
         _plotServiceRepository = plotServiceRepository;
         _houseServiceRepository = houseServiceRepository;
+        _reminderRepository = reminderRepository;
         _staffRepository = staffRepository;
         _customerExcelExporter = customerExcelExporter;
     }
@@ -488,7 +501,97 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<Sites.Dtos.GetSiteForViewDto>(totalCount, results);
     }
+    [HttpPost]
+    public async Task AddSiteContact(Site_ContactDto input)
+    {
+        try
+        {
+            var contact = new Site_Contact
+            {
+                //Id = input.id = 500,
+                siteID = input.siteID,
+                FullName = input.FullName,
+                position = input.position,
+                telephone = input.telephone,
+                fax = input.fax,
+                email = input.email,
+                notes = input.notes
+            };
 
+            await _siteContactRepository.InsertAsync(contact);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site ontact", ex);
+            throw new UserFriendlyException("An error occurred while updating the site Contact. Please try again.");
+        }
+    }
+    [HttpPost]
+    public async Task UpdateSiteContact(Site_ContactDto input)
+    {
+        try
+        {
+            if (input.Id <= 0)
+            {
+                throw new UserFriendlyException("Invalid Site Contact ID.");
+            }
+            var siteContact = await _siteContactRepository.GetAll().Where(s => s.Id == input.Id).FirstOrDefaultAsync();
+            if (siteContact == null)
+            {
+                throw new UserFriendlyException("site Contact not found.");
+            }
+            siteContact.siteID = input.siteID;
+            siteContact.FullName = input.FullName;
+            siteContact.position = input.position;
+            siteContact.fax = input.fax;
+            siteContact.notes = input.notes;
+            siteContact.telephone = input.telephone;
+            siteContact.deleted = input.deleted;
+            siteContact.email = input.email;
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site ontact", ex);
+            throw new UserFriendlyException("An error occurred while updating the site Contact. Please try again.");
+        }
+    }
+    [HttpPost]
+    public async Task DeleteSiteContact(string contactId)
+    {
+        try
+        {
+            int inContactId = Convert.ToInt32(contactId);
+            var contact = await _siteContactRepository.FirstOrDefaultAsync(x => x.Id == inContactId);
+
+        //if (contact == null)
+        //    return NotFound("Contact not found.");
+
+        // Perform soft delete
+        contact.deleted = true; // Assuming "IsDeleted" exists
+        await _siteContactRepository.UpdateAsync(contact);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
+    }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site ontact", ex);
+            throw new UserFriendlyException("An error occurred while updating the site Contact. Please try again.");
+        }
+    }
     public virtual async Task<PagedResultDto<GetSiteContactForViewDto>> GetSiteContact(
         string siteId
     )
@@ -502,7 +605,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             from o in pagedAndFilteredSiteContact
             select new
             {
-                //o.Id,
+                o.Id,
                 o.siteID,
                 o.FullName,
                 o.position,
@@ -524,7 +627,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             {
                 Site_Contact = new Site_ContactDto
                 {
-                    //id = o.Id,
+                    id = o.Id,
                     siteID = o.siteID,
                     FullName = o.FullName,
                     position = o.position,
@@ -585,7 +688,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         // Find the site record
         var siteToUpdate = await _siteRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.id == inSiteId && !x.deleted);
+            .FirstOrDefaultAsync(x => x.Id == inSiteId && !x.deleted);
 
         // Check if the site exists
         if (siteToUpdate == null)
@@ -738,7 +841,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         int inSiteId = Convert.ToInt32(siteId);
         var DisabledOnOffStatus = _siteRepository
             .GetAll()
-            .Where(x => x.id == inSiteId && x.deleted == false).FirstOrDefault();
+            .Where(x => x.Id == inSiteId && x.deleted == false).FirstOrDefault();
         return DisabledOnOffStatus.disable_no;
     }
     public virtual async Task<PagedResultDto<GetCalloffForEditOutput>> GetCallOffDelete(string siteId)
@@ -861,25 +964,84 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             var s = e.Message;
             throw;
         }
-        //foreach (var o in dbList)
-        //{
-        //    var res = new GetHouseForViewDto()
-        //    {
-        //        House = new HouseDto
-        //        {
-        //            //id = o.Id,
-        //            house_name = o.house_name,
-        //            customerid = o.customerid,
-        //            siteid = o.siteid,
-        //            deleted = o.deleted,
-        //        },
-        //    };
-
-        //    results.Add(res);
-        //}
-
+       
         return new PagedResultDto<GetHouseForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetMaint_serviceForViewDto>> GetMaintServiceDetails()
+    {
+        try
+        {
+            var filteredMaintService = _maintServicesRepository
+                .GetAll()
+                .Where(x => !x.deleted); 
+
+            var totalCount = await filteredMaintService.CountAsync();
+
+            var dbList = await filteredMaintService
+                .Select(o => new GetMaint_serviceForViewDto
+                {
+                    Maint_service = new Maint_serviceDto
+                    {
+                        Id = o.Id,
+                        service_name = o.service_name,
+                        exclude_no = o.exclude_no,
+                        priority = o.priority, 
+                        unit_cost = o.unit_cost,
+                        unit_sell = o.unit_sell,
+                        deleted = o.deleted,
+                        include = o.include
+                    }
+                })
+                .ToListAsync(); 
+
+            return new PagedResultDto<GetMaint_serviceForViewDto>(totalCount, dbList);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Error retrieving maintenance services: {e.Message}", e);
+        }
+    }
+    [HttpPost]
+    public async Task UpdateHouse(HouseDto input)
+    {
+        try
+        {
+            if (input.Id <= 0)
+            {
+                throw new UserFriendlyException("Invalid House ID.");
+            }
+
+            if (string.IsNullOrEmpty(input.house_name))
+            {
+                throw new UserFriendlyException("House name is required.");
+            }
+
+
+            var house = await _houseRepository.GetAll().Where(s => s.Id == input.Id).FirstOrDefaultAsync();
+
+            if (house == null)
+            {
+                throw new UserFriendlyException("House not found.");
+            }
+
+            house.customerid = input.customerid;
+            house.siteid = input.siteid;
+            house.deleted = input.deleted;
+            
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating House", ex);
+            throw new UserFriendlyException("An error occurred while updating the House. Please try again.");
+        }
+    }
+
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetCalloffDetails(string calloffid)
     {
         if (!int.TryParse(calloffid, out int inCalloffid))
@@ -1011,7 +1173,80 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSitePartCompleteById(string siteid)
+    {
+        if (!int.TryParse(siteid, out int insiteid))
+        {
+            throw new ArgumentException("Invalid site ID.");
+        }
 
+        try
+        {
+            var query = _calloffRepository.GetAll()
+                                   .Where(ps => ps.siteid == insiteid && ps.status==9 && ps.deleted == 0);
+            var totalCount = await query.CountAsync();
+            var dbList = await query.ToListAsync();
+
+            var results = dbList.Select(item => new GetCalloffForViewDto
+            {
+                Calloff = new CalloffDto
+                {
+                    Id = item.Id,
+                    datescheduled = item.datescheduled,
+                    staff = item.staff,
+                    callref = item.callref,
+                    typeid = item.typeid,
+                    deleted=item.deleted,
+                    status = item.status,
+                }
+            }).ToList();
+
+            return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log the exception (using a logger if available)
+            throw new Exception($"Error retrievingfor site ID {siteid}: {e.Message}", e);
+        }
+    }
+    public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSiteExestingCalloffById(string siteid)
+    {
+        if (!int.TryParse(siteid, out int insiteid))
+        {
+            throw new ArgumentException("Invalid site ID.");
+        }
+
+        try
+        {
+            var query = _calloffRepository.GetAll()
+                                   .Where(ps => ps.siteid == insiteid && ps.deleted == 0
+          && (ps.typeid == 0 || ps.typeid == 9)
+          && (ps.status == 4 || ps.status == 6));
+            var totalCount = await query.CountAsync();
+            var dbList = await query.ToListAsync();
+
+            var results = dbList.Select(item => new GetCalloffForViewDto
+            {
+                Calloff = new CalloffDto
+                {
+                    Id = item.Id,
+                    datescheduled = item.datescheduled,
+                    staff = item.staff,
+                    callref = item.callref,
+                    typeid = item.typeid,
+                    deleted = item.deleted,
+                    status = item.status,
+                }
+            }).ToList();
+
+            return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            // Log the exception (using a logger if available)
+            throw new Exception($"Error retrievingfor site ID {siteid}: {e.Message}", e);
+        }
+    }
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServicesById(string plotid)
     {
         if (!int.TryParse(plotid, out int inplotid))
@@ -1242,32 +1477,60 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
         }
     }
-
     private async Task<string> FormatServiceData(dynamic service)
     {
         string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
 
         int? callRef = service.callref;
         int notesCount = 0;
+        int reminderFlag = 0; // Default to 0 (no reminder)
 
         if (callRef.HasValue && callRef.Value != 0)
         {
+            // Count the number of notes associated with this call reference
             notesCount = await _siteNoteRepository.GetAll()
                 .Where(c => c.callref == callRef.Value && !c.deleted)
                 .CountAsync();
-            if (notesCount != 0)
-            {
-                return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
 
-            }
-            else
-            {
-                return $"{service.status};{callRef.Value};{scheduledDate}";
-            }
+            // Check if a reminder exists for this call reference
+            bool reminderExists = await _reminderRepository.GetAll()
+                .AnyAsync(r => r.reference == callRef.Value);
+
+            // If a reminder exists, set reminderFlag to 1
+            reminderFlag = reminderExists ? 1 : 0;
+
+            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount};{reminderFlag}";
         }
 
         return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
     }
+
+    //private async Task<string> FormatServiceData(dynamic service)
+    //{
+    //    string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
+
+    //    int? callRef = service.callref;
+    //    int notesCount = 0;
+
+    //    if (callRef.HasValue && callRef.Value != 0)
+    //    {
+    //        notesCount = await _siteNoteRepository.GetAll()
+    //            .Where(c => c.callref == callRef.Value && !c.deleted)
+    //            .CountAsync();
+    //        if (notesCount != 0)
+    //        {
+
+    //            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
+
+    //        }
+    //        else
+    //        {
+    //            return $"{service.status};{callRef.Value};{scheduledDate}";
+    //        }
+    //    }
+
+    //    return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
+    //}
 
 
 
@@ -1357,6 +1620,54 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
         return results;
     }
 
+    //public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
+    //{
+    //    try
+    //    {
+    //        string normalizedServiceName = serviceName
+    //            .Replace(" ", string.Empty)
+    //            .Replace("-", string.Empty);
+    //        var result = await _plotServiceRepository
+    //            .GetAll()
+    //            .Where(ps =>
+    //                ps.siteid == siteId
+    //                && ps.plotid == plotId
+    //                && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty)
+    //                    == normalizedServiceName
+    //                && ps.deleted == false
+    //            )
+    //            .Select(ps => new DataItemDto
+    //            {
+    //                Scheduled = ps.scheduled,
+    //                CallRef = ps.callref,
+    //                status = ps.status,
+    //                price = ps.price,
+    //            })
+    //            .FirstOrDefaultAsync();
+    //        if (result == null)
+    //        {
+    //            return "";
+    //        }
+
+    //        if (result.CallRef != null && result.CallRef != 0)
+    //        {
+    //            var notesCount = await _siteNoteRepository
+    //                .GetAll()
+    //                .Where(c => c.callref == result.CallRef && c.deleted == false)
+    //                .CountAsync();
+    //            string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
+    //            return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
+    //        }
+
+    //        return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
+    //    }
+    //    catch (Exception e)
+    //    {
+    //        // Log the error (replace with a proper logging mechanism)
+    //        Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
+    //        return "Error occurred while fetching data";
+    //    }
+    //}
     public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
     {
         try
@@ -1364,43 +1675,55 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             string normalizedServiceName = serviceName
                 .Replace(" ", string.Empty)
                 .Replace("-", string.Empty);
+
             var result = await _plotServiceRepository
                 .GetAll()
                 .Where(ps =>
-                    ps.siteid == siteId
-                    && ps.plotid == plotId
-                    && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty)
-                        == normalizedServiceName
-                    && ps.deleted == false
+                    ps.siteid == siteId &&
+                    ps.plotid == plotId &&
+                    ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty) == normalizedServiceName &&
+                    !ps.deleted
                 )
-                .Select(ps => new DataItemDto
+                .Select(ps => new
                 {
-                    Scheduled = ps.scheduled,
-                    CallRef = ps.callref,
-                    status = ps.status,
-                    price = ps.price,
+                    ps.scheduled,
+                    ps.callref,
+                    ps.status,
+                    ps.price
                 })
                 .FirstOrDefaultAsync();
+
             if (result == null)
             {
                 return "";
             }
 
-            if (result.CallRef != null && result.CallRef != 0)
+            if (result.callref != null && result.callref != 0)
             {
-                var notesCount = await _siteNoteRepository
+                // Count the number of notes in the site note table for the given call reference
+                int notesCount = await _siteNoteRepository
                     .GetAll()
-                    .Where(c => c.callref == result.CallRef && c.deleted == false)
+                    .Where(c => c.callref == result.callref && !c.deleted)
                     .CountAsync();
-                string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
-                return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
+
+                // Check if a reminder exists for this call reference
+                bool reminderExists = await _reminderRepository
+                    .GetAll()
+                    .AnyAsync(r => r.reference == result.callref);
+
+                // If a reminder exists, set reminderFlag to 1, otherwise 0
+                int reminderFlag = reminderExists ? 1 : 0;
+
+                string scheduledDate = result.scheduled.ToString("dd/MM") ?? "N/A";
+
+                return $"{result.status};{result.callref};{scheduledDate};{notesCount};{reminderFlag}";
             }
 
             return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
         }
         catch (Exception e)
         {
-            // Log the error (replace with a proper logging mechanism)
+            // Log the error if needed
             Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
             return "Error occurred while fetching data";
         }
@@ -1446,7 +1769,183 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             return result;
         
     }
+    public async Task<int> createReminder(RemindersDto input)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(input.reference.ToString()))
+            {
+                throw new UserFriendlyException("Reminders reference is required.");
+            }
 
+            //if (input.siteid <= 0)
+            //{
+            //    throw new UserFriendlyException("Invalid site ID.");
+            //}
+
+            //if (input.houseid <= 0)
+            //{
+            //    throw new UserFriendlyException("Invalid house ID.");
+            //}
+
+            var reminder = new Reminders
+            {
+                reference = input.reference,
+                description = input.description,
+                date = input.date,
+                ignore = input.ignore,
+                repeat = input.repeat,
+                deleted = input.deleted,
+                remove = input.remove,
+                notes = input.notes,
+                type=input.type,
+            };
+            var insertedReminder = await _reminderRepository.InsertAsync(reminder);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            return insertedReminder.Id;
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error saving new plot", ex);
+            throw new UserFriendlyException("An error occurred while saving the plot. Please try again.");
+        }
+    }
+
+     public async Task DeleteReminder(int reference)
+        {
+            try
+            {
+
+                var reminder = await _reminderRepository.FirstOrDefaultAsync(r => r.reference == reference);
+                if (reminder == null)
+                {
+                    throw new UserFriendlyException($"No reminder found with reference = {reference}.");
+                }
+                await _reminderRepository.DeleteAsync(reminder);
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+            catch (UserFriendlyException)
+            {
+                //throw; Error deleting the reminder
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error deleting the reminder", ex);
+                throw new UserFriendlyException("An error occurred while deleting the reminder. Please try again.");
+            }
+        }
+
+    public async Task<int> SaveNewPlot(PlotDto input)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(input.plot_ref))
+            {
+                throw new UserFriendlyException("Plot reference is required.");
+            }
+
+            if (input.siteid <= 0)
+            {
+                throw new UserFriendlyException("Invalid site ID.");
+            }
+
+            if (input.houseid <= 0)
+            {
+                throw new UserFriendlyException("Invalid house ID.");
+            }
+
+            var plot = new Plot
+            {
+                siteid = input.siteid,
+                plot_ref = input.plot_ref,
+                houseid = input.houseid,
+                plot_status = input.plot_status,
+                customerid = input.customerid,
+                deleted = input.deleted,
+                house_name = input.house_name,
+                tmp = input.tmp,
+            };
+            var insertedPlot = await _plotRepository.InsertAsync(plot);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            return insertedPlot.Id; 
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error saving new plot", ex);
+            throw new UserFriendlyException("An error occurred while saving the plot. Please try again.");
+        }
+    }
+    public async Task SaveNewPlotService(CreateOrEditPlot_serviceDto input)
+    {
+        try
+        {
+            var plotService = new Plot_service
+            {
+                assignedid = input.assignedid,
+                scheduled = input.scheduled,
+                completed = input.completed,
+                service_name=input.service_name,
+                siteid=input.siteid,
+                houseID=input.houseID,
+                priority=input.priority,
+                plotid=input.plotid,
+                price=input.price,
+                sell = input.sell,
+                time = input.time,
+                calloffid_remove = input.calloffid_remove,
+                assigned = input.assigned,
+                callref = input.callref,
+                inisitals = input.inisitals,
+                permetre = input.permetre,
+                qty = input.qty,
+                unit_cost = input.unit_cost,
+                qty_complete = input.qty_complete,
+                duplicated = input.duplicated,
+            };
+
+            await _plotServiceRepository.InsertAsync(plotService);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException("Error saving new plot service", ex.Message);
+        }
+    }
+    [HttpPost]
+    public async Task DeletePlotAsync(string plotId)
+    {
+        try
+        {
+            int intPlotId = Convert.ToInt32(plotId);
+
+            var plot = await _plotRepository.FirstOrDefaultAsync(p => p.Id == intPlotId);
+            if (plot == null)
+            {
+                throw new UserFriendlyException($"Plot with ID {plotId} does not exist.");
+            }
+            plot.deleted = true;
+            await _plotRepository.UpdateAsync(plot);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"Error performing soft delete for plot ID {plotId}", ex);
+            throw new UserFriendlyException("An error occurred while trying to delete the plot. Please try again.");
+        }
+    }
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(
         string siteId
     )

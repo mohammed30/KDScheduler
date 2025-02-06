@@ -160,7 +160,7 @@ export class AdminSiteNotesComponent implements OnInit {
    }
    private addNewNote() {
     this._schedulerCommandService
-      .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
+      .addNewNoteToSite(this.siteId, this.newNoteText, this.flagAsImportant)
       .pipe(take(1))
       .subscribe({
         next: () => {

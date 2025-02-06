@@ -1,53 +1,129 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
-import { EditSiteAppServiceProxy } from '../../editSite.service';
-import { calloffUpdateModel, plotUpdateModel } from '../../models/calloff-model';
-import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '@app/main/schedule/Enums/status-classes';
+import { EditSiteAppServiceProxy, TaskStatus } from '../../editSite.service';
+import { catchError, take, tap, throwError } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
+import { calloffUpdateModel, plotUpdateModel,plotModel } from '../../models/calloff-model';
+import { StatusClassesSite, StatusClassesWithGradient, StatusClassesWithoutGradient } from '@app/main/schedule/Enums/status-classes';
 import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
-
+import { Plot_serviceDto, PlotDto } from '@shared/service-proxies/service-proxies';
+import { DateTime } from 'luxon';
+import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 @Component({
   selector: 'app-add-edit-plot',
   templateUrl: './add-edit-plot.component.html',
   styleUrls: ['./add-edit-plot.component.css'],
 })
-export class AddEditPlotComponent implements OnInit {
+export class AddEditPlotComponent implements OnInit ,OnChanges {
+  statuses = TaskStatus.STATUSES;
   @Input() isPopupVisible: boolean;
   // @Input() IsEdit: boolean;
   // @Input() plotId: string;
   @Output() onClose = new EventEmitter<boolean>();
-  @Input() callOffData: calloffUpdateModel;
-  @Input() plotData: plotUpdateModel;
+  // @Input() callOffData: calloffUpdateModel;
+  @Input() plotData: plotModel;
+  // plotUpdate =plotUpdateModel
+//  plotmodelData: PlotDto ={
+//    id: 0, // or any default value
+//    plot_ref: '',
+//    houseid: 0,
+//    plot_status: 0,
+//    customerid: 0,
+//    deleted: false,
+//    siteid: 0,
+//    house_name: '',
+//    tmp: 0,
+   
+//  };
+  newplotNId:any;
   isShowAddNewPlotPopupVisible: boolean = true; 
   plotReference: string = ''; 
   houseType: string = ''; 
   plotServiceDataSources: any[] = []; 
-  isSaving = false;
+  isSaving = true;
+  selectedhouse: number | null = null;
   plothouseDataSource: any;
-  selectedhouse: any;
+  plotmodelData: PlotDto;
+  AllServiceDataSources: any;
+
   constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,public _schedulerUtilities: SchedulerUtilitiesService
      ) {}
-  ngOnInit(): void {
-    this.GetHouseDetails(this.plotData.siteId);
-    if (this.plotData.IsEdit== true) {
-      this.plotReference =this.plotData.plotref;
-      this.GetPlotServicesById(this.plotData.plotid);
-    }
+  ngOnChanges(changes: SimpleChanges): void {
+   
   }
+  ngOnInit(): void {
 
-  GetHouseDetails(siteid: string) {
-    this._EditSiteAppServiceProxy
-        .GetHouseDetails(siteid)
-        .pipe()
+    this.GetMaintServiceDetails();
+    this.plotmodelData = new PlotDto();
+    this.plotmodelData.id = 0;
+    this.plotmodelData.plot_ref = '';
+    this.plotmodelData.houseid = 0;
+    this.plotmodelData.plot_status = 0;
+    this.plotmodelData.customerid = 0;
+    this.plotmodelData.deleted = false;
+    this.plotmodelData.siteid = 0;
+    this.plotmodelData.house_name = '';
+    this.plotmodelData.tmp = 0;
+    this.GetHouseDetails(this.plotData.siteId);
+     debugger
+  if (this.plotData.IsEdit == true) {
+    
+    this.plotReference = this.plotData.plotref;
+    this.selectedhouse =Number(this.plotData.houseType);
+    // this.GetHouseDetails(this.plotData.siteId).then(() => {
+    //   if (this.plotData.IsEdit) {
+    //     this.selectedhouse = Number(this.plotData.houseType);
+    //   }
+    // });
+
+    this.plotmodelData= this.mapPlotModelToDto(this.plotmodelData); // Map to PlotDto
+    // this.GetPlotServicesById(this.plotmodelData.id.toString());
+    this.GetPlotServicesById(this.plotData.plotid.toString());
+  }
+  }
+  private validateForm(): boolean {
+    if (!this.plotReference.trim()) {
+      return false;
+    }
+    if (this.selectedhouse === null) {
+      return false;
+    }
+    // Add more validation as needed
+    return true;
+  }
+  GetHouseDetails(siteid: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this._EditSiteAppServiceProxy.GetHouseDetails(siteid)
+        .pipe(take(1))
         .subscribe({
-            next: (response) => {
-                const itemsArray = response.body.result.items;
-                this.plothouseDataSource = itemsArray.map((item) => item.house);
-                console.log('plothouseDataSource',this.plothouseDataSource )
-            },
+          next: (response) => {
+            const itemsArray = response.body.result.items;
+            this.plothouseDataSource = itemsArray.map((item) => item.house);
+            console.log('Loaded House Details:', this.plothouseDataSource);
+            resolve(); 
+          },
+          error: (error) => {
+            console.error('Error loading house details:', error);
+            reject(error); 
+          }
         });
-}
+    });
+  }
+  
+//   GetHouseDetails(siteid: string) {
+//     this._EditSiteAppServiceProxy
+//         .GetHouseDetails(siteid)
+//         .pipe()
+//         .subscribe({
+//             next: (response) => {
+//                 const itemsArray = response.body.result.items;
+//                 this.plothouseDataSource = itemsArray.map((item) => item.house);
+//                 console.log('plothouseDataSource',this.plothouseDataSource )
+//             },
+//         });
+// }
   getTitle(): string {
     if (this.plotData.IsEdit ==true) {
       return 'Edit Plot'
@@ -61,7 +137,7 @@ export class AddEditPlotComponent implements OnInit {
        const status = e.data.status;
        const typeId = e.data.typeId;
  
-       e.rowElement.classList.remove(...Object.values(StatusClassesWithoutGradient).flatMap((cls) => cls.split(' ')));
+       e.rowElement.classList.remove(...Object.values(StatusClassesSite).flatMap((cls) => cls.split(' ')));
        const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
        colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
      }
@@ -73,6 +149,17 @@ export class AddEditPlotComponent implements OnInit {
     this.isPopupVisible = false;
     this.onClose.emit(refreshData);
   }
+  validateUniqueServiceName = (e: any) => {
+    const serviceName = e.value; // Get current value being validated
+    if (!serviceName) return false;
+  
+    // Check if the service_name already exists in gridDataSource
+    const existingItem = this.plotServiceDataSources.find(
+      (item) => item.service_name === serviceName
+    );
+  
+    return !existingItem; // Return false if duplicate exists
+  };
   GetPlotServicesById(plotid: string)
   {
     this._EditSiteAppServiceProxy.GetPlotServicesById(plotid).subscribe((data) => {
@@ -84,9 +171,9 @@ export class AddEditPlotComponent implements OnInit {
       console.log('this.plotServiceDataSources98', this.plotServiceDataSources);
     });
   }
-  GetHouseServicesByHouseId(plotid: string)
+  GetHouseServicesByHouseId(Houseid: string)
   {
-    this._EditSiteAppServiceProxy.GetHouseServicesByHouseId(plotid).subscribe((data) => {
+    this._EditSiteAppServiceProxy.GetHouseServicesByHouseId(Houseid).subscribe((data) => {
       const itemsArray = data.body.result.items;
       // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
       this.plotServiceDataSources = itemsArray.map((item) => item.houseService);
@@ -95,7 +182,13 @@ export class AddEditPlotComponent implements OnInit {
       console.log('this.GetHouseServicesByHouseId', this.plotServiceDataSources);
     });
   }
-  
+  public static readonly STATUSES: TaskStatus[] = [
+    new TaskStatus(1, 'Not Started', 'schedule',     'NOT_STARTED'),
+    new TaskStatus(2, 'In Progress', 'autorenew',   'IN_PROGRESS'),
+    new TaskStatus(3, 'Deferred',    'pause',       'DEFERRED'),
+    new TaskStatus(4, 'Need Assistance', 'help_outline', 'NEED_ASSISTANCE'),
+    new TaskStatus(5, 'Completed',   'check_circle', 'COMPLETED'),
+  ];
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
@@ -113,18 +206,189 @@ export class AddEditPlotComponent implements OnInit {
       this.onSave();
     },
   };
-  onSave() {
-    // console.log('Saving Data:', this.plotReference, this.houseType, this.services);
-    this.isShowAddNewPlotPopupVisible = false;
+  private mapPlotModelToDto(plotModel: plotUpdateModel): PlotDto {
+    const dto = new PlotDto();
+    dto.id = plotModel.id; // Ensure these properties exist and are compatible
+    dto.siteid = Number(this.plotData.siteId); // Convert if necessary
+    dto.plot_ref = plotModel.plot_ref;
+    dto.houseid = plotModel.houseid;
+    dto.plot_status = plotModel.plot_status;
+    dto.customerid = plotModel.customerid;
+    dto.deleted = plotModel.deleted;
+    dto.house_name = plotModel.house_name;
+    dto.tmp = plotModel.tmp;
+    // Map other necessary fields...
+    return dto;
   }
+  
+  private savePlot(): Observable<number> {
+    this.plotmodelData.plot_ref = this.plotReference.trim();
+    this.plotmodelData.houseid = this.selectedhouse!;
+    this.plotmodelData.plot_status = 0; 
+    this.plotmodelData.customerid = 0; 
+    this.plotmodelData.deleted = false;
+    this.plotmodelData.siteid = Number(this.plotData.siteId);
+    this.plotmodelData.house_name = this.getHouseName(this.selectedhouse).trim();
+    this.plotmodelData.tmp = 0; 
+
+    return this._EditSiteAppServiceProxy.SaveNewPlot(this.plotmodelData)
+      .pipe(
+        take(1),
+        tap((newPlotId: number) => {
+          console.log('Plot saved successfully with ID:', newPlotId);
+          this._schedulerCommand.ShowMessage(`Plot saved successfully`, MessagesTypes.success);
+        }),
+        catchError(error => {
+          console.error('Error saving plot:', error);
+          this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
+          return throwError(error);
+        })
+      );
+}
+
+  private getHouseName(houseId: number): string | undefined {
+    const selectedHouse = this.plothouseDataSource.find(house => house.house_id === houseId);
+    return selectedHouse ? selectedHouse.house_name : undefined;
+  }
+  onSave(): void {
+    // if (this.isSaving) {
+    //   return;
+    // }
+  
+    if (!this.validateForm()) {
+      this._schedulerCommand.ShowMessage('Please fill out all required fields.', MessagesTypes.warning);
+      return;
+    }
+  
+    this.isSaving = true;
+  
+    this.savePlot().subscribe({
+      next: (response: any) => {
+        this.newplotNId=response.result;;
+        
+        const models: Plot_serviceDto[] = this.mapToModels({ result:  this.newplotNId });
+  
+        if (models.length === 0) {
+          this.isSaving = false;
+          this._schedulerCommand.ShowMessage('No services to save.', MessagesTypes.info);
+          this.closePopup(true);
+          return;
+        }
+  
+        const saveObservables = models.map(model => this.saveModel(model));
+  
+        forkJoin(saveObservables).subscribe({
+          next: () => {
+            this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
+            this.closePopup(true);
+          },
+          error: (error) => {
+            console.error('Failed to save plot services:', error);
+            this._schedulerCommand.ShowMessage('Failed to save plot .', MessagesTypes.error);
+            this.isSaving = false;
+          },
+          complete: () => {
+            this.isSaving = false;
+          }
+        });
+      },
+      error: (error) => {
+        console.error('Failed to save plot:', error);
+        this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
+        this.isSaving = false;
+      }
+    });
+  }
+  
   onHouseTypeSelectionChanged(e) {
     debugger;
+    this.selectedhouse = e.selectedItem ? e.selectedItem.house_id : null;
     var  house_id = e.selectedItem.house_id;
+if (this.plotData.IsEdit== true) {
+  this.GetPlotServicesById(this.plotData.plotid);
+  
+}
+    
     // console.log('House Type Selected:', e.selectedItem.name);
     // this.plotId ="61804"
-    // this.GetPlotServicesById(this.plotData.plotid);
-    if (this.plotData.IsEdit== false){
+    
+    if (this.plotData.IsEdit == true){
+      debugger
     this.GetHouseServicesByHouseId(house_id);
   }
+  }
+  GetMaintServiceDetails(){
+    {
+      this._EditSiteAppServiceProxy.GetMaintServiceDetails().subscribe((data) => {
+        const itemsArray = data.body.result.items;
+        // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
+        this.AllServiceDataSources = itemsArray.map((item) => item.maint_service);
+       console.log('this.AllServiceDataSources', this.AllServiceDataSources);
+      });
+    }
+  }
+    private mapToModels(plotResponse: { result: number, [key: string]: any }): Plot_serviceDto[] {
+
+    
+      const plotid = plotResponse?.result; 
+    
+      if (typeof plotid !== 'number') {
+        console.error('Invalid plotid in response:', plotResponse);
+        throw new Error('Plot ID is invalid or missing.');
+    }
+
+    const models: Plot_serviceDto[] = [];
+
+    this.plotServiceDataSources.forEach(item => {
+      if (item) {
+      
+        const model = new Plot_serviceDto();
+
+        model.plotReference = this.plotReference;
+        model.houseID = this.selectedhouse!;
+
+        model.serviceID = item.serviceID;
+        model.price = item.price;
+        model.service_name = item.service_name.trim();
+        model.unit_cost = item.unit_cost;
+        model.qty = item.qty;
+        model.callref = item.callref;
+        model.assigned = item.assigned;
+
+        model.id = 0; 
+        model.priority = item.priority || 0;
+        model.plotid = plotid;
+        model.jobid = 0; 
+        model.status = 0; 
+        model.siteid = Number(this.plotData.siteId); 
+        model.deleted = false;
+        model.assignedid = 0; 
+        model.scheduled = DateTime.local();
+        model.completed = DateTime.local();
+        model.sell = item.sell || 0;
+        model.time = item.time || 0;
+        model.calloffid_remove = item.calloffid_remove || 0;
+        model.inisitals =  '0';
+        model.permetre = item.permetre || false;
+        model.qty_complete = item.qty_complete || 0;
+        model.duplicated = item.duplicated || false;
+        // model.last_update = DateTime.local().toISO();
+        model.last_update = "14:30:00" ;
+        models.push(model);
+      }
+    });
+
+    return models;
+  }
+ 
+  /**
+   * Saves a single model via the service.
+   */
+  private saveModel(model: Plot_serviceDto): Observable<any> {
+    if (model.id === 0) {
+      return this._EditSiteAppServiceProxy.SaveNewPlotService(model).pipe(take(1));
+    } else {
+      return this._EditSiteAppServiceProxy.UpdatePlotService(model).pipe(take(1));
+    }
   }
 }

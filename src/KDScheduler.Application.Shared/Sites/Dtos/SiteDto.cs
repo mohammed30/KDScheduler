@@ -8,7 +8,7 @@ namespace KDScheduler.Sites.Dtos
     {
         public int siteId;
 
-        // public int id { get; set; }
+         //public int id { get; set; }
 
         public int customerid { get; set; }
 

@@ -1,11 +1,5 @@
 <div class="toolbar">
-  <!-- Left Icons Section -->
   <div class="toolbar-icons">
-    <!-- <button class="icon-container ">
-      <img src="../../../assets/common/images/icons8-screwdriver-48add.png" alt="Add Snag/Extras">
-      <span>Add Snag / Extras</span>
-    </button> -->
-    <!-- <dx-button height="74px"  width="70px" hint="Add Snag/Extras" text="" icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
     <dx-button
       class="toolbar-buttons"
       height="30px"
@@ -16,7 +10,7 @@
       icon="../../../assets/common/images/Tools.png"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       (onClick)="showEditSnagPopup()"
@@ -25,7 +19,7 @@
       icon="../../../assets/common/images/Tools.png"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       (onClick)="showDeleteSnagPopup()"
@@ -34,7 +28,7 @@
       icon="../../../assets/common/images/Tools.png"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       (onClick)="ShowVisit()"
@@ -43,7 +37,7 @@
       icon="../../../assets/common/images/worker.png"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       (onClick)="ShowMeating()"
@@ -52,38 +46,38 @@
       icon="../../../assets/common/images/Employee.png"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
-      (onClick)="houseModal.show(2061)"
+      (onClick)="houseModal.show(this.customerId)"
       hint="House Types"
       text="House Types"
       icon="../../../assets/common/images/house.svg"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       hint="Admin Notes"
       text="Admin Notes"
       icon="../../../assets/common/images/Notes2.png"
-      (onClick)="showAdminSiteNotesPopup()"
+      (onClick)="toggleAuditLogDrawer()  "
     ></dx-button>
     <dx-button
-  #DisableOnOff
-  class="toolbar-buttons"
-  height="30px"
-  width="150px"
-  stylingMode="Outlined"
-  [hint]="isDisabled ? 'Disable NO OFF' : 'Disable NO ON'"
-  [text]="buttonText"
-  icon="../../../assets/common/images/icons8-switches-100.png"
-  [style.backgroundColor]="isDisabled ? 'orange' : ''"
-  (onClick)="toggleDisabled()"
->
-</dx-button>
+      [visible]="false"
+      #DisableOnOff
+      class="toolbar-buttons"
+      height="30px"
+      width="150px"
+      stylingMode="Outlined"
+      [hint]="isDisabled ? 'Disable NO OFF' : 'Disable NO ON'"
+      [text]="buttonText"
+      icon="../../../assets/common/images/icons8-switches-100.png"
+      [style.backgroundColor]="isDisabled ? 'orange' : ''"
+      (onClick)="toggleDisabled()"
+    ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       hint="Variation Rules"
@@ -92,7 +86,7 @@
       (onClick)="showVariationRulesPopup()"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       hint="Audit Log"
@@ -101,447 +95,456 @@
       (onClick)="showAuditLogPopup()"
     ></dx-button>
     <dx-button
-    class="toolbar-buttons"
+      class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
       width="100px"
-      hint="Save"
-      text="Save"
+      hint="{{ IsEditSite ? 'Update' : 'Save' }}"
+      [text]="IsEditSite ? 'Update' : 'Save'"
       icon="../../../assets/common/images/icons8-save-30.png"
+      (onClick)="saveOrUpdateSite()"
       [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
     ></dx-button>
-
-    <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
-    <!-- <dx-button height="30px"  stylingMode="Outlined"   width="70px" hint="Add Snag/Extras" text=" " icon="../../../assets/common/images/icons8-screwdriver-48add.png"  ></dx-button> -->
-
-    <!-- <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-screwdriver-48Edit.png" alt="Edit Snag/Extras">
-      <span>Edit Snag / Extras</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-screwdriver-48Delete.png" alt="Deleted Calloffs">
-      <span>Deleted Calloffs</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-worker-48.png" alt="Site Visit">
-      <span>Site Visit</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-meeting-48.png" alt="Meeting">
-      <span>Meeting</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-house-64.png" alt="House Types">
-      <span>House Types</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-notebook-48.png" alt="Admin Notes">
-      <span>Admin Notes</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-no-entry-48.png" alt="Disable NO ON">
-      <span>Disable NO ON</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-warning-48.png" alt="Variation Rules">
-      <span>Variation Rules</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-log-48.png" alt="Audit Log">
-      <span>Audit Log</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-cancel-48.png" alt="Cancel">
-      <span>Cancel</span>
-    </button>
-    <button class="icon-container">
-      <img src="../../../assets/common/images/icons8-save-48.png" alt="Save">
-      <span>Save</span>
-    </button> -->
   </div>
-
-  <!-- Center Title Section -->
-  <!-- <div class="toolbar-title">
-    <img src="../../../assets/common/images/calloff_add.png" alt="Edit Site Icon">
-    <h1>EDIT SITE</h1>
-  </div> -->
-
-  <!-- Right Status Section -->
+  <!-- (onClick)="toggleAuditLogDrawer()  -->
+  <!-- (onClick)="showAdminSiteNotesPopup()" -->
   <div class="toolbar-status">
     <p>
       Status:
       <strong>ACTIVE</strong>
     </p>
     <p>({{ gridDataSource[0]?.complete || '0' }}% Complete)</p>
-    <!-- <p>Created By Toni Branson - 24/09/2019</p> -->
-    <!-- <p>Created By {{ gridDataSource[0]?.createdby?.trim() || ''  }} - {{ gridDataSource[0]?.createddate?.trim() || ''  }}</p> -->
   </div>
 </div>
 
-<div style="display: flex; gap: 10px; padding: 10px">
-  <div class="child left-child" style="flex: 0 0 30%">
-    <div class="form-section">
-      <label for="customer">Customer</label>
-      <div class="customer-container">
-        <div class="div70">
-          <dx-text-box [value]="gridDataSource[0]?.company?.trim() || ''"></dx-text-box>
+
+ <dx-drawer
+ [(opened)]="isAuditLogDrawerOpen"
+ [position]="'right'"
+ [revealMode]="'expand'"
+ [openedStateMode]="'shrink'"
+ [shading]="false"
+ [closeOnOutsideClick]="true"
+ [height]="'100%'"
+ [width]="'100%'"
+ template="template"
+>
+ <div>
+   <div class="content-container">
+    <div class="content">
+      <div style="display: flex; gap: 10px; padding: 10px">
+        <div class="child left-child" style="flex: 0 0 30%">
+          <div class="form-section">
+            <label for="customer">Customer</label>
+            <div class="customer-container">
+              <div class="div70">
+                <dx-text-box [value]="gridDataSource[0]?.company?.trim() || customerName" (onValueChanged)="onCustomerValueChanged($event)"></dx-text-box>
+              </div>
+              <div class="div30">
+                <dx-button
+                  height="30px"
+                  #myButton
+                  (onClick)="ShowCustomer()"
+                  [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
+                  stylingMode="Outlined"
+                  type="normal"
+                  hint="Change Customer"
+                  text="Change Customer"
+                ></dx-button>
+              </div>
+            </div>
+            <label for="site">Site</label>
+            <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''" (onValueChanged)="onSiteBoxValueChanged($event)"></dx-text-box>
+            <label for="address">Address</label>
+            <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''" (onValueChanged)="onsite_address_1ValueChanged($event)"></dx-text-box>
+            <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''" (onValueChanged)="onsite_address_2ValueChanged($event)"></dx-text-box>
+            <div class="form-row">
+              <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''" (onValueChanged)="onsite_address_3ValueChanged($event)"></dx-text-box>
+              <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''" (onValueChanged)="onsite_address_4ValueChanged($event)"></dx-text-box>
+              <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''" (onValueChanged)="onsite_address_5ValueChanged($event)"></dx-text-box>
+            </div>
+          </div>
         </div>
-        <div class="div30">
-          <dx-button
-            height="30px"
-            #myButton
-            (onClick)="ShowCustomer()"
-            [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !rounded' }"
-            stylingMode="Outlined"
-            type="normal"
-            hint="Change Customer"
-            text="Change Customer"
-          ></dx-button>
+
+        <div class="child left-child" style="flex: 0 0 70%">
+          <div>
+            <div class="form-section">
+              <div class="form-row">
+                <label for="po">PO#</label>
+                <dx-text-box
+                  width="150px"
+                  placeholder="PO Number"
+                  [value]="gridDataSource[0]?.purchase_order?.trim() || ''"
+                  (onValueChanged)="onsite_purchase_orderValueChanged($event)"
+                ></dx-text-box>
+                <div class="inline-field">
+                  <label for="calloff">Calloff Notice</label>
+                  <dx-text-box width="50px" [value]="gridDataSource[0]?.calloff_notice" (onValueChanged)="oncalloff_noticeValueChanged($event)"></dx-text-box>
+                  <span class="subtext">(Days)</span>
+                </div>
+                <div class="inline-field">
+                  <label for="start-date">Start Date</label>
+                  <dx-date-box width="200px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.formateddate_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box>
+                </div>
+                <div class="inline-field">
+                  <label for="complete-by">Complete By</label>
+                  <dx-date-box width="200px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.formateddate_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box>
+                </div>
+                <label for="complete-by">Created By</label>
+                <p>{{ gridDataSource[0]?.createdby }}</p>
+                <p>{{ gridDataSource[0]?.formatedcreateddat }}</p>
+              </div>
+            </div>
+
+
+            <div name="grid">
+              <dx-data-grid
+                [height]="200"
+                [dataSource]="SiteContactDataSource"
+                [showBorders]="true"
+                [columnAutoWidth]="true"
+                [columnHidingEnabled]="true"
+                [allowColumnResizing]="true"
+                (onRowInserted)="onRowInserted($event)"
+                (onRowUpdated)="onRowUpdated($event)"
+                (onRowRemoved)="onRowRemoved($event)"
+                keyExpr="Site_Contact_id"
+              >
+                <dxo-editing mode="row" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="true"></dxo-editing>
+                <dxi-column dataField="Site_Contact_id" [visible]="false" caption="ID"></dxi-column>
+                <dxi-column dataField="fullName" caption="Contact"></dxi-column>
+                <dxi-column dataField="position" caption="Position"></dxi-column>
+                <dxi-column dataField="telephone" caption="Phone"></dxi-column>
+                <dxi-column dataField="fax" caption="Fax"></dxi-column>
+                <dxi-column dataField="email" caption="Email"></dxi-column>
+                <dxi-column dataField="notes"></dxi-column>
+              </dx-data-grid>
+            </div>
+          </div>
         </div>
       </div>
-      <label for="site">Site</label>
-      <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''"></dx-text-box>
 
-      <label for="address">Address</label>
-      <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''"></dx-text-box>
-      <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''"></dx-text-box>
-      <div class="form-row">
-        <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''"></dx-text-box>
-        <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''"></dx-text-box>
-        <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''"></dx-text-box>
+      <div class="contacts-section">
+        <div>
+          <dx-data-grid
+            id="MainGrid"
+            #MainGrid
+            [dataSource]="MainGridDataSource"
+            [remoteOperations]="true"
+            [showBorders]="true"
+            [columnAutoWidth]="true"
+            [columnHidingEnabled]="true"
+            (onCellClick)="onCellClick($event)"
+            (onCellContextMenu)="onCellContextMenu($event)"
+            (onRowPrepared)="onRowPrepared($event)"
+            (onContextMenuPreparing)="onContextMenuPreparing($event)"
+            (onSelectionChanged)="onRowSelectionChanged($event)"
+           
+            [allowColumnResizing]="true"
+          >
+          <!-- <dxi-column dataField="plot_id" caption="Plot ID" [visible]="false"></dxi-column> -->
+
+            <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
+            <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+            <dxo-paging [pageSize]="10"></dxo-paging>
+            <dxo-pager
+              [visible]="true"
+              displayMode="full"
+              [showPageSizeSelector]="true"
+              [showInfo]="true"
+              [showNavigationButtons]="true"
+            ></dxo-pager>
+            <dxo-toolbar>
+              <dxi-item location="before">
+                <div *dxTemplate>
+                  <dx-button
+                    text="Select All"
+                    width="130"
+                    [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
+                    type="default"
+                    (onClick)="selectAll()"
+                    stylingMode="contained"
+                  ></dx-button>
+                </div>
+              </dxi-item>
+              <dxi-item location="before">
+                <div *dxTemplate>
+                  <dx-button
+                    text="Deselect"
+                    type="default"
+                    [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
+                    stylingMode="contained"
+                    (onClick)="deselectAll()"
+                    width="130"
+                  ></dx-button>
+                </div>
+              </dxi-item>
+              <dxi-item location="before">
+                <div *dxTemplate>
+                  <dx-button
+                    text="Show Legend"
+                    type="default"
+                    [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
+                    stylingMode="contained"
+                  ></dx-button>
+                </div>
+              </dxi-item>
+            </dxo-toolbar>
+          </dx-data-grid>
+          <dx-load-panel
+            [visible]="loadIndicatorVisible"
+            [shading]="true"
+            [shadingColor]="'rgba(0, 0, 0, 0.4)'"
+            [position]="{ of: '#MainGrid' }"
+            [message]="'Loading...'"
+            [showPane]="true"
+            [showIndicator]="true"
+          ></dx-load-panel>
+          <dx-context-menu
+            [(visible)]="isContextMenuVisible"
+            [items]="contextMenuItems"
+            [disabled]="isDisabledMenu"
+            [target]="contextMenuTarget"
+            (onItemClick)="onContextMenuItemClick($event)"
+          ></dx-context-menu>
+        </div>
+      </div>
+
+      <div class="contacts-section">
+        <div class="notecontainer" style="display: flex; gap: 10px">
+          <div class="child left-child">
+            <div class="site-notes">
+              <h2>Site Notes</h2>
+              <dx-text-area
+                autoResizeEnabled="true"
+                [value]="gridDataSource[0]?.notes_site?.trim() || ''"
+                [inputAttr]="{ 'aria-label': 'Notes' }"
+                (onValueChanged)="onSiteNotesValueChanged($event)"
+              ></dx-text-area>
+            </div>
+          </div>
+          <div class="child right-child">
+            <div class="tabbed-section">
+              <div class="tabs">
+                <button class="tab" *ngFor="let tab of tabs" [class.active]="tab === activeTab" (click)="selectTab(tab)">
+                  {{ tab.label }}
+                </button>
+              </div>
+              <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+                <p>{{ tab.content }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+ </div>
 
-  <div class="child left-child" style="flex: 0 0 70%">
-    <div>
-      <div class="form-section">
-        <div class="form-row">
-          <label for="po">PO#</label>
-          <dx-text-box
-            width="150px"
-            placeholder="PO Number"
-            [value]="gridDataSource[0]?.purchase_order?.trim() || ''"
-          ></dx-text-box>
+ <!-- The side drawer content -->
+ <!-- style="width: 400px"  -->
+  
+ <div *dxTemplate="let data of 'template'" style="width: 400px"  class="p-4 bg-gray-100 rounded-lg">
 
-          <!-- </div>
-  <div class="form-row"> -->
-          <div class="inline-field">
-            <label for="calloff">Calloff Notice</label>
-            <!-- <input type="number" id="calloff" value="7"> -->
-            <dx-text-box width="50px" [value]="gridDataSource[0]?.calloff_notice"></dx-text-box>
-            <span class="subtext">(Days)</span>
-          </div>
 
-          <div class="inline-field">
-            <label for="start-date">Start Date</label>
-            <dx-text-box width="100px" [value]="gridDataSource[0]?.formateddate_start"></dx-text-box>
-            <!-- <input type="text" id="start-date" placeholder="Start Date"> -->
-          </div>
-
-          <div class="inline-field">
-            <label for="complete-by">Complete By</label>
-            <dx-text-box width="120px" [value]="gridDataSource[0]?.formateddate_complete"></dx-text-box>
-            <!-- <input type="text" id="complete-by" placeholder="Complete By"> -->
-          </div>
-          <label for="complete-by">Created By</label>
-          <p>{{ gridDataSource[0]?.createdby }}</p>
-          <p>{{ gridDataSource[0]?.formatedcreateddat }}</p>
-        </div>
-      </div>
-
-      <div name="grid">
-        <dx-data-grid
-          [height]="200"
-          [dataSource]="SiteContactDataSource"
-          [showBorders]="true"
-          [columnAutoWidth]="true"
-          [columnHidingEnabled]="true"
-          [allowColumnResizing]="true"
-          [showBorders]="true"
-        >
-          <dxi-column dataField="fullName" caption="Contact"></dxi-column>
-          <dxi-column dataField="position" caption="Position"></dxi-column>
-          <dxi-column dataField="telephone" caption="Phone"></dxi-column>
-          <dxi-column dataField="fax" caption="Fax"></dxi-column>
-          <dxi-column dataField="email" caption="Email"></dxi-column>
-          <dxi-column dataField="notes"></dxi-column>
-        </dx-data-grid>
-      </div>
+    <div class="flex justify-between items-center mb-4">
+      <!-- Left-aligned Add Note Button -->
+      <dx-button
+        class="toolbar-buttons"
+        height="30px"
+        stylingMode="Outlined"
+        width="100px"
+        hint="'Add note'"
+        [text]="'Add note'"
+        (onClick)="saveNote()"
+        [elementAttr]="{ class: 'dx-widget dx-button dx-button-mode-contained dx-button-success dx-button-has-text dx-button-has-icon' }"
+      ></dx-button>
+      <!-- (onClick)="addNewNote()" -->
+      <!-- Right-aligned Show Deleted Checkbox -->
+      <dx-check-box
+        [(value)]="showDeleted"
+        (onValueChanged)="onOptionChanged($event)"
+        text="Show Deleted"
+      ></dx-check-box>
     </div>
-  </div>
-</div>
-<div>
-  <div class="contacts-section">
-    <div>
-      <dx-data-grid
-        id="MainGrid"
-        #MainGrid
-        [dataSource]="MainGridDataSource"
-        [remoteOperations]="true"
-        [showBorders]="true"
-        [columnAutoWidth]="true"
-        [columnHidingEnabled]="true"
-        (onCellClick)="onCellClick($event)"
-        (onCellDblClick)="onCellDblClick($event)"
-        (onCellContextMenu)="onCellContextMenu($event)"
-        (onRowPrepared)="onRowPrepared($event)"
-        (onContextMenuPreparing)="onContextMenuPreparing($event)"
-        [allowColumnResizing]="true">
-      <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
-      <!-- (onCellClick)="onCellClick($event)" -->
-      <!-- (onContextMenuPreparing)="onContextMenuPreparing($event)" -->
 
-      <!-- (onRowPrepared)="onRowPrepared($event)" -->
-      <!-- (onCellPrepared)="onCellPrepared($event)" -->
-        <!-- (onRowPrepared)="onRowPrepared($event)" -->
-        <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
-        <dxo-paging [pageSize]="10"></dxo-paging>
-        <dxo-pager
-          [visible]="true"
-          displayMode="full"
-          [showPageSizeSelector]="true"
-          [showInfo]="true"
-          [showNavigationButtons]="true"
-        ></dxo-pager>
-        <dxo-toolbar>
-          <dxi-item location="before">
-            <div *dxTemplate>
-              <dx-button
-                text="Select All"
-                width="130"
-                [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !rounded' }"
-                type="default"
-                (onClick)="selectAll()"
-                stylingMode="contained"
-              ></dx-button>
-            </div>
-          </dxi-item>
-          <dxi-item location="before">
-            <div *dxTemplate>
-              <dx-button
-                text="Deselect"
-                type="default"
-                [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white  !rounded' }"
-                stylingMode="contained"
-                (onClick)="deselectAll()"
-                width="130"
-              ></dx-button>
-            </div>
-          </dxi-item>
-          <dxi-item location="before">
-            <div *dxTemplate>
-              <dx-button
-                text="Show Leagend"
-                type="default"
-                [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !rounded' }"
-                stylingMode="contained"
-              ></dx-button>
-            </div>
-          </dxi-item>
-        </dxo-toolbar>
-      </dx-data-grid>
-      <dx-load-panel
-        [visible]="loadIndicatorVisible"
-        [shading]="true"
-        [shadingColor]="'rgba(0, 0, 0, 0.4)'"
-        [position]="{ of: '#MainGrid' }"
-        [message]="'Loading...'"
-        [showPane]="true"
-        [showIndicator]="true"
-      ></dx-load-panel>
-      <!-- <dx-context-menu
-      [items]="contextMenuTestItems"
-      [(visible)]="isTestMenuVisible"
-      [target]="contextMenuTarget"
-      (onItemClick)="onTestMenuItemClick($event)">
-    </dx-context-menu> -->
-    
-    <!-- Context Menu for other columns -->
-    <!-- <dx-context-menu
-      [items]="contextMenuDefaultItems"
-      [(visible)]="isDefaultMenuVisible"
-      [target]="contextMenuTarget"
-      (onItemClick)="onDefaultMenuItemClick($event)">
-    </dx-context-menu> -->
-      <!-- </dx-load-indicator> -->
-      <!-- <dx-context-menu
-      [items]="items"
-      [(visible)]="isContextMenuVisible"
-      [disabled]="disabled"
-      target="#MainGrid"
-      (onItemClick)="onContextMenuItemClick($event)">
-    </dx-context-menu> -->
-    <dx-tooltip
-  [target]="tooltipTarget"
-  [visible]="tooltipVisible"
-  showEvent=""
-  hideEvent="mouseleave"
-  position="bottom"
-  [width]="600">
-  <div style="background-color: #D9D9FF; padding: 10px; border-radius: 5px;">
-    <div><strong>Calloff Ref:</strong> {{ selectedRowData.calloffRef }}</div>
-    <div><strong>Plots:</strong> {{ selectedRowData.plots }}</div>
-    <div><strong>Services:</strong> {{ selectedRowData.services }}</div>
-    <div><strong>Scheduled Date:</strong> {{ selectedRowData.scheduledDate }}</div>
-    <div><strong>Assigned to:</strong> {{ selectedRowData.assignedTo }}</div>
-    <div><strong>Status:</strong> <span style="font-weight: bold;">{{ selectedRowData.status }}</span></div>
 
-    <div style="margin-top: 10px; display: flex; gap: 5px;">
-      <button> Edit Calloff </button>
-      <button> Edit/Add Notes </button>
-      <button> Audit Log </button>
-      <button> Preview Calloff </button>
-      <button> Email Applicator </button>
-    </div>
-  </div>
-</dx-tooltip>
-    <!-- <dx-tooltip
-  [target]="tooltipTarget"
-  [(visible)]="isTooltipVisible"
-  [showEvent]="''"
-  [hideEvent]="'mouseleave'"
-  position="top"
->
-  <div>{{ tooltipContent }}</div>
-</dx-tooltip> -->
-    <dx-context-menu
-    [(visible)]="isContextMenuVisible"
-    [items]="contextMenuItems"
-    [disabled]="isDisabledMenu"
-    [target]="contextMenuTarget"
-    (onItemClick)="onContextMenuItemClick($event)"
-  ></dx-context-menu>
-    <!-- <dx-context-menu
-  [(visible)]="isContextMenuVisible1"
-  [items]="contextMenuItems1"
-  [target]="contextMenuTarget"
-  (onItemClick)="onContextMenuItemClick($event)"
->
-</dx-context-menu> -->
-
-<!-- Context Menu for other columns -->
-<!-- <dx-context-menu
-  [(visible)]="isContextMenuVisible2"
-  [items]="contextMenuItems2"
-  [target]="contextMenuTarget"
-  target="#MainGrid"
-  (onItemClick)="onContextMenuItemClick($event)"
->
-</dx-context-menu> -->
-      <dx-popup
-         [(visible)]="isDoubleClickPopupVisible"
-
-        [width]="750"
-        [height]="400"
-        shading="true"
-        [showTitle]="false"
-        showCloseButton="true"
-        title="Cell Details"
-        [closeOnOutsideClick]="true"
+    <div *ngIf="isDataLoaded; else loadingTemplate" class="space-y-3">
+      <div
+        *ngFor="let note of filteredNotes"
+        class="note-card border p-3 rounded-lg !space-y-4"
+        [ngClass]="{
+          'border-gray-400 bg-gray-200': note.deleted,
+          'border-gray-300 bg-white': !note.deleted,
+          'bg-yellow-50 border-yellow-400': note.important && !note.deleted,
+        }"
+        (mouseenter)="note.isHovered = true"
+        (mouseleave)="note.isHovered = false"
       >
-        <!-- <dxi-popup-toolbar-item
-widget="dxButton"
-toolbar="bottom"
-location="before"
-[options]="emailButtonOptions"
->
-</dxi-popup-toolbar-item>
-<dxi-popup-toolbar-item
-widget="dxButton"
-toolbar="bottom"
-location="after"
-[options]="closeButtonOptions"
->
-</dxi-popup-toolbar-item> -->
-        <div [style.backgroundColor]="getPopupBackgroundColor()" *dxTemplate="let data of 'content'">
-          <div style="padding: 10px">
-            <p>
-              <strong>CalloffRef:</strong>
-              {{ popupData?.Callref }}
-            </p>
-            <br />
-            <p>
-              <strong>Plots:</strong>
-              {{ popupData?.plot_description }}
-            </p>
-            <br />
-            <p>
-              <strong>Services:</strong>
-              {{ popupData?.service_description }}
-            </p>
-            <br />
-            <p>
-              <strong>Scheduled Date:</strong>
-              {{ popupData?.datescheduled }}
-            </p>
-            <br />
-            <p>
-              <strong>Assiggned to:</strong>
-              {{ popupData?.Assinto }}
-            </p>
-            <br />
-            <p>
-              <strong>Status:</strong>
-              {{ getStatusDescription(+popupData?.status) }}
-            </p>
-            <br />
-            <div class="toolbarinpop">
-              <dx-button text="Edit Calloff" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Edit/Add Notes" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Audit Log" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Preview Calloff" stylingMode="contained" type="default"></dx-button>
-              <dx-button text="Email Applicator" stylingMode="contained" type="default"></dx-button>
-              <!-- <dx-button  text="Edit Site" stylingMode="contained" type="default" (onClick)="onEditSiteButtonClick(data)"></dx-button> -->
-            </div>
+        <div class="flex justify-between items-center">
+          <div class="flex space-x-2">
+         
+            <span *ngIf="note.important && !note.deleted">
+              <i
+                class="fas fa-star !text-yellow-500 cursor-pointer"
+                title="Mark as Not Important"
+                (click)="toggleImportance(note)"
+              ></i>
+            </span>
+            <span *ngIf="!note.important && note.isHovered && !note.deleted">
+              <i
+                class="fas fa-star !text-gray-300 hover:!text-yellow-500 cursor-pointer"
+                title="Mark as Important"
+                (click)="toggleImportance(note)"
+              ></i>
+            </span>
+
+         
+            <p
+              class="font-bold text-gray-800 whitespace-normal"
+              [ngClass]="{
+                'line-through text-gray-500': note.deleted && note.isHovered,
+              }"
+              [innerHTML]="sanitizeHtml(note.notes)"
+            ></p>
+          </div>
+
+     
+          <div class="flex space-x-2" *ngIf="note.isHovered">
+            <dx-button icon="edit" stylingMode="text" (onClick)="editNote(note)" hint="Edit"></dx-button>
+            <dx-button
+              *ngIf="!note.deleted"
+              icon="trash"
+              stylingMode="text"
+              type="danger"
+              (onClick)="deleteNote(note)"
+              hint="Delete"
+            ></dx-button>
           </div>
         </div>
-      </dx-popup>
+
+
+        <p class="text-sm text-gray-600 italic">{{ note.staff }} - {{ formatDate(note.date) }}</p>
+      </div>
+
+   
+      <div *ngIf="filteredNotes.length === 0" class="p-4 bg-gray-50 text-center text-gray-500">No notes found.</div>
     </div>
+
+    <ng-template #loadingTemplate>
+      <div class="text-center p-4">
+        <dx-load-indicator [visible]="true"></dx-load-indicator>
+      </div>
+    </ng-template>
+  </div> 
+<!-- popupdrawer -->
+<dx-popup
+[(visible)]="isTextEditorPopupVisible"
+[showTitle]="true"
+[dragEnabled]="true"
+[width]="800"
+[height]="600"
+title="Add New Note"
+class="w-full max-w-md p-4"
+[showCloseButton]="true"
+(onHidden)="isTextEditorPopupVisible = false"
+>
+<div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
+  <div class="flex justify-between items-center mb-4">
+    <dx-check-box [(value)]="flagAsImportant" text="Flag as Important"></dx-check-box>
   </div>
 
-  <div class="contacts-section">
-    <div class=".notecontainer" style="display: flex; gap: 10px">
-      <div class="child left-child">
-        <div class="site-notes">
-          <h2>Site Notes</h2>
-          <dx-text-area
-            autoResizeEnabled="true"
-            [value]="gridDataSource[0]?.notes_site?.trim() || ''"
-            [inputAttr]="{ 'aria-label': 'Notes' }"
-          ></dx-text-area>
-        </div>
-      </div>
-      <div class="child right-child">
-        <div class="tabbed-section">
-          <div class="tabs">
-            <button class="tab" *ngFor="let tab of tabs" [class.active]="tab === activeTab" (click)="selectTab(tab)">
-              {{ tab.label }}
-            </button>
-          </div>
-          <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
-            <p>{{ tab.content }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <dx-html-editor [(value)]="newNoteText" [height]="400" (valueChange)="onNoteTextChange($event)">
+    <dxo-toolbar [multiline]="true">
+      <dxi-item name="undo"></dxi-item>
+      <dxi-item name="redo"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item
+        name="size"
+        [acceptedValues]="['8pt', '10pt', '12pt', '14pt', '18pt', '24pt', '36pt']"
+        [options]="{ inputAttr: { 'aria-label': 'Font size' } }"
+      ></dxi-item>
+      <dxi-item
+        name="font"
+        [acceptedValues]="[
+          'Arial',
+          'Courier New',
+          'Georgia',
+          'Impact',
+          'Lucida Console',
+          'Tahoma',
+          'Times New Roman',
+          'Verdana',
+        ]"
+        [options]="{ inputAttr: { 'aria-label': 'Font family' } }"
+      ></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="bold"></dxi-item>
+      <dxi-item name="italic"></dxi-item>
+      <dxi-item name="strike"></dxi-item>
+      <dxi-item name="underline"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="alignLeft"></dxi-item>
+      <dxi-item name="alignCenter"></dxi-item>
+      <dxi-item name="alignRight"></dxi-item>
+      <dxi-item name="alignJustify"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="orderedList"></dxi-item>
+      <dxi-item name="bulletList"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item
+        name="header"
+        [acceptedValues]="[false, 1, 2, 3, 4, 5]"
+        [options]="{ inputAttr: { 'aria-label': 'Header' } }"
+      ></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="color"></dxi-item>
+      <dxi-item name="background"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="link"></dxi-item>
+      <dxi-item name="image"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="clear"></dxi-item>
+      <dxi-item name="codeBlock"></dxi-item>
+      <dxi-item name="blockquote"></dxi-item>
+      <dxi-item name="separator"></dxi-item>
+      <dxi-item name="insertTable"></dxi-item>
+      <dxi-item name="deleteTable"></dxi-item>
+      <dxi-item name="insertRowAbove"></dxi-item>
+      <dxi-item name="insertRowBelow"></dxi-item>
+      <dxi-item name="deleteRow"></dxi-item>
+      <dxi-item name="insertColumnLeft"></dxi-item>
+      <dxi-item name="insertColumnRight"></dxi-item>
+      <dxi-item name="deleteColumn"></dxi-item>
+    </dxo-toolbar>
+    <dxo-media-resizing [enabled]="true"></dxo-media-resizing>
+    <dxo-image-upload [tabs]="'url'" fileUploadMode="base64"></dxo-image-upload>
+  </dx-html-editor>
 </div>
-<!-- <dx-popup
-  [(visible)]="isMeatingPopupVisible"
-  [width]="750"
-  shading="false"
-  [showTitle]="true"
-  showCloseButton="true"
-  title="Schedule a Meeting"
-  [closeOnOutsideClick]="true"
-></dx-popup> -->
-  <app-edit-meeting-call-off-site *ngIf="isMeatingPopupVisible"  [callOffData]="callOffData"  (onClose)="closeMeating()"   ></app-edit-meeting-call-off-site>
 
+<dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="cancelButtonOptions"
+></dxi-toolbar-item>
+<dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="saveButtonOptions"
+></dxi-toolbar-item>
+</dx-popup>
+</dx-drawer>
+
+<!-- Popups and Modals -->
+<app-edit-meeting-call-off-site *ngIf="isMeatingPopupVisible" [callOffData]="callOffData" (onClose)="closeMeating()"></app-edit-meeting-call-off-site>
 <dx-popup [(visible)]="isHouseTypesPopupVisible">
   <servicesModal></servicesModal>
 </dx-popup>
 <dx-popup
+  [width]="800"
+  [height]="700"
   [(visible)]="loadCustemerVisible"
   shading="false"
   [showTitle]="true"
@@ -549,22 +552,20 @@ location="after"
   title="Customers"
   [closeOnOutsideClick]="true"
 >
-  <app-customer></app-customer>
+  <app-popup-customer></app-popup-customer>
 </dx-popup>
-<app-edit-or-add-visit *ngIf="isSyteVisitsPopupVisible"  [callOffData]="callOffData" [isPopupVisible]="isSyteVisitsPopupVisible" (onClose)="onCloseVisiPopup($event)"></app-edit-or-add-visit>
-
+<app-edit-or-add-visit *ngIf="isSyteVisitsPopupVisible" [callOffData]="callOffData" [isPopupVisible]="isSyteVisitsPopupVisible" (onClose)="onCloseVisiPopup($event)"></app-edit-or-add-visit>
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 <houseModal #houseModal></houseModal>
-<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [plotData]="plotData"  (onClose)="closeAddNewPlot()"></app-add-edit-plot>
+<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [plotData]="plotData" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
 <app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
-<app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags"  [callOffData]="callOffData"   (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
-<app-deleted-calloffs-site *ngIf="isDeleteSnagPopupVisible"   [callOffData]="callOffData"  (onClose)="onCloseDeleteSnagPopup()"></app-deleted-calloffs-site>
+<app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags" [callOffData]="callOffData" (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
+<app-deleted-calloffs-site *ngIf="isDeleteSnagPopupVisible" [callOffData]="callOffData" (onClose)="onCloseDeleteSnagPopup()"></app-deleted-calloffs-site>
 <audit-log-site-popup *ngIf="isAuditLogPopupVisible" [siteId]="siteId" (onClose)="onCloseAuditLogPopup()"></audit-log-site-popup>
-<app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" [callOffData]="callOffData"  (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
-<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote"  [callOffData]="callOffData"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
-<!-- <app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote"  [callOffData]="callOffData"  [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes> -->
-
+<app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
+<app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote" [callOffData]="callOffData" [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
 <app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>
-<app-create-reminder *ngIf="isShowCreateReminderpopupVisible" (onClose)="closeAddReminder()"></app-create-reminder>
-<app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData"  [isEditCalloff] ="isEditCalloff"(onClose)="closeEditCalloff()" ></app-edit-call-off-site>
-<app-call-off-color-site  *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
+<app-create-reminder *ngIf="isShowCreateReminderpopupVisible" [reminderData]="reminderData" (onClose)="closeAddReminder()"></app-create-reminder>
+<app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData" [isEditCalloff]="isEditCalloff" (onClose)="closeEditCalloff()"></app-edit-call-off-site>
+<app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
+<app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
