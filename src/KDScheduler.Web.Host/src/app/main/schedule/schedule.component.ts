@@ -263,26 +263,10 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       );
   }
 
-  //--------------------------------- Add CallOff Using Drag And Drop ----------------------------------
-
-  onListDragStart(e: DxDraggableTypes.DragStartEvent) {
-    e.cancel = true;
-  }
-
-  onItemDragStart(e: DxDraggableTypes.DragStartEvent) {
-    e.itemData = e.fromData;
-  }
-
-  onItemDragEnd(e: DxDraggableTypes.DragEndEvent) {
-    if (e.toData) e.cancel = true;
-  }
-
   onCurrentViewChange($event: any) {
     this._schedulerUtilities.currentView = $event;
     this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr, this.scheduler);
   }
-
-  //------------------------------ Context Appointment Menu ------------------------------
 
   onAppointmentContextMenu({ appointmentData }: DxSchedulerTypes.AppointmentContextMenuEvent) {
     this.disabled = false;
@@ -314,7 +298,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     }
   }
 
-  //------------------------------ Context Cell Menu ------------------------------
   onCellContextMenu({ cellData }: DxSchedulerTypes.CellContextMenuEvent): void {
     this.disabled = false;
     this.target = cellClassName;
@@ -352,7 +335,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     ];
   }
 
-  //-------------------------------------------------------------------------------------
   onContextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent) {
     (e.itemData as unknown & { onItemClick: Function }).onItemClick(e);
   }

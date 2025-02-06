@@ -1466,16 +1466,6 @@ public class CallOffAppService(
             callOff.TenantId = (int)AbpSession.TenantId;
         }
 
-        await SaveCallOffAsync(callOff);
-        await CurrentUnitOfWork.SaveChangesAsync();
-
-        var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
-
-        return MapToCallOffDto(callOff, startDateTime, endDateTime);
-    }
-
-    private async Task SaveCallOffAsync(CallOff callOff)
-    {
         try
         {
             await callOffRepository.InsertAsync(callOff);
@@ -1485,6 +1475,9 @@ public class CallOffAppService(
         {
             throw new Exception("Error creating CallOff", ex);
         }
+        var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
+
+        return MapToCallOffDto(callOff, startDateTime, endDateTime);
     }
 
     private static CalloffDto MapToCallOffDto(
@@ -1537,7 +1530,7 @@ public class CallOffAppService(
         }
         else if (model.Id > 0)
         {
-            callOff = await UpdateCallOff(model, assignedStaffName);
+            callOff = await UpdateCallOff(model, assignedStaffName, createdByName);
         }
         else
         {
@@ -1602,7 +1595,11 @@ public class CallOffAppService(
         }
     }
 
-    private async Task<CallOff> UpdateCallOff(CalloffDto model, string assignedStaffName)
+    private async Task<CallOff> UpdateCallOff(
+        CalloffDto model,
+        string assignedStaffName,
+        string createdBy
+    )
     {
         var callOff = await callOffRepository.FirstOrDefaultAsync(x => x.Id == model.Id);
         if (callOff is not null)
@@ -1612,10 +1609,11 @@ public class CallOffAppService(
             callOff.start_time = model.start_time;
             callOff.status = (int)CallOffStatus.Assigned;
             callOff.datescheduled = model.datescheduled.Date;
-
             callOff.ftc_staffid = 0;
             await callOffRepository.UpdateAsync(callOff);
-
+            var vCallOff = await vCallOffRepository.FirstOrDefaultAsync(x =>
+                x.CallRef == callOff.callref
+            );
             var plotServices = await plot_serviceRepository
                 .GetAll()
                 .Where(x => x.callref == model.callref)
@@ -1626,70 +1624,28 @@ public class CallOffAppService(
                 plotService.assignedid = callOff.callref;
                 plotService.assigned = assignedStaffName;
                 await plot_serviceRepository.UpdateAsync(plotService);
-
-                var auditEntry = new Audit
-                {
-                    siteid = callOff.siteid,
-                    plotid = plotService.plotid,
-                    customerid = plotService.assignedid,
-                    callref = plotService.callref,
-                    description =
-                        $"Assigned CALLOFF Ref: {plotService.callref} To {assignedStaffName} On {DateTime.Now.Date}",
-                    type = 1,
-                    fullname = assignedStaffName,
-                    staffid = callOff.staffid,
-                    date = DateTime.Now,
-                    fulldescription = null,
-                };
-
-                await auditRepository.InsertAsync(auditEntry);
             }
+            var auditEntry = new Audit
+            {
+                siteid = callOff.siteid,
+                plotid = 0,
+                customerid = vCallOff?.CustomerId ?? 0,
+                callref = callOff.callref,
+                description =
+                    $"Assigned CALLOFF Ref: {callOff.callref} To {assignedStaffName} On {DateTime.Now.Date}",
+                type = 1,
+                fullname = createdBy,
+                staffid = (int)AbpSession.TenantId,
+                date = DateTime.Now,
+                fulldescription = null,
+            };
+
+            await auditRepository.InsertAsync(auditEntry);
 
             await CurrentUnitOfWork.SaveChangesAsync();
         }
 
         return callOff;
-    }
-
-    private async Task<double> CalculateCompleteSite(int siteId)
-    {
-        double completedPercentage;
-        var plots = await plotRepository.GetAll().Where(p => p.siteid == siteId).ToListAsync();
-        var plotServices = await plot_serviceRepository
-            .GetAll()
-            .Where(ps => ps.siteid == siteId && !ps.deleted)
-            .ToListAsync(); // All plot services for the site
-
-        if (plots.Count == 0)
-        {
-            completedPercentage = 0;
-        }
-        else
-        {
-            var totalPlots = plots.Count;
-            var plotCompletionPercentages = plots.Select(plot =>
-            {
-                var servicesForPlot = plotServices.Where(ps => ps.plotid == plot.Id);
-                var totalServices = servicesForPlot.Count();
-
-                if (totalServices == 0)
-                    return 0.0;
-
-                var completedServices = servicesForPlot.Count(ps => ps.status == 3);
-                return (double)completedServices / totalServices;
-            });
-
-            var plotsCompleted = plotCompletionPercentages.Sum();
-            completedPercentage = plotsCompleted / totalPlots * 100;
-
-            int completedStatus = completedPercentage switch
-            {
-                0 => 0,
-                100 => 2,
-                _ => 1,
-            };
-        }
-        return completedPercentage;
     }
 
     private static void PopulateCallOffFields(
@@ -1755,6 +1711,15 @@ public class CallOffAppService(
         {
             await DeleteCallOffAsync(id, callRef, isSingle);
         }
+
+        try
+        {
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Delete)]
@@ -1783,7 +1748,7 @@ public class CallOffAppService(
             if (callOff == null)
                 continue;
 
-            await UpdateCallOffAsync(callOff, CallOffStatus.UnAssigned, deleted: true);
+            await UpdateCallOffAsync(callOff, CallOffStatus.UnAssigned, true, isSingle);
 
             await LogAudit(
                 callOff,
@@ -1808,20 +1773,14 @@ public class CallOffAppService(
 
         foreach (var callOff in callOffs)
         {
+            StringBuilder messageForLog =
+                new($"Remove CALLOFF Ref: {callOff.callref} Against {callOff.staff}");
             if (callOff == null)
                 continue;
 
-            await UpdateCallOffAsync(callOff, CallOffStatus.PartAssigned, deleted: false);
-
-            await LogAudit(
-                callOff,
-                $"Remove CALLOFF Ref: {callOff.callref} Against {callOff.staff}"
-            );
-
+            await UpdateCallOffAsync(callOff, CallOffStatus.PartAssigned, false, isSingle);
+            await LogAudit(callOff, messageForLog.ToString());
             await UpdatePlotServiceAsync(callOff.callref, CallOffStatus.PartAssigned, false);
-
-            await UpdateCallOffsIndexStaffQtyAsync(callOff.callref, increment: true);
-
             await UpdateSiteStatusAsync(callOff.siteid);
         }
     }
@@ -1833,13 +1792,18 @@ public class CallOffAppService(
             : await callOffRepository.GetAll().Where(x => x.callref == callRef).ToListAsync();
     }
 
-    private async Task UpdateCallOffAsync(CallOff callOff, CallOffStatus status, bool deleted)
+    private async Task UpdateCallOffAsync(
+        CallOff callOff,
+        CallOffStatus status,
+        bool deleted,
+        bool isSingle
+    )
     {
         callOff.staffid = 0;
         callOff.staff = string.Empty;
         callOff.status = (int)status;
         callOff.deleted = deleted ? 1 : callOff.deleted;
-
+        callOff.index_staff_qty = isSingle ? callOff.index_staff_qty - 1 : 0;
         await callOffRepository.UpdateAsync(callOff);
     }
 
@@ -1966,16 +1930,66 @@ public class CallOffAppService(
 
     private async Task UpdateSiteStatusAsync(int siteId)
     {
-        var site = await siteRepository.FirstOrDefaultAsync(x => x.id == siteId);
+        var site = await siteRepository.FirstOrDefaultAsync(x => x.Id == siteId);
 
         if (site == null)
             return;
 
-        var completionPercentage = await CalculateCompleteSite(site.id);
+        var completionPercentage = await CalculateCompleteSite(site.Id);
         site.status = 0;
         site.complete = (int)completionPercentage;
 
         await siteRepository.UpdateAsync(site);
+
+        try
+        {
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
+    }
+
+    private async Task<double> CalculateCompleteSite(int siteId)
+    {
+        double completedPercentage;
+        var plots = await plotRepository.GetAll().Where(p => p.siteid == siteId).ToListAsync();
+        var plotServices = await plot_serviceRepository
+            .GetAll()
+            .Where(ps => ps.siteid == siteId && !ps.deleted)
+            .ToListAsync();
+
+        if (plots.Count == 0)
+        {
+            completedPercentage = 0;
+        }
+        else
+        {
+            var totalPlots = plots.Count;
+            var plotCompletionPercentages = plots.Select(plot =>
+            {
+                var servicesForPlot = plotServices.Where(ps => ps.plotid == plot.Id);
+                var totalServices = servicesForPlot.Count();
+
+                if (totalServices == 0)
+                    return 0.0;
+
+                var completedServices = servicesForPlot.Count(ps => ps.status == 3);
+                return (double)completedServices / totalServices;
+            });
+
+            var plotsCompleted = plotCompletionPercentages.Sum();
+            completedPercentage = plotsCompleted / totalPlots * 100;
+
+            int completedStatus = completedPercentage switch
+            {
+                0 => 0,
+                100 => 2,
+                _ => 1,
+            };
+        }
+        return completedPercentage;
     }
 
     private async Task MarkReminderDeletedAsync(int callRef)
@@ -2071,7 +2085,7 @@ public class CallOffAppService(
 
     private async Task UpdateSiteStatus(int siteId, SiteStatus status)
     {
-        var site = await siteRepository.FirstOrDefaultAsync(x => x.id == siteId);
+        var site = await siteRepository.FirstOrDefaultAsync(x => x.Id == siteId);
         if (site != null)
         {
             site.status = (int)status;

@@ -1,0 +1,43 @@
+<dx-accordion
+  [multiple]="false"
+  [collapsible]="true"
+  [deferRendering]="false"
+  [animationDuration]="300"
+  [activeStateEnabled]="true"
+  [dataSource]="_schedulerUtilities.accordionData"
+  [selectedItemKeys]="[_schedulerUtilities.accordionData[0]]"
+>
+  <div *dxTemplate="let section of 'title'">
+    <div class="font-sans font-bold">{{ section.title }}</div>
+  </div>
+
+  <div *dxTemplate="let section of 'item'">
+    <dx-scroll-view class="w-full max-h-[calc(100vh-379px)] overflow-y-auto">
+      <dx-draggable
+        data="dropArea"
+        (onDragStart)="onListDragStart($event)"
+        [group]="_schedulerUtilities.draggingGroupName"
+      >
+        <dx-draggable
+          [clone]="true"
+          [data]="task"
+          *ngFor="let task of section.tasks"
+          (onDragEnd)="onItemDragEnd($event)"
+          (onDragStart)="onItemDragStart($event)"
+          [group]="_schedulerUtilities.draggingGroupName"
+          (click)="_schedulerContextMenu.onTaskClick(task)"
+          class="mb-3 dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
+        >
+          <img
+            class="w-6"
+            alt="Task Icon"
+            [src]="_schedulerUtilities.getTaskIcon(task, _schedulerUtilities.currentTasks)"
+          />
+          <span [title]="task.text" class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2">
+            {{ task.text }}
+          </span>
+        </dx-draggable>
+      </dx-draggable>
+    </dx-scroll-view>
+  </div>
+</dx-accordion>
