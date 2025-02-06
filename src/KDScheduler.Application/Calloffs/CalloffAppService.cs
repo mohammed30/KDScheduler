@@ -1712,14 +1712,7 @@ public class CallOffAppService(
             await DeleteCallOffAsync(id, callRef, isSingle);
         }
 
-        try
-        {
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        await CurrentUnitOfWork.SaveChangesAsync();
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Delete)]
@@ -1940,15 +1933,6 @@ public class CallOffAppService(
         site.complete = (int)completionPercentage;
 
         await siteRepository.UpdateAsync(site);
-
-        try
-        {
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
     }
 
     private async Task<double> CalculateCompleteSite(int siteId)
