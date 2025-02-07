@@ -368,6 +368,65 @@ GetSiteDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
+// /api/services/app/Site/
+// updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
+//   const apiUrl = `/api/services/app/Site/UpdateCallOffForPlot?callOffId=${encodeURIComponent(callOffId)}&plotId=${encodeURIComponent(plotId)}&columnName=${encodeURIComponent(columnName)}`;
+//   return this.http.post(apiUrl, {}, { responseType: 'text' });
+// }
+updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
+  const apiUrl = `${this.baseUrl}/api/services/app/Site/UpdateCallOffForPlot`;
+
+  const params = new HttpParams()
+    .set('callOffId', callOffId)
+    .set('plotId', plotId)
+    .set('columnName', columnName);
+
+  return this.http.put(apiUrl, null, { params });
+}
+
+
+// updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
+//    const url = `${this.baseUrl} /api/services/app/Site/UpdateCallOffForPlot?callOffId=${encodeURIComponent(callOffId)}&plotId=${encodeURIComponent(plotId)}&columnName=${encodeURIComponent(columnName)}`;
+//    console.log(url,'urrrrrrrrrrrrl');
+//    const options = {
+//     headers: new HttpHeaders({
+//       'Accept': 'application/json',
+//       'Content-Type': 'application/json',
+//     }),
+//   };
+
+//   return this.http.post(url, { callOffId }, options);
+// }
+// DeleteSiteContact(contactId: string): Observable<any> {
+//   const url = `${this.baseUrl}/api/services/app/Customer/DeleteSiteContact?contactId=${encodeURIComponent(contactId)}`;
+//   const options = {
+//     headers: new HttpHeaders({
+//       'Accept': 'application/json',
+//       'Content-Type': 'application/json',
+//     }),
+//   };
+
+//   return this.http.post(url, { contactId }, options);
+// }
+
+updateSiteCustomerByID(siteId: string, customerId: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/updateSiteCustomerByID`;
+
+  const params = new HttpParams()
+    .set('siteId', siteId)
+    .set('customerId', customerId);
+
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params
+  };
+
+  return this.http.put(url, null, options); // Sending `null` as body since we're using query params
+}
+
+
 UpdateSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Site/UpdateSiteDetails`;
   let params = new HttpParams()
@@ -382,17 +441,19 @@ UpdateSiteDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
-Deleteeminder(reference: number): Observable<any> {
-  const url = `${this.baseUrl}/api/services/app/Customer/DeleteReminder?reference=${encodeURIComponent(reference)}`;
+DeleteReminder(reference: number): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/DeleteReminder`;
+  
   const options = {
     headers: new HttpHeaders({
       'Accept': 'application/json',
-      'Content-Type': 'application/json',
     }),
+    params: new HttpParams().set('reference', reference.toString()), // Passing reference as query param
   };
 
-  return this.http.post(url, { reference }, options);
+  return this.http.delete(url, options);
 }
+
 createReminder(model: RemindersDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/createReminder`;
   const content = JSON.stringify(model);

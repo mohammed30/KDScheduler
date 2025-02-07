@@ -1816,7 +1816,7 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("An error occurred while saving the plot. Please try again.");
         }
     }
-
+    [HttpDelete]
      public async Task DeleteReminder(int reference)
         {
             try

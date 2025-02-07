@@ -24,7 +24,8 @@ throw new Error('Method not implemented.');
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<boolean>();
   isSaving: boolean = false;
-  
+  @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
+
   @Input() reminderData: RemindersUpdateModel;
   employees: Tab[];
   isShowCreateReminderpopupVisible : boolean = true;
@@ -123,7 +124,7 @@ deleteReminder() {
     console.error('Reminder data is missing.');
     return;
 }
-    this._EditSiteAppServiceProxy.Deleteeminder(this.reminderData.callRef).subscribe({
+    this._EditSiteAppServiceProxy.DeleteReminder(this.reminderData.callRef).subscribe({
       next: (response) => {
         // this._schedulerCommand.ShowMessage('Reminder added successfully.', MessagesTypes.success);
         // this.isSaving = false;
@@ -163,6 +164,7 @@ deleteReminder() {
             this.isSaving = false;
             this.isPopupVisible = false;
             this.onClose.emit(true); 
+            this.MainGridUpdated.emit();
         },
         error: (err) => {
             this._schedulerCommand.ShowMessage('Failed to save Reminder.', MessagesTypes.error);

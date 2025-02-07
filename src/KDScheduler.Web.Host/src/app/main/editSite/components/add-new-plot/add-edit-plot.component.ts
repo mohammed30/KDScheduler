@@ -18,6 +18,8 @@ import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 export class AddEditPlotComponent implements OnInit ,OnChanges {
   statuses = TaskStatus.STATUSES;
   @Input() isPopupVisible: boolean;
+  @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
+
   // @Input() IsEdit: boolean;
   // @Input() plotId: string;
   @Output() onClose = new EventEmitter<boolean>();
@@ -280,6 +282,7 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
         forkJoin(saveObservables).subscribe({
           next: () => {
             this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
+            this.MainGridUpdated.emit();
             this.closePopup(true);
           },
           error: (error) => {
@@ -312,7 +315,7 @@ if (this.plotData.IsEdit== true) {
     // console.log('House Type Selected:', e.selectedItem.name);
     // this.plotId ="61804"
     
-    if (this.plotData.IsEdit == true){
+    if (this.plotData.IsEdit == false){
       debugger
     this.GetHouseServicesByHouseId(house_id);
   }

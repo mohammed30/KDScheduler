@@ -290,6 +290,8 @@
                 </div>
               </dxi-item>
             </dxo-toolbar>
+            <!-- <dxi-column dataField="plotid" caption="Plot ID" [visible]="false"></dxi-column> -->
+
           </dx-data-grid>
           <dx-load-panel
             [visible]="loadIndicatorVisible"
@@ -552,12 +554,12 @@ class="w-full max-w-md p-4"
   title="Customers"
   [closeOnOutsideClick]="true"
 >
-  <app-popup-customer></app-popup-customer>
+  <app-popup-customer [siteId]="siteId" (siteUpdated)="handleSiteUpdated()"></app-popup-customer>
 </dx-popup>
 <app-edit-or-add-visit *ngIf="isSyteVisitsPopupVisible" [callOffData]="callOffData" [isPopupVisible]="isSyteVisitsPopupVisible" (onClose)="onCloseVisiPopup($event)"></app-edit-or-add-visit>
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
 <houseModal #houseModal></houseModal>
-<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [plotData]="plotData" (onClose)="closeAddNewPlot()"></app-add-edit-plot>
+<app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeAddNewPlot()"></app-add-edit-plot>
 <app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
 <app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags" [callOffData]="callOffData" (onClose)="onCloseEditSnagPopup()"></app-edit-snag>
 <app-deleted-calloffs-site *ngIf="isDeleteSnagPopupVisible" [callOffData]="callOffData" (onClose)="onCloseDeleteSnagPopup()"></app-deleted-calloffs-site>
@@ -565,7 +567,7 @@ class="w-full max-w-md p-4"
 <app-variation-rules *ngIf="isVariationRulesPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseVariationRulesPopup()"></app-variation-rules>
 <app-admin-site-notes *ngIf="isAdminSiteNotesPopupVisible" [IsAdminSiteNote]="IsAdminSiteNote" [callOffData]="callOffData" [siteId]="siteId" (onClose)="onCloseAdminSiteNotesPopup()"></app-admin-site-notes>
 <app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>
-<app-create-reminder *ngIf="isShowCreateReminderpopupVisible" [reminderData]="reminderData" (onClose)="closeAddReminder()"></app-create-reminder>
+<app-create-reminder *ngIf="isShowCreateReminderpopupVisible" [reminderData]="reminderData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddReminder()"></app-create-reminder>
 <app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData" [isEditCalloff]="isEditCalloff" (onClose)="closeEditCalloff()"></app-edit-call-off-site>
 <app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
 <app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
