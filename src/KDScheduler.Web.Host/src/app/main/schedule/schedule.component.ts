@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
-import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 import { DxSchedulerComponent, DxSchedulerTypes } from 'devextreme-angular/ui/scheduler';
 import { tasksModel } from './models/tasks-model';
 import { Resource } from './models/applicator-model';
@@ -12,6 +11,7 @@ import { StatusClassesWithGradient } from './Enums/status-classes';
 import { AppointmentCondition } from './Enums/appointment-condition';
 import { SchedulerUtilitiesService } from './services/scheduler-utilities.service';
 import { SchedulerContextMenuService } from './services/scheduler-context-menu.service';
+import Resizable from 'devextreme/ui/resizable';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -149,7 +149,13 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   onAppointmentRendered(e: DxSchedulerTypes.AppointmentRenderedEvent): void {
     const appointment = e.targetedAppointmentData || e.appointmentData;
-    if (!appointment) return;
+    const appointmentElement = e.appointmentElement;
+
+    if (!appointment || !appointmentElement) return;
+    const instance = Resizable.getInstance(appointmentElement) as Resizable;
+    instance.option('onResizeStart', this.onAssignedResizeStart.bind(this));
+    instance.option('onResizeEnd', this.onAssignedResizeEnd.bind(this));
+
     const { status, typeId, callref, note_count, index_staff_qty, isGhost } = appointment;
     const condition = this._schedulerQuery.getAppointmentCondition(typeId, status);
     if (callref && !isGhost) e.appointmentElement.setAttribute('data-callref', callref);
@@ -235,10 +241,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const taskStartDate = this._schedulerUtilities.parseDate(task.dateScheduled);
     const taskEndDate = this._schedulerUtilities.parseDate(task.endDate);
     const slotStartDate = this._schedulerUtilities.parseDate(slotDetails.startDate);
-    slotStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), 0, 0);
+    if (taskStartDate) slotStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), 0, 0);
     const slotEndDate = this._schedulerUtilities.parseDate(slotDetails.endDate);
-
-    if (taskStartDate.getTime() !== slotStartDate.getTime()) {
+    if (!taskStartDate) {
+      this._schedulerUtilities.updateTaskDates(
+        task,
+        taskStartDate,
+        taskEndDate,
+        slotStartDate,
+        slotEndDate,
+        slotDetails,
+      );
+    } else if (taskStartDate.getTime() !== slotStartDate.getTime()) {
       this._schedulerUtilities.isAppointmentFeched = true;
       const confirmationMessage = this._schedulerUtilities.getDateMismatchMessage(taskStartDate, slotStartDate);
       this.message.confirm(confirmationMessage, 'Dates do not match!!', (result: boolean) => {
@@ -267,7 +281,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this._schedulerUtilities.currentView = $event;
     this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr, this.scheduler);
   }
-
+  //---------------------------------- Context menu -------------------------------------------------------
   onAppointmentContextMenu({ appointmentData }: DxSchedulerTypes.AppointmentContextMenuEvent) {
     this.disabled = false;
     this.target = appointmentClassName;
@@ -280,6 +294,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         element,
         this.scheduler,
         this.message,
+        this.cdr,
       );
     else if (element.isGhost)
       this._schedulerContextMenu.contextMenuItems = this._schedulerContextMenu.getGhostContextMenu(
@@ -293,8 +308,9 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         element,
         this.scheduler,
         this.message,
+        this.cdr,
       );
-      this._schedulerContextMenu.addStatusSpecificItems(element, scheduler);
+      this._schedulerContextMenu.addStatusSpecificItems(element, scheduler, this.cdr);
     }
   }
 
@@ -338,7 +354,17 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   onContextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent) {
     (e.itemData as unknown & { onItemClick: Function }).onItemClick(e);
   }
+  //------------------------------------- Resize appointment ------------------------------------------------
 
+  onAssignedResizeStart(e: any) {
+    console.log('Resize Start', e);
+  }
+
+  onAssignedResizeEnd(e: any) {
+    console.log('Resize End', e);
+  }
+
+  //---------------------------------------------------------------------------------------------------------------
   ngOnDestroy(): void {
     this.scheduler.instance.dispose();
     this._schedulerUtilities.applicators = [];

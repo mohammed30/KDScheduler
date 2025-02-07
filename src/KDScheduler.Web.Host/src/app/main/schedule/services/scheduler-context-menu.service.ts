@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { schedulerCommandService } from './scheduler-command.service';
 import { schedulerQueryService } from './scheduler-query.service';
 import { SchedulerUtilitiesService } from './scheduler-utilities.service';
@@ -90,7 +90,7 @@ export class SchedulerContextMenuService {
       });
   }
 
-  getConditionBasedMenu(element: Appointment, scheduler: any, message: any): any[] {
+  getConditionBasedMenu(element: Appointment, scheduler: any, message: any, cdr: any): any[] {
     const isInOffice = element.typeId === CallOffType.InOffice;
     const isUnavailable = element.typeId === CallOffType.UnAvailable;
     const isSickAndHoliday = element.typeId === CallOffType.SickAndHoliday;
@@ -99,7 +99,7 @@ export class SchedulerContextMenuService {
       return [
         {
           ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
-          onItemClick: () => this.deleteAppointment(element, false, true, scheduler, message),
+          onItemClick: () => this.deleteAppointment(element, false, true, scheduler, message, cdr),
         },
       ];
     else if (isSickAndHoliday) return [];
@@ -119,12 +119,12 @@ export class SchedulerContextMenuService {
       },
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
-        onItemClick: () => this.deleteAppointment(element, true, true, scheduler, message),
+        onItemClick: () => this.deleteAppointment(element, true, true, scheduler, message, cdr),
       },
     ];
   }
 
-  getDefaultMenuItems(element: Appointment, scheduler: any, message: any): any[] {
+  getDefaultMenuItems(element: Appointment, scheduler: any, message: any, cdr: any): any[] {
     const notesText = element.note_count > 0 ? 'Edit/Add Notes' : 'Add Notes';
     ContextMenuItemsConfig[ContextMenuItemKey.AddOrEditNotes] = {
       text: notesText,
@@ -134,22 +134,22 @@ export class SchedulerContextMenuService {
     const deleteSubMenu = [
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.DeleteSingle],
-        onItemClick: () => this.deleteAppointment(element, false, true, scheduler, message),
+        onItemClick: () => this.deleteAppointment(element, false, true, scheduler, message, cdr),
       },
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.DeleteGroup],
-        onItemClick: () => this.deleteAppointment(element, false, false, scheduler, message),
+        onItemClick: () => this.deleteAppointment(element, false, false, scheduler, message, cdr),
       },
     ];
 
     const removeSubMenu = [
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveSingle],
-        onItemClick: () => this.deleteAppointment(element, true, true, scheduler, message),
+        onItemClick: () => this.deleteAppointment(element, true, true, scheduler, message, cdr),
       },
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveGroup],
-        onItemClick: () => this.deleteAppointment(element, true, false, scheduler, message),
+        onItemClick: () => this.deleteAppointment(element, true, false, scheduler, message, cdr),
       },
     ];
 
@@ -161,7 +161,7 @@ export class SchedulerContextMenuService {
           }
         : {
             ...ContextMenuItemsConfig[ContextMenuItemKey.Delete],
-            onItemClick: () => this.deleteAppointment(element, false, true, scheduler, message),
+            onItemClick: () => this.deleteAppointment(element, false, true, scheduler, message, cdr),
           };
 
     const removeMenuItem =
@@ -172,7 +172,7 @@ export class SchedulerContextMenuService {
           }
         : {
             ...ContextMenuItemsConfig[ContextMenuItemKey.RemoveFromCalendar],
-            onItemClick: () => this.deleteAppointment(element, true, true, scheduler, message),
+            onItemClick: () => this.deleteAppointment(element, true, true, scheduler, message, cdr),
           };
 
     return [
@@ -203,23 +203,23 @@ export class SchedulerContextMenuService {
     ];
   }
 
-  addStatusSpecificItems(element: Appointment, scheduler: any): void {
+  addStatusSpecificItems(element: Appointment, scheduler: any, cdr: any): void {
     const statusSpecificItems: any[] = [
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.Complete],
-        onItemClick: () => this.updateStatus(element, CallOffStatus.Completed, scheduler),
+        onItemClick: () => this.updateStatus(element, CallOffStatus.Completed, scheduler, cdr),
       },
     ];
 
     if (element.status === CallOffStatus.Assigned) {
       statusSpecificItems.push({
         ...ContextMenuItemsConfig[ContextMenuItemKey.Confirm],
-        onItemClick: () => this.updateStatus(element, CallOffStatus.Confirmed, scheduler),
+        onItemClick: () => this.updateStatus(element, CallOffStatus.Confirmed, scheduler, cdr),
       });
     } else if (element.status === CallOffStatus.Confirmed) {
       statusSpecificItems.push({
         ...ContextMenuItemsConfig[ContextMenuItemKey.Unconfirm],
-        onItemClick: () => this.updateStatus(element, CallOffStatus.Assigned, scheduler),
+        onItemClick: () => this.updateStatus(element, CallOffStatus.Assigned, scheduler, cdr),
       });
     }
 
@@ -237,7 +237,7 @@ export class SchedulerContextMenuService {
     else this.contextMenuItems.push(...statusSpecificItems);
   }
 
-  private updateStatus(element: Appointment, newStatus: CallOffStatus, scheduler: any): void {
+  private updateStatus(element: Appointment, newStatus: CallOffStatus, scheduler: any, cdr: any): void {
     if (newStatus === CallOffStatus.Completed) this.showCompletionPopup(element);
     else {
       const params: CompleteParams = {
@@ -247,7 +247,7 @@ export class SchedulerContextMenuService {
         callRef: element.callref,
       };
 
-      this.executeUpdateStatus(params, scheduler);
+      this.executeUpdateStatus(params, scheduler, cdr);
     }
   }
 
@@ -270,6 +270,7 @@ export class SchedulerContextMenuService {
     event: { completionDate: Date; isPartComplete: boolean; selectedServices: VCalloffService[] },
     scheduler: any,
     message: any,
+    cdr: any,
   ) {
     const newStatus = CallOffStatus.Completed;
 
@@ -293,7 +294,7 @@ export class SchedulerContextMenuService {
               callRef: this.selectedAppointmentForUpdateStatus.callref,
             };
 
-            this.executeUpdateStatus(params, scheduler);
+            this.executeUpdateStatus(params, scheduler, cdr);
           }
         },
       );
@@ -305,18 +306,21 @@ export class SchedulerContextMenuService {
         callRef: this.selectedAppointmentForUpdateStatus.callref,
       };
 
-      this.executeUpdateStatus(params, scheduler);
+      this.executeUpdateStatus(params, scheduler, cdr);
     }
   }
 
-  private executeUpdateStatus(params: CompleteParams, scheduler: dxScheduler): void {
+  private executeUpdateStatus(params: CompleteParams, scheduler: dxScheduler, cdr: any): void {
     this._schedulerUtilities.isAppointmentFeched = false;
 
     this._schedulerCommand
       .UpdateCallOffStatus(params)
       .pipe(
         take(1),
-        finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
+        finalize(() => {
+          this._schedulerUtilities.isAppointmentFeched = true;
+          cdr.markForCheck();
+        }),
       )
       .subscribe({
         next: () => {
@@ -329,11 +333,11 @@ export class SchedulerContextMenuService {
             if (
               params.newStatus === CallOffStatus.Completed &&
               this.selectedAppointmentForUpdateStatus.typeId === CallOffType.CallOff
-            ) {
-              this._schedulerUtilities.getTasks();
+            )
               this.updateAppointment(element);
-            }
-            scheduler.updateAppointment(element, element);
+
+            this._schedulerUtilities.getTasks();
+            scheduler.updateAppointment(this._schedulerUtilities.appointmentsData[index], element);
             this._schedulerUtilities.showSuccessMessage(`Status updated for call off ${params.callRef} successfully`);
             this._schedulerUtilities.focusOnCallOff(params.callRef);
           }
@@ -384,6 +388,7 @@ export class SchedulerContextMenuService {
     isSingle = true,
     scheduler: any,
     message: any,
+    cdr: ChangeDetectorRef,
   ): void {
     const action = isRemove ? 'Remove' : 'Delete';
     const messageText = `Are you sure you want to ${action} this '${appointmentData.text}' appointment?`;
@@ -393,19 +398,19 @@ export class SchedulerContextMenuService {
       this._schedulerUtilities.isAppointmentFeched = false;
       this._schedulerCommand
         .deleteCalloff(appointmentData.id, appointmentData.callref, isRemove, isSingle)
-        .pipe(
-          take(1),
-          finalize(() => (this._schedulerUtilities.isAppointmentFeched = true)),
-        )
+        .pipe(take(1))
         .subscribe({
           next: () => {
             this._schedulerUtilities.getTasks();
             scheduler.instance.deleteAppointment(appointmentData);
             this._schedulerUtilities.showSuccessMessage(`CallOff ${action}d successfully: ${appointmentData.callref}`);
+            cdr.detectChanges();
+            this._schedulerUtilities.isAppointmentFeched = true;
           },
           error: (error) => {
             this._schedulerUtilities.showErrorMessage(`Failed to ${action} appointment.`);
             console.error(`Failed to ${action.toLowerCase()} appointment: ${error}`);
+            this._schedulerUtilities.isAppointmentFeched = true;
           },
         });
     };

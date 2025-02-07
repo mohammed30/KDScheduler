@@ -57,7 +57,7 @@
                 (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler)"
               >
                 <dxo-scrolling mode="standard"></dxo-scrolling>
-                <dxo-editing [allowDragging]="true" [allowResizing]="false" [allowUpdating]="true"></dxo-editing>
+                <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
 
                 <!-- Views Configuration -->
                 <dxi-view
@@ -203,5 +203,5 @@
   *ngIf="_schedulerContextMenu.isPopupForConfirmCompelteVisiable"
   [isVisible]="_schedulerContextMenu.isPopupForConfirmCompelteVisiable"
   (cancel)="_schedulerContextMenu.isPopupForConfirmCompelteVisiable = false"
-  (confirm)="_schedulerContextMenu.handleConfirmation($event, this.scheduler.instance, this.message)"
+  (confirm)="_schedulerContextMenu.handleConfirmation($event, this.scheduler.instance, this.message, cdr)"
 ></app-confirmation-popup>

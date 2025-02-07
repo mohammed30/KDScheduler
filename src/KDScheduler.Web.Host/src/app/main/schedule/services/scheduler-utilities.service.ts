@@ -153,7 +153,7 @@ export class SchedulerUtilitiesService {
       10: () => StatusClassesSite.Complete,
       11: () => StatusClassesSite.CompleteSplit,
     };
-  
+
     // Fallback to Default if status doesn't match any defined case
     return statusClassMap[status]?.() ?? StatusClassesSite.UnAssigned;
   }
@@ -853,7 +853,13 @@ export class SchedulerUtilitiesService {
     const updatedStartDate = this.adjustStartDate(taskStartDate, slotStartDate);
     task.dateScheduled = updatedStartDate.toISOString();
 
-    const updatedEndDate = this.calculateEndDate(taskEndDate, updatedStartDate, taskStartDate, slotEndDate);
+    const updatedEndDate = this.calculateEndDate(
+      taskEndDate,
+      updatedStartDate,
+      taskStartDate,
+      slotEndDate,
+      task.duration,
+    );
     task.endDate = updatedEndDate.toISOString();
 
     const result = this.adjustTaskToAvailablePeriod(
@@ -884,7 +890,13 @@ export class SchedulerUtilitiesService {
     const updatedStartDate = this.adjustStartDate(callOffStartDate, slotStartDate);
     callOff.datescheduled = DateTime.fromJSDate(updatedStartDate);
 
-    const updatedEndDate = this.calculateEndDate(callOffEndDate, updatedStartDate, callOffStartDate, slotEndDate);
+    const updatedEndDate = this.calculateEndDate(
+      callOffEndDate,
+      updatedStartDate,
+      callOffStartDate,
+      slotEndDate,
+      callOff.duration,
+    );
     callOff.endDate = updatedEndDate;
 
     const result = this.adjustAppointmentToAvailablePeriod(
@@ -906,18 +918,64 @@ export class SchedulerUtilitiesService {
 
   private adjustStartDate(taskStartDate: Date, slotStartDate: Date): Date {
     const updatedStartDate = new Date(slotStartDate);
-    updatedStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), taskStartDate.getSeconds(), 0);
+    if (taskStartDate)
+      updatedStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), taskStartDate.getSeconds(), 0);
+    else updatedStartDate.setHours(8, 0, 0, 0);
     return updatedStartDate;
   }
 
-  private calculateEndDate(taskEndDate: Date, updatedStartDate: Date, taskStartDate: Date, slotEndDate: Date): Date {
-    if (taskEndDate.getTime() <= slotEndDate.getTime()) {
-      const updatedEndDate = new Date(slotEndDate);
-      updatedEndDate.setHours(taskEndDate.getHours(), taskEndDate.getMinutes(), taskEndDate.getSeconds(), 0);
-      return updatedEndDate;
+  private calculateEndDate(
+    taskEndDate: Date | null,
+    updatedStartDate: Date,
+    taskStartDate: Date | null,
+    slotEndDate: Date,
+    taskDurationPercent: number | null,
+  ): Date {
+    const WORK_DAY_HOURS = 10;
+    const WORK_DAY_MINUTES = WORK_DAY_HOURS * 60;
+    const START_HOUR = 8;
+    const END_HOUR = 18;
+
+    if (taskEndDate) {
+      if (taskEndDate.getTime() <= slotEndDate.getTime()) {
+        const updatedEndDate = new Date(slotEndDate);
+        updatedEndDate.setHours(taskEndDate.getHours(), taskEndDate.getMinutes(), taskEndDate.getSeconds(), 0);
+        return updatedEndDate;
+      }
+      return new Date(
+        updatedStartDate.getTime() + (taskEndDate.getTime() - (taskStartDate?.getTime() || updatedStartDate.getTime())),
+      );
     }
 
-    return new Date(updatedStartDate.getTime() + (taskEndDate.getTime() - taskStartDate.getTime()));
+    let remainingMinutes = 0;
+
+    if (taskDurationPercent !== null) remainingMinutes = (taskDurationPercent / 100) * WORK_DAY_MINUTES;
+    else if (taskStartDate) remainingMinutes = (updatedStartDate.getTime() - taskStartDate.getTime()) / 60000;
+    else return new Date(slotEndDate);
+
+    let currentDate = new Date(updatedStartDate);
+    let startTime = new Date(currentDate);
+
+    if (updatedStartDate.getHours() >= END_HOUR) {
+      currentDate.setDate(currentDate.getDate() + 1);
+      startTime.setDate(currentDate.getDate());
+      startTime.setHours(START_HOUR, 0, 0, 0);
+    } else if (updatedStartDate.getHours() < START_HOUR) startTime.setHours(START_HOUR, 0, 0, 0);
+    else startTime = new Date(updatedStartDate);
+
+    while (remainingMinutes > 0) {
+      const availableMinutesToday =
+        WORK_DAY_MINUTES - ((startTime.getHours() - START_HOUR) * 60 + startTime.getMinutes());
+
+      if (remainingMinutes <= availableMinutesToday) return new Date(startTime.getTime() + remainingMinutes * 60000);
+
+      remainingMinutes -= availableMinutesToday;
+      currentDate.setDate(currentDate.getDate() + 1);
+      startTime.setDate(currentDate.getDate());
+      startTime.setHours(START_HOUR, 0, 0, 0);
+    }
+
+    return startTime;
   }
 
   getDateMismatchMessage(taskDate: Date, slotDate: Date): string {
