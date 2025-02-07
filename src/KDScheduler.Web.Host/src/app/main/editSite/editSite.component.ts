@@ -49,6 +49,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   @ViewChild(DxDrawerComponent, { static: false }) drawer: DxDrawerComponent;
   dataSourceAuditLog: any;
   isMainPopupVisible: boolean;
+  leftClickedCell: { rowIndex: number; columnIndex: number; value: any; columnName: string; };
+  rightClickedCell: { rowIndex: any; columnIndex: any; value: any; columnName: any; };
 
   onRowRemoved(event: RowRemovedEvent) {
    
@@ -655,7 +657,10 @@ loadOptions: any = {
        note.important = !note.important;
        this.updateNote(note, true);
      }
-   
+     handleSiteUpdated(): void {
+      debugger
+      this.GetSiteDetails(this.siteId);
+    }
      saveNewNote() {
        if (!this.newNoteText.trim()) {
          this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
@@ -762,6 +767,10 @@ loadOptions: any = {
     // this.getTasks();
     // this.getApplicators();
   }
+  MainGridUpdated(): void {
+    this.MainGrid.instance.refresh();
+  }
+
     private mapAppointmentDataToModel(appointmentData: Appointment): appointmentUpdateModel {
       return {
         am: appointmentData.am ?? false,
@@ -1088,15 +1097,13 @@ onCloseDeleteSnagPopup() {
       debugger
      var y = this.selectedCellValue
       this.callRef=Number( this.extractSecondValue(this.selectedCellValue));
-      this.reminderData.callRef = this.callRef;
-      this.reminderData.siteid = this.siteId;
-      this.reminderData.sitetext=this.gridDataSource[0]?.site_name?.trim();
-      // const value = e.component.cellValue(rowIndex, columnIndex);
-
-      this.isShowCreateReminderpopupVisible= true;
-      //  console.log('Adding reminder for row:', selectedRow);
+      this.deleteReminder(this.callRef);
+      this.MainGrid.instance.refresh();
     }
     ShowAddEditNote(selectedRow: any): void {
+      debugger
+      this.callRef=Number( this.extractSecondValue(this.selectedCellValue));
+      this.callOffData.callRef = this.callRef;
       this.isShowEditCalloffpopupVisible= true;
      
     }
@@ -1210,6 +1217,8 @@ onCloseDeleteSnagPopup() {
       return parts.length > 0 ? parts[0] : null;
     }
     ngAfterViewInit(){
+      // this.dataGrid.instance.columnOption('plotid', 'visible', false);
+
       const dataGridElement = this.dataGrid.instance.element();
       this.hidePlotIdColumn();
       dataGridElement.addEventListener("touchmove", (args:any)=>{
@@ -1299,7 +1308,17 @@ onCloseDeleteSnagPopup() {
     if (!e || e.rowType !== 'data') {
       return;
     }
-  
+    this.selectedCell = {
+      rowIndex: e.rowIndex,
+      columnIndex: e.columnIndex,
+    };
+    this.leftClickedCell = {
+      rowIndex: e.rowIndex,
+      columnIndex: e.columnIndex,
+      value: e.value,
+      columnName: e.column.dataField,
+    };
+    this.selectedCellValue = e.value; // Store the clicked cell's value
     // 2) Only handle left mouse clicks:
     if (e.event && e.event.button !== 0) return;
   
@@ -1577,11 +1596,17 @@ onCloseDeleteSnagPopup() {
         if (!this.isSelectingZeros && this.data && this.data.length > 0) {
           // Show your "selected" menu items,
           // passing rowData to the handler if needed.
+          this.rightClickedCell = {
+            rowIndex: e.rowIndex,
+            columnIndex: e.columnIndex,
+            value: e.row.data[e.column.dataField],
+            columnName: e.column.dataField,
+          };
           e.items = [
             {
               text: 'Add to Current Call off',
               icon: 'add',
-              onItemClick: () => this.AddEditCalloff(rowData),
+              onItemClick: () => this.AddtoCurrentCalloff(rowData),
             },
             // or spread your existing this.SelectedtMenuItems, 
             // if they also need `rowData` passed in, do similarly:
@@ -1607,9 +1632,51 @@ onCloseDeleteSnagPopup() {
     
     }
     
+    AddtoCurrentCalloff(selectedRow: any): void {
+     
+
+      if (!this.leftClickedCell && !this.rightClickedCell) {
+        console.error('No cell clicked.');
+        return;
+      }
     
+      const callOffId = this.extractSecondValue(this.selectedCellValue); // Extract call-off ID
+      const plotId = selectedRow.plotid.toString(); // Get the plot ID from the selected row
+      const columnName = this.rightClickedCell ? this.MainGrid.instance.getVisibleColumns()[this.rightClickedCell.columnIndex].dataField : null;
+      debugger;
+      this.CallOffUpdate(callOffId, plotId, columnName);
+      if (!columnName) {
+        console.error('Column name is undefined');
+        return;
+      }
+    }
     
-  
+    CallOffUpdate(callOffId: string, plotId: string, columnName: string): void {
+      debugger; // Good for debugging, remember to remove in production.
+    
+      // API Call
+      this._EditSiteAppServiceProxy.updateCallOffForPlot(callOffId, plotId, columnName)
+        .subscribe({
+          next: (response) => {
+            this._schedulerCommandService.ShowMessage('Call Off updated successfully!', MessagesTypes.success);
+    
+            // Refresh Grid after successful update
+            if (this.MainGrid?.instance) {
+              this.MainGrid.instance.refresh();
+            }
+          },
+          error: (error) => {
+            console.error('Failed to update Call Off:', error);
+    
+            // Improved error handling
+            const errorMessage = error?.error?.message || 
+                                 (error?.status === 404 ? 'API endpoint not found.' : 'An unexpected error occurred while updating Call Off.');
+                                 
+            this._schedulerCommandService.ShowMessage(errorMessage, MessagesTypes.error);
+          },
+        });
+    }
+    
 
  
 
@@ -2093,6 +2160,19 @@ onCloseDeleteSnagPopup() {
               },
           });
   }
+  deleteReminder(calloff: number) {
+    this._EditSiteAppServiceProxy
+        .DeleteReminder(calloff)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                // console.log(itemsArray, "itemsArrayGetSiteContact");
+                // this.SiteContactDataSource = itemsArray.map((item) => item.site_Contact);
+                // console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
+            },
+        });
+}
     GetSiteContact(siteid: string) {
       this._EditSiteAppServiceProxy
           .GetSiteContact(siteid)

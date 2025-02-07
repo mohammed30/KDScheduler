@@ -17,6 +17,7 @@ using Abp.UI;
 using KDScheduler.Storage;
 using KDScheduler.Exporting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KDScheduler.Sites;
 
@@ -530,6 +531,85 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new UserFriendlyException("An error occurred while saving the site. Please try again.");
         }
     }
+    public class UpdateCallOffRequest
+    {
+        public string CallOffId { get; set; }
+        public string PlotId { get; set; }
+        public string ColumnName { get; set; }
+    }
+    [HttpPut]
+    [Route("UpdateCallOffForPlot")]
+    public async Task UpdateCallOffForPlot([FromQuery] string callOffId, [FromQuery] string plotId, [FromQuery] string columnName)
+    //public async Task UpdateCallOffForPlot(
+    // [FromQuery] string callOffId,
+    // [FromQuery] string plotId,
+    // [FromQuery] string columnName)
+    {
+        try
+        {
+            if (!int.TryParse(plotId, out int intplotid) ||
+                !int.TryParse(callOffId, out int intcallOffId) ||
+                string.IsNullOrWhiteSpace(columnName))
+            {
+                //return BadRequest("Invalid data provided.");
+            }
+
+            var plotService = await _plotServiceRepository.GetAll()
+            .Where(s => s.Id == intplotid &&
+                           s.service_name.Replace(" ", "").ToLower() == columnName.Replace(" ", "").ToLower())
+                .FirstOrDefaultAsync();
+
+            if (plotService == null)
+            {
+                //return NotFound("Plot service not found.");
+            }
+
+            //plotService.callref = intcallOffId;
+            await _plotServiceRepository.UpdateAsync(plotService);
+
+            //return Ok("Call Off updated successfully.");
+        }
+        catch (Exception ex)
+        {
+            // Log the exception here
+            //return StatusCode(500, $"Error updating Call Off: {ex.Message}");
+        }
+    }
+
+    [HttpPut]
+    public async Task UpdateSiteCustomerByID([FromQuery] string siteId, [FromQuery] string customerId)
+    {
+        try
+        {
+            int inSiteId = Convert.ToInt32(siteId);
+            int inCustomerId = Convert.ToInt32(customerId);
+
+            var site = await _siteRepository.GetAll()
+                .Where(s => s.Id == inSiteId)
+                .FirstOrDefaultAsync();
+
+            if (site == null)
+            {
+                //return NotFound(new { message = "Site not found." });
+            }
+
+            site.customerid = inCustomerId;
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            //return Ok(new { message = "Customer updated successfully." });
+        }
+        catch (UserFriendlyException ex)
+        {
+            //return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site", ex);
+            //return StatusCode(500, new { message = "An error occurred while updating the site." });
+        }
+    }
+
+
     [HttpPost]
     public async Task UpdateSite(SiteDto input)
     {

@@ -1,5 +1,5 @@
 ﻿import { AppConsts } from '@shared/AppConsts';
-import { Component, Injector, ViewEncapsulation, ViewChild, OnInit, Type } from '@angular/core';
+import { Component, Injector, ViewEncapsulation, ViewChild, OnInit, Type, Input, EventEmitter, Output } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CustomerServiceProxy, CustomerDto } from '@shared/service-proxies/service-proxies';
 import { NotifyService } from 'abp-ng2-module';
@@ -17,6 +17,7 @@ import { DateTime } from 'luxon';
 
 import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 import { finalize } from 'rxjs';
+import { EditSiteAppServiceProxy } from '@app/main/editSite/editSite.service';
 
 @Component({
   templateUrl: './customer.popup.component.html',
@@ -29,9 +30,10 @@ export class CustomerPopupComponent extends AppComponentBase {
   @ViewChild('createOrEditCustomerModal', { static: true })
   createOrEditCustomerModal: CreateOrEditCustomerModalComponent;
   @ViewChild('houseModal', { static: false }) houseModal: CreateOrEditCustomerModalComponent;
-
+  @Input() siteId: string;
   @ViewChild('dataTable', { static: true }) dataTable: Table;
   @ViewChild('paginator', { static: true }) paginator: Paginator;
+  @Output() siteUpdated: EventEmitter<void> = new EventEmitter<void>();
 
   advancedFiltersAreShown = false;
   filterText = '';
@@ -66,6 +68,7 @@ export class CustomerPopupComponent extends AppComponentBase {
     private _activatedRoute: ActivatedRoute,
     private _fileDownloadService: FileDownloadService,
     private _dateTimeService: DateTimeService,
+    private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
   ) {
     super(injector);
   }
@@ -118,20 +121,34 @@ export class CustomerPopupComponent extends AppComponentBase {
   createCustomer(): void {
     this.createOrEditCustomerModal.show();
   }
-  updateCustomer(customer: CustomerDto): void {
-    this.message.confirm(
-      'Are you sure you want to change the Customer?',
-      '',
-      (result: boolean) => {
-        if (result) {
-         
+  updateCustomer(customer: Number): void {
+    // this.message.confirm(
+    //   'Are you sure you want to change the Customer?',
+    //   '',
+    //   (result: boolean) => {
+    //     if (result) {
+    var CustomerId=customer.toString();
+      debugger;
+      // string customerid = customer.id.toString();
+       this.updateCustomerByID(this.siteId,CustomerId);
        
-  
+  // this.updateCustomer(siteId ): void { 
 
-  
-        }
-      }
-    );
+
+  // }
+        // }
+      // }
+    // );
+
+  }
+  updateCustomerByID(siteId:string,customerId:string ): void { 
+    this._EditSiteAppServiceProxy.updateSiteCustomerByID(siteId,customerId)
+    .pipe()
+    .subscribe(() => {
+      // this.reloadPage();
+      // this.notify.success(this.l('SuccessfullyUpdated'));
+      this.siteUpdated.emit();         
+    });      
 
   }
   deleteCustomer(customer: CustomerDto): void {
