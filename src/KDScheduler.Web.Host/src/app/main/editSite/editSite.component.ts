@@ -1220,7 +1220,7 @@ onCloseDeleteSnagPopup() {
       // this.dataGrid.instance.columnOption('plotid', 'visible', false);
 
       const dataGridElement = this.dataGrid.instance.element();
-      this.hidePlotIdColumn();
+      // this.hidePlotIdColumn();
       dataGridElement.addEventListener("touchmove", (args:any)=>{
         const event=args.touches[0],
         element = document.elementFromPoint(event.clientX, event.clientY),
@@ -1639,8 +1639,8 @@ onCloseDeleteSnagPopup() {
         console.error('No cell clicked.');
         return;
       }
-    
-      const callOffId = this.extractSecondValue(this.selectedCellValue); // Extract call-off ID
+      // const callOffId = this.extractSecondValue(this.selectedCellValue); // Extract call-off ID
+      const callOffId = this.selectedCellValue; // Extract call-off ID
       const plotId = selectedRow.plotid.toString(); // Get the plot ID from the selected row
       const columnName = this.rightClickedCell ? this.MainGrid.instance.getVisibleColumns()[this.rightClickedCell.columnIndex].dataField : null;
       debugger;

@@ -538,34 +538,43 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
         public string ColumnName { get; set; }
     }
     [HttpPut]
-    [Route("UpdateCallOffForPlot")]
     public async Task UpdateCallOffForPlot([FromQuery] string callOffId, [FromQuery] string plotId, [FromQuery] string columnName)
-    //public async Task UpdateCallOffForPlot(
-    // [FromQuery] string callOffId,
-    // [FromQuery] string plotId,
-    // [FromQuery] string columnName)
     {
         try
         {
-            if (!int.TryParse(plotId, out int intplotid) ||
-                !int.TryParse(callOffId, out int intcallOffId) ||
-                string.IsNullOrWhiteSpace(columnName))
+            int intplotid = 0;
+            int intcallOffId = 0;
+            if (!int.TryParse(plotId, out intplotid) ||
+            !int.TryParse(callOffId, out intcallOffId) ||
+            string.IsNullOrWhiteSpace(columnName))
             {
                 //return BadRequest("Invalid data provided.");
             }
+            string[] parts = callOffId.Split(';');
 
+            string status = parts[0];
+            string callOff = parts[1];
+            // parts[2] = "12/07"
+            // parts[3] = "2"
+            // parts[4] = "0"
+            var normalizedColumnName = columnName.Replace(" ", "").Replace("-", "").ToLower();
             var plotService = await _plotServiceRepository.GetAll()
-            .Where(s => s.Id == intplotid &&
-                           s.service_name.Replace(" ", "").ToLower() == columnName.Replace(" ", "").ToLower())
-                .FirstOrDefaultAsync();
-
-            if (plotService == null)
+                .Where(s => s.plotid == intplotid && s.deleted==false)
+                .FirstOrDefaultAsync(s =>
+                    s.service_name
+                     .Replace(" ", "").Replace("-", "")
+                     .ToLower() == normalizedColumnName
+                );
+            if (plotService != null)
             {
-                //return NotFound("Plot service not found.");
+                plotService.callref = int.Parse(callOff);
+                plotService.status = int.Parse(status);
+                plotService.assigned = "Paul Gallacher";
+                plotService.scheduled = DateTime.Now; 
             }
 
             //plotService.callref = intcallOffId;
-            await _plotServiceRepository.UpdateAsync(plotService);
+            //await _plotServiceRepository.UpdateAsync(plotService);
 
             //return Ok("Call Off updated successfully.");
         }

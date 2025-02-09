@@ -1,6 +1,6 @@
 import { Injectable, Optional , Inject,  InjectionToken} from '@angular/core';
 import { map, Observable, throwError as _observableThrow, of as _observableOf  } from 'rxjs';
-import { HttpClient, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
 import { API_BASE_URL, CalloffDto, HouseDto, Plot_serviceDto, PlotDto, Site_ContactDto, SiteDto,  } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../schedule/Enums/call-off-status';
 import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
@@ -381,8 +381,16 @@ updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Obs
     .set('plotId', plotId)
     .set('columnName', columnName);
 
-  return this.http.put(apiUrl, null, { params });
+  return this.http.put(apiUrl, null, { params }).pipe(
+    // catchError(this.handleError)  // Add error handling
+  );
 }
+
+private handleError(error: HttpErrorResponse) {
+  console.error('API Error:', error);
+  // return throwError(() => new Error('Failed to update Call Off. Please try again later.'));
+}
+
 
 
 // updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
