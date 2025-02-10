@@ -20,18 +20,11 @@ import { EditOrAddSnagCalloffComponent } from '../components/edit-or-add-snag-ca
 import { ConfirmationPopupComponent } from '../components/confirmation-popup/confirmation-popup.component';
 import { CallOffColorComponent } from '../components/call-off-color/call-off-color.component';
 import { SchedulerUtilitiesService } from '../services/scheduler-utilities.service';
-import { SchedulerContextMenuService } from '../services/scheduler-context-menu.service';
 import { SchedulerMapperService } from '../services/scheduler-mapper.service';
 import { SchedulerAccordionComponent } from '../components/scheduler-accordion/scheduler-accordion.component';
 
 @NgModule({
-  providers: [
-    schedulerQueryService,
-    SchedulerMapperService,
-    schedulerCommandService,
-    SchedulerUtilitiesService,
-    SchedulerContextMenuService,
-  ],
+  providers: [schedulerQueryService, SchedulerMapperService, schedulerCommandService, SchedulerUtilitiesService],
   declarations: [
     ScheduleComponent,
     EditCallOffComponent,

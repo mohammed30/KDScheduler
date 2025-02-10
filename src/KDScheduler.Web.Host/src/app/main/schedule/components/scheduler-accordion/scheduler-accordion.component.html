@@ -25,7 +25,7 @@
           (onDragEnd)="onItemDragEnd($event)"
           (onDragStart)="onItemDragStart($event)"
           [group]="_schedulerUtilities.draggingGroupName"
-          (click)="_schedulerContextMenu.onTaskClick(task)"
+          (click)="_schedulerUtilities.onTaskClick(task)"
           class="mb-3 dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
         >
           <img

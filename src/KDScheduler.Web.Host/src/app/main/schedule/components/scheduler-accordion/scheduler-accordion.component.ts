@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
-import { DxDraggableTypes } from '@node_modules/devextreme-angular/ui/draggable';
-import { SchedulerContextMenuService } from '../../services/scheduler-context-menu.service';
+import { DxDraggableTypes } from 'devextreme-angular/ui/draggable';
 
 @Component({
   selector: 'app-scheduler-accordion',
@@ -9,10 +8,7 @@ import { SchedulerContextMenuService } from '../../services/scheduler-context-me
   styleUrls: ['./scheduler-accordion.component.css'],
 })
 export class SchedulerAccordionComponent implements OnInit {
-  constructor(
-    public _schedulerUtilities: SchedulerUtilitiesService,
-    public _schedulerContextMenu: SchedulerContextMenuService,
-  ) {}
+  constructor(public _schedulerUtilities: SchedulerUtilitiesService) {}
 
   ngOnInit() {}
 

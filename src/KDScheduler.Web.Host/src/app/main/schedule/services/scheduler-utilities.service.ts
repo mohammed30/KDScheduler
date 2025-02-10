@@ -13,6 +13,9 @@ import { BehaviorSubject, finalize, forkJoin, Observable, switchMap, take, tap }
 import { accordionModel } from '../models/accordion-model';
 import { DxSchedulerComponent } from 'devextreme-angular';
 import { SchedulerMapperService } from './scheduler-mapper.service';
+import { AppointmentCondition } from '../Enums/appointment-condition';
+import { moreDetailCallOffPopupParamters } from '../models/callOff-models-for-detail';
+import { scheduler } from 'timers/promises';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 @Injectable()
@@ -91,6 +94,32 @@ export class SchedulerUtilitiesService {
   }
 
   //-------------------------------------------- GetStatuse Color------------------------------------------
+  isPopupDetailforSelectedTaskVisible = false;
+  selectedAppointment: moreDetailCallOffPopupParamters = null;
+  onTaskClick(task: tasksModel) {
+    const taskData = this.findTaskDataById(task.id);
+
+    if (taskData) {
+      const appointment = this._schedulerMapper.mappTaskModelToAppointmentModel(taskData);
+      this.openPopupDetailforSelectedTask(appointment);
+    }
+  }
+
+  openPopupDetailforSelectedTask(data: Appointment): void {
+    const conditions = this._schedulerQuery.getAppointmentCondition(data.typeId, data.status);
+    const { status, typeId, index_staff_qty, isGhost } = data;
+
+    if (conditions) {
+      const isInOffice = conditions === AppointmentCondition.IsInOffice;
+      const isUnavailable = conditions === AppointmentCondition.IsUnavailable;
+      const isSickAndHoliday = conditions === AppointmentCondition.IsSickAndHoliday;
+      if (isUnavailable || isInOffice || isSickAndHoliday) return;
+    }
+
+    const color = this.getStatusColor(status, typeId, index_staff_qty, isGhost, true);
+    this.selectedAppointment = { color: color, appointment: data };
+    this.isPopupDetailforSelectedTaskVisible = true;
+  }
 
   getStatusColor(
     status: number,
@@ -1013,6 +1042,11 @@ export class SchedulerUtilitiesService {
           this.getTasks();
           const appointment = this._schedulerMapper.mapAppointmentToCalloff(res);
           this.onNewAppointmentAdded(appointment);
+          this.appointmentsData
+            .filter((x) => x.callref == appointment.callref)
+            .forEach((calloff) => {
+              calloff.index_staff_qty = appointment.index_staff_qty;
+            });
           this.focusOnCallOff(appointment.callref);
           this.showSuccessMessage(`CallOff ${res.callref} assigned successfully`);
         },
