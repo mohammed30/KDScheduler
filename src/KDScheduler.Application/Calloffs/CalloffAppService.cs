@@ -1611,6 +1611,7 @@ public class CallOffAppService(
             callOff.datescheduled = model.datescheduled.Date;
             callOff.ftc_staffid = 0;
             await callOffRepository.UpdateAsync(callOff);
+
             var vCallOff = await vCallOffRepository.FirstOrDefaultAsync(x =>
                 x.CallRef == callOff.callref
             );
@@ -1639,8 +1640,17 @@ public class CallOffAppService(
                 date = DateTime.Now,
                 fulldescription = null,
             };
-
             await auditRepository.InsertAsync(auditEntry);
+
+            var allCallOffsSameCallRef = await callOffRepository
+                .GetAll()
+                .Where(x => x.callref == model.callref)
+                .ToListAsync();
+            foreach (var task in allCallOffsSameCallRef)
+            {
+                task.index_staff_qty++;
+                await callOffRepository.UpdateAsync(task);
+            }
 
             await CurrentUnitOfWork.SaveChangesAsync();
         }
@@ -1796,7 +1806,8 @@ public class CallOffAppService(
         callOff.staff = string.Empty;
         callOff.status = (int)status;
         callOff.deleted = deleted ? 1 : callOff.deleted;
-        callOff.index_staff_qty = isSingle ? callOff.index_staff_qty - 1 : 0;
+        callOff.index_staff_qty =
+            isSingle && callOff.index_staff_qty > 0 ? callOff.index_staff_qty - 1 : 0;
         await callOffRepository.UpdateAsync(callOff);
     }
 
