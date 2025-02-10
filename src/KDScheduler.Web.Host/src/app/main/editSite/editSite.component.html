@@ -49,7 +49,7 @@
       class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
-      (onClick)="houseModal.show(this.customerId)"
+      (onClick)="houseModal.show(0)"
       hint="House Types"
       text="House Types"
       icon="../../../assets/common/images/house.svg"
@@ -138,7 +138,7 @@
             <label for="customer">Customer</label>
             <div class="customer-container">
               <div class="div70">
-                <dx-text-box [value]="gridDataSource[0]?.company?.trim() || customerName" (onValueChanged)="onCustomerValueChanged($event)"></dx-text-box>
+                <dx-text-box [value]="gridDataSourceCustomerName[0]?.company?.trim() || customerName" [readOnly]="true"></dx-text-box>
               </div>
               <div class="div30">
                 <dx-button
@@ -184,11 +184,11 @@
                 </div>
                 <div class="inline-field">
                   <label for="start-date">Start Date</label>
-                  <dx-date-box width="200px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.formateddate_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box>
+                  <dx-date-box width="150px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.date_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box>
                 </div>
                 <div class="inline-field">
                   <label for="complete-by">Complete By</label>
-                  <dx-date-box width="200px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.formateddate_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box>
+                  <dx-date-box width="150px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.date_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box>
                 </div>
                 <label for="complete-by">Created By</label>
                 <p>{{ gridDataSource[0]?.createdby }}</p>
@@ -541,9 +541,9 @@ class="w-full max-w-md p-4"
 
 <!-- Popups and Modals -->
 <app-edit-meeting-call-off-site *ngIf="isMeatingPopupVisible" [callOffData]="callOffData" (onClose)="closeMeating()"></app-edit-meeting-call-off-site>
-<dx-popup [(visible)]="isHouseTypesPopupVisible">
-  <servicesModal></servicesModal>
-</dx-popup>
+<!-- <dx-popup [(visible)]="isHouseTypesPopupVisible">
+  <servicesModal [isUnderSite] = true [siteId]="siteId"></servicesModal>
+</dx-popup> -->
 <dx-popup
   [width]="800"
   [height]="700"
@@ -558,7 +558,7 @@ class="w-full max-w-md p-4"
 </dx-popup>
 <app-edit-or-add-visit *ngIf="isSyteVisitsPopupVisible" [callOffData]="callOffData" [isPopupVisible]="isSyteVisitsPopupVisible" (onClose)="onCloseVisiPopup($event)"></app-edit-or-add-visit>
 <createOrEditCustomerModal #createOrEditCustomerModal (modalSave)="getCustomer()"></createOrEditCustomerModal>
-<houseModal #houseModal></houseModal>
+<houseModal #houseModal [siteId]="siteId" [isUnderSite] = true ></houseModal>
 <app-add-edit-plot *ngIf="isShowAddNewPlotPopupVisible" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeAddNewPlot()"></app-add-edit-plot>
 <app-add-snag *ngIf="isAddSnagPopupVisible" [siteId]="siteId" [callOffData]="callOffData" (onClose)="onCloseAddSnagPopup()"></app-add-snag>
 <app-edit-snag *ngIf="isEditSnagPopupVisible" [Snags]="Snags" [callOffData]="callOffData" (onClose)="onCloseEditSnagPopup()"></app-edit-snag>

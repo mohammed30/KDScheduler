@@ -1,4 +1,4 @@
-import { Component, Injector, ViewChild } from '@angular/core';
+import { Component, Injector, Input, OnInit, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 
 import { ModalDirective } from 'ngx-bootstrap/modal';
@@ -16,11 +16,14 @@ import { GetMaint_serviceForViewDto, Maint_serviceDto, Maint_serviceServiceProxy
   styleUrls: ['./house-modal.component.css'],
   providers: [ HouseAppService,HouseServicesAppService],
 })
-export class HouseModalComponent extends AppComponentBase {
+export class HouseModalComponent extends AppComponentBase implements OnInit {
   @ViewChild('houseModal', { static: true }) modal: ModalDirective;
   isPopupOpen = false;
+   @Input() isUnderSite: boolean;
+   @Input() siteId: number;
   house_name: string = '';
   isHouseAdded = false;
+  
   saving = false;
   PagedResultDtoOfGetHouseForViewDto: PagedResultDtoOfGetHouseForViewDto;
   GetHouseForViewDto: GetHouseForViewDto[] = []
@@ -71,6 +74,11 @@ export class HouseModalComponent extends AppComponentBase {
     private _maint_serviceServiceProxy: Maint_serviceServiceProxy) {
     super(injector);
   }
+  ngOnInit(): void {
+    debugger
+    var  t =this.isUnderSite;
+    var k = this.siteId;
+  }
 
   show(customerId?: number): void {
     console.log('Customer ID house:', customerId);
@@ -82,9 +90,11 @@ export class HouseModalComponent extends AppComponentBase {
 
   }
   GetAllHouses() {
+    debugger  
+    if (this.customerId === 0) {
     this._HouseAppService
-      .getAll(undefined, undefined, undefined, undefined, this.customerId, this.customerId,
-        undefined, undefined, 0, undefined, undefined, 1100)
+      .getAll(undefined, undefined, undefined, undefined, undefined, undefined,this.siteId
+         ,this.siteId, 0, undefined, undefined, 1100)
       .pipe(take(1))
       .subscribe({
         next: (result) => {
@@ -111,7 +121,39 @@ this.isHouseAdded=false;
           console.error('Error fetching services:', err);
         },
       });
-  }
+  }else{
+    this._HouseAppService
+    .getAll(undefined, undefined, undefined, undefined, this.customerId, this.customerId,
+      undefined, undefined, 0, undefined, undefined, 1100)
+    .pipe(take(1))
+    .subscribe({
+      next: (result) => {
+        this.PagedResultDtoOfGetHouseForViewDto = result;
+       // console.log(result);
+        this.GetHouseForViewDto = result.items;
+
+        if (result.totalCount > 0) {
+          this.HouseDto = this.GetHouseForViewDto[0].house
+          this.selectedHouseKey = this.GetHouseForViewDto[0];
+          if(this.isHouseAdded){
+          this.HouseDto = this.GetHouseForViewDto[result.totalCount-1].house
+          this.selectedHouseKey= this.GetHouseForViewDto[result.totalCount-1]
+this.isHouseAdded=false;
+          }
+          this.GetAllHouseServices(this.HouseDto)
+          this.GetAllDefaultServices();
+        }else{
+          this.GetHouse_serviceForViewDto=[]
+        }
+
+      },
+      error: (err) => {
+        console.error('Error fetching services:', err);
+      },
+    });
+}
+  
+}
 
   GetAllHouseServices(data: HouseDto) {
     this.GetHouse_serviceForViewDto = []
@@ -191,6 +233,7 @@ this.isHouseAdded=false;
 
   }
   async save(): Promise<void> {
+    debugger
     try {
       for (const row of this.update_GetHouse_serviceForViewDto) {
         const item = new CreateOrEditHouse_serviceDto();
@@ -282,11 +325,19 @@ this.GetHouse_serviceForViewDto.splice(0, this.GetHouse_serviceForViewDto.length
 
   async saveHouseName() {
    // console.log('House name saved:', this.house_name);
+   
     let house = new HouseDto;
-    house.house_name= this.house_name;
-    house.customerid= this.customerId;
-    house.siteid=0;
-    house.deleted=false;
+    if(this.isUnderSite==true ){
+      house.house_name= this.house_name;
+    house.customerid= 0;
+    house.siteid=this.siteId;
+    house.deleted=false;}
+    else{
+      house.house_name= this.house_name;
+      house.customerid= this.customerId;
+      house.siteid=0;
+      house.deleted=false
+    }
     const response: any = await this._HouseAppService.CreateOrEditHouse(house).toPromise();
     if (response && response.success) {
       this.isPopupOpen = false;
