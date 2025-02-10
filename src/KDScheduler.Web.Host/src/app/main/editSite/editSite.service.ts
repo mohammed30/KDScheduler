@@ -354,6 +354,20 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
+  GetCustomerName(customerId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetCustomerName`;
+    let params = new HttpParams()
+      .set('customerId', customerId)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
 GetSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
   let params = new HttpParams()

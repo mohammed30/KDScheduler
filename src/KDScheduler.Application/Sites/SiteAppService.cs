@@ -531,59 +531,102 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new UserFriendlyException("An error occurred while saving the site. Please try again.");
         }
     }
-    public class UpdateCallOffRequest
-    {
-        public string CallOffId { get; set; }
-        public string PlotId { get; set; }
-        public string ColumnName { get; set; }
-    }
     [HttpPut]
-    public async Task UpdateCallOffForPlot([FromQuery] string callOffId, [FromQuery] string plotId, [FromQuery] string columnName)
+    public async Task UpdateCallOffForPlot(
+      [FromQuery] string callOffId,
+      [FromQuery] string plotId,
+      [FromQuery] string columnName)
     {
         try
         {
-            int intplotid = 0;
-            int intcallOffId = 0;
-            if (!int.TryParse(plotId, out intplotid) ||
-            !int.TryParse(callOffId, out intcallOffId) ||
-            string.IsNullOrWhiteSpace(columnName))
+            // 1. Validate Inputs
+            if (string.IsNullOrWhiteSpace(callOffId))
             {
-                //return BadRequest("Invalid data provided.");
+                throw new UserFriendlyException("Call Off ID is required.");
             }
-            string[] parts = callOffId.Split(';');
 
-            string status = parts[0];
-            string callOff = parts[1];
-            // parts[2] = "12/07"
-            // parts[3] = "2"
-            // parts[4] = "0"
+            if (string.IsNullOrWhiteSpace(plotId))
+            {
+                throw new UserFriendlyException("Plot ID is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(columnName))
+            {
+                throw new UserFriendlyException("Column Name is required.");
+            }
+
+            // 2. Parse Plot ID
+            if (!int.TryParse(plotId, out int intPlotId))
+            {
+                throw new UserFriendlyException($"Invalid Plot ID: '{plotId}' is not a valid number.");
+            }
+
+            // 3. Split CallOffId and Validate Parts
+            var parts = callOffId.Split(';');
+            if (parts.Length < 2)
+            {
+                throw new UserFriendlyException("Invalid Call Off ID format. Expected format: 'status;callOff;...'.");
+            }
+
+            if (!int.TryParse(parts[0], out int status))
+            {
+                throw new UserFriendlyException($"Invalid Status: '{parts[0]}' is not a valid number.");
+            }
+
+            if (!int.TryParse(parts[1], out int callOff))
+            {
+                throw new UserFriendlyException($"Invalid Call Off: '{parts[1]}' is not a valid number.");
+            }
+
+            // 4. Fetch Source Plot Service
+            var sourcePlotService = await _plotServiceRepository.GetAll()
+                .Where(s => s.callref == callOff && s.status == status && !s.deleted)
+                .FirstOrDefaultAsync();
+
+            if (sourcePlotService == null)
+            {
+                throw new UserFriendlyException("Source Plot Service not found for the provided Call Off and Status.");
+            }
+
+            // 5. Normalize Column Name for Comparison
             var normalizedColumnName = columnName.Replace(" ", "").Replace("-", "").ToLower();
+
+            // 6. Fetch Target Plot Service
             var plotService = await _plotServiceRepository.GetAll()
-                .Where(s => s.plotid == intplotid && s.deleted==false)
+                .Where(s => s.plotid == intPlotId && !s.deleted)
                 .FirstOrDefaultAsync(s =>
-                    s.service_name
-                     .Replace(" ", "").Replace("-", "")
-                     .ToLower() == normalizedColumnName
+                    s.service_name.Replace(" ", "").Replace("-", "").ToLower() == normalizedColumnName
                 );
-            if (plotService != null)
+
+            if (plotService == null)
             {
-                plotService.callref = int.Parse(callOff);
-                plotService.status = int.Parse(status);
-                plotService.assigned = "Paul Gallacher";
-                plotService.scheduled = DateTime.Now; 
+                throw new UserFriendlyException($"No Plot Service found for Plot ID '{plotId}' and Column '{columnName}'.");
             }
 
-            //plotService.callref = intcallOffId;
-            //await _plotServiceRepository.UpdateAsync(plotService);
+            // 7. Update Target Plot Service
+            plotService.callref = sourcePlotService.callref;
+            plotService.status = sourcePlotService.status;
+            plotService.assigned = sourcePlotService.assigned;
+            plotService.assignedid = sourcePlotService.assignedid;
+            plotService.scheduled = sourcePlotService.scheduled;
 
-            //return Ok("Call Off updated successfully.");
+            // 8. Save Changes
+            await _plotServiceRepository.UpdateAsync(plotService);
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            //return "Call Off updated successfully."; 
+        }
+        catch (UserFriendlyException)
+        {
+            throw; // Re-throw if it's already user-friendly
         }
         catch (Exception ex)
         {
-            // Log the exception here
-            //return StatusCode(500, $"Error updating Call Off: {ex.Message}");
+            Logger.Error("Error updating Call Off for Plot", ex);
+            throw new UserFriendlyException("An error occurred while updating the Call Off. Please try again.");
         }
     }
+
 
     [HttpPut]
     public async Task UpdateSiteCustomerByID([FromQuery] string siteId, [FromQuery] string customerId)
@@ -605,7 +648,6 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             site.customerid = inCustomerId;
             await CurrentUnitOfWork.SaveChangesAsync();
 
-            //return Ok(new { message = "Customer updated successfully." });
         }
         catch (UserFriendlyException ex)
         {
@@ -716,7 +758,6 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                               .OrderBy(x => x.site.site_name)
                               .ToListAsync();
 
-        // Project data into DTOs
         var result = siteDetails.Select(x => new GetSiteForViewDto
         {
             Site = new SiteDto

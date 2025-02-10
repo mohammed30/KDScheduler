@@ -42,7 +42,29 @@ export class DefaultCustomerService {
           );
           
     }
+    getAllForSite(siteId: number | undefined): Observable<PagedResultDtoOfGetPlot_serviceForViewDto> {
+        let url_ = this.baseUrl + "/api/services/app/Plot_service/GetPlot_servicesForSite?";
+        if (siteId === null)
+            throw new Error("The parameter 'siteId' cannot be null.");
+        else if (siteId !== undefined)
+            url_ += "siteId=" + encodeURIComponent("" + siteId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
 
+        const options = {
+            observe: 'response' as const,
+            responseType: 'json' as const,
+            headers: new HttpHeaders({
+              'Accept': 'application/json',
+            }),
+          
+          };
+          return this.http
+          .get<PagedResultDtoOfGetPlot_serviceForViewDto>(url_,options)
+          .pipe(
+              map((res: any) => res.body.result) // Access the body of the HTTP response
+          );
+          
+    }
     CreateOrEdit(payload: CreateOrEditPlot_serviceDto) {
         const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
         return this.http.post(this.baseUrl + "/api/services/app/Plot_service/CreateOrEdit", payload, { headers });

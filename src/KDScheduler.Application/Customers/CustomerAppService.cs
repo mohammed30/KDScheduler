@@ -324,76 +324,56 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         // Return paginated results
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetCustomerName(string customerId)
+    {
+        // 1. Validate the input
+        if (string.IsNullOrWhiteSpace(customerId))
+        {
+            throw new UserFriendlyException("Customer ID is required.");
+        }
 
-    //public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(
-    //    bool AllFilter,
-    //    bool ActiveCustomersFilter,
-    //    bool InactiveCustomersFilter,
-    //    bool CompleteSiteFilter
-    //)
-    //{
-    //    var filteredCustomer = _customerRepository
-    //        .GetAll()
-    //        .Where(x => x.deleted == false && x.status ==1)
-    //        .OrderBy(x => x.company);
-    //    ;
-    //    var pagedAndFilteredCustomer = filteredCustomer;
-    //    var customer =
-    //        from o in pagedAndFilteredCustomer
-    //        select new
-    //        {
-    //            o.Id,
-    //            o.company,
-    //            o.address_1,
-    //            o.address_2,
-    //            o.address_3,
-    //            o.address_4,
-    //            o.address_5,
-    //            o.telephone,
-    //            o.mobile,
-    //            o.contact,
-    //            o.email,
-    //            o.notes,
-    //            o.status,
-    //            o.fax,
-    //            o.deleted,
-    //        };
+        if (!int.TryParse(customerId, out int intCustomerId))
+        {
+            throw new UserFriendlyException($"Invalid Customer ID: '{customerId}' is not a valid number.");
+        }
 
-    //    var totalCount = await filteredCustomer.CountAsync();
+        try
+        {
+            // 2. Query the customer repository
+            var filteredCustomer = _customerRepository
+                .GetAll()
+                .Where(x => x.Id == intCustomerId && !x.deleted);
 
-    //    var dbList = await customer.ToListAsync();
-    //    var results = new List<GetCustomerForViewDto>();
+            var totalCount = await filteredCustomer.CountAsync();
 
-    //    foreach (var o in dbList)
-    //    {
-    //        var res = new GetCustomerForViewDto()
-    //        {
-    //            Customer = new CustomerDto
-    //            {
-    //                //id = o.Id,
-    //                company = o.company,
-    //                address_1 = o.address_1,
-    //                address_2 = o.address_2,
-    //                address_3 = o.address_3,
-    //                address_4 = o.address_4,
-    //                address_5 = o.address_5,
-    //                telephone = o.telephone,
-    //                mobile = o.mobile,
-    //                contact = o.contact,
-    //                email = o.email,
-    //                notes = o.notes,
-    //                status = o.status,
-    //                fax = o.fax,
-    //                deleted = o.deleted,
-    //                CustomerId = o.Id,
-    //            },
-    //        };
+            var dbList = await filteredCustomer
+                .Select(o => new
+                {
+                    o.Id,
+                    o.company
+                })
+                .ToListAsync();
 
-    //        results.Add(res);
-    //    }
+            // 3. Map results to DTOs
+            var results = dbList.Select(o => new GetCustomerForViewDto
+            {
+                Customer = new CustomerDto
+                {
+                    company = o.company,
+                    CustomerId = o.Id
+                }
+            }).ToList();
 
-    //    return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
-    //}
+            // 4. Return paged result
+            return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error retrieving customer name", ex);
+            throw new UserFriendlyException("An error occurred while fetching customer details. Please try again.");
+        }
+    }
+
 
     public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteDetails(
         string siteId

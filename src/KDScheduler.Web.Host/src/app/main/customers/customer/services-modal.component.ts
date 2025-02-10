@@ -1,4 +1,4 @@
-import { Component, Injector, ViewChild } from '@angular/core';
+import { Component, Injector, Input, OnInit, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { take } from 'rxjs';
 import { ModalDirective } from 'ngx-bootstrap/modal';
@@ -12,9 +12,10 @@ import { error } from 'console';
     templateUrl: './services-modal.component.html',
    providers: [DefaultCustomerService],
 })
-export class ServicesModalComponent extends AppComponentBase {
+export class ServicesModalComponent extends AppComponentBase implements OnInit {
     @ViewChild('servicesModal', { static: true }) modal: ModalDirective;
-   
+    @Input() isUnderSite: boolean;
+    @Input() siteId: string;
     PagedResultDtoOfGetPlot_serviceForViewDto: PagedResultDtoOfGetPlot_serviceForViewDto;
       GetPlot_serviceForViewDto: GetPlot_serviceForViewDto[] = []
       new_GetPlot_serviceForViewDto: Plot_serviceDto[] = []
@@ -27,29 +28,77 @@ export class ServicesModalComponent extends AppComponentBase {
     constructor(injector: Injector, private _DefaultCustomerService: DefaultCustomerService,) {
         super(injector);
     }
+  ngOnInit(): void {
 
-GetAllServices() {   
-    this._DefaultCustomerService
-      .getAll(this.customerId)
-      .pipe(take(1))
-      .subscribe({
-        next: (result) => {
-          this.PagedResultDtoOfGetPlot_serviceForViewDto = result;
-          console.log(result);
-          this.GetPlot_serviceForViewDto = result.items;
-
-          if (result.totalCount > 0) {
-            this.Plot_serviceDto = this.GetPlot_serviceForViewDto[0].plot_service           
-            }
-        },
-        error: (err) => {
-          console.error('Error fetching services:', err);
-        },
-});
   }
+  GetAllServices() {
+    debugger;
+    
+    // Choose the appropriate API based on isUnderSite flag
+    const serviceCall = this.isUnderSite
+      ? this._DefaultCustomerService.getAllForSite(Number(this.siteId))
+      : this._DefaultCustomerService.getAll(this.customerId);
+  
+    serviceCall.pipe(take(1)).subscribe({
+      next: (result) => {
+        this.PagedResultDtoOfGetPlot_serviceForViewDto = result;
+        console.log(result);
+        this.GetPlot_serviceForViewDto = result.items;
+  
+        // Check if there are any items to assign
+        if (result.totalCount > 0 && this.GetPlot_serviceForViewDto.length > 0) {
+          this.Plot_serviceDto = this.GetPlot_serviceForViewDto[0].plot_service;
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching services:', err);
+      },
+    });
+  }
+  
+// GetAllServices() {   
+//   debugger
+// //  if(this.isUnderSite==false){
+//     this._DefaultCustomerService
+//       .getAll(this.customerId)
+//       .pipe(take(1))
+//       .subscribe({
+//         next: (result) => {
+//           this.PagedResultDtoOfGetPlot_serviceForViewDto = result;
+//           console.log(result);
+//           this.GetPlot_serviceForViewDto = result.items;
+
+//           if (result.totalCount > 0) {
+//             this.Plot_serviceDto = this.GetPlot_serviceForViewDto[0].plot_service           
+//             }
+//         },
+//         error: (err) => {
+//           console.error('Error fetching services:', err);
+//         },
+// // }); }else{
+// //   this._DefaultCustomerService
+// //   .getAllForSite(Number(this.siteId))
+// //   .pipe(take(1))
+// //   .subscribe({
+// //     next: (result) => {
+// //       this.PagedResultDtoOfGetPlot_serviceForViewDto = result;
+// //       console.log(result);
+// //       this.GetPlot_serviceForViewDto = result.items;
+
+// //       if (result.totalCount > 0) {
+// //         this.Plot_serviceDto = this.GetPlot_serviceForViewDto[0].plot_service           
+// //         }
+// //     },
+// //     error: (err) => {
+// //       console.error('Error fetching services:', err);
+// //     },
+// // });
+//  }
+//   }
 
   show(customerId?: number): void {
-   
+    debugger
+   var t = this.isUnderSite;
     if (customerId != undefined) {
       this.customerId = customerId
       this.GetAllServices()

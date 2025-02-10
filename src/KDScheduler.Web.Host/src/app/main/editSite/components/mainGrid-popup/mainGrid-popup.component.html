@@ -3,7 +3,7 @@
 [shading]="false"
 [position]="'top'"
 [width]="750"
-[height]="400"
+[height]="270"
 [dragEnabled]="true"
 [showTitle]="true"
 [showCloseButton]="true"
@@ -50,7 +50,7 @@ title=""
     <br />
     <div class="toolbarinpop">
       <dx-button text="Edit Calloff" stylingMode="contained"  type="default" (onClick)="showEditCalloff()"></dx-button>
-      <dx-button text="Edit/Add Notes" stylingMode="contained" type="default"(onClick)="ShowAddEditNote()"></dx-button>
+      <dx-button text="Add/Edit Note" stylingMode="contained" type="default"(onClick)="ShowAddEditNote()"></dx-button>
       <dx-button text="Audit Log" stylingMode="contained" type="default" (onClick)="ShowAuditLog()"></dx-button>
       <dx-button text="Preview Calloff" stylingMode="contained" type="default" (onClick)="selectAll()"></dx-button>
       <dx-button  *ngIf="CalloffDataSource[0]?.status !== 0"

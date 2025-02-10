@@ -56,7 +56,7 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
    
   }
   ngOnInit(): void {
-
+debugger
     this.GetMaintServiceDetails();
     this.plotmodelData = new PlotDto();
     this.plotmodelData.id = 0;
@@ -84,6 +84,10 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
     // this.GetPlotServicesById(this.plotmodelData.id.toString());
     this.GetPlotServicesById(this.plotData.plotid.toString());
   }
+  else{
+
+  }
+
   }
   private validateForm(): boolean {
     if (!this.plotReference.trim()) {
@@ -135,15 +139,14 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
     }
   }
   onRowPrepared(e: any): void {
-     if (e.rowType === 'data') {
-       const status = e.data.status;
-       const typeId = e.data.typeId;
- 
-       e.rowElement.classList.remove(...Object.values(StatusClassesSite).flatMap((cls) => cls.split(' ')));
-       const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
-       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
-     }
-   }
+    if (e.rowType === 'data') {
+      const status = e.data?.status ?? 0;  
+      e.rowElement.classList.remove(...Object.values(StatusClassesSite).flatMap((cls) => cls.split(' ')));
+      const colorClasses = this._schedulerUtilities.getSiteStatusColor(status);
+      colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
+    }
+  }
+  
   onCancel() {
     this.isShowAddNewPlotPopupVisible = false;
   }
