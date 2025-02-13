@@ -269,7 +269,7 @@ debugger
   
     this.savePlot().subscribe({
       next: (response: any) => {
-        this.newplotNId=response.result;;
+        this.newplotNId=response.result;
         
         const models: Plot_serviceDto[] = this.mapToModels({ result:  this.newplotNId });
   
@@ -285,7 +285,6 @@ debugger
         forkJoin(saveObservables).subscribe({
           next: () => {
             this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
-            this.MainGridUpdated.emit();
             this.closePopup(true);
           },
           error: (error) => {
@@ -295,6 +294,7 @@ debugger
           },
           complete: () => {
             this.isSaving = false;
+            this.MainGridUpdated.emit();
           }
         });
       },
@@ -393,8 +393,11 @@ if (this.plotData.IsEdit== true) {
   private saveModel(model: Plot_serviceDto): Observable<any> {
     if (model.id === 0) {
       return this._EditSiteAppServiceProxy.SaveNewPlotService(model).pipe(take(1));
+      this.MainGridUpdated.emit();
     } else {
       return this._EditSiteAppServiceProxy.UpdatePlotService(model).pipe(take(1));
+      this.MainGridUpdated.emit();
     }
   }
+
 }

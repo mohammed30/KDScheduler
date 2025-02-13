@@ -182,6 +182,7 @@ public reminderData: RemindersUpdateModel;
     IsEdit: boolean = false;
     isEditCalloff:boolean=false;
     isShowCreateReminderpopupVisible : boolean = false;
+    isShowCreateCreatCallOffpopupVisible: boolean = false;
     isShowAuditLogCalloffpopupVisible: boolean = false;
     isShowEditCalloffpopupVisible: boolean = false;
     isShowCalloffColorsSitepopupVisible :boolean= false;
@@ -210,6 +211,7 @@ public reminderData: RemindersUpdateModel;
     shiftSelectRange: SelectedRange = {};
     isSelectionStopped!: boolean;
     cellInfos: CellInfo[] = [];
+    selectedZeroCells: any[] = [];
     loadIndicatorVisible: boolean = false;
     loadCustemerVisible: boolean = false;
     isPopForDeletedCallOffs: boolean = false;
@@ -265,17 +267,18 @@ loadOptions: any = {
       ];
     // Define context menu items for other columns
     contextMenuForOtherColumns = [
-      { text: 'Edit Call off', icon: 'info', onItemClick: () => this.AddEditCalloff(event) },
+      { text: 'Edit Call off', icon: 'info', onItemClick: () => this.EditCalloff(event) },
       { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(event) },
       { text: 'Delete Reminder', icon: 'bell', onItemClick: () => this.DeleteReminder(event) },
+      { text: 'Delete Call off', icon: 'add', onItemClick: () => this.DeleteCalloff(event) },
       { text: 'Add/Edit Note', icon: 'add', onItemClick: () => this.ShowAddEditNote(event) },
     ];
     zeroStartMenuItems = [
-      { text: 'Create Call off', icon: 'add', onItemClick: () => this.AddEditCalloff(event) },
+      { text: 'Create Call off', icon: 'add', onItemClick: () => this.AddCalloff(event) },
       { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(event) }
     ];
     SelectedtMenuItems = [
-      { text: 'Add to Current Call off', icon: 'add', onItemClick: () => this.AddEditCalloff(event) },
+      { text: 'Add to Current Call off', icon: 'add', onItemClick: () => this.AddCalloff(event) },
     ];
 
       isPopupVisible = false;
@@ -908,7 +911,7 @@ onCloseDeleteSnagPopup() {
               const existingClasses = cellElement.className;
     
               if (property && typeof property === 'string' && property.includes(';')) {
-                const [status, callRef, date, notecount, reminderFlag] = property.split(';');
+                const [status,id, callRef, date, notecount, reminderFlag] = property.split(';');
     
                 // Define styles for different statuses
                 const statusStyles: Record<string, string> = {
@@ -1055,6 +1058,9 @@ onCloseDeleteSnagPopup() {
     closeAddReminder(){
       this.isShowCreateReminderpopupVisible = false;
     }
+    closeAddCallOff(){
+      this.isShowCreateCreatCallOffpopupVisible = false;
+    }
  
     
     contextMenuPosition: any = {
@@ -1069,24 +1075,34 @@ onCloseDeleteSnagPopup() {
     // ================
     // Context Menu Handlers
     // ================
-    AddEditCalloff(selectedRow: any): void {
-     
+    AddCalloff(selectedRow: any): void {
+      debugger
+      const rightClickedCell = this.selectedCellValue;
+      this.callOffData.siteId = this.siteId;
+      this.callOffData.sitetext = this.gridDataSource[0]?.site_name?.trim();
+      this.callOffData.targetCellDate = rightClickedCell;
+      this.isShowCreateCreatCallOffpopupVisible= true;
+    }
+    EditCalloff(selectedRow: any): void {
+
+  this.callOffData.callRef = Number( this.extractThierdValue(this.selectedCellValue));
+ 
       // Here you have full row data
      
       // if (selectedRow && selectedRow.plotid) {
       //  
       // this.plotId=  selectedRow.plotid
-
+    
         this.isShowEditCalloffpopupVisible= true;
       // }
-      console.log('Editing call off for row:', selectedRow);
       // Implement your logic, e.g. show popup
     }
-  
+    DeleteCalloff(selectedRow: any): void {
+
+    }
     AddReminder(selectedRow: any): void {
-      debugger
      var y = this.selectedCellValue
-      this.callRef=Number( this.extractSecondValue(this.selectedCellValue));
+      this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
       this.reminderData.callRef = this.callRef;
       this.reminderData.siteid = this.siteId;
       this.reminderData.sitetext=this.gridDataSource[0]?.site_name?.trim();
@@ -1096,15 +1112,14 @@ onCloseDeleteSnagPopup() {
       //  console.log('Adding reminder for row:', selectedRow);
     }
     DeleteReminder(selectedRow: any): void {
-      debugger
      var y = this.selectedCellValue
-      this.callRef=Number( this.extractSecondValue(this.selectedCellValue));
+      this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
       this.deleteReminder(this.callRef);
       this.MainGrid.instance.refresh();
     }
     ShowAddEditNote(selectedRow: any): void {
       debugger
-      this.callRef=Number( this.extractSecondValue(this.selectedCellValue));
+      this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
       this.callOffData.callRef = this.callRef;
       this.isShowEditCalloffpopupVisible= true;
      
@@ -1204,12 +1219,12 @@ onCloseDeleteSnagPopup() {
         // console.log(this.currentCustomer, "this.currentCustomer");
         this.GetSiteDetails(this.currentCustomer.customer_id.toString());
     };
-    extractSecondValue(displayValue: string | null | undefined): string | null {
+    extractThierdValue(displayValue: string | null | undefined): string | null {
       if (typeof displayValue === 'undefined' || displayValue === null || displayValue.startsWith('0;')) {
         return null;
       }
       const parts = displayValue.split(';');
-      return parts.length > 1 ? parts[1] : null;
+      return parts.length > 2 ? parts[2] : null;
     }
     getStatus(displayValue: string | null | undefined): string | null {
       if (typeof displayValue === 'undefined' || displayValue === null || displayValue.trim() === '') {
@@ -1357,7 +1372,7 @@ onCloseDeleteSnagPopup() {
       // No second piece found
       return;
     }
-    const matchKey = parts[1].trim();
+    const matchKey = parts[2].trim();
   
     // Clear existing highlights (if any leftover)
     this.clearAllSelections(e.component);
@@ -1374,7 +1389,7 @@ onCloseDeleteSnagPopup() {
         if (val) {
           const valStr = val.toString().trim();
           const valParts = valStr.split(';');
-          const valSecond = valParts[1]?.trim() || '';
+          const valSecond = valParts[2]?.trim() || '';
           if (valSecond === matchKey) {
             const cellElem = e.component.getCellElement(rowIndex, colIndex);
             if (cellElem) {
@@ -1452,232 +1467,9 @@ onCloseDeleteSnagPopup() {
     this.selectedCellValue = cellContent;
   }
   
-  /**
-   * Toggles highlight for a cell that starts with '0'.
-   * - If already highlighted, remove highlight
-   * - If not, highlight it
-   */
- 
+   
   
  
-  
-  // onCellClick(e: CellClickEvent): void {
-  //   // 1) If user clicked outside data rows (header, group footer, etc.), do nothing special:
-  //   if (!e || e.rowType !== 'data') {
-  //     return;
-  //   }
-  //   this.selectedCell = {
-  //     rowIndex: e.rowIndex,
-  //     columnIndex: e.columnIndex,
-  //   };
-  //   this.leftClickedCell = {
-  //     rowIndex: e.rowIndex,
-  //     columnIndex: e.columnIndex,
-  //     value: e.value,
-  //     columnName: e.column.dataField,
-  //   };
-  //   this.selectedCellValue = e.value; // Store the clicked cell's value
-  //   // 2) Only handle left mouse clicks:
-  //   if (e.event && e.event.button !== 0) return;
-  
-  //   // 3) Skip if it's a command column or has no dataField:
-  //   const column = e.column as any;
-  //   if (!column.dataField || column.command) return;
-  
-  //   // 4) Skip certain columns:
-  //   if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
-  //     return;
-  //   }
-  
-  //   // 5) Get the cell value as string:
-  //   const cellValue = e.value;
-  //   if (cellValue === undefined || cellValue === null) return;
-  //   const cellStr = cellValue.toString().trim();
-  //   if (!cellStr) return; // empty cell
-  
-  //   // --- A) If the cell starts with '0', keep it selected ---
-  //   if (cellStr.startsWith('0')) {
-  //     // Enter zero-select mode if not already
-  //     if (!this.isSelectingZeros) {
-  //       this.isSelectingZeros = true;
-  //     }
-  
-  //     // Always highlight this zero cell (no toggling)
-  //     const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
-  //     if (cellElement) {
-  //       cellElement.classList.add('cell-selected');
-  //       this.data.push({
-  //         rowIndex: e.rowIndex,
-  //         columnIndex: e.columnIndex,
-  //         cellValue: cellStr,
-  //       });
-  //     }
-  //     // No popup for zero cells
-  //     return;
-  //   }
-  
-  //   // --- B) If the cell does NOT start with '0', clear any zero highlights ---
-  //   if (this.isSelectingZeros) {
-  //     this.clearAllSelections(e.component);
-  //     this.isSelectingZeros = false;
-  //   }
-  
-  //   // (Your original logic for matching second piece of semicolon data):
-  //   const parts = cellStr.split(';');
-  //   if (parts.length < 2) {
-  //     // No second piece found
-  //     return;
-  //   }
-  //   const matchKey = parts[1].trim();
-  
-  //   // Clear existing highlights (if any leftover):
-  //   this.clearAllSelections(e.component);
-  
-  //   // Highlight all cells in the grid that share the same second piece:
-  //   const rows = e.component.getVisibleRows();
-  //   const columns = e.component
-  //     .getVisibleColumns()
-  //     .filter((col) => !(col as any).command);
-  
-  //   rows.forEach((row, rowIndex) => {
-  //     columns.forEach((col, colIndex) => {
-  //       const val = e.component.cellValue(rowIndex, colIndex);
-  //       if (val) {
-  //         const valStr = val.toString().trim();
-  //         const valParts = valStr.split(';');
-  //         const valSecond = valParts[1]?.trim() || '';
-  //         if (valSecond === matchKey) {
-  //           const cellElem = e.component.getCellElement(rowIndex, colIndex);
-  //           if (cellElem) {
-  //             cellElem.classList.add('cell-selected');
-  //             this.data.push({
-  //               rowIndex,
-  //               columnIndex: colIndex,
-  //               cellValue: valStr,
-  //             });
-  //           }
-  //         }
-  //       }
-  //     });
-  //   });
-  
-  //   // Show your popup:
-  //   this.status = this.getStatus(e.displayValue);
-  //   if (this.status !== '0') {
-  //     this.popupData = e.displayValue;
-  //     this.isDoubleClickPopupVisible = true;
-  //   }
-  
-  //   // Extract and use the cell value
-  //   const cellContent = e.value; // This is the cell value
-  //   console.log('Cell Content:', cellContent);
-  
-  //   // You can now use the cell content as needed
-  //   this.useCellContent(cellContent);
-  // }
-  
-
-
-// onCellClick(e: CellClickEvent): void {
-//   // 1) If user clicked outside data rows (header, group footer, etc.), do nothing special:
-//   if (!e || e.rowType !== 'data') {
-//     return;
-//   }
-
-//   // 2) Only handle left mouse clicks:
-//   if (e.event && e.event.button !== 0) return;
-
-//   // 3) Skip if it's a command column or has no dataField:
-//   const column = e.column as any;
-//   if (!column.dataField || column.command) return;
-
-//   // 4) Skip certain columns:
-//   if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
-//     return;
-//   }
-
-//   // 5) Get the cell value as string:
-//   const cellValue = e.value;
-//   if (cellValue === undefined || cellValue === null) return;
-//   const cellStr = cellValue.toString().trim();
-//   if (!cellStr) return; // empty cell
-
-//   // --- A) If the cell starts with '0', keep it selected ---
-//   if (cellStr.startsWith('0')) {
-//     // Enter zero-select mode if not already
-//     if (!this.isSelectingZeros) {
-//       this.isSelectingZeros = true;
-//     }
-
-//     // Always highlight this zero cell (no toggling)
-//     const cellElement = e.component.getCellElement(e.rowIndex, e.columnIndex);
-//     if (cellElement) {
-//       cellElement.classList.add('cell-selected');
-//       this.data.push({
-//         rowIndex: e.rowIndex,
-//         columnIndex: e.columnIndex,
-//         cellValue: cellStr,
-//       });
-//     }
-//     // No popup for zero cells
-//     return;
-//   }
-
-//   // --- B) If the cell does NOT start with '0', clear any zero highlights ---
-//   if (this.isSelectingZeros) {
-//     this.clearAllSelections(e.component);
-//     this.isSelectingZeros = false;
-//   }
-
-//   // (Your original logic for matching second piece of semicolon data):
-//   const parts = cellStr.split(';');
-//   if (parts.length < 2) {
-//     // No second piece found
-//     return;
-//   }
-//   const matchKey = parts[1].trim();
-
-//   // Clear existing highlights (if any leftover):
-//   this.clearAllSelections(e.component);
-
-//   // Highlight all cells in the grid that share the same second piece:
-//   const rows = e.component.getVisibleRows();
-//   const columns = e.component
-//     .getVisibleColumns()
-//     .filter((col) => !(col as any).command);
-
-//   rows.forEach((row, rowIndex) => {
-//     columns.forEach((col, colIndex) => {
-//       const val = e.component.cellValue(rowIndex, colIndex);
-//       if (val) {
-//         const valStr = val.toString().trim();
-//         const valParts = valStr.split(';');
-//         const valSecond = valParts[1]?.trim() || '';
-//         if (valSecond === matchKey) {
-//           const cellElem = e.component.getCellElement(rowIndex, colIndex);
-//           if (cellElem) {
-//             cellElem.classList.add('cell-selected');
-//             this.data.push({
-//               rowIndex,
-//               columnIndex: colIndex,
-//               cellValue: valStr,
-//             });
-//           }
-//         }
-//       }
-//     });
-//   });
-
-//   // Show your popup:
-//   this.status = this.getStatus(e.displayValue);
-//   if (this.status !== '0') {
-//     this.popupData = e.displayValue;
-//     this.isDoubleClickPopupVisible = true;
-//   }
-// }
-
-  
-  // Helper: clear all .cell-selected highlights and your tracking array
   private clearAllSelections(component: any): void {
     const selectedCells = component.element().querySelectorAll('.cell-selected');
     selectedCells.forEach((cell: Element) => {
@@ -1692,146 +1484,210 @@ onCloseDeleteSnagPopup() {
   /* ----------------------------------------------------------
      Right-click logic: onContextMenuPreparing
      ---------------------------------------------------------- */
-     onContextMenuPreparing(e: any): void {
-
-debugger
-// MainGridDataSource
-      // if (!e.row && this.MainGridDataSource.length === 0) {
-      //   // ✅ No data in grid, show "Add New Plot" only
-      //   e.items = [
-      //     {
-      //       text: 'Add New Plot',
-      //       icon: 'add',
-      //       onItemClick: () => this.ShowAddNewPlot(null)
-      //     }
-      //   ];
-      //   return;
-      // }
-      if ((!e.row || e.row.rowType !== 'data') && this.MainGrid.instance.getVisibleRows().length === 0) {
-        // ✅ No data in the grid or not a data row, show "Add New Plot" only
-        e.items = [
-          {
-            text: 'Add New Plot',
-            icon: 'add',
-            onItemClick: () => this.ShowAddNewPlot(event)
-          }
-        ];
-        return;
-      }
+  //    onContextMenuPreparing(e: any): void {
+  //     if (!this.selectedCell) {
+  //       e.cancel = true;
+  //       return;
+  //     }
+  //     if ((!e.row || e.row.rowType !== 'data') && this.MainGrid.instance.getVisibleRows().length === 0) {
+  //       e.items = [
+  //         {
+  //           text: 'Add New Plot',
+  //           icon: 'add',
+  //           onItemClick: () => this.ShowAddNewPlot(event)
+  //         }
+  //       ];
+  //       return;
+  //     }
       
-      // 1) Only if it’s a data row:
-      if (!e.row || e.row.rowType !== 'data') {
-        e.cancel = true;
-        return;
-      }
+  //     // 1) Only if it’s a data row:
+  //     if (!e.row || e.row.rowType !== 'data') {
+  //       e.cancel = true;
+  //       return;
+  //     }
       
-      // Row data
-      const rowData = e.row.data;
+  //     // Row data
+  //     const rowData = e.row.data;
     
-      // 2) The cell value
-      const dataField = e.column?.dataField;
-      if (!dataField) {
-        e.cancel = true;
-        return;
-      }
+  //     // 2) The cell value
+  //     const dataField = e.column?.dataField;
+  //     if (!dataField) {
+  //       e.cancel = true;
+  //       return;
+  //     }
     
-      const cellVal = rowData[dataField];
-      if (!cellVal) {
-        // Empty => no menu
-        e.cancel = true;
-        return;
-      }
-      debugger
-      // const containsOne = cellVal.split(';').pop()?.trim() === '1';
-      const lastPart = cellVal.split(';').pop()?.trim();
+  //     const cellVal = rowData[dataField];
+  //     if (!cellVal) {
+  //       // Empty => no menu
+  //       e.cancel = true;
+  //       return;
+  //     }
+  //      // const containsOne = cellVal.split(';').pop()?.trim() === '1';
+  //     const lastPart = cellVal.split(';').pop()?.trim();
+  //     const FirstPart = cellVal.split(';')[0]?.trim();
+  //     const showDeleteReminder = lastPart === '1';
+  //     const showAddReminder = lastPart === '0';
+  //     const showDeletecallOff = FirstPart === '4';
+  //     const cellStr = cellVal.toString().trim();
+  //     this.selectedZeroCells = [];
+  // if (this.data && this.data.length > 0) {
+  //   this.data.forEach((selected) => {
+  //     const cellParts = selected.cellValue.split(';');
+  //     if (cellParts[0]?.trim().startsWith('0')) {
+  //       this.selectedZeroCells.push(selected);
+  //     }
+  //   });
+  // }
 
-      const showDeleteReminder = lastPart === '1';
-      const showAddReminder = lastPart === '0';
-      const cellStr = cellVal.toString().trim();
-      // 3) If this column is one of your "plot" columns
-      if (['plot_ref', 'house_name', 'plot_id'].includes(dataField)) {
-        // Example: override the items or insert a special "Edit Plot" item
-        // that receives the rowData:
-         e.items = this.contextMenuForPlot
-        // e.items = [
-        //   {
-        //     text: 'Edit Plot',
-        //     icon: 'edittableheader',
-        //     onItemClick: () => this.ShowEditPlot(rowData),
-        //   },
-          // You can still merge in your existing contextMenuForPlot, e.g.:
-          // ...this.contextMenuForPlot
-        // ];
-        return;
-      }
+  // // 3) If no selected zero cells, do not show the menu
+  // if (this.selectedZeroCells.length === 0 && cellStr.startsWith('0')) {
+  //   e.cancel = true;
+  //   return;
+  // }
+  //     // 3) If this column is one of your "plot" columns
+  //     if (['plot_ref', 'house_name', 'plot_id'].includes(dataField)) {
+  //       // Example: override the items or insert a special "Edit Plot" item
+  //       // that receives the rowData:
+  //        e.items = this.contextMenuForPlot
+  //       // e.items = [
+  //       //   {
+  //       //     text: 'Edit Plot',
+  //       //     icon: 'edittableheader',
+  //       //     onItemClick: () => this.ShowEditPlot(rowData),
+  //       //   },
+  //         // You can still merge in your existing contextMenuForPlot, e.g.:
+  //         // ...this.contextMenuForPlot
+  //       // ];
+  //       return;
+  //     }
   
-      // 4) If the cell's content starts with '0'
-      if (cellStr.startsWith('0')) {
-        // If we've highlighted some NON-zero cell earlier
-        // (i.e., isSelectingZeros = false, and we have non-empty this.data)
-        if (!this.isSelectingZeros && this.data && this.data.length > 0) {
-          // Show your "selected" menu items,
-          // passing rowData to the handler if needed.
-          this.rightClickedCell = {
-            rowIndex: e.rowIndex,
-            columnIndex: e.columnIndex,
-            value: e.row.data[e.column.dataField],
-            columnName: e.column.dataField,
-          };
-          e.items = [
-            {
-              text: 'Add to Current Call off',
-              icon: 'add',
-              onItemClick: () => this.AddtoCurrentCalloff(rowData),
-            },
-            // or spread your existing this.SelectedtMenuItems, 
-            // if they also need `rowData` passed in, do similarly:
-            // ...this.SelectedtMenuItems.map(item => ({ 
-            //   ...item, 
-            //   onItemClick: () => item.onItemClick(rowData) 
-            // })),
-          ];
-        } else {
-          // Otherwise keep existing zeroStartMenuItems
-          e.items = this.zeroStartMenuItems;
-        }
-        return;
-      }
+  //     // 4) If the cell's content starts with '0'
+  //     if (cellStr.startsWith('0')) {
+  //       // If we've highlighted some NON-zero cell earlier
+  //       // (i.e., isSelectingZeros = false, and we have non-empty this.data)
+  //       if (!this.isSelectingZeros && this.data && this.data.length > 0) {
+  //         // Show your "selected" menu items,
+  //         // passing rowData to the handler if needed.
+  //         this.rightClickedCell = {
+  //           rowIndex: e.rowIndex,
+  //           columnIndex: e.columnIndex,
+  //           value: e.row.data[e.column.dataField],
+  //           columnName: e.column.dataField,
+  //         };
+  //         e.items = [
+  //           {
+  //             text: 'Add to Current Call off',
+  //             icon: 'add',
+  //             onItemClick: () => this.AddtoCurrentCalloff(rowData),
+  //           },
+  //           // or spread your existing this.SelectedtMenuItems, 
+  //           // if they also need `rowData` passed in, do similarly:
+  //           // ...this.SelectedtMenuItems.map(item => ({ 
+  //           //   ...item, 
+  //           //   onItemClick: () => item.onItemClick(rowData) 
+  //           // })),
+  //         ];
+  //       } else {
+  //         // Otherwise keep existing zeroStartMenuItems
+  //         e.items = this.zeroStartMenuItems;
+
+  //       }
+  //       return;
+  //     }
     
-      // e.items = this.contextMenuForOtherColumns;
-      e.items = [
-        { text: 'Edit Call off', icon: 'edit', onItemClick: () => this.AddEditCalloff(e.row.data) },
-        showAddReminder && { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(e.row.data) },
-        showDeleteReminder && { text: 'Delete Reminder', icon: 'trash', onItemClick: () => this.DeleteReminder(e.row.data) },
-        { text: 'Add/Edit Note', icon: 'plus', onItemClick: () => this.ShowAddEditNote(e.row.data) },
-      ].filter(Boolean); // Removes 'false' entries if 'containsOne' is true
+  //     // e.items = this.contextMenuForOtherColumns;
+  //     e.items = [
+  //       { text: 'Edit Call off', icon: 'edit', onItemClick: () => this.EditCalloff(e.row.data) },
+  //       showAddReminder && { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(e.row.data) },
+  //       showDeleteReminder && { text: 'Delete Reminder', icon: 'trash', onItemClick: () => this.DeleteReminder(e.row.data) },
+  //       showDeletecallOff && { text: 'Delete Call Off', icon: 'clear', onItemClick: () => this.DeleteCalloff(e.row.data) },
+  //       { text: 'Add/Edit Note', icon: 'plus', onItemClick: () => this.ShowAddEditNote(e.row.data) },
+  //     ].filter(Boolean); // Removes 'false' entries if 'containsOne' is true
     
+  //   }
+  onContextMenuPreparing(e: any): void {
+    // 1) If no cell is highlighted, cancel the context menu
+    if (!this.selectedCell) {
+      e.cancel = true;
+      return;
     }
-    
+  
+    // Ensure it's a valid data row
+    if (!e.row || e.row.rowType !== 'data') {
+      e.cancel = true;
+      return;
+    }
+  
+    const rowData = e.row.data;
+    const dataField = e.column?.dataField;
+    if (!dataField) {
+      e.cancel = true;
+      return;
+    }
+  
+    const cellVal = rowData[dataField];
+    if (!cellVal) {
+      e.cancel = true;
+      return;
+    }
+  
+    // Extract cell value parts
+    const parts = cellVal.split(';');
+    const firstPart = parts[0]?.trim(); // First part of the value
+    const lastPart = parts[parts.length - 1]?.trim(); // Last part of the value
+  
+    const showDeleteReminder = lastPart === '1';
+    const showAddReminder = lastPart === '0';
+    const showDeleteCallOff = firstPart === '4';
+  
+    const cellStr = cellVal.toString().trim();
+  
+    // 2) Reset selectedZeroCells and collect selected cells that start with '0'
+    this.selectedZeroCells = [];
+    if (this.data && this.data.length > 0) {
+      this.selectedZeroCells = this.data.filter(selected => 
+        selected.cellValue.split(';')[0]?.trim().startsWith('0')
+      );
+    }
+  
+    // 3) If no selected zero cells and clicked cell does not start with '0', cancel menu
+    if (this.selectedZeroCells.length === 0 && !cellStr.startsWith('0')) {
+      e.cancel = true;
+      return;
+    }
+  
+    // 4) Default context menu
+    e.items = [
+      { text: 'Edit Call off', icon: 'edit', onItemClick: () => this.EditCalloff(e.row.data) },
+      showAddReminder && { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(e.row.data) },
+      showDeleteReminder && { text: 'Delete Reminder', icon: 'trash', onItemClick: () => this.DeleteReminder(e.row.data) },
+      showDeleteCallOff && { text: 'Delete Call off', icon: 'trash', onItemClick: () => this.DeleteCalloff(e.row.data) },
+      { text: 'Add/Edit Note', icon: 'plus', onItemClick: () => this.ShowAddEditNote(e.row.data) },
+    ].filter(Boolean); // Removes 'false' entries when conditions are not met
+  }
+  
     AddtoCurrentCalloff(selectedRow: any): void {
      
-
+debugger
       if (!this.leftClickedCell && !this.rightClickedCell) {
         console.error('No cell clicked.');
         return;
       }
       // const callOffId = this.extractSecondValue(this.selectedCellValue); // Extract call-off ID
+      const RightClickValue = this.rightClickedCell.value;
       const callOffId = this.selectedCellValue; // Extract call-off ID
       const plotId = selectedRow.plotid.toString(); // Get the plot ID from the selected row
       const columnName = this.rightClickedCell ? this.MainGrid.instance.getVisibleColumns()[this.rightClickedCell.columnIndex].dataField : null;
-      debugger;
-      this.CallOffUpdate(callOffId, plotId, columnName);
+      this.CallOffUpdate(callOffId,RightClickValue, plotId, columnName);
       if (!columnName) {
         console.error('Column name is undefined');
         return;
       }
     }
     
-    CallOffUpdate(callOffId: string, plotId: string, columnName: string): void {
-      debugger; // Good for debugging, remember to remove in production.
-    
-      // API Call
-      this._EditSiteAppServiceProxy.updateCallOffForPlot(callOffId, plotId, columnName)
+    CallOffUpdate(callOffId: string,targetCell:string ,plotId: string, columnName: string): void {
+
+      this._EditSiteAppServiceProxy.updateCallOffForPlot(callOffId,targetCell, plotId, columnName)
         .subscribe({
           next: (response) => {
             this._schedulerCommandService.ShowMessage('Call Off updated successfully!', MessagesTypes.success);
@@ -2161,6 +2017,7 @@ debugger
                     this.callOffData  = {
                       date: new Date(),
                       staffId: 1,
+                      staffNumber:'',
                       site: '',
                       endDate: new Date(),
                       typeId: 1,
@@ -2174,7 +2031,7 @@ debugger
                       otherPrice: 0,
                       percentageOfDay: 0,
                       fitToCancellation: false,
-                      duration: 0,
+                      duration: 85,
                       colors: '',
                       title: '',
                       hideSiteNotes: false,
@@ -2195,8 +2052,11 @@ debugger
                       address:'',
                       Reason:'',
                       plot_description:'',
+                      service_description:'',
                       description:'',
                       notesprice:0,
+                      totalValue:0,
+                      targetCellDate: '',
                     };
                     this.reminderData = {
                       targetDate: new Date(),
@@ -2289,6 +2149,7 @@ debugger
                   this.callOffData  = {
                     date: new Date(),
                     staffId: 1,
+                    staffNumber:'',
                     site: '',
                     endDate: new Date(),
                     typeId: 1,
@@ -2302,7 +2163,7 @@ debugger
                     otherPrice: 0,
                     percentageOfDay: 0,
                     fitToCancellation: false,
-                    duration: 0,
+                    duration: 85,
                     colors: '',
                     title: '',
                     hideSiteNotes: false,
@@ -2323,12 +2184,14 @@ debugger
                     address:'',
                     Reason:'',
                     plot_description:'',
+                    service_description:'',
                     description:'',
                     notesprice:0,
+                    totalValue:0,
+                    targetCellDate: '',
                   };
                   
                   this.customerId = this.gridDataSource[0]?.customer_id;
-                  debugger
                   // this.GetCustomerName(this.customerId);
                   this.callOffData.siteId =this.siteId;
                   this.callOffData.sitetext =this.gridDataSource[0]?.site_name?.trim();

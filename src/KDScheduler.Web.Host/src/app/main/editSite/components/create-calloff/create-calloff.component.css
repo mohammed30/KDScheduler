@@ -1,0 +1,28 @@
+/* create-reminder.component.css */
+.popup-content {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  
+  .left-panel {
+    width: 50%;
+  }
+  
+  .right-panel {
+    width: 45%;
+  }
+  
+  .button-group {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+  ::ng-deep .dx-drawer-content {
+    display: flex;
+  }
+  .drawer-content {
+    padding: 20px;
+    width: 100%;
+  }

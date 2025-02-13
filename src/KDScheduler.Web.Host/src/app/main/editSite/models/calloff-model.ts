@@ -120,6 +120,7 @@ export class plotModel {
 export class calloffUpdateModel {
   date: Date;
   staffId: number;
+  staffNumber: string;
   siteId: string;
   site: string;
   endDate: Date;
@@ -154,8 +155,11 @@ export class calloffUpdateModel {
   address:string;
   Reason:string;
   plot_description:string;
+  service_description:string;
   description:string;
   notesprice:number;
+  totalValue: number;
+  targetCellDate: string;
 }
 
 export class RemindersUpdateModel {

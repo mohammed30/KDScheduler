@@ -8,6 +8,7 @@ import { schedulerCommandService } from '@app/main/schedule/services/scheduler-c
 import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { DateTime } from 'luxon';
+import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
 @Component({
   selector: 'app-mainGrid-popup',
   templateUrl: './mainGrid-popup.component.html',
@@ -24,27 +25,29 @@ export class MainGridComponent implements OnInit ,OnChanges {
   @Input() popupData: any;
   callOffData: calloffUpdateModel;
   plotId:string='0';
-    
+  calloffId:number=0;
   isSaving: boolean = false;
-
   CalloffDataSource: any;
   callRef: number;
   constructor(
     private _schedulerCommand: schedulerCommandService,
     private _schedulerQuery: schedulerQueryService,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
+    public _schedulerUtilities: SchedulerUtilitiesService,
      ) {}
   ngOnInit(): void {
+    debugger;
    var  displayValue = this.popupData;
    this.callOffData  = {
     date: new Date(),
     staffId: 1,
+    staffNumber: '',
     site: '',
     endDate: new Date(),
     typeId: 1,
     startDate: new Date(),
     datescheduled: DateTime.fromJSDate(new Date()),
-    callRef: 7970,
+    callRef: 0,
     jobNotes: '',
     noOfStaff: 1,
     requestBy: '',
@@ -66,25 +69,31 @@ export class MainGridComponent implements OnInit ,OnChanges {
     siteId: '',
     index_staff_qty:0,
     requestedBy:'',
-    sitetext:'Avant',
+    sitetext:'',
     job_notes:'',
     next_available:'',
     customerName:'',
     address:'',
     Reason:'',
     plot_description:'',
+    service_description:'',
     description:'',
     notesprice:0,
+    totalValue: 0,
+    targetCellDate: '',
   };
-   const cellValue = this.extractSecondValue(displayValue);
-       this.GetCalloffDetails(cellValue);
-
+   const cellValue = this.extractThirdValue(displayValue);
+     this.callRef = Number(cellValue);
+     this.GetCalloffDetails(cellValue);
+     this.calloffId =Number( this.extractSecondValue(displayValue));
   }
   ngOnChanges(): void {
+    debugger;
     var  displayValue = this.popupData;
    this.callOffData  = {
     date: new Date(),
     staffId: 1,
+    staffNumber: '',
     site: '',
     endDate: new Date(),
     typeId: 1,
@@ -112,17 +121,20 @@ export class MainGridComponent implements OnInit ,OnChanges {
     siteId: '',
     index_staff_qty:0,
     requestedBy:'',
-    sitetext:'Avant',
+    sitetext:'',
     job_notes:'',
     next_available:'',
     customerName:'',
     address:'',
     Reason:'',
     plot_description:'',
+    service_description:'',
     description:'',
     notesprice:0,
+    totalValue: 0,
+    targetCellDate: '',
   };
-   const cellValue = this.extractSecondValue(displayValue);
+   const cellValue = this.extractThirdValue(displayValue);
        this.GetCalloffDetails(cellValue);
   }
   GetCalloffDetails(calloffid: string) {
@@ -159,6 +171,13 @@ export class MainGridComponent implements OnInit ,OnChanges {
   }
   ShowAuditLog(){
     this.isShowAuditLogCalloffpopupVisible=true;
+  }
+  extractThirdValue(displayValue: string | null | undefined): string | null {
+    if (typeof displayValue === 'undefined' || displayValue === null || displayValue.startsWith('0;')) {
+      return null;
+    }
+    const parts = displayValue.split(';');
+    return parts.length > 1 ? parts[2] : null;
   }
   extractSecondValue(displayValue: string | null | undefined): string | null {
     if (typeof displayValue === 'undefined' || displayValue === null || displayValue.startsWith('0;')) {
@@ -238,6 +257,9 @@ closeEditCalloff(){
     onClick: () => this.closePopup(false),
   };
   selectAll(){
+    debugger;
+    // this._schedulerUtilities.printPopupAsPDF(this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref), this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref));
+    this._schedulerUtilities.printPopupAsPDF(this.calloffId, this.callRef);
 
   }
   closePopup(refreshData: boolean): void {

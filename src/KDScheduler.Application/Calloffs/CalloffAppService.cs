@@ -1564,7 +1564,7 @@ public class CallOffAppService(
         result.IsGhost = isGhost;
         return result;
     }
-
+  
     private async Task<CallOff> UpdateGhost(CalloffDto model)
     {
         try

@@ -75,9 +75,7 @@ export class HouseModalComponent extends AppComponentBase implements OnInit {
     super(injector);
   }
   ngOnInit(): void {
-    debugger
-    var  t =this.isUnderSite;
-    var k = this.siteId;
+
   }
 
   show(customerId?: number): void {
@@ -90,7 +88,6 @@ export class HouseModalComponent extends AppComponentBase implements OnInit {
 
   }
   GetAllHouses() {
-    debugger  
     if (this.customerId === 0) {
     this._HouseAppService
       .getAll(undefined, undefined, undefined, undefined, undefined, undefined,this.siteId
@@ -233,7 +230,6 @@ this.isHouseAdded=false;
 
   }
   async save(): Promise<void> {
-    debugger
     try {
       for (const row of this.update_GetHouse_serviceForViewDto) {
         const item = new CreateOrEditHouse_serviceDto();

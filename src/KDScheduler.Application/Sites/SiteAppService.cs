@@ -18,6 +18,7 @@ using KDScheduler.Storage;
 using KDScheduler.Exporting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using KDScheduler.CallOffs;
 
 namespace KDScheduler.Sites;
 
@@ -532,8 +533,39 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
         }
     }
     [HttpPut]
+    public async Task UpdatePlotServiceCallOff([FromQuery] string plotserviceId, [FromQuery] string CallOffRef)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(plotserviceId))
+            {
+                throw new UserFriendlyException("Call Off ID is required.");
+            }
+            int IntPlServiceId = Convert.ToInt32(plotserviceId);
+            var plotService = await _plotServiceRepository.GetAll()
+                .Where(s => s.Id == IntPlServiceId && !s.deleted)
+                .FirstOrDefaultAsync();
+
+            if (plotService == null)
+            {
+                throw new UserFriendlyException("Plot Service not found.");
+            }
+            plotService.callref = Convert.ToInt32(CallOffRef);
+            plotService.status = 4;
+            await _plotServiceRepository.UpdateAsync(plotService);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (UserFriendlyException)
+        {
+            throw; 
+        }
+    }
+
+       
+    [HttpPut]
     public async Task UpdateCallOffForPlot(
       [FromQuery] string callOffId,
+      [FromQuery] string targetCell,
       [FromQuery] string plotId,
       [FromQuery] string columnName)
     {
@@ -573,27 +605,38 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 throw new UserFriendlyException($"Invalid Status: '{parts[0]}' is not a valid number.");
             }
 
-            if (!int.TryParse(parts[1], out int callOff))
+            if (!int.TryParse(parts[1], out int PserviceId))
             {
-                throw new UserFriendlyException($"Invalid Call Off: '{parts[1]}' is not a valid number.");
+                throw new UserFriendlyException($"Invalid Cell ID: '{parts[1]}' is not a valid Id.");
             }
-
+            if (!int.TryParse(parts[2], out int callOff))
+            {
+                throw new UserFriendlyException($"Invalid Call Off: '{parts[2]}' is not a valid number.");
+            }
             // 4. Fetch Source Plot Service
             var sourcePlotService = await _plotServiceRepository.GetAll()
-                .Where(s => s.callref == callOff && s.status == status && !s.deleted)
+                .Where(s => s.Id== PserviceId && s.callref == callOff && s.status == status && !s.deleted)
                 .FirstOrDefaultAsync();
 
             if (sourcePlotService == null)
             {
                 throw new UserFriendlyException("Source Plot Service not found for the provided Call Off and Status.");
             }
-
+            var Targetparts = targetCell.Split(';');
+            if (Targetparts.Length < 2)
+            {
+                throw new UserFriendlyException("Invalid Call Off ID format. Expected format: 'Target parts;...'.");
+            }
+            if (!int.TryParse(Targetparts[1], out int TargetCellId))
+            {
+                throw new UserFriendlyException($"Invalid Cell ID: '{Targetparts[1]}' is not a valid Id.");
+            }
             // 5. Normalize Column Name for Comparison
             var normalizedColumnName = columnName.Replace(" ", "").Replace("-", "").ToLower();
 
             // 6. Fetch Target Plot Service
             var plotService = await _plotServiceRepository.GetAll()
-                .Where(s => s.plotid == intPlotId && !s.deleted)
+                .Where(s => s.Id == TargetCellId && !s.deleted)
                 .FirstOrDefaultAsync(s =>
                     s.service_name.Replace(" ", "").Replace("-", "").ToLower() == normalizedColumnName
                 );
@@ -656,7 +699,6 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
         catch (Exception ex)
         {
             Logger.Error("Error updating site", ex);
-            //return StatusCode(500, new { message = "An error occurred while updating the site." });
         }
     }
 

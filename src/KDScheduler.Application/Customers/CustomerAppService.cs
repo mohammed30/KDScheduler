@@ -39,6 +39,7 @@ using KDScheduler.Maint_services.Dtos;
 using KDScheduler.Reminder;
 using KDScheduler.Reminder.Dtos;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 namespace KDScheduler.Customers;
 
@@ -1416,7 +1417,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                                     ps.scheduled,
                                     ps.status,
                                     ps.callref,
-                                    ps.price
+                                    ps.price,
+                                    plotServiceId = ps.Id  // Alias added here for clarity
                                 })
                         };
 
@@ -1431,7 +1433,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             foreach (var item in paginatedData)
             {
                 var plotDict = new Dictionary<string, object>
-            {   {"plotid", item.Plot.Id},
+            {
+                { "plotid", item.Plot.Id },
                 { "plot_ref", item.Plot.plot_ref },
                 { "house_name", item.Plot.house_name }
             };
@@ -1457,10 +1460,11 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
         }
     }
+
     private async Task<string> FormatServiceData(dynamic service)
     {
         string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
-
+        string serviceId = service.plotServiceId.ToString(); // Using the alias defined in the LINQ query
         int? callRef = service.callref;
         int notesCount = 0;
         int reminderFlag = 0; // Default to 0 (no reminder)
@@ -1479,43 +1483,11 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             // If a reminder exists, set reminderFlag to 1
             reminderFlag = reminderExists ? 1 : 0;
 
-            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount};{reminderFlag}";
+            return $"{service.status};{serviceId};{callRef.Value};{scheduledDate};{notesCount};{reminderFlag}";
         }
 
-        return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
+        return $"{service.status};{serviceId};{service.price?.ToString("F2") ?? "N/A"}";
     }
-
-    //private async Task<string> FormatServiceData(dynamic service)
-    //{
-    //    string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
-
-    //    int? callRef = service.callref;
-    //    int notesCount = 0;
-
-    //    if (callRef.HasValue && callRef.Value != 0)
-    //    {
-    //        notesCount = await _siteNoteRepository.GetAll()
-    //            .Where(c => c.callref == callRef.Value && !c.deleted)
-    //            .CountAsync();
-    //        if (notesCount != 0)
-    //        {
-
-    //            return $"{service.status};{callRef.Value};{scheduledDate};{notesCount}";
-
-    //        }
-    //        else
-    //        {
-    //            return $"{service.status};{callRef.Value};{scheduledDate}";
-    //        }
-    //    }
-
-    //    return $"{service.status};{service.price?.ToString("F2") ?? "N/A"}";
-    //}
-
-
-
-
-
 
     public virtual async Task<List<dynamic>> GetGridDetails(string siteId)
 {
@@ -1599,55 +1571,6 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
 
         return results;
     }
-
-    //public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
-    //{
-    //    try
-    //    {
-    //        string normalizedServiceName = serviceName
-    //            .Replace(" ", string.Empty)
-    //            .Replace("-", string.Empty);
-    //        var result = await _plotServiceRepository
-    //            .GetAll()
-    //            .Where(ps =>
-    //                ps.siteid == siteId
-    //                && ps.plotid == plotId
-    //                && ps.service_name.Replace(" ", string.Empty).Replace("-", string.Empty)
-    //                    == normalizedServiceName
-    //                && ps.deleted == false
-    //            )
-    //            .Select(ps => new DataItemDto
-    //            {
-    //                Scheduled = ps.scheduled,
-    //                CallRef = ps.callref,
-    //                status = ps.status,
-    //                price = ps.price,
-    //            })
-    //            .FirstOrDefaultAsync();
-    //        if (result == null)
-    //        {
-    //            return "";
-    //        }
-
-    //        if (result.CallRef != null && result.CallRef != 0)
-    //        {
-    //            var notesCount = await _siteNoteRepository
-    //                .GetAll()
-    //                .Where(c => c.callref == result.CallRef && c.deleted == false)
-    //                .CountAsync();
-    //            string scheduledDate = result.Scheduled?.ToString("dd/MM") ?? "N/A";
-    //            return $"{result.status};{result.CallRef};{scheduledDate};{notesCount}";
-    //        }
-
-    //        return $"{result.status};{result.price.ToString("F2") ?? "N/A"}";
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        // Log the error (replace with a proper logging mechanism)
-    //        Console.WriteLine($"An error occurred while fetching the scheduled date: {e.Message}");
-    //        return "Error occurred while fetching data";
-    //    }
-    //}
     public async Task<string> GetScDate(int siteId, int plotId, string serviceName)
     {
         try

@@ -138,7 +138,8 @@
             <label for="customer">Customer</label>
             <div class="customer-container">
               <div class="div70">
-                <dx-text-box [value]="gridDataSourceCustomerName[0]?.company?.trim() || customerName" [readOnly]="true"></dx-text-box>
+                <!-- <dx-text-box [value]="gridDataSourceCustomerName[0]?.company?.trim() || customerName" [readOnly]="true"></dx-text-box> -->
+                  <dx-text-box [value]="gridDataSourceCustomerName?.length ? gridDataSourceCustomerName[0]?.company?.trim() : gridDataSource[0]?.company?.trim()"  [readOnly]="true"></dx-text-box>
               </div>
               <div class="div30">
                 <dx-button
@@ -571,3 +572,5 @@ class="w-full max-w-md p-4"
 <app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData" [isEditCalloff]="isEditCalloff" (onClose)="closeEditCalloff()"></app-edit-call-off-site>
 <app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
 <app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
+<app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
+
