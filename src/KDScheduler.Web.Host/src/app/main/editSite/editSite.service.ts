@@ -1,6 +1,6 @@
 import { Injectable, Optional , Inject,  InjectionToken} from '@angular/core';
 import { map, Observable, throwError as _observableThrow, of as _observableOf  } from 'rxjs';
-import { HttpClient, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
 import { API_BASE_URL, CalloffDto, HouseDto, Plot_serviceDto, PlotDto, Site_ContactDto, SiteDto,  } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../schedule/Enums/call-off-status';
 import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
@@ -354,6 +354,20 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
+  GetCustomerName(customerId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetCustomerName`;
+    let params = new HttpParams()
+      .set('customerId', customerId)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params, 
+    };
+    return this.http.get(url, options);
+  }
 GetSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetSiteDetails`;
   let params = new HttpParams()
@@ -368,6 +382,73 @@ GetSiteDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
+// /api/services/app/Site/
+// updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
+//   const apiUrl = `/api/services/app/Site/UpdateCallOffForPlot?callOffId=${encodeURIComponent(callOffId)}&plotId=${encodeURIComponent(plotId)}&columnName=${encodeURIComponent(columnName)}`;
+//   return this.http.post(apiUrl, {}, { responseType: 'text' });
+// }
+updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
+  const apiUrl = `${this.baseUrl}/api/services/app/Site/UpdateCallOffForPlot`;
+
+  const params = new HttpParams()
+    .set('callOffId', callOffId)
+    .set('plotId', plotId)
+    .set('columnName', columnName);
+
+  return this.http.put(apiUrl, null, { params }).pipe(
+    // catchError(this.handleError)  // Add error handling
+  );
+}
+
+private handleError(error: HttpErrorResponse) {
+  console.error('API Error:', error);
+  // return throwError(() => new Error('Failed to update Call Off. Please try again later.'));
+}
+
+
+
+// updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
+//    const url = `${this.baseUrl} /api/services/app/Site/UpdateCallOffForPlot?callOffId=${encodeURIComponent(callOffId)}&plotId=${encodeURIComponent(plotId)}&columnName=${encodeURIComponent(columnName)}`;
+//    console.log(url,'urrrrrrrrrrrrl');
+//    const options = {
+//     headers: new HttpHeaders({
+//       'Accept': 'application/json',
+//       'Content-Type': 'application/json',
+//     }),
+//   };
+
+//   return this.http.post(url, { callOffId }, options);
+// }
+// DeleteSiteContact(contactId: string): Observable<any> {
+//   const url = `${this.baseUrl}/api/services/app/Customer/DeleteSiteContact?contactId=${encodeURIComponent(contactId)}`;
+//   const options = {
+//     headers: new HttpHeaders({
+//       'Accept': 'application/json',
+//       'Content-Type': 'application/json',
+//     }),
+//   };
+
+//   return this.http.post(url, { contactId }, options);
+// }
+
+updateSiteCustomerByID(siteId: string, customerId: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/updateSiteCustomerByID`;
+
+  const params = new HttpParams()
+    .set('siteId', siteId)
+    .set('customerId', customerId);
+
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params
+  };
+
+  return this.http.put(url, null, options); // Sending `null` as body since we're using query params
+}
+
+
 UpdateSiteDetails(siteid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Site/UpdateSiteDetails`;
   let params = new HttpParams()
@@ -382,17 +463,19 @@ UpdateSiteDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
-Deleteeminder(reference: number): Observable<any> {
-  const url = `${this.baseUrl}/api/services/app/Customer/DeleteReminder?reference=${encodeURIComponent(reference)}`;
+DeleteReminder(reference: number): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/DeleteReminder`;
+  
   const options = {
     headers: new HttpHeaders({
       'Accept': 'application/json',
-      'Content-Type': 'application/json',
     }),
+    params: new HttpParams().set('reference', reference.toString()), // Passing reference as query param
   };
 
-  return this.http.post(url, { reference }, options);
+  return this.http.delete(url, options);
 }
+
 createReminder(model: RemindersDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/createReminder`;
   const content = JSON.stringify(model);

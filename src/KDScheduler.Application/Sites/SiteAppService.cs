@@ -17,6 +17,7 @@ using Abp.UI;
 using KDScheduler.Storage;
 using KDScheduler.Exporting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace KDScheduler.Sites;
 
@@ -530,6 +531,136 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new UserFriendlyException("An error occurred while saving the site. Please try again.");
         }
     }
+    [HttpPut]
+    public async Task UpdateCallOffForPlot(
+      [FromQuery] string callOffId,
+      [FromQuery] string plotId,
+      [FromQuery] string columnName)
+    {
+        try
+        {
+            // 1. Validate Inputs
+            if (string.IsNullOrWhiteSpace(callOffId))
+            {
+                throw new UserFriendlyException("Call Off ID is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(plotId))
+            {
+                throw new UserFriendlyException("Plot ID is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(columnName))
+            {
+                throw new UserFriendlyException("Column Name is required.");
+            }
+
+            // 2. Parse Plot ID
+            if (!int.TryParse(plotId, out int intPlotId))
+            {
+                throw new UserFriendlyException($"Invalid Plot ID: '{plotId}' is not a valid number.");
+            }
+
+            // 3. Split CallOffId and Validate Parts
+            var parts = callOffId.Split(';');
+            if (parts.Length < 2)
+            {
+                throw new UserFriendlyException("Invalid Call Off ID format. Expected format: 'status;callOff;...'.");
+            }
+
+            if (!int.TryParse(parts[0], out int status))
+            {
+                throw new UserFriendlyException($"Invalid Status: '{parts[0]}' is not a valid number.");
+            }
+
+            if (!int.TryParse(parts[1], out int callOff))
+            {
+                throw new UserFriendlyException($"Invalid Call Off: '{parts[1]}' is not a valid number.");
+            }
+
+            // 4. Fetch Source Plot Service
+            var sourcePlotService = await _plotServiceRepository.GetAll()
+                .Where(s => s.callref == callOff && s.status == status && !s.deleted)
+                .FirstOrDefaultAsync();
+
+            if (sourcePlotService == null)
+            {
+                throw new UserFriendlyException("Source Plot Service not found for the provided Call Off and Status.");
+            }
+
+            // 5. Normalize Column Name for Comparison
+            var normalizedColumnName = columnName.Replace(" ", "").Replace("-", "").ToLower();
+
+            // 6. Fetch Target Plot Service
+            var plotService = await _plotServiceRepository.GetAll()
+                .Where(s => s.plotid == intPlotId && !s.deleted)
+                .FirstOrDefaultAsync(s =>
+                    s.service_name.Replace(" ", "").Replace("-", "").ToLower() == normalizedColumnName
+                );
+
+            if (plotService == null)
+            {
+                throw new UserFriendlyException($"No Plot Service found for Plot ID '{plotId}' and Column '{columnName}'.");
+            }
+
+            // 7. Update Target Plot Service
+            plotService.callref = sourcePlotService.callref;
+            plotService.status = sourcePlotService.status;
+            plotService.assigned = sourcePlotService.assigned;
+            plotService.assignedid = sourcePlotService.assignedid;
+            plotService.scheduled = sourcePlotService.scheduled;
+
+            // 8. Save Changes
+            await _plotServiceRepository.UpdateAsync(plotService);
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            //return "Call Off updated successfully."; 
+        }
+        catch (UserFriendlyException)
+        {
+            throw; // Re-throw if it's already user-friendly
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating Call Off for Plot", ex);
+            throw new UserFriendlyException("An error occurred while updating the Call Off. Please try again.");
+        }
+    }
+
+
+    [HttpPut]
+    public async Task UpdateSiteCustomerByID([FromQuery] string siteId, [FromQuery] string customerId)
+    {
+        try
+        {
+            int inSiteId = Convert.ToInt32(siteId);
+            int inCustomerId = Convert.ToInt32(customerId);
+
+            var site = await _siteRepository.GetAll()
+                .Where(s => s.Id == inSiteId)
+                .FirstOrDefaultAsync();
+
+            if (site == null)
+            {
+                //return NotFound(new { message = "Site not found." });
+            }
+
+            site.customerid = inCustomerId;
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+        }
+        catch (UserFriendlyException ex)
+        {
+            //return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating site", ex);
+            //return StatusCode(500, new { message = "An error occurred while updating the site." });
+        }
+    }
+
+
     [HttpPost]
     public async Task UpdateSite(SiteDto input)
     {
@@ -627,7 +758,6 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                               .OrderBy(x => x.site.site_name)
                               .ToListAsync();
 
-        // Project data into DTOs
         var result = siteDetails.Select(x => new GetSiteForViewDto
         {
             Site = new SiteDto
