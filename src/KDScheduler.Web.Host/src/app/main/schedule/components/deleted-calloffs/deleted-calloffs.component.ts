@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { map, take } from 'rxjs';
+import { finalize, map, take } from 'rxjs';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import jsPDF from 'jspdf';
 import { Workbook } from 'exceljs';
@@ -122,17 +122,19 @@ export class DeletedCalloffsComponent implements OnInit {
   }
 
   onReinstateClick(event: any): void {
-    this.isReinstateing = true; // Show loader
+    this.isReinstateing = true;
 
     const data = event as getDeletedTasksModel;
     const serviceDeletedIds = this.plotServicesData[data.callref].map((x) => x.id);
 
     this._schedulerCommand
       .reinstateCallOff(data.callref, data.siteId, serviceDeletedIds)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => (this.isReinstateing = false)),
+      )
       .subscribe({
         next: () => {
-          this.isReinstateing = false;
           this._schedulerCommand.ShowMessage(`Call Off ${data.callref} Reinstated Successfully`, MessagesTypes.success);
 
           this.calloffsDataSource = new DataSource({
@@ -144,7 +146,6 @@ export class DeletedCalloffsComponent implements OnInit {
           this.refreshParentComponent = true;
         },
         error: (err) => {
-          this.isReinstateing = false;
           console.error(err);
           this._schedulerCommand.ShowMessage(
             `This error ${err.message} occurred when reinstating Call Off ${data.callref}`,

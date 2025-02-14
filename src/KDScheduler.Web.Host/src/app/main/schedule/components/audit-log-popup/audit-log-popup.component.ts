@@ -1,5 +1,5 @@
 // audit-log-popup.component.ts
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take } from 'rxjs';
 import { AuditDto } from '@shared/service-proxies/service-proxies';
@@ -9,7 +9,7 @@ import { AuditDto } from '@shared/service-proxies/service-proxies';
   templateUrl: './audit-log-popup.component.html',
   styleUrls: ['./audit-log-popup.component.css'],
 })
-export class AuditLogPopupComponent implements OnChanges {
+export class AuditLogPopupComponent implements OnInit {
   @Input() showPopup = false;
   @Input() callRef: number;
   @Output() closePopup = new EventEmitter();
@@ -19,7 +19,7 @@ export class AuditLogPopupComponent implements OnChanges {
 
   constructor(private schedulerquery: schedulerQueryService) {}
 
-  ngOnChanges(): void {
+  ngOnInit(): void {
     this.isLoading = true;
     if (this.callRef) {
       this.schedulerquery
@@ -43,5 +43,6 @@ export class AuditLogPopupComponent implements OnChanges {
   closeAuditLogPopup(): void {
     this.showPopup = false;
     this.closePopup.emit();
+    this.dataSource = [];
   }
 }

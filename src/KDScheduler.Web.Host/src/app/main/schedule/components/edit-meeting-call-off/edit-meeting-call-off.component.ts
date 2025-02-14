@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { finalize, take } from 'rxjs';
@@ -10,12 +10,13 @@ import { SchedulerMapperService } from '../../services/scheduler-mapper.service'
   templateUrl: './edit-meeting-call-off.component.html',
   styleUrls: ['./edit-meeting-call-off.component.css'],
 })
-export class EditMeetingCallOffComponent {
+export class EditMeetingCallOffComponent implements OnInit {
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
 
   isSaving = false;
+  originalDuration: number;
   hours = Array.from({ length: 11 }, (_, i) => i + 8);
   minutes = Array.from({ length: 6 }, (_, i) => i * 10);
 
@@ -69,6 +70,10 @@ export class EditMeetingCallOffComponent {
     private _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
+  ngOnInit(): void {
+    this.originalDuration = this.callOffData.duration;
+  }
+
   private updateDateProperty(
     dateProp: keyof Pick<appointmentUpdateModel, 'startDate' | 'endDate'>,
     setter: keyof Omit<Date, 'toJSON' | 'toISOString' | 'toUTCString' | 'toString'>,
@@ -82,10 +87,10 @@ export class EditMeetingCallOffComponent {
         this.callOffData[dateProp] = updatedDate;
         this.updateEndTime();
       } else {
-        console.error(`Invalid setter: ${String(setter)} is not a function on Date.`);
+        this._schedulerUtilities.showErrorMessage(`Invalid setter: ${String(setter)} is not a function on Date.`);
       }
     } else {
-      console.error(`Invalid date property: ${dateProp} is not a Date instance.`);
+      this._schedulerUtilities.showErrorMessage(`Invalid date property: ${dateProp} is not a Date instance.`);
     }
   }
 
@@ -120,6 +125,19 @@ export class EditMeetingCallOffComponent {
   }
 
   saveCallOff(): void {
+    const ownerId = this.callOffData.isGhost ? this.callOffData.ownerId[1] : this.callOffData.ownerId[0];
+    if (
+      this._schedulerUtilities.checkForOverlap(
+        this.callOffData.startDate,
+        this.callOffData.endDate,
+        ownerId,
+        this.callOffData.id,
+      )
+    ) {
+      this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
+      this.callOffData.duration = this.originalDuration;
+      return;
+    }
     this.isSaving = true;
     const model = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 

@@ -2,7 +2,7 @@ class Color extends ColoursDto {
   selected: boolean = false;
 }
 
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { ColoursDto } from '@shared/service-proxies/service-proxies';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take } from 'rxjs';
@@ -12,14 +12,14 @@ import { take } from 'rxjs';
   templateUrl: './call-off-color.component.html',
   styleUrls: ['./call-off-color.component.css'],
 })
-export class CallOffColorComponent implements OnChanges {
+export class CallOffColorComponent implements OnInit {
   @Input() isColorPopupVisible = false;
   @Input() currentColor = '';
   @Output() onClosePopup = new EventEmitter<void>();
-  @Output() onSelectedColor = new EventEmitter<number[]>();
+  @Output() onSelectedColor = new EventEmitter<ColoursDto[]>();
 
   colours: ColoursDto[] = [];
-  listOfSelectedColors: number[] = [];
+  listOfSelectedColors: ColoursDto[] = [];
   standardColors: Color[] = [];
   specialColors: Color[] = [];
   colorGroups = [];
@@ -44,13 +44,13 @@ export class CallOffColorComponent implements OnChanges {
 
   constructor(private schedulerQueryService: schedulerQueryService) {}
 
-  ngOnChanges(): void {
+  ngOnInit(): void {
     this.loadColors();
   }
 
   private loadColors(): void {
     this.schedulerQueryService
-      .getcolores()
+      .getColors()
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -97,7 +97,7 @@ export class CallOffColorComponent implements OnChanges {
     const color = colors.find((c) => c.id === id);
     if (color) {
       color.selected = true;
-      if (!this.listOfSelectedColors.includes(color.id)) this.listOfSelectedColors.push(color.id);
+      if (!this.listOfSelectedColors.includes(color)) this.listOfSelectedColors.push(color);
       return true;
     }
     return false;
@@ -115,9 +115,9 @@ export class CallOffColorComponent implements OnChanges {
 
   onCheckboxChange(color: Color): void {
     if (color.selected) {
-      if (!this.listOfSelectedColors.includes(color.id)) this.listOfSelectedColors.push(color.id);
+      if (!this.listOfSelectedColors.includes(color)) this.listOfSelectedColors.push(color);
     } else {
-      this.listOfSelectedColors = this.listOfSelectedColors.filter((id) => id !== color.id);
+      this.listOfSelectedColors = this.listOfSelectedColors.filter((c) => c.id !== color.id);
     }
   }
 

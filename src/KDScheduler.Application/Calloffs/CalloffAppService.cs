@@ -30,7 +30,6 @@ using KDScheduler.Plot_services;
 using KDScheduler.Plots;
 using KDScheduler.Reminder;
 using KDScheduler.Site_Contacts;
-using KDScheduler.Site_note;
 using KDScheduler.Sites;
 using KDScheduler.Staff_bankholidays;
 using KDScheduler.Staff_holidays;
@@ -1142,6 +1141,30 @@ public class CallOffAppService(
 
     #region Update Snag And Meeting CallOff
     [AbpAuthorize(AppPermissions.Pages_Calloff_Edit)]
+    public async Task UpdateCallOffResizing(CalloffDto model)
+    {
+        var callOff = await callOffRepository.FirstOrDefaultAsync(c => c.Id == model.Id);
+
+        if (callOff is null)
+            return;
+
+        var changes = new List<string>();
+        var updatedColumns = GetUpdatedColumns(callOff, model);
+        TrackChanges(callOff, model, changes, updatedColumns);
+
+        if (changes.Count != 0)
+        {
+            ApplyUpdates(callOff, model, updatedColumns);
+            await callOffRepository.UpdateAsync(callOff);
+
+            await DeleteUnnecessaryCallOff(model);
+            await CreateAuditEntry(callOff, model, changes);
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+    }
+
+    [AbpAuthorize(AppPermissions.Pages_Calloff_Edit)]
     public async Task UpdateSnagAndMeetingCallOff(CalloffDto model)
     {
         var callOffs = await callOffRepository
@@ -1165,14 +1188,8 @@ public class CallOffAppService(
             }
             await DeleteUnnecessaryCallOff(model);
             await CreateAuditEntry(callOffs.FirstOrDefault(), model, changes);
-            try
-            {
-                await CurrentUnitOfWork.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                throw new Exception(ex.Message);
-            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
         }
     }
 
@@ -1193,7 +1210,11 @@ public class CallOffAppService(
             model.requested_by.Trim(),
             nameof(model.requested_by)
         );
-        AddColumnIfChanged(callOff.datescheduled, model.datescheduled, nameof(model.datescheduled));
+        AddColumnIfChanged(
+            callOff.datescheduled,
+            model.datescheduled.Date,
+            nameof(model.datescheduled)
+        );
         AddColumnIfChanged(
             callOff.service_description.Trim(),
             model.service_description,
@@ -1365,7 +1386,7 @@ public class CallOffAppService(
     }
     #endregion
 
-    #region UpdateCallOffStartTimeAndStaff
+    #region Update CallOff StartTime And Staff
     public async Task UpdateCallOffStartTimeAndStaff(CalloffDto model)
     {
         var callOff = await callOffRepository.FirstOrDefaultAsync(c => c.Id == model.Id);
@@ -2366,20 +2387,11 @@ public class CallOffAppService(
 
     public async Task UpdateCallOff(UpdateCallOffParameters model)
     {
-        try
-        {
-            await HandleReminder(model.Input.callref, model.ReminderDate, model.Input.sitetext);
-            await UpdatePlotServices(model);
-            await UpdateCallOffDetails(model.Input, model.RemovedServices);
+        await HandleReminder(model.Input.callref, model.ReminderDate, model.Input.sitetext);
+        await UpdatePlotServices(model);
+        await UpdateCallOffDetails(model.Input, model.RemovedServices);
 
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
-        catch (Exception ex)
-        {
-            throw new UserFriendlyException(
-                $"this error when update callOff {model.Input.callref} Error : {ex.Message}"
-            );
-        }
+        await CurrentUnitOfWork.SaveChangesAsync();
     }
 
     private async Task HandleReminder(int callRef, DateTime? reminderDate, string siteText)
@@ -2615,11 +2627,13 @@ public class CallOffAppService(
     #region Reinstate Call Off
     public async Task ReinstateCallOff(int callRef, int siteId, List<int> servicesDeletedIds)
     {
-        var callOffs = callOffRepository.GetAll().Where(c => c.callref == callRef).ToList();
+        var callOffs = await callOffRepository
+            .GetAll()
+            .Where(c => c.callref == callRef && c.siteid == siteId && c.deleted == 1)
+            .ToListAsync();
+
         if (callOffs.Count == 0)
-        {
             throw new UserFriendlyException($"No CallOffs found for CallRef {callRef}.");
-        }
 
         var customer = await vCallOffRepository.FirstOrDefaultAsync(x => x.CallRef == callRef);
         var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);

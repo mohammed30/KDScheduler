@@ -102,6 +102,7 @@ export class schedulerCommandService {
       }),
     );
   }
+
   deleteSiteNote(noteId: number, siteId: string): Observable<any> {
     return this.http.delete(`${this.apiUrl}Site_notes/DeleteNote?noteId=${noteId}&siteId=${siteId}`).pipe(
       map((res: any) => {
@@ -109,8 +110,25 @@ export class schedulerCommandService {
       }),
     );
   }
+
   updateSnagCallOff(payload: CalloffDto): Observable<any> {
     const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.put<any>(url, payload, httpOptions).pipe(
+      catchError((error: any) => {
+        console.error('Error updating call-off Snag:', error);
+        return throwError(() => new Error('Failed to update call-off Snag.'));
+      }),
+    );
+  }
+
+  resizeCallOff(payload: CalloffDto): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateCallOffResizing`;
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',

@@ -24,7 +24,7 @@ export class SchedulerUtilitiesService {
   startDate!: Date;
   currentView = 'Week View';
   isAccordionVisible = false;
-  isAppointmentFeched = false;
+  isAppointmentFetched = false;
   applicators: Resource[] = [];
   outStandingTasks: Task[] = [];
   cancellationTasks: Task[] = [];
@@ -169,6 +169,7 @@ export class SchedulerUtilitiesService {
       (isAppointment ? StatusClassesWithGradient.Default : StatusClassesWithoutGradient.Default)
     );
   }
+
   private getBaseStatusSiteClass(status: number, typeId?: number): string {
     const statusClassMap: Record<number, () => string> = {
       0: () => StatusClassesSite.UnAssigned,
@@ -186,6 +187,7 @@ export class SchedulerUtilitiesService {
     // Fallback to Default if status doesn't match any defined case
     return statusClassMap[status]?.() ?? StatusClassesSite.UnAssigned;
   }
+
   private getAssignedStatusClass(typeId?: number, isAppointment = false, isCustomerPopup = false): string {
     const statusClassMap: Record<number, () => string> = {
       [CallOffType.UnAvailable]: () =>
@@ -591,7 +593,7 @@ export class SchedulerUtilitiesService {
 
   //---------------------------------------------------------------------------------------------------------------------------
   onCallOffSearch(callRef: number, scheduler: DxSchedulerComponent, cdr: ChangeDetectorRef): void {
-    this.isAppointmentFeched = false;
+    this.isAppointmentFetched = false;
 
     const appointment = this.appointmentsData.find((x) => x.callref === callRef);
     if (appointment) {
@@ -617,7 +619,7 @@ export class SchedulerUtilitiesService {
       .pipe(
         finalize(() => {
           this.ngZone.run(() => {
-            this.isAppointmentFeched = true;
+            this.isAppointmentFetched = true;
             cdr.detectChanges();
           });
         }),
@@ -718,7 +720,7 @@ export class SchedulerUtilitiesService {
     scheduler: DxSchedulerComponent,
     callRef: number = -1,
   ): void {
-    this.isAppointmentFeched = false;
+    this.isAppointmentFetched = false;
     this.currentDate = newDate;
 
     switch (this.currentView) {
@@ -754,7 +756,7 @@ export class SchedulerUtilitiesService {
       .subscribe({
         next: () => {
           cdr.detectChanges();
-          this.isAppointmentFeched = true;
+          this.isAppointmentFetched = true;
         },
         error: (error) => {
           this.showErrorMessage('An error occurred while fetching data');
@@ -900,7 +902,7 @@ export class SchedulerUtilitiesService {
 
     if (result.isTaskOverlapping) {
       this.getTasks();
-      this.isAppointmentFeched = true;
+      this.isAppointmentFetched = true;
       this.showErrorMessage('calloff overlaps with existing calloffs. Please adjust the task.');
       return;
     }
@@ -937,7 +939,7 @@ export class SchedulerUtilitiesService {
 
     if (result.isTaskOverlapping) {
       this.getTasks();
-      this.isAppointmentFeched = true;
+      this.isAppointmentFetched = true;
       this.showErrorMessage('calloff overlaps with existing calloffs. Please adjust the task.');
       return;
     }
@@ -1035,7 +1037,7 @@ export class SchedulerUtilitiesService {
       .createNewCallOff(model)
       .pipe(
         take(1),
-        finalize(() => (this.isAppointmentFeched = true)),
+        finalize(() => (this.isAppointmentFetched = true)),
       )
       .subscribe({
         next: (res) => {
@@ -1069,7 +1071,7 @@ export class SchedulerUtilitiesService {
       .updateSnagCallOff(model)
       .pipe(
         take(1),
-        finalize(() => (this.isAppointmentFeched = true)),
+        finalize(() => (this.isAppointmentFetched = true)),
       )
       .subscribe({
         next: () => {
@@ -1124,7 +1126,6 @@ export class SchedulerUtilitiesService {
       currentDayEnd.setHours(workDayEndHour, 0, 0, 0);
 
       if (remainingMinutes > 0) {
-        // Handle forward drag (positive minutesToAdd)
         if (currentDate < currentDayStart) {
           currentDate = new Date(currentDayStart);
         }
@@ -1310,7 +1311,7 @@ export class SchedulerUtilitiesService {
       .UpdateCallOffStartTimeAndStaff(model)
       .pipe(
         take(1),
-        finalize(() => (this.isAppointmentFeched = true)),
+        finalize(() => (this.isAppointmentFetched = true)),
       )
       .subscribe({
         error: (err) => {

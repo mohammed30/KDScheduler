@@ -328,7 +328,7 @@ export class schedulerQueryService {
     return null;
   }
 
-  getcolores(): Observable<ColoursDto[]> {
+  getColors(): Observable<ColoursDto[]> {
     return this.http.get<any>(`${this.apiUrl}Colours/GetAllColours`).pipe(map((res) => res.result));
   }
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take } from 'rxjs';
@@ -6,7 +6,7 @@ import { Appointment } from '../../models/calloff-model';
 import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
-import { ColoursDto } from '@shared/service-proxies/service-proxies';
+import { ColoursDto as ColorsDto } from '@shared/service-proxies/service-proxies';
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
@@ -16,17 +16,18 @@ import { SchedulerMapperService } from '../../services/scheduler-mapper.service'
   templateUrl: './edit-call-off.component.html',
   styleUrls: ['./edit-call-off.component.css'],
 })
-export class EditCallOffComponent implements OnChanges {
+export class EditCallOffComponent implements OnInit {
   @Input() isPopupVisible: boolean;
   @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
 
-  callOffServices: VCalloffService[] = [];
-  updatedService: VCalloffService[] = [];
-  isColorPopupVisible: boolean = false;
-  reminderDate: Date | null;
-  colours: ColoursDto[];
   isSaving = false;
+  colors: ColorsDto[];
+  originalDuration: number;
+  reminderDate: Date | null;
+  isColorPopupVisible: boolean = false;
+  updatedService: VCalloffService[] = [];
+  callOffServices: VCalloffService[] = [];
 
   closeButtonOptions = {
     text: 'Close',
@@ -65,20 +66,21 @@ export class EditCallOffComponent implements OnChanges {
   }
 
   constructor(
-    private _scedulerQuery: schedulerQueryService,
+    private _schedulerQuery: schedulerQueryService,
     private _schedulerMapper: SchedulerMapperService,
     private _schedulerCommand: schedulerCommandService,
     public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
 
-  ngOnChanges(): void {
+  ngOnInit(): void {
     this.loadCallOffServices();
+    this.originalDuration = this.callOffData.duration;
     if (this.callOffData.colors?.trim()) this.loadColors();
   }
 
   private loadColors(): void {
-    this._scedulerQuery
-      .getcolores()
+    this._schedulerQuery
+      .getColors()
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -87,7 +89,7 @@ export class EditCallOffComponent implements OnChanges {
             .split(',')
             .map((color) => color.trim());
 
-          this.colours = res.filter((color) => colorList.includes(color.id.toString()));
+          this.colors = res.filter((color) => colorList.includes(color.id.toString()));
         },
         error: (err) => {
           console.error('Error loading colors:', err);
@@ -96,7 +98,7 @@ export class EditCallOffComponent implements OnChanges {
   }
 
   loadCallOffServices() {
-    this._scedulerQuery
+    this._schedulerQuery
       .getVCallOffServices(this.callOffData.callref)
       .pipe(take(1))
       .subscribe((services) => {
@@ -113,6 +115,19 @@ export class EditCallOffComponent implements OnChanges {
   }
 
   saveCallOff() {
+    const ownerId = this.callOffData.isGhost ? this.callOffData.ownerId[1] : this.callOffData.ownerId[0];
+    if (
+      this._schedulerUtilities.checkForOverlap(
+        this.callOffData.startDate,
+        this.callOffData.endDate,
+        ownerId,
+        this.callOffData.id,
+      )
+    ) {
+      this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
+      this.callOffData.duration = this.originalDuration;
+      return;
+    }
     if (this.isSaving) return;
 
     this.isSaving = true;
@@ -128,11 +143,7 @@ export class EditCallOffComponent implements OnChanges {
       .pipe(take(1))
       .subscribe({
         next: () => {
-          this._schedulerCommand.ShowMessage(
-            `Call Off ${this.callOffData.callref} Updated Successfully`,
-            MessagesTypes.success,
-          );
-
+          this._schedulerUtilities.showSuccessMessage(`Call Off ${this.callOffData.callref} Updated Successfully`);
           this.isSaving = false;
           this.closePopup(false);
         },
@@ -231,12 +242,14 @@ export class EditCallOffComponent implements OnChanges {
     this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
   }
 
-  setCallOffColor(selectedColors: string[]): void {
+  setCallOffColor(selectedColors: ColorsDto[]): void {
     if (selectedColors && selectedColors.length > 0) {
-      const colorString = selectedColors.join(', ');
+      const colorString = selectedColors.map((x) => x.id).join(', ');
       this.callOffData.colors = colorString;
+      this.colors = selectedColors;
     } else {
       this.callOffData.colors = '';
+      this.colors = [];
     }
   }
 
@@ -245,5 +258,30 @@ export class EditCallOffComponent implements OnChanges {
     const G = Math.floor((decimal - B * 256 * 256) / 256);
     const R = decimal - B * 256 * 256 - G * 256;
     return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
+  }
+
+  updateEndTime(): void {
+    const durationInMinutes = (this.callOffData.duration / 100) * 10 * 60;
+    const workingDayStartHour = 8;
+    const workingDayEndHour = 18;
+    const startDate = new Date(this.callOffData.startDate);
+
+    const endDate = new Date(startDate);
+    endDate.setMinutes(endDate.getMinutes() + durationInMinutes);
+
+    const endOfDay = new Date(startDate);
+    endOfDay.setHours(workingDayEndHour, 0, 0, 0);
+
+    if (endDate > endOfDay) {
+      const overflowMinutes = (endDate.getTime() - endOfDay.getTime()) / (1000 * 60);
+      const nextWorkingDay = new Date(startDate);
+      nextWorkingDay.setDate(startDate.getDate() + 1);
+      nextWorkingDay.setHours(workingDayStartHour, 0, 0, 0);
+
+      nextWorkingDay.setMinutes(nextWorkingDay.getMinutes() + overflowMinutes);
+      this.callOffData.endDate = nextWorkingDay;
+    } else {
+      this.callOffData.endDate = endDate;
+    }
   }
 }

@@ -16,15 +16,12 @@
             [endDate]="_schedulerUtilities.endDate"
             [startDate]="_schedulerUtilities.startDate"
             [customerList]="_schedulerUtilities.customerList"
-            (onReinstateEvent)="_schedulerUtilities.getTasks()"
-            [outStandingTasks]="_schedulerUtilities.outStandingTasks"
-            [cancellationTasks]="_schedulerUtilities.cancellationTasks"
             (onRefreshEvent)="_schedulerUtilities.onRefreshEvent(cdr, scheduler)"
             (updateAccordionData)="_schedulerUtilities.updateAccordionData($event)"
             (onCallOffSearch)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
           ></app-schedule-search-inputs>
 
-          <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFeched"></dx-load-panel>
+          <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFetched"></dx-load-panel>
 
           <div class="flex space-x-2" [class.overflow-hidden]="isFullScreenMode">
             <div
@@ -39,25 +36,25 @@
                 width="100%"
                 height="100%"
                 id="scheduler"
-                timeZone="UTC"
                 [groups]="['ownerId']"
                 dataCellTemplate="dataCellTemplate"
                 (onCellClick)="onCellClick($event)"
-                (onAppointmentDblClick)="onCellClick($event)"
                 resourceCellTemplate="resourceCellTemplate"
+                (onAppointmentDblClick)="onCellClick($event)"
                 [currentDate]="_schedulerUtilities.currentDate"
                 [currentView]="_schedulerUtilities.currentView"
                 (onCellContextMenu)="onCellContextMenu($event)"
                 [views]="['Day View', 'Week View', 'Month View']"
                 (currentViewChange)="onCurrentViewChange($event)"
                 [dataSource]="_schedulerUtilities.appointmentsData"
+                (onAppointmentUpdating)="onAppointmentUpdating($event)"
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
                 (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler)"
               >
                 <dxo-scrolling mode="standard"></dxo-scrolling>
-                <dxo-editing [allowDragging]="true" [allowResizing]="false" [allowUpdating]="true"></dxo-editing>
+                <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
 
                 <!-- Views Configuration -->
                 <dxi-view

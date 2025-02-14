@@ -207,6 +207,7 @@
 </dx-popup>
 
 <app-audit-log-popup
+  *ngIf="showAuditLogPopup"
   [showPopup]="showAuditLogPopup"
   [callRef]="selectedCallRef"
   (closePopup)="showAuditLogPopup = false"

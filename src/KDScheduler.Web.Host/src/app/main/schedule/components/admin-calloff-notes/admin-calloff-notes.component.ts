@@ -38,12 +38,7 @@ export class AdminCalloffNotesComponent implements OnInit {
     private _schedulerCommandService: schedulerCommandService,
   ) {}
 
-  addButtonOptions = this.createButtonOptions(
-    'Add',
-    'success',
-    'plus',
-    () => ((this.isTextEditorPopupVisible = true), this.clearTextBox()),
-  );
+  addButtonOptions = this.createButtonOptions('Add', 'success', 'plus', () => this.addNewNoteButton());
   closeButtonOptions = this.createButtonOptions('Close', 'danger', 'close', () => this.closePopup(true), 'outlined');
   saveButtonOptions = this.createButtonOptions('Save', 'success', 'save', () => this.saveNewNote());
   cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
@@ -112,6 +107,7 @@ export class AdminCalloffNotesComponent implements OnInit {
     this.updateNote(note, true);
   }
 
+  savingNewNote = false;
   saveNewNote() {
     if (!this.newNoteText.trim()) {
       this._schedulerUtilities.showErrorMessage('Note text cannot be empty!');
@@ -126,9 +122,13 @@ export class AdminCalloffNotesComponent implements OnInit {
   }
 
   private addNewNote() {
+    this.savingNewNote = true;
     this._schedulerCommandService
       .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => (this.savingNewNote = false)),
+      )
       .subscribe({
         next: () => {
           this.loadNotes();
@@ -214,5 +214,10 @@ export class AdminCalloffNotesComponent implements OnInit {
   closePopup(isCancel: boolean) {
     this.visible = false;
     this.onClose.emit({ isCancel: isCancel, isAddNote: this.isAddNote, isRemoveNote: this.isRemoveNote });
+  }
+
+  addNewNoteButton() {
+    this.isTextEditorPopupVisible = true;
+    this.clearTextBox();
   }
 }
