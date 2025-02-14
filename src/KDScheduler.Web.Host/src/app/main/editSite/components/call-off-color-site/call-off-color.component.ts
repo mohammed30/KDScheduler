@@ -20,7 +20,7 @@ export class CallOffColorSiteComponent implements OnChanges, OnInit {
 
   // @Output() onClosePopup = new EventEmitter<void>();
   @Output() onSelectedColor = new EventEmitter<number[]>();
-  isShowCalloffColorsSitepopupVisible:boolean = true;
+  isShowCalloffColorsSitepopupVisible: boolean = true;
   @Output() onClosePopup = new EventEmitter<boolean>();
 
   colours: ColoursDto[] = [];
@@ -47,9 +47,7 @@ export class CallOffColorSiteComponent implements OnChanges, OnInit {
     onClick: () => this.saveSelectedColors(),
   };
 
-  constructor(private schedulerQueryService: schedulerQueryService) {
-
-  }
+  constructor(private schedulerQueryService: schedulerQueryService) {}
   ngOnInit(): void {
     this.loadColors();
   }
@@ -60,7 +58,7 @@ export class CallOffColorSiteComponent implements OnChanges, OnInit {
   private loadColors(): void {
     debugger;
     this.schedulerQueryService
-      .getcolores()
+      .getColors()
       .pipe(take(1))
       .subscribe({
         next: (res) => {

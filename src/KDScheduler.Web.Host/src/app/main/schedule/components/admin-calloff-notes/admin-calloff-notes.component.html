@@ -185,12 +185,14 @@
     widget="dxButton"
     toolbar="bottom"
     location="after"
+    [disabled]="savingNewNote"
     [options]="cancelButtonOptions"
   ></dxi-toolbar-item>
   <dxi-toolbar-item
     widget="dxButton"
     toolbar="bottom"
     location="after"
+    [disabled]="savingNewNote"
     [options]="saveButtonOptions"
   ></dxi-toolbar-item>
 </dx-popup>

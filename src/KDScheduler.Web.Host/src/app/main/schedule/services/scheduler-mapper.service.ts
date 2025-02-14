@@ -155,7 +155,7 @@ export class SchedulerMapperService {
     model.note_count = task.note_count;
     model.notesprice = task.notesprice;
     model.requested_by = task.requestedBy;
-    model.datescheduled = task.datescheduled;
+    model.datescheduled = DateTime.fromJSDate(task.startDate);
     model.next_available = task.next_available;
     model.index_staff_qty = task.index_staff_qty;
     model.hide_site_notes = task.hide_site_notes;

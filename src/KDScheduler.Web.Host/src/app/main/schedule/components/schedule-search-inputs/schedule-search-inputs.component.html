@@ -37,7 +37,7 @@
       [type]="'danger'"
       text="Show Deleted"
       [stylingMode]="'contained'"
-      (onClick)="openDeletedPopup($event)"
+      (onClick)="openDeletedPopup()"
       [elementAttr]="{ class: '!shadow-md !rounded' }"
     ></dx-button>
 
@@ -46,7 +46,7 @@
       [type]="'default'"
       mode="contained"
       text="Show In Office Deleted"
-      (onClick)="openInOfficePopup()"
+      (onClick)="openDeletedPopup()"
       [elementAttr]="{ class: '!shadow-md !rounded' }"
     ></dx-button>
 
@@ -78,7 +78,7 @@
 
 <app-deleted-calloffs
   [Snags]="null"
-  (closePopup)="closePopup()"
+  (closePopup)="closePopup($event)"
   *ngIf="isDeletedCalloffsVisible"
   [isPopupVisible]="isDeletedCalloffsVisible"
   [getDeletedCallOffs]="getDeletedCallOffs"

@@ -58,7 +58,11 @@
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="block font-semibold text-gray-700">Duration (% of day)</label>
-        <dx-number-box [(value)]="callOffData.duration" [showSpinButtons]="true"></dx-number-box>
+        <dx-number-box
+          [showSpinButtons]="true"
+          (onValueChanged)="updateEndTime()"
+          [(value)]="callOffData.duration"
+        ></dx-number-box>
       </div>
       <div>
         <label class="block font-semibold text-gray-700">Target Date</label>
@@ -87,7 +91,11 @@
 
     <div class="flex justify-end items-center gap-2">
       <label class="block font-semibold text-gray-700">Applicator Price - Other</label>
-      <dx-number-box [disabled]="callOffData.isGhost" [(value)]="callOffData.totalprice"></dx-number-box>
+      <dx-number-box
+        [disabled]="callOffData.isGhost"
+        [(value)]="callOffData.totalprice"
+        [showSpinButtons]="true"
+      ></dx-number-box>
     </div>
 
     <div class="space-y-4">

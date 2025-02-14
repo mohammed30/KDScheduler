@@ -10,16 +10,13 @@ import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.se
   templateUrl: './schedule-search-inputs.component.html',
   styleUrls: ['./schedule-search-inputs.component.css'],
 })
-export class ScheduleSearchInputsComponent implements OnChanges {
+export class ScheduleSearchInputsComponent {
   @Input() endDate!: Date;
   @Input() startDate!: Date;
   @Input() taskIndex!: number;
-  @Input() outStandingTasks: Task[] = [];
-  @Input() cancellationTasks: Task[] = [];
   @Input() customerList: customerListModel[] = [];
 
   @Output() onRefreshEvent = new EventEmitter();
-  @Output() onReinstateEvent = new EventEmitter();
   @Output() onCallOffSearch = new EventEmitter<number>();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
 
@@ -29,8 +26,6 @@ export class ScheduleSearchInputsComponent implements OnChanges {
   getDeletedCallOffs = false;
   isCustomerDialogVisible = false;
   isDeletedCalloffsVisible = false;
-  filteredOutstandingTasks: Task[] = [];
-  filteredCancellationTasks: Task[] = [];
   filteredCustomerList: customerListModel[];
   allowedDurations: number[] = [10, 30, 60, 600];
   selectedCustomer: customerListModel = new customerListModel();
@@ -43,16 +38,6 @@ export class ScheduleSearchInputsComponent implements OnChanges {
     this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
       this.isFullScreenMode = isFullScreen;
     });
-    this.filteredCustomerList = [...this.customerList];
-    this.filteredOutstandingTasks = [...this.outStandingTasks];
-    this.filteredCancellationTasks = [...this.cancellationTasks];
-  }
-
-  ngOnChanges(changes: any) {
-    if (changes.taskIndex && !changes.taskIndex.isFirstChange()) {
-      const index = changes.taskIndex.currentValue;
-      this.filteredOutstandingTasks.splice(index, 1);
-    }
   }
 
   toggleFullScreen(): void {
@@ -95,18 +80,13 @@ export class ScheduleSearchInputsComponent implements OnChanges {
     this.filteredCustomerList = this.customerList;
   }
 
-  openDeletedPopup(refreshParentComponent: boolean): void {
-    if (refreshParentComponent) this.onReinstateEvent.emit();
+  openDeletedPopup(): void {
     this.getDeletedCallOffs = true;
     this.isDeletedCalloffsVisible = true;
   }
 
-  openInOfficePopup(): void {
-    this.getDeletedCallOffs = false;
-    this.isDeletedCalloffsVisible = true;
-  }
-
-  closePopup(): void {
+  closePopup(event: boolean): void {
+    if (event) this._schedulerUtilities.getTasks();
     this.isDeletedCalloffsVisible = false;
   }
 
