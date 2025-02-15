@@ -48,7 +48,7 @@
 
   
   .customer-item img {
-    border-radius: 50%;
+    /* border-radius: 50%; */
     width: 40px;
     height: 40px;
     margin-right: 10px;
@@ -431,7 +431,7 @@
     flex-shrink: 0;
     width: 50px; /* Adjust size as needed */
     height: 50px;
-    border-radius: 50%;
+    /* border-radius: 50%; */
     overflow: hidden;
     margin-right: 10px;
 }

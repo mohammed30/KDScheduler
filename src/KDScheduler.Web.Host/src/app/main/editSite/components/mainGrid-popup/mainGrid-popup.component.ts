@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
 import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { EditSiteAppServiceProxy } from '../../editSite.service';
 import { CallOffType } from '@app/main/schedule/Enums/call-off-type';
@@ -261,9 +261,50 @@ closeEditCalloff(){
   selectAll(){
     debugger;
     // this._schedulerUtilities.printPopupAsPDF(this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref), this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref));
-    this._schedulerUtilities.printPopupAsPDF(this.calloffId, this.callRef);
+    this.printPopupAsPDF(this.calloffId, this.callRef);
 
   }
+  
+    printPopupAsPDF(callOffId: number, callRef: number) {
+      this._schedulerUtilities.isAppointmentFetched = false;
+      this._schedulerQuery
+        .exportCallOffToPdf(callOffId)
+        .pipe(
+          take(1),
+          finalize(() => (this._schedulerUtilities.isAppointmentFetched = true)),
+        )
+        .subscribe({
+          next: (base64Pdf) => {
+            const byteCharacters = atob(base64Pdf);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+              byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const file = new Blob([byteArray], { type: 'application/pdf' });
+            const fileURL = URL.createObjectURL(file);
+            const newTab = window.open();
+  
+            if (newTab) {
+              newTab.document.write(`
+              <html>
+                <head>
+                  <title>Call Off Report ${callRef}</title>
+                </head>
+                <body style="margin:0;">
+                  <embed src="${fileURL}" type="application/pdf" width="100%" height="100%"/>
+                </body>
+              </html>
+            `);
+              newTab.document.close();
+            }
+          },
+          error: (err) => {
+            this._schedulerUtilities.showErrorMessage(`Error generating PDF: ${err.message}`);
+          },
+        });
+    }
+  
   closePopup(refreshData: boolean): void {
     this.isPopupVisible = false;
     this.isAuditLogPopupVisiblepopup=false;
