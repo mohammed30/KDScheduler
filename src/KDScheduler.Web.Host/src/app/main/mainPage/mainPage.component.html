@@ -221,12 +221,36 @@
             dataField="complete"
             alignment="center"
           ></dxi-column>
-          <dxi-column caption="Image" class="table-image" cellTemplate="ImageCellTemplate" [width]="100" alignment="left"></dxi-column>
+          <!-- <dxi-column caption="Image" class="table-image" cellTemplate="ImageCellTemplate" [width]="100" alignment="left"></dxi-column> -->
+                     <dxi-column caption="Image" class="table-image" cellTemplate="ImageCellTemplate" alignment="center"></dxi-column>
+
           <dxi-column name="Edit" cellTemplate="HouseButtonCellTemplate"  [width]="120"></dxi-column>
           <dxi-column name="Edit2" cellTemplate="SiteButtonCellTemplate"  [width]="120"></dxi-column>
-          <div *dxTemplate="let data of 'ImageCellTemplate'" >
-            <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" width="90"  />
+          <!-- <div *dxTemplate="let data of 'ImageCellTemplate'" >
+            <img [src]="'assets/common/images/Hamburg.jpg'" alt="Image" />
+          </div> -->
+          <!-- <div *dxTemplate="let data of 'ImageCellTemplate'">
+            <div style="display: flex; justify-content: center; align-items: center; height: 35px;">
+              <img 
+                [src]="'assets/common/images/Hamburg.jpg'" 
+                alt="Site Image" 
+                style="height: 35px; width: auto; object-fit: cover;"
+              />
+            </div>
+          </div> -->
+          <div *dxTemplate="let data of 'ImageCellTemplate'">
+            <div style="display: flex; justify-content: center; align-items: center; height: 35px;">
+              <img 
+                [src]="'assets/common/images/Hamburg.jpg'" 
+                alt="Site Image" 
+                style="height: 35px; width: auto; object-fit: cover; cursor: pointer; border-radius: 4px;"
+                (click)="openImagePopup('assets/common/images/Hamburg.jpg')"
+              />
+            </div>
           </div>
+          
+  
+          
           <div *dxTemplate="let data of 'SiteButtonCellTemplate'" style="height: 100%; justify-content: center; align-items: center;  display: flex;">
             <dx-button  text="Edit Site" stylingMode="contained" type="default"  [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white  !rounded' }" (onClick)="onEditSiteButtonClick(data)"></dx-button>
 
@@ -236,22 +260,8 @@
             [stylingMode]="'contained'"            
              ></dx-button>
           </div>
-          <!-- (onClick)="houseModal.show(record.customer.id)"></dx-button> -->
-          <div *dxTemplate="let d of 'discountCellTemplate'">
+          <!-- <div *dxTemplate="let d of 'discountCellTemplate'">
             <div class="chart-cell">
-              <!-- <dx-bullet
-                [showTarget]="false"
-                [showZeroLevel]="false"
-                [startScaleValue]="0"
-                [endScaleValue]="100"
-                [value]="d.value"
-              >
-                <dxo-size [width]="70" [height]="35"></dxo-size>
-                <dxo-tooltip [enabled]="true" [paddingTopBottom]="2" [customizeTooltip]="customizeTooltip">
-                  <dxo-font [size]="18"></dxo-font>
-                </dxo-tooltip>
-                <dxo-margin [top]="5" [bottom]="0" [left]="5"></dxo-margin>
-              </dx-bullet> -->
               <div
               style="
                 position: relative;
@@ -261,7 +271,6 @@
                 background-color: #f0f0f0; /* Light gray background for empty portion */
               "
             >
-              <!-- The dx-bullet component -->
               <dx-bullet
                 [showTarget]="false"
                 [showZeroLevel]="false"
@@ -273,7 +282,6 @@
                 <dxo-tooltip [enabled]="false"></dxo-tooltip>
               </dx-bullet>
             
-              <!-- Value displayed inside the bullet -->
               <div
                 style="
                   position: absolute;
@@ -291,8 +299,65 @@
             </div>
             
             </div>
+          </div> -->
+          <div *dxTemplate="let d of 'discountCellTemplate'">
+            <div class="chart-cell">
+              <div
+                style="
+                  position: relative;
+                  display: inline-block;
+                  height: 25px;
+                  border-radius: 4px; /* Rounded corners */
+                  background-color: #f0f0f0; /* Light gray background for empty portion */
+                "
+              >
+                <dx-bullet
+                  [showTarget]="false"
+                  [showZeroLevel]="false"
+                  [startScaleValue]="0"
+                  [endScaleValue]="100"
+                  [value]="d.value"
+                  [color]="getBulletColor(d.value)"
+                >
+                  <dxo-size [width]="90" [height]="30"></dxo-size>
+                  <dxo-tooltip [enabled]="false"></dxo-tooltip>
+                </dx-bullet>
+          
+                <div
+                  style="
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: #000;
+                    pointer-events: none;
+                  "
+                >
+                  {{ d.value }}%
+                </div>
+              </div>
+            </div>
           </div>
+          
         </dx-data-grid>
+                <!-- DevExtreme Popup for Image Preview -->
+                <dx-popup
+                *ngIf="ImagepopupVisible"
+                  [(visible)]="ImagepopupVisible"
+                  [width]="500"
+                  [height]="400"
+                  [showCloseButton]="true"
+                  [dragEnabled]="true"
+                  [closeOnOutsideClick]="false"
+                  [showTitle]="true"
+                  title="Image Preview"
+                >
+                  <div class="popup-content">
+                    <img [src]="popupImageUrl" alt="Popup Image" style="width: 100%; height: auto; border-radius: 6px;" />
+                  </div>
+                </dx-popup>
       </div>
     </div>
 

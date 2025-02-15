@@ -382,17 +382,14 @@ GetSiteDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
-// /api/services/app/Site/
-// updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
-//   const apiUrl = `/api/services/app/Site/UpdateCallOffForPlot?callOffId=${encodeURIComponent(callOffId)}&plotId=${encodeURIComponent(plotId)}&columnName=${encodeURIComponent(columnName)}`;
-//   return this.http.post(apiUrl, {}, { responseType: 'text' });
-// }
-updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
+
+updateCallOffForPlot(callOffId: string, targetCell:string,plotId: string, columnName: string): Observable<any> {
   const apiUrl = `${this.baseUrl}/api/services/app/Site/UpdateCallOffForPlot`;
 
   const params = new HttpParams()
     .set('callOffId', callOffId)
     .set('plotId', plotId)
+    .set('targetCell', targetCell)
     .set('columnName', columnName);
 
   return this.http.put(apiUrl, null, { params }).pipe(
@@ -402,34 +399,7 @@ updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Obs
 
 private handleError(error: HttpErrorResponse) {
   console.error('API Error:', error);
-  // return throwError(() => new Error('Failed to update Call Off. Please try again later.'));
 }
-
-
-
-// updateCallOffForPlot(callOffId: string, plotId: string, columnName: string): Observable<any> {
-//    const url = `${this.baseUrl} /api/services/app/Site/UpdateCallOffForPlot?callOffId=${encodeURIComponent(callOffId)}&plotId=${encodeURIComponent(plotId)}&columnName=${encodeURIComponent(columnName)}`;
-//    console.log(url,'urrrrrrrrrrrrl');
-//    const options = {
-//     headers: new HttpHeaders({
-//       'Accept': 'application/json',
-//       'Content-Type': 'application/json',
-//     }),
-//   };
-
-//   return this.http.post(url, { callOffId }, options);
-// }
-// DeleteSiteContact(contactId: string): Observable<any> {
-//   const url = `${this.baseUrl}/api/services/app/Customer/DeleteSiteContact?contactId=${encodeURIComponent(contactId)}`;
-//   const options = {
-//     headers: new HttpHeaders({
-//       'Accept': 'application/json',
-//       'Content-Type': 'application/json',
-//     }),
-//   };
-
-//   return this.http.post(url, { contactId }, options);
-// }
 
 updateSiteCustomerByID(siteId: string, customerId: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Site/updateSiteCustomerByID`;
@@ -759,6 +729,37 @@ DeleteSiteContact(contactId: string): Observable<any> {
   };
 
   return this.http.post(url, { contactId }, options);
+}
+UpdatePlotServiceCallOffs(plotserviceIds: string[], CallOffRef: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/UpdatePlotServiceCallOffs`;
+  // Append multiple plotserviceIds as query parameters
+  let params = new HttpParams();
+  plotserviceIds.forEach(id => {
+    params = params.append('plotserviceId', id);
+  });
+  params = params.set('CallOffRef', CallOffRef);
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params
+  };
+
+  return this.http.put(url, null, options); // Sending `null` as body since we're using query params
+}
+UpdatePlotServiceCallOff(plotserviceId: string,CallOffRef:string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/UpdatePlotServiceCallOff`;
+  const params = new HttpParams()
+    .set('plotserviceId', plotserviceId)
+    .set('CallOffRef', CallOffRef)
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params
+  };
+
+  return this.http.put(url, null, options); // Sending `null` as body since we're using query params
 }
 UpdateSiteContact(model: Site_ContactDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/UpdateSiteContact`;
