@@ -27,7 +27,7 @@ throw new Error('Method not implemented.');
   isSaving: boolean = false;
   @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
 
-  @Input() reminderData: RemindersUpdateModel;
+  // @Input() reminderData: RemindersUpdateModel;
   @Input() callOffData:calloffUpdateModel;
   employees: Tab[];
   newCallOffData: any;
@@ -123,26 +123,26 @@ GetSiteExestingCalloffById(siteId: string) {
 });
 }
   
-deleteReminder() {
-  if (!this.reminderData) {
-    console.error('Reminder data is missing.');
-    return;
-}
-    this._EditSiteAppServiceProxy.DeleteReminder(this.reminderData.callRef).subscribe({
-      next: (response) => {
-        // this._schedulerCommand.ShowMessage('Reminder added successfully.', MessagesTypes.success);
-        // this.isSaving = false;
-        // this.isPopupVisible = false;
-        // this.onClose.emit(true); 
-    },
-    error: (err) => {
-        // this._schedulerCommand.ShowMessage('Failed to save Reminder.', MessagesTypes.error);
-        // this.isSaving = false;
-    },
-});
+// deleteReminder() {
+//   if (!this.reminderData) {
+//     console.error('Reminder data is missing.');
+//     return;
+// }
+//     this._EditSiteAppServiceProxy.DeleteReminder(this.reminderData.callRef).subscribe({
+//       next: (response) => {
+//         // this._schedulerCommand.ShowMessage('Reminder added successfully.', MessagesTypes.success);
+//         // this.isSaving = false;
+//         // this.isPopupVisible = false;
+//         // this.onClose.emit(true); 
+//     },
+//     error: (err) => {
+//         // this._schedulerCommand.ShowMessage('Failed to save Reminder.', MessagesTypes.error);
+//         // this.isSaving = false;
+//     },
+// });
 
 
-}
+// }
 saveCallOff() {
   if (!this.callOffData) {
       console.error('Call Off data is missing.');
@@ -173,7 +173,7 @@ saveCallOff() {
   model.siteid = Number(this.callOffData.siteId);
   model.service_description = this.callOffData.service_description || '';
 
-  debugger;
+
 
   this._EditSiteAppServiceProxy.SaveNewCallOffe(model)
     .pipe(
@@ -182,15 +182,14 @@ saveCallOff() {
         console.log('Call Off saved:', newSavedCalloff);
         this._schedulerCommand.ShowMessage(`Call Off saved successfully`, MessagesTypes.success);
 
-        debugger;
         const callref = newSavedCalloff?.result?.callref;
         if (!callref) {
           console.error('CallRef is missing from the response.');
           return;
         }
-        debugger
-        const plotserviceId = this.extractSecondValue(this.callOffData.targetCellDate);
-        this._EditSiteAppServiceProxy.UpdatePlotServiceCallOff(plotserviceId, callref)
+        const plotserviceId = this.callOffData.targetCellsData;
+        console.log(plotserviceId);
+        this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(plotserviceId, callref)
           .pipe(take(1))
           .subscribe({
             next: () => {
@@ -223,12 +222,26 @@ saveCallOff() {
     });
 }
 
-extractSecondValue(displayValue: string | null | undefined): string | null {
-  if (typeof displayValue === 'undefined' || displayValue === null ) {
+extractSecondValue(displayValue: any): string | null {
+  // If it's not a string, return null (or do something else appropriate)
+  if (typeof displayValue !== 'string') {
     return null;
   }
+  
   const parts = displayValue.split(';');
   return parts.length > 1 ? parts[1] : null;
+}
+
+// extractSecondValuesArray(displayValues: (string | null | undefined)[]): string[] {
+//   return (displayValues || [])
+//     .map(value => (typeof value === 'string' ? value.split(';')[1] : null)) // Ensures value is a string
+//     .filter((value): value is string => value !== null);
+// }
+extractSecondValuesArray(cellsData: { cellValue: string }[]): string[] {
+  return (cellsData || [])
+    .map(cell => cell.cellValue) // Extract the `cellValue` property
+    .map(value => (typeof value === 'string' ? value.split(';')[1] : null)) // Extract the second value
+    .filter((value): value is string => value !== null); // Filter out null values
 }
   
 }

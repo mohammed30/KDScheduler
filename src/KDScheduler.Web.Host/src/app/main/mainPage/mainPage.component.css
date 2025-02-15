@@ -540,3 +540,11 @@
 ::ng-deep .grid-cell-vertical-align {  
   vertical-align: middle !important;  
 }  
+.popup-content img {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease-in-out;
+}
+
+.popup-content img:hover {
+  transform: scale(1.05);
+}

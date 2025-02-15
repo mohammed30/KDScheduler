@@ -532,6 +532,57 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new UserFriendlyException("An error occurred while saving the site. Please try again.");
         }
     }
+
+    [HttpPut]
+    public async Task UpdatePlotServiceCallOffs([FromQuery(Name = "plotserviceId")] List<string> plotserviceIds, [FromQuery] string CallOffRef)
+    {
+        try
+        {
+            if (plotserviceIds == null || !plotserviceIds.Any())
+            {
+                throw new UserFriendlyException("At least one Call Off ID is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(CallOffRef) || !int.TryParse(CallOffRef, out int callOffRefInt))
+            {
+                throw new UserFriendlyException("Valid Call Off Reference is required.");
+            }
+
+            // Convert string IDs to integers
+            List<int> intPlotServiceIds = plotserviceIds.Select(id => Convert.ToInt32(id)).ToList();
+
+            // Retrieve all matching plot service entries
+            var plotServices = await _plotServiceRepository.GetAll()
+                .Where(s => intPlotServiceIds.Contains(s.Id) && !s.deleted)
+                .ToListAsync();
+
+            if (!plotServices.Any())
+            {
+                throw new UserFriendlyException("No valid Plot Services found.");
+            }
+
+            foreach (var plotService in plotServices)
+            {
+                plotService.callref = callOffRefInt;
+                plotService.status = 4;
+                await _plotServiceRepository.UpdateAsync(plotService);
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            //return (new { message = "Plot Services updated successfully." });
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating Plot Services", ex);
+            throw new UserFriendlyException("An error occurred while updating Plot Services.");
+        }
+    }
+
     [HttpPut]
     public async Task UpdatePlotServiceCallOff([FromQuery] string plotserviceId, [FromQuery] string CallOffRef)
     {

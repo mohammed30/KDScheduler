@@ -159,7 +159,8 @@ export class calloffUpdateModel {
   description:string;
   notesprice:number;
   totalValue: number;
-  targetCellDate: string;
+  targetCellData: string;
+  targetCellsData: string[];
 }
 
 export class RemindersUpdateModel {

@@ -80,7 +80,8 @@ export class MainGridComponent implements OnInit ,OnChanges {
     description:'',
     notesprice:0,
     totalValue: 0,
-    targetCellDate: '',
+    targetCellData: '',
+    targetCellsData: [],
   };
    const cellValue = this.extractThirdValue(displayValue);
      this.callRef = Number(cellValue);
@@ -132,7 +133,8 @@ export class MainGridComponent implements OnInit ,OnChanges {
     description:'',
     notesprice:0,
     totalValue: 0,
-    targetCellDate: '',
+    targetCellData: '',
+    targetCellsData: [],
   };
    const cellValue = this.extractThirdValue(displayValue);
        this.GetCalloffDetails(cellValue);

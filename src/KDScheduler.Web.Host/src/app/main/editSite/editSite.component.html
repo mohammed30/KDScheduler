@@ -280,7 +280,7 @@
                   ></dx-button>
                 </div>
               </dxi-item>
-              <dxi-item location="before">
+              <!-- <dxi-item location="before">
                 <div *dxTemplate>
                   <dx-button
                     text="Show Legend"
@@ -288,6 +288,19 @@
                     [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
                     stylingMode="contained"
                   ></dx-button>
+                </div>
+              </dxi-item> -->
+              <dxi-item location="after">
+                <div  class="legend-container">
+                  <div class="legend-item"><span class="legend-box UnAssigned"></span> UnAssigned</div>
+                  <div class="legend-item"><span class="legend-box Unauthorised"></span> Unauthorised</div>
+                  <div class="legend-item"><span class="legend-box Reminder"></span> Reminder</div>
+                  <div class="legend-item"><span class="legend-box Assigned"></span> Assigned</div>
+                  <div class="legend-item"><span class="legend-box PartAssigned"></span> Part Assigned</div>
+                  <div class="legend-item"><span class="legend-box Confirmed"></span> Confirmed</div>
+                  <div class="legend-item"><span class="legend-box PartComplete"></span> Part Complete</div>
+                  <div class="legend-item"><span class="legend-box Complete"></span> Complete</div>
+                  <div class="legend-item"><span class="legend-box CompleteSplit"></span> Complete Split</div>
                 </div>
               </dxi-item>
             </dxo-toolbar>

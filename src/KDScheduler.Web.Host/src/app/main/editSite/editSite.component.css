@@ -1092,3 +1092,75 @@ table tbody tr:nth-child(even) {
 ::ng-deep #content h2 {
   font-size: 26px;
 }
+
+
+
+.legend-container {
+  display: flex;
+  justify-content: flex-end; /* Align legend to the right */
+  align-items: center;
+  gap: 15px;
+  padding: 5px 10px;
+  background: #f4f4f4;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.legend-box {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  margin-right: 5px;
+  display: inline-block;
+}
+
+.red { background-color: #ff6b6b; }
+.yellow { background-color: #fcd34d; }
+.blue { background-color: #60a5fa; }
+.pink { background-color: #f9a8d4; }
+
+/* .unknown{background-color: #FFC8C8;} */
+.UnAssigned {background-color:#FFC8C8}
+.Unauthorised{background-color:#C8FFC8}
+.Reminder { background-color: #FDC48A; }
+.Assigned { background-color: #C8FFC8; }
+.PartAssigned { background-color: #c8c8ff; }
+.Confirmed {background-color:#64C864}
+.PartComplete{background-color:#FFC8FF}
+.Complete {background-color:#c8c8ff}
+.CompleteSplit{background-color:#85B7F2}
+/* return '*UnAssigned*';
+case 2:
+return 'Unauthorised';
+case 4:
+return 'UnAssigned';
+case 5:
+  return 'Reminder';
+case 6:
+return 'Assigned';
+case 7:
+return 'Part Assigned';
+case 8:
+return 'Confirmed';
+case 9:
+return 'Part Complete';
+case 10:
+return 'Complete';
+case 11:
+return 'Complete (Split)';
+'0': '', */
+                  /* '2': '#c8c8ff',
+                  '4': '',
+                  '6': '',
+                  '8': '#64C864',
+                  '9': '#FFC8FF',
+                  '10': '#c8c8ff',
+                  '11': '#85B7F2',
+                  '7': '#c8c8ff',
+                  '5': '#FDC48A', */

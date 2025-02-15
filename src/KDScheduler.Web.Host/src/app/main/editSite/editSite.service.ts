@@ -730,6 +730,23 @@ DeleteSiteContact(contactId: string): Observable<any> {
 
   return this.http.post(url, { contactId }, options);
 }
+UpdatePlotServiceCallOffs(plotserviceIds: string[], CallOffRef: string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Site/UpdatePlotServiceCallOffs`;
+  // Append multiple plotserviceIds as query parameters
+  let params = new HttpParams();
+  plotserviceIds.forEach(id => {
+    params = params.append('plotserviceId', id);
+  });
+  params = params.set('CallOffRef', CallOffRef);
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params
+  };
+
+  return this.http.put(url, null, options); // Sending `null` as body since we're using query params
+}
 UpdatePlotServiceCallOff(plotserviceId: string,CallOffRef:string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Site/UpdatePlotServiceCallOff`;
   const params = new HttpParams()
