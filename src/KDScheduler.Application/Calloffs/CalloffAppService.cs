@@ -1534,60 +1534,71 @@ public class CallOffAppService(
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
     public async Task<CalloffDto> CreateNewCallOffe(CalloffDto model)
     {
-        var isGhost = false;
-        var callOff = new CallOff();
-        int staffId = model.ftc_staffid > 0 ? model.ftc_staffid : model.staffid;
-        var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
-        var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == staffId);
+        try
+        {
+            var isGhost = false;
+            var callOff = new CallOff();
+            int staffId = model.ftc_staffid > 0 ? model.ftc_staffid : model.staffid;
 
-        var minDateTime = new DateTime(1900, 1, 1);
-        var createdByName = staff?.fullname.Trim() ?? "admin";
-        var assignedStaffName = assignedStaff?.fullname.Trim() ?? "unknown";
+            var staff = await staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+            var assignedStaff = await staffRepository.FirstOrDefaultAsync(x => x.Id == staffId);
 
-        if (model.ftc_staffid > 0 && model.Id > 0)
-        {
-            callOff = await UpdateGhost(model);
-            isGhost = true;
-        }
-        else if (model.Id > 0)
-        {
-            callOff = await UpdateCallOff(model, assignedStaffName, createdByName);
-        }
-        else
-        {
-            callOff = ObjectMapper.Map<CallOff>(model);
-            var lastCallRef = await GetLastCallRef();
-            PopulateCallOffFields(
+            var minDateTime = new DateTime(1900, 1, 1);
+            var createdByName = staff?.fullname.Trim() ?? "admin";
+            var assignedStaffName = assignedStaff?.fullname.Trim() ?? "unknown";
+
+            if (model.ftc_staffid > 0 && model.Id > 0)
+            {
+                callOff = await UpdateGhost(model);
+                isGhost = true;
+            }
+            else if (model.Id > 0)
+            {
+                callOff = await UpdateCallOff(model, assignedStaffName, createdByName);
+            }
+            else
+            {
+                callOff = ObjectMapper.Map<CallOff>(model);
+                var lastCallRef = await GetLastCallRef();
+
+                PopulateCallOffFields(
+                    callOff,
+                    model,
+                    lastCallRef,
+                    createdByName,
+                    assignedStaffName,
+                    minDateTime
+                );
+
+                if (AbpSession.TenantId != null)
+                    callOff.TenantId = (int)AbpSession.TenantId;
+
+                await callOffRepository.InsertAsync(callOff);
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+
+            var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
+            var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
+            var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
+
+            var result = CreateCallOffDto(
                 callOff,
-                model,
-                lastCallRef,
-                createdByName,
-                assignedStaffName,
-                minDateTime
+                startDateTime,
+                endDateTime,
+                bankHolidays,
+                staffHolidays
             );
-
-            if (AbpSession.TenantId != null)
-                callOff.TenantId = (int)AbpSession.TenantId;
-
-            await callOffRepository.InsertAsync(callOff);
-            await CurrentUnitOfWork.SaveChangesAsync();
+            result.IsGhost = isGhost;
+            return result;
         }
-
-        var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
-        var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
-        var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
-
-        var result = CreateCallOffDto(
-            callOff,
-            startDateTime,
-            endDateTime,
-            bankHolidays,
-            staffHolidays
-        );
-        result.IsGhost = isGhost;
-        return result;
+        catch (Exception ex)
+        {
+            Logger.Error("Error occurred while creating CallOff", ex);
+            throw new UserFriendlyException("An error occurred while processing the request. Please try again later.");
+        }
     }
-  
+
+
     private async Task<CallOff> UpdateGhost(CalloffDto model)
     {
         try
