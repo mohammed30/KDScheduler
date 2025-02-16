@@ -219,11 +219,11 @@ onGoButtonClick(): void {
      }
      getBulletColor(value: number): string {
         if (value === 100) {
-          return '#64c864';
+          return '#c8c8ff';
         } else if (value < 25) {
-          return '#ffffc8';
+          return '#FDC48A';
         }
-        return '#c8c8ff'; // Default color
+        return '#FFC8FF'; // Default color
       }
 
       ImagepopupVisible = false;

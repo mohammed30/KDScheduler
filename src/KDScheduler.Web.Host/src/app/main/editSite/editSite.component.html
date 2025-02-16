@@ -173,12 +173,37 @@
               <dxi-validation-rule type="required" message="Site name is required." /> -->
             <!-- </dx-validator> -->
             <label for="address">Address</label>
-            <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''" (onValueChanged)="onsite_address_1ValueChanged($event)"></dx-text-box>
-            <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''" (onValueChanged)="onsite_address_2ValueChanged($event)"></dx-text-box>
+            <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''" (onValueChanged)="onsite_address_1ValueChanged($event)">
+              <dxi-validation-rule
+              type="required"
+              message="Address is required"
+            ></dxi-validation-rule>
+            </dx-text-box>
+            <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''" (onValueChanged)="onsite_address_2ValueChanged($event)">
+              <dxi-validation-rule
+              type="required"
+              message="Address is required"
+            ></dxi-validation-rule>
+            </dx-text-box>
             <div class="form-row">
-              <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''" (onValueChanged)="onsite_address_3ValueChanged($event)"></dx-text-box>
-              <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''" (onValueChanged)="onsite_address_4ValueChanged($event)"></dx-text-box>
-              <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''" (onValueChanged)="onsite_address_5ValueChanged($event)"></dx-text-box>
+              <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''" (onValueChanged)="onsite_address_3ValueChanged($event)">
+                <dxi-validation-rule
+                type="required"
+                message="Address is required"
+              ></dxi-validation-rule>
+              </dx-text-box>
+              <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''" (onValueChanged)="onsite_address_4ValueChanged($event)">
+                <dxi-validation-rule
+                type="required"
+                message="County is required"
+              ></dxi-validation-rule>
+              </dx-text-box>
+              <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''" (onValueChanged)="onsite_address_5ValueChanged($event)">
+                <dxi-validation-rule
+                type="required"
+                message="Postcode is required"
+              ></dxi-validation-rule>
+              </dx-text-box>
             </div>
           </div>
         </div>
@@ -322,15 +347,15 @@
               </dxi-item> -->
               <dxi-item location="after">
                 <div  class="legend-container">
-                  <div class="legend-item"><span class="legend-box UnAssigned"></span> UnAssigned</div>
-                  <div class="legend-item"><span class="legend-box Unauthorised"></span> Unauthorised</div>
+                  <div class="legend-item"><span class="legend-box Unassigned"></span> UnAssigned</div>
+                  <!-- <div class="legend-item"><span class="legend-box Unauthorised"></span> Unauthorised</div> -->
                   <div class="legend-item"><span class="legend-box Reminder"></span> Reminder</div>
                   <div class="legend-item"><span class="legend-box Assigned"></span> Assigned</div>
                   <div class="legend-item"><span class="legend-box PartAssigned"></span> Part Assigned</div>
                   <div class="legend-item"><span class="legend-box Confirmed"></span> Confirmed</div>
                   <div class="legend-item"><span class="legend-box PartComplete"></span> Part Complete</div>
                   <div class="legend-item"><span class="legend-box Complete"></span> Complete</div>
-                  <div class="legend-item"><span class="legend-box CompleteSplit"></span> Complete Split</div>
+                  <!-- <div class="legend-item"><span class="legend-box CompleteSplit"></span> Complete Split</div> -->
                 </div>
               </dxi-item>
             </dxo-toolbar>
