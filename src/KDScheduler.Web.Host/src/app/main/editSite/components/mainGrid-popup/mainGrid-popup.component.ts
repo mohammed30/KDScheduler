@@ -86,7 +86,7 @@ export class MainGridComponent implements OnInit ,OnChanges {
    const cellValue = this.extractThirdValue(displayValue);
      this.callRef = Number(cellValue);
      this.GetCalloffDetails(cellValue);
-     this.calloffId =Number( this.extractSecondValue(displayValue));
+    //  this.calloffId =Number(this.extractSecondValue(displayValue));
   }
   ngOnChanges(): void {
     debugger;

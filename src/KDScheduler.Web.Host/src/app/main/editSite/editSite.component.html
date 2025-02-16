@@ -376,20 +376,28 @@
                   {{ tab.label }}
                 </button>
               </div>
-              <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+              <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'"> -->
                 <!-- <p>{{ tab.content }}</p> -->
                  <!-- Tab Content with Edit Option -->
-<div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
-  
-  <!-- Editable Text Area -->
-  <dx-text-area
-    [(value)]="activeTab.content"
+              <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+                
+          
+                <dx-text-area
+                  [(value)]="activeTab.content"
 
-    autoResizeEnabled="fales"
-    [inputAttr]="{ 'aria-label': 'Tab Content' }"
-  ></dx-text-area>
-
-</div>
+                  autoResizeEnabled="true"
+                  [inputAttr]="{ 'aria-label': 'Tab Content' }"
+                ></dx-text-area> -->
+                <div *ngFor="let tab of tabs" class="tab-container" [style.display]="tab === activeTab ? 'block' : 'none'">
+                  <!-- <h3>{{ tab.label }}</h3> -->
+                  <dx-text-area
+                    [(value)]="tab.content"
+                    [autoResizeEnabled]="false"
+                    [inputAttr]="{ 'aria-label': tab.label }"
+                    class="full-size-textarea"
+                  ></dx-text-area>
+                <!-- </div> -->
+ 
               </div>
             </div>
           </div>

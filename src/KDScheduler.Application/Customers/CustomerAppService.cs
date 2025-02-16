@@ -1720,6 +1720,59 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
         }
     }
     [HttpDelete]
+    public async Task DeleteCallOff(int reference)
+    {
+        try
+        {
+            if (reference == 0)
+            {
+                throw new UserFriendlyException("Invalid reference. Reference must not be 0.");
+            }
+
+            var plotServices = await _plotServiceRepository
+                .GetAll()
+                .Where(r => r.callref == reference)
+                .ToListAsync();
+
+            if (plotServices == null || !plotServices.Any())
+            {
+                throw new UserFriendlyException($"No plot services found with reference = {reference}.");
+            }
+
+            foreach (var plotService in plotServices)
+            {
+                plotService.callref = 0;
+                plotService.status = 0;
+                await _plotServiceRepository.UpdateAsync(plotService);
+            }
+
+            var calloffs = await _calloffRepository
+                .GetAll()
+                .Where(c => c.callref == reference)
+                .ToListAsync();
+
+            foreach (var calloff in calloffs)
+            {
+                calloff.deleted = 1;     
+                await _calloffRepository.UpdateAsync(calloff);
+            }
+
+            // Save all changes
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating plot service and soft deleting calloff records", ex);
+            throw new UserFriendlyException("An error occurred while updating the plot service and calloff records. Please try again.");
+        }
+    }
+
+
+    [HttpDelete]
      public async Task DeleteReminder(int reference)
         {
             try
