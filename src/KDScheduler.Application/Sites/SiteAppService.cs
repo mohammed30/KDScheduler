@@ -474,6 +474,22 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             {
                 throw new UserFriendlyException("Site address is required.");
             }
+            if (input.date_start == null || input.date_start < new DateTime(1900, 1, 1))
+            {
+                throw new ArgumentException("Invalid Start Date. It must be after 01-01-1900.");
+            }
+
+            // Validate date_complete
+            if (input.date_complete == null || input.date_complete < new DateTime(1900, 1, 1))
+            {
+                throw new ArgumentException("Invalid Completion Date. It must be after 01-01-1900.");
+            }
+
+            // Ensure date_complete is after date_start
+            if (input.date_start != null && input.date_complete != null && input.date_complete < input.date_start)
+            {
+                throw new ArgumentException("Completion Date cannot be earlier than Start Date.");
+            }
 
             // Create a new Site entity
             var site = new Site
@@ -493,8 +509,10 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 notes_internal = input.notes_internal,
                 calloff_notice = input.calloff_notice,
                 deleted = false, // Default to false on new entries
-                date_start = input.date_start,
-                date_complete = input.date_complete,
+                //date_start = input.date_start,
+                date_start = ValidateDate(input.date_start),
+                date_complete = ValidateDate(input.date_complete),
+                //date_complete = input.date_complete,
                 status = input.status,
                 complete = input.complete,
                 createdby = input.createdby,
@@ -958,7 +976,13 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
     }
 
 
-  
+    private DateTime ValidateDate(DateTime? date)
+    {
+        return date.HasValue && date.Value > new DateTime(1900, 1, 1)
+            ? date.Value // Return valid date
+            : new DateTime(1900, 1, 1); // Default to minimum date
+    }
+
 
 
     public virtual async Task<GetSiteForViewDto> GetSiteForView(int id)

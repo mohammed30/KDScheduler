@@ -139,8 +139,19 @@
             <div class="customer-container">
               <div class="div70">
                 <!-- <dx-text-box [value]="gridDataSourceCustomerName[0]?.company?.trim() || customerName" [readOnly]="true"></dx-text-box> -->
-                  <dx-text-box [value]="gridDataSourceCustomerName?.length ? gridDataSourceCustomerName[0]?.company?.trim() : gridDataSource[0]?.company?.trim()"  [readOnly]="true"></dx-text-box>
-              </div>
+                  <!-- <dx-text-box [value]="gridDataSourceCustomerName?.length ? gridDataSourceCustomerName[0]?.company?.trim() : gridDataSource[0]?.company?.trim()"  [readOnly]="true"></dx-text-box> -->
+             
+                  <dx-text-box 
+                  [value]="
+                    !IsEditSite 
+                      ? this.customerName 
+                      : (gridDataSourceCustomerName?.length 
+                          ? gridDataSourceCustomerName[0]?.company?.trim() 
+                          : gridDataSource[0]?.company?.trim())"
+                  [readOnly]="true">
+                </dx-text-box>
+             
+                </div>
               <div class="div30">
                 <dx-button
                   height="30px"
@@ -155,7 +166,12 @@
               </div>
             </div>
             <label for="site">Site</label>
-            <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''" (onValueChanged)="onSiteBoxValueChanged($event)"></dx-text-box>
+            <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''" (onValueChanged)="onSiteBoxValueChanged($event)">
+              <dxi-validation-rule type="required" message="Site name is required." />
+            </dx-text-box>
+            <!-- <dx-validator>
+              <dxi-validation-rule type="required" message="Site name is required." /> -->
+            <!-- </dx-validator> -->
             <label for="address">Address</label>
             <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''" (onValueChanged)="onsite_address_1ValueChanged($event)"></dx-text-box>
             <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''" (onValueChanged)="onsite_address_2ValueChanged($event)"></dx-text-box>
@@ -185,11 +201,25 @@
                 </div>
                 <div class="inline-field">
                   <label for="start-date">Start Date</label>
-                  <dx-date-box width="150px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.date_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box>
+                  <!-- <dx-date-box width="150px" type="date" displayFormat="dd/MM/yyyy" [value]="gridDataSource[0]?.date_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box> -->
+                  <dx-date-box
+                  width="150px"
+                  type="date"
+                  displayFormat="dd/MM/yyyy"
+                  [value]="siteData.date_start ? siteData.date_start.toJSDate() : null"
+                  (onValueChanged)="onsite_StartDateValueChanged($event)"
+                ></dx-date-box>
                 </div>
                 <div class="inline-field">
                   <label for="complete-by">Complete By</label>
-                  <dx-date-box width="150px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.date_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box>
+                  <!-- <dx-date-box width="150px" type="date" displayFormat="dd/MM/yyyy" [value]="gridDataSource[0]?.date_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box> -->
+                 <dx-date-box
+                  width="150px"
+                  type="date"
+                  displayFormat="dd/MM/yyyy"
+                  [value]="siteData.date_complete ? siteData.date_complete.toJSDate() : null"
+                  (onValueChanged)="onsiteCompleteByValueChanged($event)"
+                ></dx-date-box>
                 </div>
                 <label for="complete-by">Created By</label>
                 <p>{{ gridDataSource[0]?.createdby }}</p>
@@ -347,7 +377,19 @@
                 </button>
               </div>
               <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
-                <p>{{ tab.content }}</p>
+                <!-- <p>{{ tab.content }}</p> -->
+                 <!-- Tab Content with Edit Option -->
+<div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+  
+  <!-- Editable Text Area -->
+  <dx-text-area
+    [(value)]="activeTab.content"
+
+    autoResizeEnabled="fales"
+    [inputAttr]="{ 'aria-label': 'Tab Content' }"
+  ></dx-text-area>
+
+</div>
               </div>
             </div>
           </div>

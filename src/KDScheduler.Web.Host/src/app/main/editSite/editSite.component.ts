@@ -438,6 +438,7 @@ loadOptions: any = {
         } else if  (this.IsEditSite == false ) {
           this.customerName = params['customerName'];
           this.customerId = params['customerId'];
+          
           console.log('Customer ID:', this.customerId);
           console.log('Site ID:', this.siteId);
 
@@ -1487,10 +1488,7 @@ onCloseDeleteSnagPopup() {
      Right-click logic: onContextMenuPreparing
      ---------------------------------------------------------- */
      onContextMenuPreparing(e: any): void {
-      if (!this.selectedCell) {
-        e.cancel = true;
-        return;
-      }
+    
       if ((!e.row || e.row.rowType !== 'data') && this.MainGrid.instance.getVisibleRows().length === 0) {
         e.items = [
           {
@@ -1501,7 +1499,10 @@ onCloseDeleteSnagPopup() {
         ];
         return;
       }
-      
+      if (!this.selectedCell) {
+        e.cancel = true;
+        return;
+      }
       // 1) Only if it’s a data row:
       if (!e.row || e.row.rowType !== 'data') {
         e.cancel = true;
@@ -1922,29 +1923,37 @@ debugger
         this.siteData.site_name = e.value;
       }
       onsite_address_1ValueChanged(e: any){
-        this.siteData.site_address_1 = e.value;
+        // this.siteData.site_address_1 = e.value;
+        this.siteData.site_address_1 = e.value?.trim() || ' ';
       }
       onsite_address_2ValueChanged(e: any){
-        this.siteData.site_address_2 = e.value;
+        this.siteData.site_address_2 = e.value?.trim() || ' ';
       }
       onsite_address_3ValueChanged(e: any){
-        this.siteData.site_address_3 = e.value;
+        this.siteData.site_address_3 = e.value?.trim() || ' ';
       }
       onsite_address_4ValueChanged(e: any){
-        this.siteData.site_address_4 = e.value;
+        this.siteData.site_address_4 = e.value?.trim() || ' ';
       }
       onsite_address_5ValueChanged(e: any){
-        this.siteData.site_address_5 = e.value;
+        this.siteData.site_address_5 = e.value?.trim() || ' ';
       }
       onsite_purchase_orderValueChanged(e: any){
         this.siteData.purchase_order = e.value;
       }
-      onsite_StartDateValueChanged(e: any){
-        if (e.value) {
+      // onsite_StartDateValueChanged(e: any){
+      //   if (e.value) {
          
-          this.siteData.date_start = DateTime.fromJSDate(e.value); // Store as DateTime
+      //     this.siteData.date_start = DateTime.fromJSDate(e.value); // Store as DateTime
+      //   } else {
+      //     this.siteData.date_start  = null; // Handle null case
+      //   }
+      // }
+      onsite_StartDateValueChanged(e: any) {
+        if (e.value) {
+          this.siteData.date_start = DateTime.fromJSDate(new Date(e.value)); // Ensure proper conversion
         } else {
-          this.siteData.date_start  = null; // Handle null case
+          this.siteData.date_start = null; // Handle null case properly
         }
       }
       onSiteNotesValueChanged(e: any){
@@ -1953,15 +1962,22 @@ debugger
       oncalloff_noticeValueChanged(e: any){
         this.siteData.calloff_notice = e.value;
       }
-      onsiteCompleteByValueChanged(e: any){
+      onsiteCompleteByValueChanged(e: any) {
         if (e.value) {
-          this.siteData.date_complete = DateTime.fromJSDate(e.value); // Store as DateTime
+          this.siteData.date_complete = DateTime.fromJSDate(new Date(e.value));
         } else {
-          this.siteData.date_complete = null; // Handle null case
+          // Default to a valid fallback date (instead of null)
+          this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00');
         }
-        // this.siteData.date_complete = DateTime.fromJSDate(e.value).toFormat('yyyy-MM-dd HH:mm:ss');
-       
       }
+    //   onsiteCompleteByValueChanged(e: any) {
+    //     if (e.value) {
+    //         this.siteData.date_complete = DateTime.fromJSDate(e.value); // Store as DateTime
+    //     } else {
+    //         // Set to a minimum date instead of null
+    //         this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00'); 
+    //     }
+    // }
       formatDateCustom(date: Date): string {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
@@ -1982,14 +1998,26 @@ debugger
       }
       }
       saveNewSite(): void {
-       
+        if (!this.siteData.site_name ) {
+            this.notify.warn('Site name cannot be empty.');
+            return;
+        }
+        if (!this.siteData.site_address_1 || 
+          !this.siteData.site_address_2 || 
+          !this.siteData.site_address_3 || 
+          !this.siteData.site_address_4 || 
+          !this.siteData.site_address_5) {
+          this.notify.warn('All address fields are required.');
+          return;
+      }
+
         this.siteData.customerid = this.customerId;
         this._EditSiteAppServiceProxy
             .SaveNewSite(this.siteData)
             .subscribe({
                 next: (response: any) => { 
                     this._schedulerCommandService.ShowMessage('Site added successfully', MessagesTypes.success);
-                    this.newSiteId=response.result;;
+                    this.newSiteId=response.result;
                     this.router.navigate(['/app/main/editSite'], { queryParams: { siteId: this.newSiteId,IsEditSite:this.IsEditSite=true } });
                 },
                 error: (err) => {
@@ -1998,8 +2026,30 @@ debugger
                 }
             });
     }
+    isValidDate(date: any): boolean {
+      return date && DateTime.fromISO(date).isValid;
+  }
     updateSite(): void {
-      
+        // Validation Checks
+    if (!this.siteData.site_name?.trim()) {
+      this._schedulerCommandService.ShowMessage('Site name is required.', MessagesTypes.warning);
+      return;
+  }
+
+  if (!this.siteData.site_address_1?.trim()) {
+      this._schedulerCommandService.ShowMessage('Site address is required.', MessagesTypes.warning);
+      return;
+  }
+
+  // Ensure dates are valid
+  // this.siteData.date_complete = this.isValidDate(this.siteData.date_complete) 
+  //     ? DateTime.fromISO(this.siteData.date_complete) 
+  //     : DateTime.fromISO('1900-01-01T00:00:00');
+
+  // this.siteData.date_start = this.isValidDate(this.siteData.date_start) 
+  //     ? DateTime.fromISO(this.siteData.date_start) 
+  //     : DateTime.fromISO('1900-01-01T00:00:00');
+
           this._EditSiteAppServiceProxy
           .UpdateSite(this.siteData)
           .subscribe({
@@ -2147,6 +2197,7 @@ debugger
             });
     }
     UpdateSiteDetails(siteid: string) {
+      debugger
       this._EditSiteAppServiceProxy
           .GetSiteDetails(siteid)
           .pipe()
