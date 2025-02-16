@@ -445,7 +445,18 @@ DeleteReminder(reference: number): Observable<any> {
 
   return this.http.delete(url, options);
 }
+DeleteCallOff(reference: number): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/DeleteCallOff`;
+  
+  const options = {
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: new HttpParams().set('reference', reference.toString()), // Passing reference as query param
+  };
 
+  return this.http.delete(url, options);
+}
 createReminder(model: RemindersDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/createReminder`;
   const content = JSON.stringify(model);

@@ -415,8 +415,8 @@ loadOptions: any = {
         this.IsEditSite = params['IsEditSite'] === "true";
         this.siteId = params['siteId'];
       
-        console.log("IsEditSite:", this.IsEditSite);
-        console.log("Site ID:", this.siteId);
+        // console.log("IsEditSite:", this.IsEditSite);
+        // console.log("Site ID:", this.siteId);
       
         if (this.IsEditSite == true ) {
           if (this.siteId) {
@@ -438,6 +438,7 @@ loadOptions: any = {
         } else if  (this.IsEditSite == false ) {
           this.customerName = params['customerName'];
           this.customerId = params['customerId'];
+          
           console.log('Customer ID:', this.customerId);
           console.log('Site ID:', this.siteId);
 
@@ -1101,10 +1102,16 @@ onCloseDeleteSnagPopup() {
       // Implement your logic, e.g. show popup
     }
     DeleteCalloff(selectedRow: any): void {
+      debugger
+     
+      this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
 
+      // this.callOffData.targetCellsData = this.selectedCellValue;
+      this.deleteCalloff(this.callRef);
+      this.MainGrid.instance.refresh();
     }
     AddReminder(selectedRow: any): void {
-     var y = this.selectedCellValue
+   
       this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
       this.reminderData.callRef = this.callRef;
       this.reminderData.siteid = this.siteId;
@@ -1487,10 +1494,7 @@ onCloseDeleteSnagPopup() {
      Right-click logic: onContextMenuPreparing
      ---------------------------------------------------------- */
      onContextMenuPreparing(e: any): void {
-      if (!this.selectedCell) {
-        e.cancel = true;
-        return;
-      }
+    
       if ((!e.row || e.row.rowType !== 'data') && this.MainGrid.instance.getVisibleRows().length === 0) {
         e.items = [
           {
@@ -1501,7 +1505,11 @@ onCloseDeleteSnagPopup() {
         ];
         return;
       }
-      
+      debugger
+      if (!this.selectedCell) {
+        e.cancel = true;
+        return;
+      }
       // 1) Only if it’s a data row:
       if (!e.row || e.row.rowType !== 'data') {
         e.cancel = true;
@@ -1922,29 +1930,30 @@ debugger
         this.siteData.site_name = e.value;
       }
       onsite_address_1ValueChanged(e: any){
-        this.siteData.site_address_1 = e.value;
+        // this.siteData.site_address_1 = e.value;
+        this.siteData.site_address_1 = e.value?.trim() || ' ';
       }
       onsite_address_2ValueChanged(e: any){
-        this.siteData.site_address_2 = e.value;
+        this.siteData.site_address_2 = e.value?.trim() || ' ';
       }
       onsite_address_3ValueChanged(e: any){
-        this.siteData.site_address_3 = e.value;
+        this.siteData.site_address_3 = e.value?.trim() || ' ';
       }
       onsite_address_4ValueChanged(e: any){
-        this.siteData.site_address_4 = e.value;
+        this.siteData.site_address_4 = e.value?.trim() || ' ';
       }
       onsite_address_5ValueChanged(e: any){
-        this.siteData.site_address_5 = e.value;
+        this.siteData.site_address_5 = e.value?.trim() || ' ';
       }
       onsite_purchase_orderValueChanged(e: any){
         this.siteData.purchase_order = e.value;
       }
-      onsite_StartDateValueChanged(e: any){
+
+      onsite_StartDateValueChanged(e: any) {
         if (e.value) {
-         
-          this.siteData.date_start = DateTime.fromJSDate(e.value); // Store as DateTime
+          this.siteData.date_start = DateTime.fromJSDate(new Date(e.value)); // Ensure proper conversion
         } else {
-          this.siteData.date_start  = null; // Handle null case
+          this.siteData.date_start = null; // Handle null case properly
         }
       }
       onSiteNotesValueChanged(e: any){
@@ -1953,15 +1962,22 @@ debugger
       oncalloff_noticeValueChanged(e: any){
         this.siteData.calloff_notice = e.value;
       }
-      onsiteCompleteByValueChanged(e: any){
+      onsiteCompleteByValueChanged(e: any) {
         if (e.value) {
-          this.siteData.date_complete = DateTime.fromJSDate(e.value); // Store as DateTime
+          this.siteData.date_complete = DateTime.fromJSDate(new Date(e.value));
         } else {
-          this.siteData.date_complete = null; // Handle null case
+          // Default to a valid fallback date (instead of null)
+          this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00');
         }
-        // this.siteData.date_complete = DateTime.fromJSDate(e.value).toFormat('yyyy-MM-dd HH:mm:ss');
-       
       }
+    //   onsiteCompleteByValueChanged(e: any) {
+    //     if (e.value) {
+    //         this.siteData.date_complete = DateTime.fromJSDate(e.value); // Store as DateTime
+    //     } else {
+    //         // Set to a minimum date instead of null
+    //         this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00'); 
+    //     }
+    // }
       formatDateCustom(date: Date): string {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
@@ -1982,14 +1998,26 @@ debugger
       }
       }
       saveNewSite(): void {
-       
+        if (!this.siteData.site_name ) {
+            this.notify.warn('Site name cannot be empty.');
+            return;
+        }
+        if (!this.siteData.site_address_1 || 
+          !this.siteData.site_address_2 || 
+          !this.siteData.site_address_3 || 
+          !this.siteData.site_address_4 || 
+          !this.siteData.site_address_5) {
+          this.notify.warn('All address fields are required.');
+          return;
+      }
+
         this.siteData.customerid = this.customerId;
         this._EditSiteAppServiceProxy
             .SaveNewSite(this.siteData)
             .subscribe({
                 next: (response: any) => { 
                     this._schedulerCommandService.ShowMessage('Site added successfully', MessagesTypes.success);
-                    this.newSiteId=response.result;;
+                    this.newSiteId=response.result;
                     this.router.navigate(['/app/main/editSite'], { queryParams: { siteId: this.newSiteId,IsEditSite:this.IsEditSite=true } });
                 },
                 error: (err) => {
@@ -1998,8 +2026,42 @@ debugger
                 }
             });
     }
+    isValidDate(date: any): boolean {
+      return date && DateTime.fromISO(date).isValid;
+  }
     updateSite(): void {
-      
+        // Validation Checks
+    if (!this.siteData.site_name?.trim()) {
+      this._schedulerCommandService.ShowMessage('Site name is required.', MessagesTypes.warning);
+      return;
+  }
+
+  if (!this.siteData.site_address_1?.trim()) {
+      this._schedulerCommandService.ShowMessage('Site address is required.', MessagesTypes.warning);
+      return;
+  }
+  this.siteData.site_name = this.IsEditSite 
+        ? (this.gridDataSourceCustomerName?.length 
+            ? this.gridDataSourceCustomerName[0]?.company?.trim() 
+            : this.gridDataSource[0]?.company?.trim())
+        : this.customerName;
+
+        this.siteData.site_address_1 = this.gridDataSource[0]?.site_address_1?.trim() || '';
+        this.siteData.site_address_2 = this.gridDataSource[0]?.site_address_2?.trim() || '';
+        this.siteData.site_address_3 = this.gridDataSource[0]?.site_address_3?.trim() || '';
+        this.siteData.site_address_4 = this.gridDataSource[0]?.site_address_4?.trim() || '';
+        this.siteData.site_address_5 = this.gridDataSource[0]?.site_address_5?.trim() || '';
+    
+        this.siteData.purchase_order = this.gridDataSource[0]?.purchase_order?.trim() || '';
+        this.siteData.calloff_notice = this.gridDataSource[0]?.calloff_notice || 0;
+  
+        this.siteData.notes_internal= this.tabs.find(t => t.label === 'Original')?.content,
+        this.siteData.notes_preplaster= this.tabs.find(t => t.label === 'Pre Plaster')?.content,
+        this.siteData.notes_ext_frames= this.tabs.find(t => t.label === 'Ext Frames')?.content,
+        this.siteData.notes_int_frames=this.tabs.find(t => t.label === 'Int Frames')?.content,
+        this.siteData.notes_Sanitary= this.tabs.find(t => t.label === 'Sanitary')?.content,
+        this.siteData.notes_part_skiting= this.tabs.find(t => t.label === 'Part L Skirt')?.content,
+
           this._EditSiteAppServiceProxy
           .UpdateSite(this.siteData)
           .subscribe({
@@ -2147,6 +2209,7 @@ debugger
             });
     }
     UpdateSiteDetails(siteid: string) {
+      debugger
       this._EditSiteAppServiceProxy
           .GetSiteDetails(siteid)
           .pipe()
@@ -2243,11 +2306,18 @@ debugger
         .subscribe({
             next: (response) => {
                 const itemsArray = response.body.result.items;
-                // console.log(itemsArray, "itemsArrayGetSiteContact");
-                // this.SiteContactDataSource = itemsArray.map((item) => item.site_Contact);
-                // console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
             },
         });
+}
+deleteCalloff(calloff: number) {
+  this._EditSiteAppServiceProxy
+      .DeleteCallOff(calloff)
+      .pipe()
+      .subscribe({
+          next: (response) => {
+              const itemsArray = response.body.result.items;
+          },
+      });
 }
     GetSiteContact(siteid: string) {
       this._EditSiteAppServiceProxy

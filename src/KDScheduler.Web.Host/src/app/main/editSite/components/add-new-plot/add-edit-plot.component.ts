@@ -242,6 +242,8 @@ debugger
         tap((newPlotId: number) => {
           console.log('Plot saved successfully with ID:', newPlotId);
           this._schedulerCommand.ShowMessage(`Plot saved successfully`, MessagesTypes.success);
+             this.closePopup(true);
+             this.MainGridUpdated.emit();
         }),
         catchError(error => {
           console.error('Error saving plot:', error);
@@ -285,11 +287,13 @@ debugger
         forkJoin(saveObservables).subscribe({
           next: () => {
             this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
-            this.closePopup(true);
+            // // this.closePopup(true);
+            // this.MainGridUpdated.emit();
           },
           error: (error) => {
             console.error('Failed to save plot services:', error);
             this._schedulerCommand.ShowMessage('Failed to save plot .', MessagesTypes.error);
+            
             this.isSaving = false;
           },
           complete: () => {
