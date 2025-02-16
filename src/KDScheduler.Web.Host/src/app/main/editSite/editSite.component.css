@@ -1126,7 +1126,7 @@ table tbody tr:nth-child(even) {
 .pink { background-color: #f9a8d4; }
 
 /* .unknown{background-color: #FFC8C8;} */
-.UnAssigned {background-color:#FFC8C8}
+.Unassigned {background-color:#FFC8C8}
 .Unauthorised{background-color:#C8FFC8}
 .Reminder { background-color: #FDC48A; }
 .Assigned { background-color: #C8FFC8; }

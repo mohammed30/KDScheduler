@@ -1102,11 +1102,7 @@ onCloseDeleteSnagPopup() {
       // Implement your logic, e.g. show popup
     }
     DeleteCalloff(selectedRow: any): void {
-      debugger
-     
       this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
-
-      // this.callOffData.targetCellsData = this.selectedCellValue;
       this.deleteCalloff(this.callRef);
       this.MainGrid.instance.refresh();
     }
@@ -1999,7 +1995,8 @@ debugger
       }
       saveNewSite(): void {
         if (!this.siteData.site_name ) {
-            this.notify.warn('Site name cannot be empty.');
+            // this.notify.warn('Site name cannot be empty.');
+            this._schedulerCommandService.ShowMessage('Site name cannot be empty.', MessagesTypes.warning);
             return;
         }
         if (!this.siteData.site_address_1 || 
@@ -2007,7 +2004,8 @@ debugger
           !this.siteData.site_address_3 || 
           !this.siteData.site_address_4 || 
           !this.siteData.site_address_5) {
-          this.notify.warn('All address fields are required.');
+          // this.notify.warn('All address fields are required.');
+          this._schedulerCommandService.ShowMessage('All address fields are required.', MessagesTypes.warning);
           return;
       }
 
