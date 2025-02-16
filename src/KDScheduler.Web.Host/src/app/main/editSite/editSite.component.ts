@@ -183,6 +183,7 @@ public reminderData: RemindersUpdateModel;
     isEditCalloff:boolean=false;
     isShowCreateReminderpopupVisible : boolean = false;
     isShowCreateCreatCallOffpopupVisible: boolean = false;
+    isShowCalloffNotespopupVisible: boolean = false;
     isShowAuditLogCalloffpopupVisible: boolean = false;
     isShowEditCalloffpopupVisible: boolean = false;
     isShowCalloffColorsSitepopupVisible :boolean= false;
@@ -1061,7 +1062,9 @@ onCloseDeleteSnagPopup() {
     closeAddCallOff(){
       this.isShowCreateCreatCallOffpopupVisible = false;
     }
- 
+    closeCalloffNotes(){
+      this.isShowCalloffNotespopupVisible = false;
+    }
     
     contextMenuPosition: any = {
       at: 'left top',
@@ -1120,7 +1123,8 @@ onCloseDeleteSnagPopup() {
     ShowAddEditNote(selectedRow: any): void {
       this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
       this.callOffData.callRef = this.callRef;
-      this.isShowEditCalloffpopupVisible= true;
+      this.isShowCalloffNotespopupVisible= true;
+      // this.isShowEditCalloffpopupVisible= true;
      
     }
     onRowSelectionChanged(e: any) {

@@ -587,3 +587,4 @@ class="w-full max-w-md p-4"
 <app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
 <app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
 
+<app-admin-calloff-notes *ngIf="isShowCalloffNotespopupVisible"  [callRef]="callRef" (onClose)="closeCalloffNotes()"></app-admin-calloff-notes>
