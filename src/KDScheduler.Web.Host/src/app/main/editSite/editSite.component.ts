@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Injector, Input, OnDestroy, OnInit, ViewChild ,EventEmitter, Output,ChangeDetectorRef } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { finalize, map, Subject, take, takeUntil } from 'rxjs';
+import { finalize, map, Subject, take, takeUntil, tap } from 'rxjs';
 import { CellInfo, Customer, EditSiteAppServiceProxy, PriorityEntity, SelectedRange } from './editSite.service';
 import { Paginator } from 'primeng/paginator';
 import DataSource from 'devextreme/data/data_source';
@@ -154,8 +154,8 @@ public reminderData: RemindersUpdateModel;
   plotServiceDataSource: any[] = []; // Source for dynamic service names
   plotDataSource: any[] = []; // Data for rows in the grid
   staticColumns: any[] = []; // Static columns like plot_ref and house_name
-  dynamicColumns: any[] = []; // Dynamic columns from service_name
-  allColumns: any[] = []; // Combined columns for the grid
+  // dynamicColumns: any[] = []; // Dynamic columns from service_name
+  // allColumns: any[] = []; // Combined columns for the grid
     Cdata: GridData[] = [];
     @Input() IsEditMode: boolean = false;
     @ViewChild('paginator', { static: true }) paginator: Paginator;
@@ -242,7 +242,6 @@ loadOptions: any = {
   skip: 0,      
   take: 10,     
 };
-// selectedRowData: any = null;
     siteId: string = '';
     priorities = [
         'All',
@@ -421,7 +420,7 @@ loadOptions: any = {
         if (this.IsEditSite == true ) {
           if (this.siteId) {
             this.MainGridDataSource = new DataSourceforGrid();
-            this.MainGridDataSource.key = 'plot_ref';
+            this.MainGridDataSource.key = 'plotid';
             this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
             console.log(this.MainGridDataSource,'MainGridDataSource')
             this.GetSiteDetails(this.siteId); // Your logic to handle the siteId
@@ -508,11 +507,30 @@ loadOptions: any = {
  
         // this.loadPlotServiceData();
         
-        this.combineColumns();
+        // this.combineColumns();
         this._gridDataService.getGridData().subscribe((data) => {
             this.Cdata = data;
         });
     }
+    // fetchData(loadOptions: any): Promise<any> {
+    //   const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
+    //   const pageSize = loadOptions.take || this.pageSize; // Use default if not provided
+    
+    //   return this._EditSiteAppServiceProxy
+    //     .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
+    //     .pipe(tap(response => console.log('Response test:', response)),
+    //       map((response) => ({
+    //         data: response.data || [],  // Ensure data is an array
+    //         totalCount: response.totalCount || 0, // Ensure total count is valid
+    //       })),
+          
+    //     )
+    //     .toPromise()
+    //     .catch((error) => {
+    //       console.error('Error fetching data:', error);
+    //       return { data: [], totalCount: 0 }; // Return empty array in case of failure
+    //     });
+    // }
     fetchData(loadOptions: any): Promise<any> {
       const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
       const pageSize = loadOptions.take || this.pageSize; // Use default if not provided
@@ -520,30 +538,29 @@ loadOptions: any = {
       return this._EditSiteAppServiceProxy
         .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
         .pipe(
+          tap(response => {
+            console.log('Response test:', response);
+          }),
           map((response) => ({
-            data: response.data || [],  // Ensure data is an array
-            totalCount: response.totalCount || 0, // Ensure total count is valid
-          })),
+            data: response.data || [],  
+            totalCount: response.totalCount || 0, 
+          }))
         )
         .toPromise()
+        .then((result) => {
+          setTimeout(() => {
+            if (this.MainGrid) {
+              this.MainGrid.instance.columnOption("plotid", "visible", true);
+            }
+          }, 0);
+    
+          return result;
+        })
         .catch((error) => {
           console.error('Error fetching data:', error);
-          return { data: [], totalCount: 0 }; // Return empty array in case of failure
+          return { data: [], totalCount: 0 };
         });
     }
-      // fetchData(loadOptions: any): Promise<any> {
-      //   const pageIndex = Math.floor(loadOptions.skip / this.pageSize) + 1;
-      //   const pageSize = loadOptions.take;
-      //   return this._EditSiteAppServiceProxy
-      //     .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
-      //     .pipe(
-      //       map((response) => ({
-      //         data: response.data,
-      //         totalCount: response.totalCount,
-      //       })),
-      //     )
-      //     .toPromise();
-      // }
       emailButtonOptions: Record<string, unknown>;
 
   // closeButtonOptions: Record<string, unknown>;
@@ -882,17 +899,17 @@ onCloseDeleteSnagPopup() {
     }
     onCloseDeleteSnagePopup(event: boolean) {
     }
-    combineColumns() {
-      // Static columns for plot_ref and house_name
-      this.staticColumns = [
-        { dataField: 'plot_id', caption: 'plotid' },
-        { dataField: 'plot_ref', caption: 'Plot Number' },
-        { dataField: 'house_name', caption: 'House Type' }
-      ];
+    // combineColumns() {
+    //   // Static columns for plot_ref and house_name
+    //   this.staticColumns = [
+    //     { dataField: 'plot_id', caption: 'plotid' , visible: false },
+    //     { dataField: 'plot_ref', caption: 'Plot Number' },
+    //     { dataField: 'house_name', caption: 'House Type' }
+    //   ];
     
-      // Combine static and dynamic columns
-      this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
-    }
+    //   // Combine static and dynamic columns
+    //   // this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
+    // }
 
     onRowPrepared(e: any): void {
       this.showLoadPanel(); // Show the loading indicator at the start
@@ -1104,6 +1121,7 @@ onCloseDeleteSnagPopup() {
     DeleteCalloff(selectedRow: any): void {
       this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
       this.deleteCalloff(this.callRef);
+      this.isDoubleClickPopupVisible=false;
       this.MainGrid.instance.refresh();
     }
     AddReminder(selectedRow: any): void {
@@ -1164,13 +1182,9 @@ onCloseDeleteSnagPopup() {
         '',
         (result: boolean) => {
           if (result) {
-           
-            this.plotData.plotid = selectedRow.plotid;
-            this.plotData.plotref = selectedRow.plot_ref;
-    
-            console.log('Deleting plot for row:', selectedRow);
-    
-            // Call the delete method
+           this.selectedRowData
+            this.plotData.plotid = this.selectedRowData.plotid;
+            this.MainGrid.instance.refresh();
             this.DeletePlot(this.plotData.plotid, loadOptions);
           }
         }
@@ -2476,7 +2490,7 @@ DeletePlot(plotId: string, loadOptions: any): void {
           this.GdataSource = new DataSource({
             store: new ArrayStore({
               data: response.body.result,
-              key: "plot_ref",
+              key: "plotid",
             }),
             paginate: true,
             pageSize: 10,
@@ -2578,7 +2592,7 @@ GetPloteDetails(siteid: string) {
                   ...item.plot 
               }));
 
-              this.combineColumns(); 
+              // this.combineColumns(); 
           },
           error: (err) => {
               console.error("Error loading plot details", err);

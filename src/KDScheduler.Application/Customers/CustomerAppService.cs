@@ -1046,7 +1046,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         {
             Calloff = new CalloffDto
             {
-          
+                Id=o.Id,
                 siteid = o.siteid,
                 deleted = o.deleted,
                 plot_description = o.plot_description,
@@ -1796,6 +1796,41 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
                 throw new UserFriendlyException("An error occurred while deleting the reminder. Please try again.");
             }
         }
+    [HttpGet]
+    public async Task<int?> GetCalloffId(string reference)
+    {
+        try
+        {
+            if(string.IsNullOrEmpty(reference))
+            {
+                throw new UserFriendlyException("Invalid reference.");
+            }
+            //if (reference <= 0)
+            //{
+            //    throw new UserFriendlyException("Invalid reference.");
+            //}
+            int IntReference = Convert.ToInt32(reference);
+            var _calloff = await _calloffRepository.GetAll()
+                              .Where(c => c.callref == IntReference)
+                              .FirstOrDefaultAsync();
+
+            if (_calloff == null)
+            {
+                throw new UserFriendlyException("No calloff found with the given reference.");
+            }
+
+            return _calloff.Id;
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error retrieving calloff ID", ex);
+            throw new UserFriendlyException("An error occurred while retrieving the calloff ID. Please try again.");
+        }
+    }
 
     public async Task<int> SaveNewPlot(PlotDto input)
     {

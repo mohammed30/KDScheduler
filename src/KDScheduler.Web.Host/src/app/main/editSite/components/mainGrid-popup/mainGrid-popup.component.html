@@ -52,7 +52,7 @@ title=""
       <dx-button text="Edit Calloff" stylingMode="contained"  type="default" (onClick)="showEditCalloff()"></dx-button>
       <dx-button text="Add/Edit Note" stylingMode="contained" type="default"(onClick)="ShowAddEditNote()"></dx-button>
       <dx-button text="Audit Log" stylingMode="contained" type="default" (onClick)="ShowAuditLog()"></dx-button>
-      <dx-button text="Preview Calloff" stylingMode="contained" type="default" (onClick)="selectAll()"></dx-button>
+      <dx-button text="Preview Calloff" stylingMode="contained" type="default" (onClick)="printPreview()"></dx-button>
       <dx-button  *ngIf="CalloffDataSource[0]?.status !== 0"
       text="Email Applicator" stylingMode="contained"  type="default"></dx-button>
     </div>

@@ -959,6 +959,20 @@ UpdateHouseDetails(model: HouseDto): Observable<any> {
       }),
     );
 }
+GetCalloffId(reference:string): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetCalloffId`;
+  let params = new HttpParams()
+    .set('reference', reference)
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+    params: params, 
+  };
+  return this.http.get(url, options);
+}
 GetCalloffDetails(calloffid: string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetCalloffDetails`;
   let params = new HttpParams()

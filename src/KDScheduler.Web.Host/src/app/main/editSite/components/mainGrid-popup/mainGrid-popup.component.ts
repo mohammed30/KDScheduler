@@ -29,6 +29,7 @@ export class MainGridComponent implements OnInit ,OnChanges {
   isSaving: boolean = false;
   CalloffDataSource: any;
   callRef: number;
+  CalloffIdDataSource: any;
   constructor(
     private _schedulerCommand: schedulerCommandService,
     private _schedulerQuery: schedulerQueryService,
@@ -86,7 +87,8 @@ export class MainGridComponent implements OnInit ,OnChanges {
    const cellValue = this.extractThirdValue(displayValue);
      this.callRef = Number(cellValue);
      this.GetCalloffDetails(cellValue);
-    //  this.calloffId =Number(this.extractSecondValue(displayValue));
+    //  this.calloffId =Number(this.GetCalloffId(this.callRef.toString()));
+
   }
   ngOnChanges(): void {
     debugger;
@@ -100,7 +102,7 @@ export class MainGridComponent implements OnInit ,OnChanges {
     typeId: 1,
     startDate: new Date(),
     datescheduled: DateTime.fromJSDate(new Date()),
-    callRef: 7970,
+    callRef: 0,
     jobNotes: '',
     noOfStaff: 1,
     requestBy: '',
@@ -147,8 +149,7 @@ export class MainGridComponent implements OnInit ,OnChanges {
             next: (response) => {
                 const itemsArray = response.body.result.items;
                 this.CalloffDataSource = itemsArray.map((item) => item.calloff);
-                console.log(this.CalloffDataSource , "this.CalloffDataSource ");
-                debugger;
+                // console.log(this.CalloffDataSource , "this.CalloffDataSource ");
                 this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref);
                 this.callOffData.datescheduled=this.CalloffDataSource[0]?.datescheduled;
                 this.callOffData.requestedBy=this.CalloffDataSource[0]?.requested_by;
@@ -161,11 +162,11 @@ export class MainGridComponent implements OnInit ,OnChanges {
                 this.callOffData.am=this.CalloffDataSource[0]?.am;
                 this.callOffData.notes=this.CalloffDataSource[0]?.notes;
                 this.callRef=Number(this.CalloffDataSource[0]?.callref);
+                this.calloffId =Number(this.CalloffDataSource[0]?.id);
             },
         });
   }
   showEditCalloff(){
-    debugger
     this.isShowEditCalloffpopupVisible = true;
   }
   ShowAddEditNote(){
@@ -247,6 +248,19 @@ export class MainGridComponent implements OnInit ,OnChanges {
     }
   }
 }
+GetCalloffId(reference: string) {
+  this._EditSiteAppServiceProxy
+      .GetCalloffId(reference)
+      .pipe()
+      .subscribe({
+          next: (response) => {
+              const itemsArray = response.body.result.items;
+              this.CalloffIdDataSource = itemsArray.map((item) => item.calloff);
+              // console.log(this.CalloffIdDataSource , "this.CalloffIdDataSource ");
+               
+
+          } });}
+
 closeEditCalloff(){
   this.isShowEditCalloffpopupVisible = false;
 
@@ -258,15 +272,20 @@ closeEditCalloff(){
     icon: 'close',
     onClick: () => this.closePopup(false),
   };
-  selectAll(){
-    debugger;
-    // this._schedulerUtilities.printPopupAsPDF(this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref), this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref));
+  printPreview() {
+    if (!this.isValidNumber(this.calloffId) || !this.isValidNumber(this.callRef)) {
+      console.error("Invalid calloffId or callRef");
+      return;
+    }
     this.printPopupAsPDF(this.calloffId, this.callRef);
-
+  }
+  private isValidNumber(value: any): boolean {
+    return typeof value === 'number' && !isNaN(value) && value > 0;
   }
   
+  
     printPopupAsPDF(callOffId: number, callRef: number) {
-      this._schedulerUtilities.isAppointmentFetched = false;
+      debugger;
       this._schedulerQuery
         .exportCallOffToPdf(callOffId)
         .pipe(
