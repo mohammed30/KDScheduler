@@ -194,18 +194,17 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
     }
 
     [AbpAuthorize(AppPermissions.Pages_Site_notes_Create)]
-    public async Task AddNewSiteNoteAsync(string siteid, string note, bool important)
+    public async Task AddNewSiteNoteAsync(int siteId, string note, bool important)
     {
-        int inSiteId = Convert.ToInt32(siteid);
         var callOffs = await _site_notesRepository
             .GetAll()
-            .Where(x => x.siteid == inSiteId)
+            .Where(x => x.siteid == siteId)
             .ToListAsync();
 
         if (callOffs.Count == 0)
             return;
 
-        await AddSiteNoteAsync(siteid, note, important);
+        await AddSiteNoteAsync(siteId, note, important);
         //await UpdateCallOffNoteCountsAsync(callOffs);
 
         await CurrentUnitOfWork.SaveChangesAsync();
@@ -226,14 +225,13 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
         await _site_notesRepository.InsertAsync(siteNote);
     }
 
-    private async Task AddSiteNoteAsync(string siteId, string note, bool important)
+    private async Task AddSiteNoteAsync(int siteId, string note, bool important)
     {
-        int intSiteId = Convert.ToInt32(siteId);
         var siteNote = new Site_notes
         {
             callref = 0,
             notes = note,
-            siteid = intSiteId,
+            siteid = siteId,
             date = DateTime.Now,
             important = important,
             staffid = (int)AbpSession.UserId,

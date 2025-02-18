@@ -72,17 +72,19 @@ export class schedulerCommandService {
       )
       .pipe(map((res: any) => res.result));
   }
-  addNewNoteToSite(siteid: string, note: string, important: boolean): Observable<any> {
+
+  addNewNoteToSite(siteId: number, note: string, important: boolean): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http
       .post(
-        `${this.apiUrl}Site_notes/AddNewSiteNote?siteid=${siteid}&note=${encodeURIComponent(note)}&important=${important}`,
+        `${this.apiUrl}Site_notes/AddNewSiteNote?siteId=${siteId}&note=${encodeURIComponent(note)}&important=${important}`,
         {
           headers,
         },
       )
       .pipe(map((res: any) => res.result));
   }
+
   updateSiteNote(noteId: number, note: string, important: boolean): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     const params = new HttpParams()
