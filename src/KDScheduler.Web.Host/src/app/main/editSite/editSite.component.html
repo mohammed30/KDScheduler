@@ -138,8 +138,20 @@
             <label for="customer">Customer</label>
             <div class="customer-container">
               <div class="div70">
-                <dx-text-box [value]="gridDataSourceCustomerName[0]?.company?.trim() || customerName" [readOnly]="true"></dx-text-box>
-              </div>
+                <!-- <dx-text-box [value]="gridDataSourceCustomerName[0]?.company?.trim() || customerName" [readOnly]="true"></dx-text-box> -->
+                  <!-- <dx-text-box [value]="gridDataSourceCustomerName?.length ? gridDataSourceCustomerName[0]?.company?.trim() : gridDataSource[0]?.company?.trim()"  [readOnly]="true"></dx-text-box> -->
+             
+                  <dx-text-box 
+                  [value]="
+                    !IsEditSite 
+                      ? this.customerName 
+                      : (gridDataSourceCustomerName?.length 
+                          ? gridDataSourceCustomerName[0]?.company?.trim() 
+                          : gridDataSource[0]?.company?.trim())"
+                  [readOnly]="true">
+                </dx-text-box>
+             
+                </div>
               <div class="div30">
                 <dx-button
                   height="30px"
@@ -154,14 +166,44 @@
               </div>
             </div>
             <label for="site">Site</label>
-            <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''" (onValueChanged)="onSiteBoxValueChanged($event)"></dx-text-box>
+            <dx-text-box [value]="gridDataSource[0]?.site_name?.trim() || ''" (onValueChanged)="onSiteBoxValueChanged($event)">
+              <dxi-validation-rule type="required" message="Site name is required." />
+            </dx-text-box>
+            <!-- <dx-validator>
+              <dxi-validation-rule type="required" message="Site name is required." /> -->
+            <!-- </dx-validator> -->
             <label for="address">Address</label>
-            <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''" (onValueChanged)="onsite_address_1ValueChanged($event)"></dx-text-box>
-            <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''" (onValueChanged)="onsite_address_2ValueChanged($event)"></dx-text-box>
+            <dx-text-box [value]="gridDataSource[0]?.site_address_1?.trim() || ''" (onValueChanged)="onsite_address_1ValueChanged($event)">
+              <dxi-validation-rule
+              type="required"
+              message="Address is required"
+            ></dxi-validation-rule>
+            </dx-text-box>
+            <dx-text-box [value]="gridDataSource[0]?.site_address_2?.trim() || ''" (onValueChanged)="onsite_address_2ValueChanged($event)">
+              <dxi-validation-rule
+              type="required"
+              message="Address is required"
+            ></dxi-validation-rule>
+            </dx-text-box>
             <div class="form-row">
-              <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''" (onValueChanged)="onsite_address_3ValueChanged($event)"></dx-text-box>
-              <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''" (onValueChanged)="onsite_address_4ValueChanged($event)"></dx-text-box>
-              <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''" (onValueChanged)="onsite_address_5ValueChanged($event)"></dx-text-box>
+              <dx-text-box [value]="gridDataSource[0]?.site_address_3?.trim() || ''" (onValueChanged)="onsite_address_3ValueChanged($event)">
+                <dxi-validation-rule
+                type="required"
+                message="Address is required"
+              ></dxi-validation-rule>
+              </dx-text-box>
+              <dx-text-box placeholder="County" [value]="gridDataSource[0]?.site_address_4?.trim() || ''" (onValueChanged)="onsite_address_4ValueChanged($event)">
+                <dxi-validation-rule
+                type="required"
+                message="County is required"
+              ></dxi-validation-rule>
+              </dx-text-box>
+              <dx-text-box placeholder="Postcode" [value]="gridDataSource[0]?.site_address_5?.trim() || ''" (onValueChanged)="onsite_address_5ValueChanged($event)">
+                <dxi-validation-rule
+                type="required"
+                message="Postcode is required"
+              ></dxi-validation-rule>
+              </dx-text-box>
             </div>
           </div>
         </div>
@@ -184,11 +226,25 @@
                 </div>
                 <div class="inline-field">
                   <label for="start-date">Start Date</label>
-                  <dx-date-box width="150px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.date_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box>
+                  <!-- <dx-date-box width="150px" type="date" displayFormat="dd/MM/yyyy" [value]="gridDataSource[0]?.date_start" (onValueChanged)="onsite_StartDateValueChanged($event)"></dx-date-box> -->
+                  <dx-date-box
+                  width="150px"
+                  type="date"
+                  displayFormat="dd/MM/yyyy"
+                  [value]="siteData.date_start ? siteData.date_start.toJSDate() : null"
+                  (onValueChanged)="onsite_StartDateValueChanged($event)"
+                ></dx-date-box>
                 </div>
                 <div class="inline-field">
                   <label for="complete-by">Complete By</label>
-                  <dx-date-box width="150px" type="date" displayFormat="MM/dd/yyyy" [value]="gridDataSource[0]?.date_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box>
+                  <!-- <dx-date-box width="150px" type="date" displayFormat="dd/MM/yyyy" [value]="gridDataSource[0]?.date_complete" (onValueChanged)="onsiteCompleteByValueChanged($event)"></dx-date-box> -->
+                 <dx-date-box
+                  width="150px"
+                  type="date"
+                  displayFormat="dd/MM/yyyy"
+                  [value]="siteData.date_complete ? siteData.date_complete.toJSDate() : null"
+                  (onValueChanged)="onsiteCompleteByValueChanged($event)"
+                ></dx-date-box>
                 </div>
                 <label for="complete-by">Created By</label>
                 <p>{{ gridDataSource[0]?.createdby }}</p>
@@ -279,7 +335,7 @@
                   ></dx-button>
                 </div>
               </dxi-item>
-              <dxi-item location="before">
+              <!-- <dxi-item location="before">
                 <div *dxTemplate>
                   <dx-button
                     text="Show Legend"
@@ -287,6 +343,19 @@
                     [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
                     stylingMode="contained"
                   ></dx-button>
+                </div>
+              </dxi-item> -->
+              <dxi-item location="after">
+                <div  class="legend-container">
+                  <div class="legend-item"><span class="legend-box Unassigned"></span> Unassigned</div>
+                  <!-- <div class="legend-item"><span class="legend-box Unauthorised"></span> Unauthorised</div> -->
+                  <div class="legend-item"><span class="legend-box Reminder"></span> Reminder</div>
+                  <div class="legend-item"><span class="legend-box Assigned"></span> Assigned</div>
+                  <div class="legend-item"><span class="legend-box PartAssigned"></span> Part Assigned</div>
+                  <div class="legend-item"><span class="legend-box Confirmed"></span> Confirmed</div>
+                  <div class="legend-item"><span class="legend-box PartComplete"></span> Part Complete</div>
+                  <div class="legend-item"><span class="legend-box Complete"></span> Complete</div>
+                  <!-- <div class="legend-item"><span class="legend-box CompleteSplit"></span> Complete Split</div> -->
                 </div>
               </dxi-item>
             </dxo-toolbar>
@@ -332,8 +401,28 @@
                   {{ tab.label }}
                 </button>
               </div>
-              <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
-                <p>{{ tab.content }}</p>
+              <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'"> -->
+                <!-- <p>{{ tab.content }}</p> -->
+                 <!-- Tab Content with Edit Option -->
+              <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
+                
+          
+                <dx-text-area
+                  [(value)]="activeTab.content"
+
+                  autoResizeEnabled="true"
+                  [inputAttr]="{ 'aria-label': 'Tab Content' }"
+                ></dx-text-area> -->
+                <div *ngFor="let tab of tabs" class="tab-container" [style.display]="tab === activeTab ? 'block' : 'none'">
+                  <!-- <h3>{{ tab.label }}</h3> -->
+                  <dx-text-area
+                    [(value)]="tab.content"
+                    [autoResizeEnabled]="false"
+                    [inputAttr]="{ 'aria-label': tab.label }"
+                    class="full-size-textarea"
+                  ></dx-text-area>
+                <!-- </div> -->
+ 
               </div>
             </div>
           </div>
@@ -571,3 +660,6 @@ class="w-full max-w-md p-4"
 <app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData" [isEditCalloff]="isEditCalloff" (onClose)="closeEditCalloff()"></app-edit-call-off-site>
 <app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
 <app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
+<app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
+
+<app-admin-calloff-notes *ngIf="isShowCalloffNotespopupVisible"  [callRef]="callRef" (onClose)="closeCalloffNotes()"></app-admin-calloff-notes>

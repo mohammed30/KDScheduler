@@ -37,8 +37,7 @@ export class AddSnagComponent implements OnInit {
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,
      ) {}
   ngOnInit(): void {
-    debugger
-     var  o = this.callOffData;
+
   }
 
   closeButtonOptions = {

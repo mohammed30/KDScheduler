@@ -18,6 +18,7 @@ using KDScheduler.Storage;
 using KDScheduler.Exporting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using KDScheduler.CallOffs;
 
 namespace KDScheduler.Sites;
 
@@ -473,6 +474,22 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             {
                 throw new UserFriendlyException("Site address is required.");
             }
+            if (input.date_start == null || input.date_start < new DateTime(1900, 1, 1))
+            {
+                throw new ArgumentException("Invalid Start Date. It must be after 01-01-1900.");
+            }
+
+            // Validate date_complete
+            if (input.date_complete == null || input.date_complete < new DateTime(1900, 1, 1))
+            {
+                throw new ArgumentException("Invalid Completion Date. It must be after 01-01-1900.");
+            }
+
+            // Ensure date_complete is after date_start
+            if (input.date_start != null && input.date_complete != null && input.date_complete < input.date_start)
+            {
+                throw new ArgumentException("Completion Date cannot be earlier than Start Date.");
+            }
 
             // Create a new Site entity
             var site = new Site
@@ -492,8 +509,10 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 notes_internal = input.notes_internal,
                 calloff_notice = input.calloff_notice,
                 deleted = false, // Default to false on new entries
-                date_start = input.date_start,
-                date_complete = input.date_complete,
+                //date_start = input.date_start,
+                date_start = ValidateDate(input.date_start),
+                date_complete = ValidateDate(input.date_complete),
+                //date_complete = input.date_complete,
                 status = input.status,
                 complete = input.complete,
                 createdby = input.createdby,
@@ -531,9 +550,91 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new UserFriendlyException("An error occurred while saving the site. Please try again.");
         }
     }
+
+    [HttpPut]
+    public async Task UpdatePlotServiceCallOffs([FromQuery(Name = "plotserviceId")] List<string> plotserviceIds, [FromQuery] string CallOffRef)
+    {
+        try
+        {
+            if (plotserviceIds == null || !plotserviceIds.Any())
+            {
+                throw new UserFriendlyException("At least one Call Off ID is required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(CallOffRef) || !int.TryParse(CallOffRef, out int callOffRefInt))
+            {
+                throw new UserFriendlyException("Valid Call Off Reference is required.");
+            }
+
+            // Convert string IDs to integers
+            List<int> intPlotServiceIds = plotserviceIds.Select(id => Convert.ToInt32(id)).ToList();
+
+            // Retrieve all matching plot service entries
+            var plotServices = await _plotServiceRepository.GetAll()
+                .Where(s => intPlotServiceIds.Contains(s.Id) && !s.deleted)
+                .ToListAsync();
+
+            if (!plotServices.Any())
+            {
+                throw new UserFriendlyException("No valid Plot Services found.");
+            }
+
+            foreach (var plotService in plotServices)
+            {
+                plotService.callref = callOffRefInt;
+                plotService.status = 4;
+                await _plotServiceRepository.UpdateAsync(plotService);
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            //return (new { message = "Plot Services updated successfully." });
+        }
+        catch (UserFriendlyException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error updating Plot Services", ex);
+            throw new UserFriendlyException("An error occurred while updating Plot Services.");
+        }
+    }
+
+    [HttpPut]
+    public async Task UpdatePlotServiceCallOff([FromQuery] string plotserviceId, [FromQuery] string CallOffRef)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(plotserviceId))
+            {
+                throw new UserFriendlyException("Call Off ID is required.");
+            }
+            int IntPlServiceId = Convert.ToInt32(plotserviceId);
+            var plotService = await _plotServiceRepository.GetAll()
+                .Where(s => s.Id == IntPlServiceId && !s.deleted)
+                .FirstOrDefaultAsync();
+
+            if (plotService == null)
+            {
+                throw new UserFriendlyException("Plot Service not found.");
+            }
+            plotService.callref = Convert.ToInt32(CallOffRef);
+            plotService.status = 4;
+            await _plotServiceRepository.UpdateAsync(plotService);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (UserFriendlyException)
+        {
+            throw; 
+        }
+    }
+
+       
     [HttpPut]
     public async Task UpdateCallOffForPlot(
       [FromQuery] string callOffId,
+      [FromQuery] string targetCell,
       [FromQuery] string plotId,
       [FromQuery] string columnName)
     {
@@ -573,27 +674,38 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 throw new UserFriendlyException($"Invalid Status: '{parts[0]}' is not a valid number.");
             }
 
-            if (!int.TryParse(parts[1], out int callOff))
+            if (!int.TryParse(parts[1], out int PserviceId))
             {
-                throw new UserFriendlyException($"Invalid Call Off: '{parts[1]}' is not a valid number.");
+                throw new UserFriendlyException($"Invalid Cell ID: '{parts[1]}' is not a valid Id.");
             }
-
+            if (!int.TryParse(parts[2], out int callOff))
+            {
+                throw new UserFriendlyException($"Invalid Call Off: '{parts[2]}' is not a valid number.");
+            }
             // 4. Fetch Source Plot Service
             var sourcePlotService = await _plotServiceRepository.GetAll()
-                .Where(s => s.callref == callOff && s.status == status && !s.deleted)
+                .Where(s => s.Id== PserviceId && s.callref == callOff && s.status == status && !s.deleted)
                 .FirstOrDefaultAsync();
 
             if (sourcePlotService == null)
             {
                 throw new UserFriendlyException("Source Plot Service not found for the provided Call Off and Status.");
             }
-
+            var Targetparts = targetCell.Split(';');
+            if (Targetparts.Length < 2)
+            {
+                throw new UserFriendlyException("Invalid Call Off ID format. Expected format: 'Target parts;...'.");
+            }
+            if (!int.TryParse(Targetparts[1], out int TargetCellId))
+            {
+                throw new UserFriendlyException($"Invalid Cell ID: '{Targetparts[1]}' is not a valid Id.");
+            }
             // 5. Normalize Column Name for Comparison
             var normalizedColumnName = columnName.Replace(" ", "").Replace("-", "").ToLower();
 
             // 6. Fetch Target Plot Service
             var plotService = await _plotServiceRepository.GetAll()
-                .Where(s => s.plotid == intPlotId && !s.deleted)
+                .Where(s => s.Id == TargetCellId && !s.deleted)
                 .FirstOrDefaultAsync(s =>
                     s.service_name.Replace(" ", "").Replace("-", "").ToLower() == normalizedColumnName
                 );
@@ -656,7 +768,6 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
         catch (Exception ex)
         {
             Logger.Error("Error updating site", ex);
-            //return StatusCode(500, new { message = "An error occurred while updating the site." });
         }
     }
 
@@ -865,7 +976,13 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
     }
 
 
-  
+    private DateTime ValidateDate(DateTime? date)
+    {
+        return date.HasValue && date.Value > new DateTime(1900, 1, 1)
+            ? date.Value // Return valid date
+            : new DateTime(1900, 1, 1); // Default to minimum date
+    }
+
 
 
     public virtual async Task<GetSiteForViewDto> GetSiteForView(int id)

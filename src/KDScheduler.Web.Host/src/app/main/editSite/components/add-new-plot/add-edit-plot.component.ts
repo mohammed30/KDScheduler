@@ -242,6 +242,8 @@ debugger
         tap((newPlotId: number) => {
           console.log('Plot saved successfully with ID:', newPlotId);
           this._schedulerCommand.ShowMessage(`Plot saved successfully`, MessagesTypes.success);
+             this.closePopup(true);
+             this.MainGridUpdated.emit();
         }),
         catchError(error => {
           console.error('Error saving plot:', error);
@@ -269,7 +271,7 @@ debugger
   
     this.savePlot().subscribe({
       next: (response: any) => {
-        this.newplotNId=response.result;;
+        this.newplotNId=response.result;
         
         const models: Plot_serviceDto[] = this.mapToModels({ result:  this.newplotNId });
   
@@ -285,16 +287,18 @@ debugger
         forkJoin(saveObservables).subscribe({
           next: () => {
             this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
-            this.MainGridUpdated.emit();
-            this.closePopup(true);
+            // // this.closePopup(true);
+            // this.MainGridUpdated.emit();
           },
           error: (error) => {
             console.error('Failed to save plot services:', error);
             this._schedulerCommand.ShowMessage('Failed to save plot .', MessagesTypes.error);
+            
             this.isSaving = false;
           },
           complete: () => {
             this.isSaving = false;
+            this.MainGridUpdated.emit();
           }
         });
       },
@@ -393,8 +397,11 @@ if (this.plotData.IsEdit== true) {
   private saveModel(model: Plot_serviceDto): Observable<any> {
     if (model.id === 0) {
       return this._EditSiteAppServiceProxy.SaveNewPlotService(model).pipe(take(1));
+      this.MainGridUpdated.emit();
     } else {
       return this._EditSiteAppServiceProxy.UpdatePlotService(model).pipe(take(1));
+      this.MainGridUpdated.emit();
     }
   }
+
 }

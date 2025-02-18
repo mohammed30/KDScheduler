@@ -217,13 +217,30 @@ onGoButtonClick(): void {
         this.loadCustemerVisible = true;  
 
      }
+     getBulletColor(value: number): string {
+        if (value === 100) {
+          return '#c8c8ff';
+        } else if (value < 25) {
+          return '#FDC48A';
+        }
+        return '#FFC8FF'; // Default color
+      }
+
+      ImagepopupVisible = false;
+      popupImageUrl: string = '';
+    
+      openImagePopup(imageUrl: string): void {
+        debugger
+        this.popupImageUrl = imageUrl;
+        this.ImagepopupVisible = true;
+      }
      listSelectionChanged(e: any): void {
         if (e.addedItems && e.addedItems.length > 0) {
             this.currentCustomer = e.addedItems[0];
             debugger;
             this.customerid = this.currentCustomer.customer_id.toString();
             // this.siteId = Number(this.currentCustomer.customer_id);
-// console.log(' this.customerid:',  this.customerid);
+            // console.log(' this.customerid:',  this.customerid);
             // Fetch the data after selecting the customer
             this.fetchData({
                 skip: 0,           // Start from the first page

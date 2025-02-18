@@ -48,7 +48,7 @@
 
   
   .customer-item img {
-    border-radius: 50%;
+    /* border-radius: 50%; */
     width: 40px;
     height: 40px;
     margin-right: 10px;
@@ -431,7 +431,7 @@
     flex-shrink: 0;
     width: 50px; /* Adjust size as needed */
     height: 50px;
-    border-radius: 50%;
+    /* border-radius: 50%; */
     overflow: hidden;
     margin-right: 10px;
 }
@@ -540,3 +540,11 @@
 ::ng-deep .grid-cell-vertical-align {  
   vertical-align: middle !important;  
 }  
+.popup-content img {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease-in-out;
+}
+
+.popup-content img:hover {
+  transform: scale(1.05);
+}
