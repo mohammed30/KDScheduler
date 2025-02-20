@@ -24,6 +24,9 @@ namespace KDScheduler
         [Column("callref")]
         public int CallRef { get; set; }
         [Column("important")]
-        public bool? Important { get; set; } 
+        public bool? Important { get; set; }
+
+        [Column("expire_date")]
+        public DateTime? ExpireDate { get; set; }
     }
 }

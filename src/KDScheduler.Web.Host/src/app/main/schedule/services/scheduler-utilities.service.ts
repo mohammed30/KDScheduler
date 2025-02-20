@@ -146,7 +146,7 @@ export class SchedulerUtilitiesService {
   getSiteStatusColor(status: number): string {
     let baseClass = this.getBaseStatusSiteClass(status);
     let borderClass = '';
-  
+
     // Apply border if staff quantity is more than 1
     // if (staffQTY && staffQTY > 1) {
     //   baseClass = baseClass
@@ -156,7 +156,7 @@ export class SchedulerUtilitiesService {
     //     .trim();
     //   borderClass = '!border !border-red-600';
     // }
-  
+
     return `${baseClass} ${borderClass}`.trim();
   }
   private getBaseStatusClass(
@@ -186,46 +186,22 @@ export class SchedulerUtilitiesService {
   }
   private getBaseStatusSiteClass(status: number): string {
     const statusClassMap: Record<number, () => string> = {
-      0: () => 'bg-[#FECACA]',               // UnAssigned
-      2: () => 'bg-[#c8c8ff]',               // Unauthorised
-      4: () => 'bg-[#FFFFC8]',               // UnAssigned2
-      5: () => 'bg-[#9bcc9b]',               // Reminder
-      6: () => 'bg-[#C8FFC8]',               // Assigned
-      7: () => 'bg-[#c8c8ff]',               // PartAssigned
-      8: () => 'bg-[#64C864]',               // Confirmed
-      9: () => 'bg-[#FFC8FF]',               // PartComplete
-      10: () => 'bg-[#c8c8ff]',              // Complete
-      11: () => 'bg-[#85B7F2]',              // CompleteSplit
+      0: () => 'bg-[#FECACA]', // UnAssigned
+      2: () => 'bg-[#c8c8ff]', // Unauthorised
+      4: () => 'bg-[#FFFFC8]', // UnAssigned2
+      5: () => 'bg-[#9bcc9b]', // Reminder
+      6: () => 'bg-[#C8FFC8]', // Assigned
+      7: () => 'bg-[#c8c8ff]', // PartAssigned
+      8: () => 'bg-[#64C864]', // Confirmed
+      9: () => 'bg-[#FFC8FF]', // PartComplete
+      10: () => 'bg-[#c8c8ff]', // Complete
+      11: () => 'bg-[#85B7F2]', // CompleteSplit
     };
-  
+
     // Fallback for unknown statuses
-    return statusClassMap[status]?.() || 'bg-[#FECACA]';  // Default to UnAssigned color
+    return statusClassMap[status]?.() || 'bg-[#FECACA]'; // Default to UnAssigned color
   }
-  // private getBaseStatusSiteClass(status: number): string {
-  //   debugger;
-  
-  //   const statusClassMap: Record<number, () => string> = {
-  //     0: () => StatusClassesSite.UnAssigned,
-  //     2: () => StatusClassesSite.Unauthorised,
-  //     4: () => StatusClassesSite.UnAssigned2,
-  //     5: () => StatusClassesSite.Reminder,
-  //     6: () => StatusClassesSite.Assigned,
-  //     7: () => StatusClassesSite.PartAssigned,
-  //     8: () => StatusClassesSite.Confirmed,
-  //     9: () => StatusClassesSite.PartComplete,
-  //     10: () => StatusClassesSite.Complete,
-  //     11: () => StatusClassesSite.CompleteSplit,
-  //   };
-  
-  //   // Explicit check for status == 0 or undefined
-  //   if (status === 0 || status === undefined) {
-  //     return StatusClassesSite.UnAssigned;
-  //   }
-  
-  //   // Return matched status class or fallback to UnAssigned
-  //   return statusClassMap[status]?.() || StatusClassesSite.UnAssigned;
-  // }
-  
+
   private getAssignedStatusClass(typeId?: number, isAppointment = false, isCustomerPopup = false): string {
     const statusClassMap: Record<number, () => string> = {
       [CallOffType.UnAvailable]: () =>
@@ -1080,12 +1056,12 @@ export class SchedulerUtilitiesService {
       .subscribe({
         next: (res) => {
           this.getTasks();
-          const appointment = this._schedulerMapper.mapAppointmentToCalloff(res);
+          const appointment = this._schedulerMapper.mapAppointmentToCallOff(res);
           this.onNewAppointmentAdded(appointment);
           this.appointmentsData
             .filter((x) => x.callref == appointment.callref)
-            .forEach((calloff) => {
-              calloff.index_staff_qty = appointment.index_staff_qty;
+            .forEach((callOff) => {
+              callOff.index_staff_qty = appointment.index_staff_qty;
             });
           this.focusOnCallOff(appointment.callref);
           this.showSuccessMessage(`CallOff ${res.callref} assigned successfully`);

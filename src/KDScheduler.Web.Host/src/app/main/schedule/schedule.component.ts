@@ -19,7 +19,6 @@ import { VCalloffService } from './models/vcall-off-service-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { SchedulerMapperService } from './services/scheduler-mapper.service';
-import { DateTime } from 'luxon';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -82,7 +81,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         this.isFullScreenMode = isFullScreen;
         this._schedulerUtilities.isAppointmentFetched = false;
         setTimeout(() => {
-          this.scheduler.instance.repaint();
+          this.cdr.detectChanges();
           this._schedulerUtilities.isAppointmentFetched = true;
         }, 1000);
       }

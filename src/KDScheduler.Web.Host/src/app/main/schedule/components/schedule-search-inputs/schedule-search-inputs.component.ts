@@ -17,6 +17,7 @@ export class ScheduleSearchInputsComponent {
   @Input() customerList: customerListModel[] = [];
 
   @Output() onRefreshEvent = new EventEmitter();
+  @Output() onClickOnCallOff = new EventEmitter<number>();
   @Output() onCallOffSearch = new EventEmitter<number>();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
 
@@ -98,5 +99,9 @@ export class ScheduleSearchInputsComponent {
     this.searchCustomers = '';
     this.isCustomerDialogVisible = false;
     this.selectedCustomer = new customerListModel();
+  }
+
+  onCellClick(event: any) {
+    this.onClickOnCallOff.emit(event);
   }
 }

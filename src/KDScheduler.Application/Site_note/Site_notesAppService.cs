@@ -7,9 +7,13 @@ using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Linq.Extensions;
+using KDScheduler.Audits;
 using KDScheduler.Authorization;
 using KDScheduler.CallOffs;
 using KDScheduler.Site_note.Dtos;
+using KDScheduler.Staffs;
+using KDScheduler.VCallOff;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace KDScheduler.Site_note;
@@ -17,16 +21,22 @@ namespace KDScheduler.Site_note;
 [AbpAuthorize(AppPermissions.Pages_Site_notes)]
 public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppService
 {
+    private readonly IRepository<Audit> _auditRepository;
+    private readonly IRepository<Staff> _staffRepository;
     private readonly IRepository<CallOff> _callOffRepository;
     private readonly IRepository<Site_notes> _site_notesRepository;
 
     public Site_notesAppService(
         IRepository<Site_notes> site_notesRepository,
-        IRepository<CallOff> callOffRepository
+        IRepository<CallOff> callOffRepository,
+        IRepository<Audit> auditRepository,
+        IRepository<Staff> staffRepository
     )
     {
         _callOffRepository = callOffRepository;
         _site_notesRepository = site_notesRepository;
+        _auditRepository = auditRepository;
+        _staffRepository = staffRepository;
     }
 
     public virtual async Task<PagedResultDto<GetSite_notesForViewDto>> GetAll(
@@ -176,64 +186,72 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
         await _site_notesRepository.DeleteAsync(input.Id);
     }
 
+    public class NewNoteDto
+    {
+        public int NoteId { get; set; }
+        public int CallRef { get; set; }
+        public string Note { get; set; }
+        public bool Important { get; set; }
+        public DateTime? ExpireDate { get; set; }
+    }
+
     [AbpAuthorize(AppPermissions.Pages_Site_notes_Create)]
-    public async Task AddNewNoteAsync(int callRef, string note, bool important)
+    public async Task AddNewNoteAsync([FromBody] NewNoteDto dto)
     {
         var callOffs = await _callOffRepository
             .GetAll()
-            .Where(x => x.callref == callRef)
+            .Where(x => x.callref == dto.CallRef)
             .ToListAsync();
 
         if (callOffs.Count == 0)
             return;
 
-        await AddSiteNoteAsync(callOffs.First().siteid, callRef, note, important);
+        await AddSiteNoteAsync(callOffs.First().siteid, dto);
         await UpdateCallOffNoteCountsAsync(callOffs);
 
         await CurrentUnitOfWork.SaveChangesAsync();
     }
 
     [AbpAuthorize(AppPermissions.Pages_Site_notes_Create)]
-    public async Task AddNewSiteNoteAsync(string siteid, string note, bool important)
+    public async Task AddNewSiteNoteAsync(int siteId, string note, bool important)
     {
-        int inSiteId = Convert.ToInt32(siteid);
         var callOffs = await _site_notesRepository
             .GetAll()
-            .Where(x => x.siteid == inSiteId)
+            .Where(x => x.siteid == siteId)
             .ToListAsync();
 
         if (callOffs.Count == 0)
             return;
 
-        await AddSiteNoteAsync(siteid, note, important);
+        await AddSiteNoteAsync(siteId, note, important);
         //await UpdateCallOffNoteCountsAsync(callOffs);
 
         await CurrentUnitOfWork.SaveChangesAsync();
     }
 
-    private async Task AddSiteNoteAsync(int siteId, int callRef, string note, bool important)
+    private async Task AddSiteNoteAsync(int siteId, NewNoteDto dto)
     {
         var siteNote = new Site_notes
         {
             siteid = siteId,
-            staffid = (int)AbpSession.UserId,
-            notes = note,
+            notes = dto.Note,
             date = DateTime.Now,
-            callref = callRef,
-            important = important,
+            callref = dto.CallRef,
+            important = dto.Important,
+            ExpireDate = dto.ExpireDate,
+            staffid = (int)AbpSession.UserId,
         };
 
         await _site_notesRepository.InsertAsync(siteNote);
     }
 
-    private async Task AddSiteNoteAsync(string siteId, string note, bool important)
+    private async Task AddSiteNoteAsync(int siteId, string note, bool important)
     {
-        int intSiteId = Convert.ToInt32(siteId);
         var siteNote = new Site_notes
         {
             callref = 0,
             notes = note,
-            siteid = intSiteId,
+            siteid = siteId,
             date = DateTime.Now,
             important = important,
             staffid = (int)AbpSession.UserId,
@@ -252,16 +270,17 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
     }
 
     [AbpAuthorize(AppPermissions.Pages_Site_notes_Edit)]
-    public async Task UpdateSiteNote(int noteId, string note, bool important)
+    public async Task UpdateSiteNote([FromBody] NewNoteDto dto)
     {
         var currentNote = await _site_notesRepository
             .GetAll()
-            .FirstOrDefaultAsync(x => x.Id == noteId);
+            .FirstOrDefaultAsync(x => x.Id == dto.NoteId);
 
         if (currentNote is not null)
         {
-            currentNote.notes = note;
-            currentNote.important = important;
+            currentNote.notes = dto.Note;
+            currentNote.important = dto.Important;
+            currentNote.ExpireDate = dto.ExpireDate;
             await _site_notesRepository.UpdateAsync(currentNote);
 
             await CurrentUnitOfWork.SaveChangesAsync();
@@ -281,13 +300,50 @@ public class Site_notesAppService : KDSchedulerAppServiceBase, ISite_notesAppSer
                 .GetAll()
                 .Where(c => c.callref == callRef)
                 .ToListAsync();
+            var staff = await _staffRepository.FirstOrDefaultAsync(x => x.Id == AbpSession.UserId);
+            var createdByName = staff?.fullname.Trim() ?? "admin";
+
             foreach (CallOff callOff in callOffs)
             {
                 callOff.note_count--;
                 await _callOffRepository.UpdateAsync(callOff);
+                string auditDescription = $"Delete Note:- {TruncateString(currentNote.notes, 130)}";
+                await InsertAuditEntry(callOff, createdByName, auditDescription, 0);
             }
-            await CurrentUnitOfWork?.SaveChangesAsync();
+
+            await CurrentUnitOfWork.SaveChangesAsync();
         }
+    }
+
+    private async Task InsertAuditEntry(
+        CallOff callOff,
+        string createdByName,
+        string description,
+        int? customerId
+    )
+    {
+        var auditEntry = new Audit
+        {
+            siteid = callOff.siteid,
+            plotid = 0,
+            customerid = customerId ?? 0,
+            callref = callOff.callref,
+            description = description,
+            type = 1,
+            fullname = createdByName,
+            staffid = (int)AbpSession.UserId,
+            date = DateTime.Now,
+            fulldescription = null,
+        };
+
+        await _auditRepository.InsertAsync(auditEntry);
+    }
+
+    private string TruncateString(string value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value))
+            return value;
+        return value.Length > maxLength ? value.Substring(0, maxLength) + "..." : value;
     }
 
     [AbpAuthorize(AppPermissions.Pages_Site_notes_Delete)]

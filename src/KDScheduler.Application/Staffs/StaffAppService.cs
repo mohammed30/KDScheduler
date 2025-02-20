@@ -323,6 +323,7 @@ public class StaffAppService : KDSchedulerAppServiceBase, IStaffAppService
         var staff = _staffRepository.FirstOrDefault(staff => staff.UserId == input.Id);
         staff.deleted = true;
         await _staffRepository.UpdateAsync(staff);
+        await CurrentUnitOfWork.SaveChangesAsync();
     }
 
     public async Task<List<StaffDto>> GetApplicators()

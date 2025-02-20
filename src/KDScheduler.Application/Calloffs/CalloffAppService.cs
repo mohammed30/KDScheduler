@@ -990,6 +990,8 @@ public class CallOffAppService(
 
     public async Task<List<VSiteNotes>> GetVSiteNotes(int callRef)
     {
+       
+
         var query = await VSiteNotesRepository
             .GetAll()
             .Where(x => x.CallRef == callRef)
@@ -997,6 +999,7 @@ public class CallOffAppService(
             .ToListAsync();
 
         return query;
+      
     }
 
     public async Task<List<CallOffService>> GetCallOffServices(int callRef)
@@ -1205,9 +1208,11 @@ public class CallOffAppService(
             }
         }
 
+        string SafeTrim(string value) => value?.Trim() ?? string.Empty;
+
         AddColumnIfChanged(
-            callOff.requested_by.Trim(),
-            model.requested_by.Trim(),
+            SafeTrim(callOff.requested_by),
+            SafeTrim(model.requested_by),
             nameof(model.requested_by)
         );
         AddColumnIfChanged(
@@ -1216,8 +1221,8 @@ public class CallOffAppService(
             nameof(model.datescheduled)
         );
         AddColumnIfChanged(
-            callOff.service_description.Trim(),
-            model.service_description,
+            SafeTrim(callOff.service_description),
+            SafeTrim(model.service_description),
             nameof(model.service_description)
         );
         AddColumnIfChanged(callOff.notesprice, model.notesprice, nameof(model.notesprice));
@@ -1232,14 +1237,22 @@ public class CallOffAppService(
             model.hide_spec_notes,
             nameof(model.hide_spec_notes)
         );
-        AddColumnIfChanged(callOff.job_notes.Trim(), model.job_notes, nameof(model.job_notes));
+        AddColumnIfChanged(
+            SafeTrim(callOff.job_notes),
+            SafeTrim(model.job_notes),
+            nameof(model.job_notes)
+        );
         AddColumnIfChanged(callOff.typeid, model.typeid, nameof(model.typeid));
         AddColumnIfChanged(
-            callOff.plot_description.Trim(),
-            model.plot_description.Trim(),
+            SafeTrim(callOff.plot_description),
+            SafeTrim(model.plot_description),
             nameof(model.plot_description)
         );
-        AddColumnIfChanged(callOff.sitetext.Trim(), model.sitetext, nameof(model.sitetext));
+        AddColumnIfChanged(
+            SafeTrim(callOff.sitetext),
+            SafeTrim(model.sitetext),
+            nameof(model.sitetext)
+        );
         AddColumnIfChanged(callOff.duration, model.duration, nameof(model.duration));
         AddColumnIfChanged(
             callOff.index_staff_qty,
@@ -1252,15 +1265,19 @@ public class CallOffAppService(
             model.next_available,
             nameof(model.next_available)
         );
-        AddColumnIfChanged(callOff.notes?.Trim(), model.notes?.Trim(), nameof(model.notes));
+        AddColumnIfChanged(SafeTrim(callOff.notes), SafeTrim(model.notes), nameof(model.notes));
         AddColumnIfChanged(
-            callOff.job_notes.Trim(),
-            model.job_notes.Trim(),
+            SafeTrim(callOff.job_notes),
+            SafeTrim(model.job_notes),
             nameof(model.job_notes)
         );
         AddColumnIfChanged(callOff.AM, model.AM, nameof(model.AM));
         AddColumnIfChanged(callOff.start_time, model.start_time, nameof(model.start_time));
-        AddColumnIfChanged(callOff.colours?.Trim(), model.colours?.Trim(), nameof(model.colours));
+        AddColumnIfChanged(
+            SafeTrim(callOff.colours),
+            SafeTrim(model.colours),
+            nameof(model.colours)
+        );
 
         return updatedColumns;
     }
@@ -1407,11 +1424,9 @@ public class CallOffAppService(
 
             if (callOff.datescheduled.Date != model.StartDate.Date)
             {
-                await InsertAuditEntry(
-                    callOff,
-                    createdByName,
-                    $"Moved CO: {callOff.callref} From {callOff.datescheduled.Date:dd/MM/yyyy} To {model.StartDate.Date:dd/MM/yyyy}"
-                );
+                var auditDescription =
+                    $"Moved CO: {callOff.callref} From {callOff.datescheduled.Date:dd/MM/yyyy} To {model.StartDate.Date:dd/MM/yyyy}";
+                await InsertAuditEntry(callOff, createdByName, auditDescription, 0);
                 callOff.datescheduled = model.StartDate.Date;
             }
         }
@@ -1423,11 +1438,9 @@ public class CallOffAppService(
             );
             if (assignedStaff is not null)
             {
-                await InsertAuditEntry(
-                    callOff,
-                    createdByName,
-                    $"Moved CO: {callOff.callref} From {callOff.staff.Trim()} To {assignedStaff.fullname.Trim()}"
-                );
+                string auditDescription =
+                    $"Moved CO: {callOff.callref} From {callOff.staff.Trim()} To {assignedStaff.fullname.Trim()}";
+                await InsertAuditEntry(callOff, createdByName, auditDescription, 0);
             }
 
             callOff.staffid = model.staffid;
@@ -1442,13 +1455,18 @@ public class CallOffAppService(
         }
     }
 
-    private async Task InsertAuditEntry(CallOff callOff, string createdByName, string description)
+    private async Task InsertAuditEntry(
+        CallOff callOff,
+        string createdByName,
+        string description,
+        int? customerId
+    )
     {
         var auditEntry = new Audit
         {
             siteid = callOff.siteid,
             plotid = 0,
-            customerid = 0,
+            customerid = customerId ?? 0,
             callref = callOff.callref,
             description = description,
             type = 1,
@@ -1601,30 +1619,23 @@ public class CallOffAppService(
 
     private async Task<CallOff> UpdateGhost(CalloffDto model)
     {
-        try
-        {
-            var callOffs = await callOffRepository
-                .GetAll()
-                .Where(c => c.callref == model.callref)
-                .ToListAsync();
+        var callOffs = await callOffRepository
+            .GetAll()
+            .Where(c => c.callref == model.callref)
+            .ToListAsync();
 
-            foreach (var CallOff in callOffs)
-            {
-                CallOff.ftc_staffid = model.ftc_staffid;
-                CallOff.ftc_duration = CallOff.duration;
-                CallOff.ftc_start_time = model.start_time;
-                CallOff.ftc_status = (int)CallOffStatus.Assigned;
-                CallOff.ftc_datescheduled = model.datescheduled.Date;
-                await callOffRepository.UpdateAsync(CallOff);
-            }
-
-            await CurrentUnitOfWork.SaveChangesAsync();
-            return callOffs[0];
-        }
-        catch (Exception ex)
+        foreach (var CallOff in callOffs)
         {
-            throw;
+            CallOff.ftc_staffid = model.ftc_staffid;
+            CallOff.ftc_duration = CallOff.duration;
+            CallOff.ftc_start_time = model.start_time;
+            CallOff.ftc_status = (int)CallOffStatus.Assigned;
+            CallOff.ftc_datescheduled = model.datescheduled.Date;
+            await callOffRepository.UpdateAsync(CallOff);
         }
+
+        await CurrentUnitOfWork.SaveChangesAsync();
+        return callOffs[0];
     }
 
     private async Task<CallOff> UpdateCallOff(
@@ -1658,21 +1669,9 @@ public class CallOffAppService(
                 plotService.assigned = assignedStaffName;
                 await plot_serviceRepository.UpdateAsync(plotService);
             }
-            var auditEntry = new Audit
-            {
-                siteid = callOff.siteid,
-                plotid = 0,
-                customerid = vCallOff?.CustomerId ?? 0,
-                callref = callOff.callref,
-                description =
-                    $"Assigned CALLOFF Ref: {callOff.callref} To {assignedStaffName} On {DateTime.Now.Date}",
-                type = 1,
-                fullname = createdBy,
-                staffid = (int)AbpSession.TenantId,
-                date = DateTime.Now,
-                fulldescription = null,
-            };
-            await auditRepository.InsertAsync(auditEntry);
+            string auditDescription =
+                $"Assigned CALLOFF Ref: {callOff.callref} To {assignedStaffName} On {DateTime.Now.Date}";
+            await InsertAuditEntry(callOff, createdBy, auditDescription, vCallOff?.CustomerId);
 
             var allCallOffsSameCallRef = await callOffRepository
                 .GetAll()

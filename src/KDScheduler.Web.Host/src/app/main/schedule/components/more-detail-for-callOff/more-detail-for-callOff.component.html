@@ -1,8 +1,10 @@
 <dx-popup
   [visible]="isPopupVisible"
   [showTitle]="true"
+  [shading]="false"
+  [position]="'top'"
   [title]="selectedAppointment.appointment.text"
-  [width]="'50%'"
+  [width]="'60%'"
   [height]="'auto'"
   [closeOnOutsideClick]="true"
   (onHiding)="onClosePopup.emit(); isPopupVisible = false"
@@ -88,9 +90,9 @@
       </div>
     </div>
 
-    <div class="pt-4 border-t flex gap-2">
+    <div class="pt-2 border-t border-black flex gap-2">
       <!-- Services Grid -->
-      <div class="w-1/2">
+      <div class="w-1/2" *ngIf="callOffServices.length > 0">
         <div class="text-lg font-semibold mb-2">Services</div>
         <dx-data-grid
           class="text-sm"
@@ -102,12 +104,12 @@
           [showColumnLines]="true"
           [showColumnHeaders]="true"
           [columnHidingEnabled]="false"
-          [dataSource]="calloffServices"
+          [dataSource]="callOffServices"
           [scrolling]="{ mode: 'standard' }"
           (onRowPrepared)="onRowPrepared($event)"
         >
           <dxo-load-panel [enabled]="true"></dxo-load-panel>
-          <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
+          <dxo-paging [enabled]="true" [pageSize]="2"></dxo-paging>
           <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
 
           <dxi-column dataField="plotRef" caption="Plot" [width]="100"></dxi-column>
@@ -139,7 +141,7 @@
           [columnHidingEnabled]="false"
         >
           <dxo-load-panel [enabled]="true"></dxo-load-panel>
-          <dxo-paging [enabled]="true" [pageSize]="4"></dxo-paging>
+          <dxo-paging [enabled]="true" [pageSize]="2"></dxo-paging>
           <dxo-pager [showPageSizeSelector]="true" [showInfo]="true"></dxo-pager>
 
           <dxi-column dataField="id" caption="Id"></dxi-column>
@@ -147,6 +149,10 @@
           <dxi-column dataField="position" caption="Position"></dxi-column>
         </dx-data-grid>
       </div>
+    </div>
+
+    <div class="pt-2 border-t border-black" *ngIf="selectedAppointment.appointment.notes">
+      <p class="font-semibold" [innerHTML]="selectedAppointment.appointment.notes"></p>
     </div>
   </div>
 </dx-popup>

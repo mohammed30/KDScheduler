@@ -8,7 +8,7 @@ import { Workbook } from 'exceljs';
 import { saveAs } from 'file-saver';
 import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
 import { jsPDF } from 'jspdf';
-import { Component, OnChanges, Input, ViewChild, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { Component, OnChanges, Input, ViewChild, SimpleChanges, Output, EventEmitter, OnInit } from '@angular/core';
 import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { CallOffStatus } from '../../Enums/call-off-status';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
@@ -18,15 +18,23 @@ import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.se
   templateUrl: './customer-summary-popup.component.html',
   styleUrls: ['./customer-summary-popup.component.css'],
 })
-export class CustomerSummaryPopupComponent implements OnChanges {
+export class CustomerSummaryPopupComponent implements OnInit {
   @Input() endDate!: Date;
   @Input() startDate!: Date;
   @Input() isVisible = false;
   @Input() customerId!: number;
   @Input() customerName!: string;
   @Output() onClosePopup = new EventEmitter();
+  @Output() onClickOnCallOff = new EventEmitter<number>();
 
   isLoading = false;
+  selectedView = '';
+
+  viewOptions = [
+    { text: 'Current Week', value: 'Week View' },
+    { text: 'Current Month', value: 'Month View' },
+  ];
+  selectedRowIndex: number | null = null;
   customerData: CustomerDataModel[] = [];
   selectedCustomer: { text: string; id: number } | null = null;
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
@@ -37,28 +45,46 @@ export class CustomerSummaryPopupComponent implements OnChanges {
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
 
   constructor(
-    private _scedulerQuery: schedulerQueryService,
+    private _schedulerQuery: schedulerQueryService,
     public _schedulerUtilities: SchedulerUtilitiesService,
-  ) {
+  ) {}
+  ngOnInit(): void {
+    this.selectedView = this._schedulerUtilities.currentView;
     this.fetchCustomerData();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['customerId'] || changes['startDate'] || changes['endDate']) {
-      this.fetchCustomerData();
-      this.updateSelectedCustomer();
-    }
+  onViewChange(event: any) {
+    this.selectedView = event.value;
+    this.fetchCustomerData();
   }
 
   fetchCustomerData(): void {
-    if (!this.customerId || !this.startDate || !this.endDate) return;
+    let startDate = new Date();
+    let endDate = new Date();
+    const newDate = this.startDate;
+
+    switch (this.selectedView) {
+      case 'Week View':
+        startDate = DateTime.fromJSDate(newDate).startOf('week').toJSDate();
+        endDate = DateTime.fromJSDate(newDate).endOf('week').toJSDate();
+        break;
+      case 'Month View':
+        startDate = DateTime.fromJSDate(newDate).startOf('month').toJSDate();
+        endDate = DateTime.fromJSDate(newDate).endOf('month').toJSDate();
+        break;
+      default:
+        startDate = this.startDate;
+        endDate = this.endDate;
+        break;
+    }
+    if (!this.customerId || !startDate || !endDate) return;
 
     this.isLoading = true;
     this.isVisible = true;
-    const startDateISO = DateTime.fromJSDate(this.startDate).toFormat(this.DATE_FORMAT);
-    const endDateISO = DateTime.fromJSDate(this.endDate).toFormat(this.DATE_FORMAT);
+    const startDateISO = DateTime.fromJSDate(startDate).toFormat(this.DATE_FORMAT);
+    const endDateISO = DateTime.fromJSDate(endDate).toFormat(this.DATE_FORMAT);
 
-    this._scedulerQuery
+    this._schedulerQuery
       .fetchCustomerData(this.customerId, startDateISO, endDateISO)
       .pipe(take(1))
       .subscribe({
@@ -102,15 +128,15 @@ export class CustomerSummaryPopupComponent implements OnChanges {
       const { Status, TypeId, index_staff_qty, isGhost } = e.data;
 
       e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
-      const colorClasses = this._schedulerUtilities.getStatusColor(
-        Status,
-        TypeId,
-        index_staff_qty,
-        isGhost,
-        false,
-        true,
-      );
+
+      const colorClasses = this._schedulerUtilities.getStatusColor(Status, TypeId, index_staff_qty, isGhost, true);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
+      e.rowElement.classList.add('cursor-pointer');
+      if (e.rowIndex === this.selectedRowIndex) {
+        e.rowElement.classList.add('bg-gray-300');
+      } else {
+        e.rowElement.classList.remove('bg-gray-300');
+      }
     }
   }
 
@@ -151,6 +177,12 @@ export class CustomerSummaryPopupComponent implements OnChanges {
         newTab.document.title = `${this.selectedCustomer?.text || 'Customer Summary'} (Selected).pdf`;
       }
     });
+  }
+
+  onRowClick(event: any) {
+    this.selectedRowIndex = event.rowIndex; // Store clicked row index
+    this.onClickOnCallOff.emit(event.data.callRef);
+    this.onClose();
   }
 
   onClose(): void {

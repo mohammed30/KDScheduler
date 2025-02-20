@@ -61,37 +61,54 @@ export class schedulerCommandService {
     return 'An unexpected error occurred.';
   }
 
-  addNewNoteToCalloff(CallRef: number, note: string, important: boolean): Observable<any> {
+  addNewNoteToCallOff(
+    callRef: number,
+    note: string,
+    important: boolean,
+    expireDate: Date | undefined = undefined,
+  ): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    return this.http
-      .post(
-        `${this.apiUrl}Site_notes/AddNewNote?CallRef=${CallRef}&note=${encodeURIComponent(note)}&important=${important}`,
-        {
-          headers,
-        },
-      )
-      .pipe(map((res: any) => res.result));
-  }
-  addNewNoteToSite(siteid: string, note: string, important: boolean): Observable<any> {
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    return this.http
-      .post(
-        `${this.apiUrl}Site_notes/AddNewSiteNote?siteid=${siteid}&note=${encodeURIComponent(note)}&important=${important}`,
-        {
-          headers,
-        },
-      )
-      .pipe(map((res: any) => res.result));
-  }
-  updateSiteNote(noteId: number, note: string, important: boolean): Observable<any> {
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    const params = new HttpParams()
-      .set('noteId', noteId.toString())
-      .set('note', note)
-      .set('important', important.toString());
+    const payload = {
+      callRef: callRef,
+      note: note,
+      important: important,
+      expireDate: expireDate ? expireDate.toISOString() : null,
+    };
 
     return this.http
-      .put(`${this.apiUrl}Site_notes/UpdateSiteNote`, null, { headers, params })
+      .post(`${this.apiUrl}Site_notes/AddNewNote`, payload, { headers })
+      .pipe(map((res: any) => res.result));
+  }
+
+  addNewNoteToSite(siteId: number, note: string, important: boolean): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return this.http
+      .post(
+        `${this.apiUrl}Site_notes/AddNewSiteNote?siteId=${siteId}&note=${encodeURIComponent(note)}&important=${important}`,
+        {
+          headers,
+        },
+      )
+      .pipe(map((res: any) => res.result));
+  }
+
+  updateSiteNote(
+    noteId: number,
+    note: string,
+    important: boolean,
+    expireDate: Date | undefined = undefined,
+  ): Observable<any> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+
+    const payload = {
+      noteId: noteId,
+      note: note,
+      important: important,
+      expireDate: expireDate ? expireDate.toISOString() : null,
+    };
+
+    return this.http
+      .put(`${this.apiUrl}Site_notes/UpdateSiteNote`, payload, { headers })
       .pipe(map((res: any) => res.result));
   }
 

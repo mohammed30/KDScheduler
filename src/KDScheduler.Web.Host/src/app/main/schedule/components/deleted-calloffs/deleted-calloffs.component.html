@@ -18,9 +18,31 @@
       [remoteOperations]="true"
       [rowAlternationEnabled]="true"
       (onRowExpanding)="onRowExpanding($event)"
-      [dataSource]="calloffsDataSource"
+      [dataSource]="callOffsDataSource"
       (onExporting)="onExporting($event)"
     >
+      <!-- Corrected Toolbar Configuration -->
+      <dxo-toolbar>
+        <!-- Radio Group -->
+        <dxi-item location="before">
+          <div *dxTemplate>
+            <dx-radio-group
+              [items]="viewOptions"
+              [(value)]="getDeletedCallOffs"
+              displayExpr="text"
+              valueExpr="value"
+              layout="horizontal"
+              (onValueChanged)="onViewChange($event)"
+            ></dx-radio-group>
+          </div>
+        </dxi-item>
+
+        <!-- Export Button and Search Panel -->
+        <dxi-item name="exportButton" location="after"></dxi-item>
+        <dxi-item name="searchPanel" location="after"></dxi-item>
+      </dxo-toolbar>
+
+      <!-- Existing Grid Configuration -->
       <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-selection mode="multiple"></dxo-selection>
       <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
@@ -32,7 +54,6 @@
         [allowExportSelectedData]="true"
         [textContent]="{ exportTo: 'Export to', excel: 'Excel', pdf: 'PDF', selectedRows: 'Selected rows' }"
       ></dxo-export>
-
       <dxo-pager
         [showPageSizeSelector]="true"
         [showInfo]="true"
@@ -41,10 +62,10 @@
         [showNavigationButtons]="true"
         [visible]="true"
       ></dxo-pager>
-      <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>
       <dxo-search-panel [visible]="true" [width]="250" [placeholder]="'Search deleted call-offs...'"></dxo-search-panel>
 
+      <!-- Columns and Templates -->
       <dxi-column
         dataField="callref"
         caption="Call Ref"
@@ -55,20 +76,21 @@
       <dxi-column dataField="deleted" caption="Deleted" [cellTemplate]="getTemplate()"></dxi-column>
       <dxi-column dataField="siteText" caption="Site Text" class="truncate"></dxi-column>
 
+      <!-- Templates -->
       <div *dxTemplate="let data of 'callRefTemplate'">
         <span class="text-blue-600 font-semibold">{{ data.value }}</span>
       </div>
-
       <div *dxTemplate="let data of 'typeTemplate'">
         <span class="text-gray-700 font-semibold">{{ data.value }}</span>
       </div>
-
       <div *dxTemplate="let data of 'deletedTemplate'">
         <span class="text-red-500 font-semibold">{{ data.value }}</span>
       </div>
       <div *dxTemplate="let data of 'snagEditTemplate'">
         <span class="text-green-500 font-semibold">{{ data.value }}</span>
       </div>
+
+      <!-- Master Detail -->
       <dxo-master-detail [enabled]="true" template="detail"></dxo-master-detail>
       <div *dxTemplate="let data of 'detail'" class="flex flex-col p-4 bg-gray-50 rounded-lg space-y-2">
         <div class="flex justify-between items-center mb-4">
@@ -90,21 +112,17 @@
               [height]="35"
               type="success"
               mode="contained"
-              [disabled]="isReinstateing"
+              [disabled]="isReinstating"
               (onClick)="onReinstateClick(data.data)"
-              [text]="isReinstateing ? '' : 'Reinstate'"
+              [text]="isReinstating ? '' : 'Reinstate'"
               [elementAttr]="{ class: '!shadow-md  !px-4 !py-2 !rounded ' }"
             >
               <div *dxTemplate="let data of 'content'" class="flex items-center gap-3">
                 <!-- Loading Indicator -->
-                <dx-load-indicator
-                  *ngIf="isReinstateing"
-                  [visible]="isReinstateing"
-                  class="w-5 h-5"
-                ></dx-load-indicator>
+                <dx-load-indicator *ngIf="isReinstating" [visible]="isReinstating" class="w-5 h-5"></dx-load-indicator>
 
                 <!-- Icon and Text for Normal State -->
-                <ng-container *ngIf="!isReinstateing">
+                <ng-container *ngIf="!isReinstating">
                   <i class="dx-icon-redo text-lg"></i>
                   <span>Reinstate</span>
                 </ng-container>

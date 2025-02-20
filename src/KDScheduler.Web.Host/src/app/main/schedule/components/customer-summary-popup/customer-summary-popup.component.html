@@ -1,26 +1,47 @@
 <dx-popup
   [width]="'70%'"
-  [height]="'auto'"
+  [height]="'70%'"
   [showTitle]="true"
   [dragEnabled]="true"
   [resizeEnabled]="true"
+  (onHiding)="onClose()"
   [(visible)]="isVisible"
   [showCloseButton]="true"
   [closeOnOutsideClick]="true"
   [title]="'Customer Summary List: ' + (selectedCustomer?.text || 'N/A')"
-  (onHiding)="onClose()"
 >
   <div *dxTemplate="let data of 'content'" class="p-4 bg-white rounded-lg">
     <dx-data-grid
-      class="w-full h-full"
+      width="100%"
+      height="100%"
       [showBorders]="true"
       [columnAutoWidth]="true"
       [dataSource]="customerData"
       [allowColumnResizing]="true"
       [columnResizingMode]="'widget'"
+      (onRowClick)="onRowClick($event)"
       (onExporting)="onExporting($event)"
       (onRowPrepared)="onRowPrepared($event)"
     >
+      <!-- Toolbar Configuration -->
+      <dxo-toolbar>
+        <dxi-item location="before">
+          <div *dxTemplate>
+            <dx-radio-group
+              [items]="viewOptions"
+              [(value)]="selectedView"
+              displayExpr="text"
+              valueExpr="value"
+              layout="horizontal"
+              (onValueChanged)="onViewChange($event)"
+            ></dx-radio-group>
+          </div>
+        </dxi-item>
+
+        <dxi-item name="exportButton"></dxi-item>
+        <dxi-item name="searchPanel"></dxi-item>
+      </dxo-toolbar>
+
       <dxo-paging [pageSize]="10"></dxo-paging>
       <dxo-pager [visible]="true"></dxo-pager>
       <dxo-selection mode="multiple"></dxo-selection>

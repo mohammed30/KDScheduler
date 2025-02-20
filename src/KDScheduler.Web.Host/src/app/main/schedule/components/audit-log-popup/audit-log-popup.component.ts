@@ -45,4 +45,9 @@ export class AuditLogPopupComponent implements OnInit {
     this.closePopup.emit();
     this.dataSource = [];
   }
+
+  isHtml(description: string): boolean {
+    const doc = new DOMParser().parseFromString(description, 'text/html');
+    return Array.from(doc.body.childNodes).some((node) => node.nodeType === 1);
+  }
 }

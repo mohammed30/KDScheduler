@@ -19,6 +19,7 @@
             (onRefreshEvent)="_schedulerUtilities.onRefreshEvent(cdr, scheduler)"
             (updateAccordionData)="_schedulerUtilities.updateAccordionData($event)"
             (onCallOffSearch)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
+            (onClickOnCallOff)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
           ></app-schedule-search-inputs>
 
           <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFetched"></dx-load-panel>

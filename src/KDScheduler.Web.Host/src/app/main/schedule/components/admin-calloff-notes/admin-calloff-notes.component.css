@@ -5,3 +5,12 @@
 .note-card:hover {
   @apply bg-gray-100 cursor-pointer;
 }
+
+::ng-deep .dx-htmleditor-content img {
+  vertical-align: middle;
+  padding-right: 10px;
+}
+
+::ng-deep .dx-htmleditor-content table {
+  width: 50%;
+}

@@ -180,7 +180,7 @@ export class SchedulerMapperService {
     return model;
   }
 
-  mapAppointmentToCalloff(model: CalloffDto): Appointment {
+  mapAppointmentToCallOff(model: CalloffDto): Appointment {
     const task = new Appointment();
     task.id = model.id;
     task.am = model.am;

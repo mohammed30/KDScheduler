@@ -11,10 +11,19 @@
 >
   <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
     <div class="flex justify-end items-center mb-4">
+      <!-- Show Deleted Checkbox -->
       <dx-check-box
         [(value)]="showDeleted"
         (onValueChanged)="onOptionChanged($event)"
         text="Show Deleted"
+        class="ml-4"
+      ></dx-check-box>
+
+      <!-- Show Expired Notes Checkbox -->
+      <dx-check-box
+        [(value)]="showExpired"
+        (onValueChanged)="onOptionChanged($event)"
+        text="Show Expired"
         class="ml-4"
       ></dx-check-box>
     </div>
@@ -25,8 +34,9 @@
         class="note-card border p-3 rounded-lg !space-y-4"
         [ngClass]="{
           'border-gray-400 bg-gray-200': note.deleted,
-          'border-gray-300 bg-white': !note.deleted,
-          'bg-yellow-50 border-yellow-400': note.important && !note.deleted,
+          'bg-red-50 border-red-400': !note.deleted && isNoteExpired(note.expireDate),
+          'bg-yellow-50 border-yellow-400': !note.deleted && !isNoteExpired(note.expireDate) && note.important,
+          'border-gray-300 bg-white': !note.deleted && !isNoteExpired(note.expireDate) && !note.important,
         }"
         (mouseenter)="note.isHovered = true"
         (mouseleave)="note.isHovered = false"
@@ -102,15 +112,33 @@
   [showTitle]="true"
   [dragEnabled]="true"
   [width]="800"
-  [height]="600"
+  [height]="700"
   title="Add New Note"
-  class="w-full max-w-md p-4"
   [showCloseButton]="true"
   (onHidden)="isTextEditorPopupVisible = false"
 >
   <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-100 rounded-lg">
-    <div class="flex justify-between items-center mb-4">
+    <div class="flex justify-between gap-4 items-center mb-4">
       <dx-check-box [(value)]="flagAsImportant" text="Flag as Important"></dx-check-box>
+
+      <dx-date-box [(value)]="expireDate" placeholder="Expiration Date" type="date" label="Expiration Date:">
+        <dx-validator>
+          <dxi-validation-rule
+            type="custom"
+            [validationCallback]="validateDate"
+            message="Please select a future date."
+          ></dxi-validation-rule>
+        </dx-validator>
+      </dx-date-box>
+
+      <dx-select-box
+        [items]="tabs"
+        [inputAttr]="{ 'aria-label': 'Tab' }"
+        [(value)]="currentTab"
+        valueExpr="value"
+        displayExpr="name"
+        label="Image upload tabs:"
+      ></dx-select-box>
     </div>
 
     <dx-html-editor [(value)]="newNoteText" [height]="400" (valueChange)="onNoteTextChange($event)">
@@ -177,7 +205,7 @@
         <dxi-item name="deleteColumn"></dxi-item>
       </dxo-toolbar>
       <dxo-media-resizing [enabled]="true"></dxo-media-resizing>
-      <dxo-image-upload [tabs]="'url'" fileUploadMode="base64"></dxo-image-upload>
+      <dxo-image-upload [tabs]="currentTab" fileUploadMode="base64" uploadDirectory="C:\"></dxo-image-upload>
     </dx-html-editor>
   </div>
 
@@ -192,7 +220,6 @@
     widget="dxButton"
     toolbar="bottom"
     location="after"
-    [disabled]="savingNewNote"
     [options]="saveButtonOptions"
   ></dxi-toolbar-item>
 </dx-popup>
