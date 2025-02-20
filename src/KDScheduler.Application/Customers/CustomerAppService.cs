@@ -40,6 +40,8 @@ using KDScheduler.Reminder;
 using KDScheduler.Reminder.Dtos;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
+using KDScheduler.Plot_colour.Dtos;
+using static KDScheduler.Customers.CustomerAppService;
 
 namespace KDScheduler.Customers;
 
@@ -626,7 +628,63 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetSiteContactForViewDto>(totalCount, results);
     }
+    //public virtual async Task GetSiteNotesById(string siteId)
+    //{
+    //    if (!int.TryParse(siteId, out int intsiteId))
+    //    {
+    //        throw new ArgumentException("Invalid Customer ID");
+    //    }
 
+    //    var siteDetails = _siteRepository.GetAll().Where()
+    //                             join customer in _sit.GetAll().AsNoTracking()
+    //                                 on site.customerid equals customer.Id
+    //                             where site.intsiteId == intsiteId
+    //                             select new
+    //                             {
+    //                                 site,
+    //                                 CustomerCompany = customer.company,  // Get the company name from the customer
+    //                                 CalloffData = _plotServiceRepository.GetAll()
+    //                                     .Where(ps => ps.siteid == site.Id && !ps.deleted && ps.plotid > 0)
+    //                                     .GroupBy(ps => ps.siteid)
+    //                                     .Select(g => new
+    //                                     {
+    //                                         CalloffTotal = g.Count(),
+    //                                         CalloffScheduled = g.Count(x => x.status > 5)
+    //                                     })
+    //                                     .FirstOrDefault()
+    //                             })
+    //                          .OrderBy(x => x.site.site_name)
+    //                          .ToListAsync();
+
+    //    var result = siteDetails.Select(x => new GetSiteForViewDto
+    //    {
+    //        Site = new SiteDto
+    //        {
+    //            Id = x.site.Id,
+    //            site_name = x.site.site_name?.Trim(),
+    //            site_address_1 = x.site.site_address_1?.Trim(),
+    //            site_address_2 = x.site.site_address_2?.Trim(),
+    //            site_address_3 = x.site.site_address_3?.Trim(),
+    //            site_address_4 = x.site.site_address_4?.Trim(),
+    //            site_address_5 = x.site.site_address_5?.Trim(),
+    //            createddate = x.site.createddate,
+    //            createdddateformated = x.site.createddate.ToString("dd/MM/yyyy"),
+    //            company = x.CustomerCompany?.Trim(),
+    //            customerid = x.site.customerid,
+    //            site_status = x.site.status,
+    //            complete = x.site.complete,
+    //            deleted = x.site.deleted,
+    //            Complete_Overide = x.site.Complete_Overide,
+    //            CalloffTotal = x.CalloffData?.CalloffTotal ?? 0,
+    //            CalloffScheduled = x.CalloffData?.CalloffScheduled ?? 0,
+    //            Scheduled = (x.CalloffData != null && x.CalloffData.CalloffTotal > 0)
+    //                ? Math.Round(((double)x.CalloffData.CalloffScheduled / x.CalloffData.CalloffTotal) * 100, 2)
+    //                : 0
+    //        }
+    //    }).ToList();
+
+    //    return result;
+    //}
     public async Task<List<VSiteNotes>> GetSiteAdminNotes(string siteId)
     {
         int parsedSiteId = int.Parse(siteId); 
@@ -1228,6 +1286,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"Error retrievingfor site ID {siteid}: {e.Message}", e);
         }
     }
+
+
+     
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServicesById(string plotid)
     {
         if (!int.TryParse(plotid, out int inplotid))
@@ -1246,6 +1307,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             {
                 PlotService = new Plot_serviceDto
                 {
+                    id=item.Id,
+                    plotid=item.plotid,
                     service_name = item.service_name,
                     unit_cost=item.unit_cost,
                     qty = item.qty,
@@ -1878,6 +1941,26 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("An error occurred while saving the plot. Please try again.");
         }
     }
+    [HttpPost]
+    public async Task UpdatePlot([FromBody] PlotDto plotDto)
+    {
+        var plot = await _plotRepository.GetAsync(plotDto.Id);
+        if (plot == null)
+        {
+            throw new UserFriendlyException("Plot not found.");
+        }
+
+        plot.plot_ref = plotDto.plot_ref;
+        plot.houseid = plotDto.houseid;
+        plot.plot_status = plotDto.plot_status;
+        plot.customerid = plotDto.customerid;
+        plot.deleted = plotDto.deleted;
+        plot.siteid = plotDto.siteid;
+        plot.house_name = plotDto.house_name;
+        plot.tmp = plotDto.tmp;
+
+        await _plotRepository.UpdateAsync(plot);
+    }
     public async Task SaveNewPlotService(CreateOrEditPlot_serviceDto input)
     {
         try
@@ -1915,6 +1998,25 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("Error saving new plot service", ex.Message);
         }
     }
+    [HttpPost]
+    public async Task UpdatePlotService([FromBody] Plot_serviceDto plotServiceDto)
+    {
+        var plotService = await _plotServiceRepository.GetAsync(plotServiceDto.id);
+        if (plotService == null)
+        {
+            throw new UserFriendlyException("Plot service not found.");
+        }
+
+        plotService.service_name = plotServiceDto.service_name;
+        plotService.price = plotServiceDto.price;
+        plotService.unit_cost = plotServiceDto.unit_cost;
+        plotService.qty = plotServiceDto.qty;
+        plotService.callref = plotServiceDto.callref;
+        plotService.assigned = plotServiceDto.assigned;
+
+        await _plotServiceRepository.UpdateAsync(plotService);
+    }
+
     [HttpPost]
     public async Task DeletePlotAsync(string plotId)
     {

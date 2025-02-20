@@ -840,7 +840,7 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new UserFriendlyException("An error occurred while updating the site. Please try again.");
         }
     }
-
+  
     public virtual async Task<List<GetSiteForViewDto>> GetSiteDetailsByCustomerIdAsync(string customerId)
     {
         if (!int.TryParse(customerId, out int parsedCustomerId))

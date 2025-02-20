@@ -232,7 +232,7 @@ export class MainGridComponent implements OnInit ,OnChanges {
               case 6:
                 return '#C8FFC8';
                 case 7:
-                  return '#C8FFC8';
+                  return '#969600';
                   case 8:
                     return '#64C864';
                     case 9:

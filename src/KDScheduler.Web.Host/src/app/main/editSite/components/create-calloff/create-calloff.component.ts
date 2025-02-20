@@ -163,7 +163,7 @@ saveCallOff() {
   model.job_notes = this.callOffData.jobNotes || '';
   model.plot_description = this.callOffData.plots;
   model.requested_by = this.callOffData.requestBy;
-  model.index_staff_qty = this.callOffData.noOfStaff;
+  model.index_staff_qty = this.callOffData.noOfStaff|| 1;
   model.service_description = this.callOffData.title;
   model.totalprice = this.callOffData.applicatorPrice;
   model.datescheduled = this.callOffData.datescheduled;

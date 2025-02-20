@@ -19,25 +19,9 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
   statuses = TaskStatus.STATUSES;
   @Input() isPopupVisible: boolean;
   @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
-
-  // @Input() IsEdit: boolean;
-  // @Input() plotId: string;
   @Output() onClose = new EventEmitter<boolean>();
-  // @Input() callOffData: calloffUpdateModel;
   @Input() plotData: plotModel;
-  // plotUpdate =plotUpdateModel
-//  plotmodelData: PlotDto ={
-//    id: 0, // or any default value
-//    plot_ref: '',
-//    houseid: 0,
-//    plot_status: 0,
-//    customerid: 0,
-//    deleted: false,
-//    siteid: 0,
-//    house_name: '',
-//    tmp: 0,
-   
-//  };
+
   newplotNId:any;
   isShowAddNewPlotPopupVisible: boolean = true; 
   plotReference: string = ''; 
@@ -201,7 +185,7 @@ debugger
     icon: 'close',
     onClick: () => this.closePopup(false),
   };
-
+//  text: this.IsEditSite ? 'Update' : 'Save'"
   saveButtonOptions = {
     icon: 'check',
     stylingMode: 'contained',
@@ -222,6 +206,7 @@ debugger
     dto.deleted = plotModel.deleted;
     dto.house_name = plotModel.house_name;
     dto.tmp = plotModel.tmp;
+  
     // Map other necessary fields...
     return dto;
   }
@@ -257,59 +242,203 @@ debugger
     const selectedHouse = this.plothouseDataSource.find(house => house.house_id === houseId);
     return selectedHouse ? selectedHouse.house_name : undefined;
   }
-  onSave(): void {
-    // if (this.isSaving) {
-    //   return;
-    // }
+  // onSave(): void {
+ 
+  // debugger
+  //   if (!this.validateForm()) {
+  //     this._schedulerCommand.ShowMessage('Please fill out all required fields.', MessagesTypes.warning);
+  //     return;
+  //   }
+  //   if (this.plotData.IsEdit === false)
+  //   {
+  //   this.isSaving = true;
   
+  //   this.savePlot().subscribe({
+  //     next: (response: any) => {
+  //       this.newplotNId=response.result;
+        
+  //       const models: Plot_serviceDto[] = this.mapToModels({ result:  this.newplotNId });
+  
+  //       if (models.length === 0) {
+  //         this.isSaving = false;
+  //         this._schedulerCommand.ShowMessage('No services to save.', MessagesTypes.info);
+  //         this.closePopup(true);
+  //         return;
+  //       }
+  
+  //       const saveObservables = models.map(model => this.saveModel(model));
+  
+  //       forkJoin(saveObservables).subscribe({
+  //         next: () => {
+  //           this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
+  //           // // this.closePopup(true);
+  //           // this.MainGridUpdated.emit();
+  //         },
+  //         error: (error) => {
+  //           console.error('Failed to save plot services:', error);
+  //           this._schedulerCommand.ShowMessage('Failed to save plot .', MessagesTypes.error);
+            
+  //           this.isSaving = false;
+  //         },
+  //         complete: () => {
+  //           this.isSaving = false;
+  //           this.MainGridUpdated.emit();
+  //         }
+  //       });
+  //     },
+  //     error: (error) => {
+  //       console.error('Failed to save plot:', error);
+  //       this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
+  //       this.isSaving = false;
+  //     }
+  //   });
+  // }else {
+
+  // }
+  // }
+  // onRowUpdated(e: any) {
+  //   const updatedData = e.data;  
+  //   console.log('Updated Row:', updatedData);
+  
+  //   if (updatedData.plotid) {
+  //     this._EditSiteAppServiceProxy.UpdatePlotService(updatedData)
+  //       .pipe(take(1))
+  //       .subscribe({
+  //         next: () => {
+  //           this._schedulerCommand.ShowMessage('Plot service updated successfully.', MessagesTypes.success);
+  //           this.MainGridUpdated.emit();
+  //         },
+  //         error: (error) => {
+  //           console.error('Failed to update plot service:', error);
+  //           this._schedulerCommand.ShowMessage('Failed to update plot service.', MessagesTypes.error);
+  //         }
+  //       });
+  //   }
+  // }
+  // private updatePlot(): Observable<void> {
+  //   this.plotmodelData.plot_ref = this.plotReference.trim();
+  //   this.plotmodelData.houseid = this.selectedhouse!;
+  //   this.plotmodelData.plot_status = 0;
+  //   this.plotmodelData.customerid = 0;
+  //   this.plotmodelData.deleted = false;
+  //   this.plotmodelData.siteid = Number(this.plotData.siteId);
+  //   this.plotmodelData.house_name = this.getHouseName(this.selectedhouse).trim();
+  //   this.plotmodelData.tmp = 0;
+  
+  //   return this._EditSiteAppServiceProxy.UpdatePlot(this.plotmodelData)
+  //     .pipe(
+  //       take(1),
+  //       tap(() => {
+  //         console.log('Plot updated successfully');
+  //       }),
+  //       catchError(error => {
+  //         console.error('Error updating plot:', error);
+  //         return throwError(error);
+  //       })
+  //     );
+  // }
+  onSave(): void {
     if (!this.validateForm()) {
       this._schedulerCommand.ShowMessage('Please fill out all required fields.', MessagesTypes.warning);
       return;
     }
   
-    this.isSaving = true;
-  
-    this.savePlot().subscribe({
-      next: (response: any) => {
-        this.newplotNId=response.result;
-        
-        const models: Plot_serviceDto[] = this.mapToModels({ result:  this.newplotNId });
-  
-        if (models.length === 0) {
-          this.isSaving = false;
-          this._schedulerCommand.ShowMessage('No services to save.', MessagesTypes.info);
+    if (this.plotData.IsEdit) {
+      debugger
+      // Update existing plot
+      this.updatePlot().subscribe({
+        next: () => {
+          this._schedulerCommand.ShowMessage('Plot updated successfully.', MessagesTypes.success);
+          this.MainGridUpdated.emit();
           this.closePopup(true);
-          return;
+        },
+        error: (error) => {
+          console.error('Failed to update plot:', error);
+          this._schedulerCommand.ShowMessage('Failed to update plot.', MessagesTypes.error);
+          this.isSaving = false;
         }
+      });
+    } else {
+      // Add new plot
+      this.savePlot().subscribe({
+        next: (newPlotId) => {
+          this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
+          this.MainGridUpdated.emit();
+          this.closePopup(true);
+        },
+        error: (error) => {
+          console.error('Failed to save plot:', error);
+          this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
+          this.isSaving = false;
+        }
+      });
+    }
+  }
+  private updatePlot(): Observable<void> {
+    debugger
+    this.plotmodelData.id =Number(this.plotData.plotid);
+    this.plotmodelData.plot_ref = this.plotReference.trim();
+    this.plotmodelData.houseid = this.selectedhouse!;
+    this.plotmodelData.plot_status = 0;
+    this.plotmodelData.customerid = 0;
+    this.plotmodelData.deleted = false;
+    this.plotmodelData.siteid = Number(this.plotData.siteId);
+    this.plotmodelData.house_name = this.getHouseName(this.selectedhouse).trim();
+    this.plotmodelData.tmp = 0;
   
-        const saveObservables = models.map(model => this.saveModel(model));
+    return this._EditSiteAppServiceProxy.UpdatePlot(this.plotmodelData)
+      .pipe(
+        take(1),
+        tap(() => {
+          console.log('Plot updated successfully');
+          this._schedulerCommand.ShowMessage('Plot updated successfully.', MessagesTypes.success);
+          this.MainGridUpdated.emit();
+          this.closePopup(true);
+        }),
+        catchError(error => {
+          console.error('Error updating plot:', error);
+          this._schedulerCommand.ShowMessage('Failed to update plot.', MessagesTypes.error);
+          return throwError(error);
+        })
+      );
+  }
+  onRowUpdated(e: any): void {
+    debugger  
+    const updatedData = e.data;  
+    console.log('Updated Row:', updatedData);
   
-        forkJoin(saveObservables).subscribe({
+    if (updatedData.plotid) {
+      this._EditSiteAppServiceProxy.UpdatePlotService(updatedData)
+        .pipe(take(1))
+        .subscribe({
           next: () => {
-            this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
-            // // this.closePopup(true);
-            // this.MainGridUpdated.emit();
+            this._schedulerCommand.ShowMessage('Plot service updated successfully.', MessagesTypes.success);
+            this.MainGridUpdated.emit(); // Refresh UI after update
           },
           error: (error) => {
-            console.error('Failed to save plot services:', error);
-            this._schedulerCommand.ShowMessage('Failed to save plot .', MessagesTypes.error);
-            
-            this.isSaving = false;
-          },
-          complete: () => {
-            this.isSaving = false;
-            this.MainGridUpdated.emit();
+            console.error('Failed to update plot service:', error);
+            this._schedulerCommand.ShowMessage('Failed to update plot service.', MessagesTypes.error);
           }
         });
-      },
-      error: (error) => {
-        console.error('Failed to save plot:', error);
-        this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
-        this.isSaving = false;
-      }
-    });
+    }
   }
+  onRowInserted(e: any): void {
+    const newData = e.data;
+    console.log("New row added:", newData);
   
+    this._EditSiteAppServiceProxy.SaveNewPlotService(newData)
+      .pipe(take(1))
+      .subscribe({
+        next: (response) => {
+          this._schedulerCommand.ShowMessage('New plot service added successfully.', MessagesTypes.success);
+          this.MainGridUpdated.emit(); // Refresh the grid
+        },
+        error: (error) => {
+          console.error('Failed to add new plot service:', error);
+          this._schedulerCommand.ShowMessage('Failed to add plot service.', MessagesTypes.error);
+        }
+      });
+  }
   onHouseTypeSelectionChanged(e) {
     debugger;
     this.selectedhouse = e.selectedItem ? e.selectedItem.house_id : null;

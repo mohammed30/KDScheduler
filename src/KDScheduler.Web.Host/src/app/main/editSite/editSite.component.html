@@ -295,7 +295,7 @@
             (onRowPrepared)="onRowPrepared($event)"
             (onContextMenuPreparing)="onContextMenuPreparing($event)"
             (onSelectionChanged)="onRowSelectionChanged($event)"
-           
+            (onContentReady)="onContentReady($event)"
             [allowColumnResizing]="true"
           >
           <!-- <dxi-column dataField="plot_id" caption="Plot ID" [visible]="false"></dxi-column> -->
@@ -347,15 +347,16 @@
               </dxi-item> -->
               <dxi-item location="after">
                 <div  class="legend-container">
+                  <div class="legend-item"><span class="legend-box New"></span> New</div>
                   <div class="legend-item"><span class="legend-box Unassigned"></span> Unassigned</div>
-                  <!-- <div class="legend-item"><span class="legend-box Unauthorised"></span> Unauthorised</div> -->
-                  <div class="legend-item"><span class="legend-box Reminder"></span> Reminder</div>
                   <div class="legend-item"><span class="legend-box Assigned"></span> Assigned</div>
                   <div class="legend-item"><span class="legend-box PartAssigned"></span> Part Assigned</div>
                   <div class="legend-item"><span class="legend-box Confirmed"></span> Confirmed</div>
                   <div class="legend-item"><span class="legend-box PartComplete"></span> Part Complete</div>
                   <div class="legend-item"><span class="legend-box Complete"></span> Complete</div>
                   <!-- <div class="legend-item"><span class="legend-box CompleteSplit"></span> Complete Split</div> -->
+                  <div class="legend-item"><span class="legend-box Reminder"></span> Reminder</div>
+
                 </div>
               </dxi-item>
             </dxo-toolbar>
@@ -660,8 +661,9 @@ class="w-full max-w-md p-4"
 <app-audit-log-calloff-popup *ngIf="isShowAuditLogCalloffpopupVisible" (onClose)="closeAuditLogCalloff()"></app-audit-log-calloff-popup>
 <app-create-reminder *ngIf="isShowCreateReminderpopupVisible" [reminderData]="reminderData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddReminder()"></app-create-reminder>
 <app-edit-call-off-site *ngIf="isShowEditCalloffpopupVisible" [plotId]="plotId" [callOffData]="callOffData" [isEditCalloff]="isEditCalloff" (onClose)="closeEditCalloff()"></app-edit-call-off-site>
-<app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
+<!-- <app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site> -->
 <app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
 <app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
 
 <app-admin-calloff-notes *ngIf="isShowCalloffNotespopupVisible"  [callRef]="callRef" (onClose)="closeCalloffNotes()"></app-admin-calloff-notes>
+<app-color-service-popup *ngIf="isShowColorsServicepopupVisible" [plotData]="plotData" (onClose)="closeColorService()"></app-color-service-popup>

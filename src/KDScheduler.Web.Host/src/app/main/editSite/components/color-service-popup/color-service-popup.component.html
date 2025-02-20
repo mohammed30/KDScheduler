@@ -1,0 +1,114 @@
+<dx-popup
+  [width]="'50%'"
+  [height]="'70%'"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [showCloseButton]="true"
+  [title]="'Service Colours'"
+  (onHidden)="closePopup(false)"
+  [(visible)]="isShowColorsServicepopupVisible"
+ 
+>
+  <div *dxTemplate="let data of 'content'" class="p-6 bg-white rounded-lg">
+    <!-- <dx-text-box
+      [(value)]="searchTerm"
+      [placeholder]="'Search Colors...'"
+      showClearButton="true"
+      mode="text"
+      (onValueChanged)="filterColors()"
+      class="w-full mb-4"
+    ></dx-text-box> -->
+
+    <dx-scroll-view class="!h-[calc(100vh-486px)] overflow-auto border-t border-gray-200">
+
+      <!-- <ng-container *ngFor="let colorGroup of filteredColorGroups">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">{{ colorGroup.title }}</h2>
+        <div class="grid grid-cols-3 gap-4 mb-6">
+          <div *ngFor="let color of colorGroup.colors" class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded border" [ngStyle]="{ background: getGradientColor(color.rgb) }"></span>
+            <dx-check-box
+              [text]="color.colour"
+              [(value)]="color.selected"
+              (onValueChanged)="onCheckboxChange(color)"
+            ></dx-check-box>
+          </div>
+        </div>
+      </ng-container> -->
+      <dx-data-grid
+      [dataSource]="plotServiceColorsDataSources"
+      [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: false }"
+      [showBorders]="true"
+      [height]="300"
+
+    >
+
+  <dxi-column
+  dataField="service_name"
+  caption="Service"
+  alignment="Center"
+></dxi-column>
+<dxi-column
+dataField="sub_Service_Name"
+caption="Sub Service"
+alignment="Center"
+></dxi-column>
+<!-- <dxi-column
+dataField="colour_ID"
+caption="colour_ID"
+alignment="Center"
+
+></dxi-column> -->
+<dxi-column
+dataField="colour_Name"
+caption="Colour"
+alignment="Center"
+></dxi-column>
+
+<dxi-column caption="Colour" [cellTemplate]="'colorCellTemplate'"></dxi-column>
+
+<!-- Color Template -->
+<div *dxTemplate="let data of 'colorCellTemplate'">
+  <div 
+    [ngStyle]="{ 'background-color': getColor(data.data.hexColor), 'width': '100%', 'height': '20px', 'border-radius': '4px' }">
+  </div>
+</div>
+<!-- <dxi-column
+dataField="scheduled"
+caption="Scheduled"
+alignment="Center"
+></dxi-column> -->
+ 
+<!-- <dxi-column
+dataField="completed"
+caption="Completed"
+alignment="Center"
+></dxi-column> -->
+<div *dxTemplate="let status of 'statusTemplate'">
+  <div *ngIf="status === null" ; else elseBlock>
+    <span>(All)</span>
+  </div>
+  <div dx-template #elseBlock>
+    <img
+      src="images/icons/status-{{ status.id }}.svg"
+      class="status-icon middle"
+    />
+    <span class="middle">{{ status.name }}</span>
+  </div>
+</div>
+    </dx-data-grid>
+    </dx-scroll-view>
+  </div>
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
+</dx-popup>
