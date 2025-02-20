@@ -19,16 +19,25 @@ export class AdminCalloffNotesComponent implements OnInit {
   @Input() visible = true;
   @Output() onClose = new EventEmitter<{ isCancel: boolean; isAddNote: boolean; isRemoveNote: boolean }>();
 
-  showDeleted = false;
-  isDataLoaded = false;
-  flagAsImportant = false;
   isAddNote = false;
+  showDeleted = false;
+  showExpired = false;
+  isDataLoaded = false;
   isRemoveNote = false;
+  flagAsImportant = false;
   newNoteText: string = '';
+  expireDate: Date | undefined;
+  previousExpireDate: Date | null = null;
   isTextEditorPopupVisible = false;
   notes: VSiteNotesModel[] = [];
   filteredNotes: VSiteNotesModel[] = [];
   currentEditedNote: VSiteNotesModel | null = null;
+  tabs: any[] = [
+    { name: 'From This Device', value: ['file'] },
+    { name: 'From the Web', value: ['url'] },
+    { name: 'Both', value: ['file', 'url'] },
+  ];
+  currentTab: string[];
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -44,7 +53,26 @@ export class AdminCalloffNotesComponent implements OnInit {
   cancelButtonOptions = this.createButtonOptions('Cancel', 'danger', 'close', () => this.closeTextEditor(), 'outlined');
 
   ngOnInit() {
+    this.currentTab = this.tabs[2].value;
     this.loadNotes();
+  }
+
+  validateDate = (e: any): boolean => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (!e.value) return false;
+
+    const selectedDate = new Date(e.value);
+    selectedDate.setHours(0, 0, 0, 0);
+    const selectedDayGreaterThanToday = selectedDate.getTime() > today.getTime();
+    if (!selectedDayGreaterThanToday) this.expireDate = this.previousExpireDate;
+    else this.previousExpireDate = this.expireDate;
+    return selectedDayGreaterThanToday;
+  };
+
+  isNoteExpired(expireDate: Date | undefined | null): boolean {
+    if (!expireDate) return false;
+    return new Date(expireDate) < new Date();
   }
 
   sanitizeHtml(html: string): SafeHtml {
@@ -87,8 +115,13 @@ export class AdminCalloffNotesComponent implements OnInit {
       });
   }
 
-  private filterNotes() {
-    this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);
+  filterNotes() {
+    this.filteredNotes = this.notes.filter((note) => {
+      const isDeletedVisible = this.showDeleted || !note.deleted;
+      const isExpiredVisible = this.showExpired || !this.isNoteExpired(note.expireDate);
+
+      return isDeletedVisible && isExpiredVisible;
+    });
     this.cdr.detectChanges();
   }
 
@@ -104,7 +137,7 @@ export class AdminCalloffNotesComponent implements OnInit {
 
   toggleImportance(note: any): void {
     note.important = !note.important;
-    this.updateNote(note, true);
+    this.updateNote(note);
   }
 
   savingNewNote = false;
@@ -117,6 +150,7 @@ export class AdminCalloffNotesComponent implements OnInit {
     if (this.currentEditedNote) {
       this.currentEditedNote.notes = this.newNoteText;
       this.currentEditedNote.important = this.flagAsImportant;
+      this.currentEditedNote.expireDate = this.expireDate;
       this.updateNote(this.currentEditedNote);
     } else this.addNewNote();
   }
@@ -124,7 +158,7 @@ export class AdminCalloffNotesComponent implements OnInit {
   private addNewNote() {
     this.savingNewNote = true;
     this._schedulerCommandService
-      .addNewNoteToCalloff(this.callRef, this.newNoteText, this.flagAsImportant)
+      .addNewNoteToCallOff(this.callRef, this.newNoteText, this.flagAsImportant, this.expireDate)
       .pipe(
         take(1),
         finalize(() => (this.savingNewNote = false)),
@@ -143,25 +177,38 @@ export class AdminCalloffNotesComponent implements OnInit {
         complete: () => {
           this.clearTextBox();
           this.closeTextEditor();
+          this.expireDate = null;
+          this.previousExpireDate = null;
         },
       });
   }
 
-  private updateNote(note: VSiteNotesModel, isImportanceUpdate = false) {
+  private updateNote(note: VSiteNotesModel) {
+    this.savingNewNote = true;
+
+    let expireDate = undefined;
+    if (note.expireDate) expireDate = new Date(note.expireDate);
     this._schedulerCommandService
-      .updateSiteNote(note.id, note.notes, note.important)
-      .pipe(take(1))
+      .updateSiteNote(note.id, note.notes, note.important, expireDate)
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.expireDate = null;
+          this.previousExpireDate = null;
+          this.savingNewNote = false;
+        }),
+      )
       .subscribe({
         next: () => {
           this.loadNotes();
-          this._schedulerUtilities.showSuccessMessage('Note importance updated successfully!');
+          this._schedulerUtilities.showSuccessMessage('Note updated successfully!');
           this.isTextEditorPopupVisible = false;
           this.cdr.detectChanges();
         },
         error: (error) => {
-          if (isImportanceUpdate) note.important = !note.important;
+          if (note.important) note.important = !note.important;
           console.error('Failed to update note importance', error);
-          this._schedulerUtilities.showErrorMessage('Failed to update note importance');
+          this._schedulerUtilities.showErrorMessage('Failed to update note');
           this.cdr.detectChanges();
         },
       });
@@ -192,6 +239,8 @@ export class AdminCalloffNotesComponent implements OnInit {
   editNote(note: VSiteNotesModel) {
     this.currentEditedNote = note;
     this.newNoteText = note.notes;
+    this.expireDate = note.expireDate;
+    this.previousExpireDate = note.expireDate;
     this.flagAsImportant = note.important || false;
     this.isTextEditorPopupVisible = true;
   }

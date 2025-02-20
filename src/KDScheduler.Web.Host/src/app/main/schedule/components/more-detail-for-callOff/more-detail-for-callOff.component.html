@@ -92,7 +92,7 @@
 
     <div class="pt-2 border-t border-black flex gap-2">
       <!-- Services Grid -->
-      <div class="w-1/2">
+      <div class="w-1/2" *ngIf="callOffServices.length > 0">
         <div class="text-lg font-semibold mb-2">Services</div>
         <dx-data-grid
           class="text-sm"
@@ -104,7 +104,7 @@
           [showColumnLines]="true"
           [showColumnHeaders]="true"
           [columnHidingEnabled]="false"
-          [dataSource]="calloffServices"
+          [dataSource]="callOffServices"
           [scrolling]="{ mode: 'standard' }"
           (onRowPrepared)="onRowPrepared($event)"
         >
@@ -151,8 +151,8 @@
       </div>
     </div>
 
-    <div class="pt-2 border-t border-black flex gap-2">
-      <p class="font-semibold">{{ selectedAppointment.appointment.notes }}</p>
+    <div class="pt-2 border-t border-black" *ngIf="selectedAppointment.appointment.notes">
+      <p class="font-semibold" [innerHTML]="selectedAppointment.appointment.notes"></p>
     </div>
   </div>
 </dx-popup>

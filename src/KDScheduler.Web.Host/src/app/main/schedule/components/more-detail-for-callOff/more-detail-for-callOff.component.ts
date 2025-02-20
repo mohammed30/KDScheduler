@@ -20,7 +20,7 @@ export class MoreDetailForCallOffComponent implements OnChanges {
   siteDetails: SiteResult;
   staff: StaffDto[] = [];
   readonly CALLOFFTYPES = CallOffType;
-  calloffServices: CallOffService[];
+  callOffServices: CallOffService[];
   constructor(
     private _scedulerQuery: schedulerQueryService,
     public _schedulerUtilities: SchedulerUtilitiesService,
@@ -30,7 +30,7 @@ export class MoreDetailForCallOffComponent implements OnChanges {
       site2: '',
       company: '',
     };
-    this.calloffServices = [];
+    this.callOffServices = [];
   }
 
   ngOnChanges(): void {
@@ -61,7 +61,7 @@ export class MoreDetailForCallOffComponent implements OnChanges {
             }
           });
 
-          this.calloffServices = Array.from(combinedServicesMap.values());
+          this.callOffServices = Array.from(combinedServicesMap.values());
           this.staff = staff;
         },
         error: (err) => {

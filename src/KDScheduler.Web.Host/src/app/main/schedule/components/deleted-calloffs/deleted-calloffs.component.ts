@@ -24,16 +24,21 @@ import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
   providers: [EditSiteAppServiceProxy],
 })
 export class DeletedCalloffsComponent implements OnInit {
-  @Input() isPopupVisible: boolean = false;
-  @Output() closePopup = new EventEmitter<boolean>();
-  @Input() getDeletedCallOffs: boolean = false;
   @Input() Snags: SnagPramaters | null;
+  @Input() isPopupVisible: boolean = false;
+
+  @Output() closePopup = new EventEmitter<boolean>();
   collapsed = false;
   pageSize: number = 10;
-  isReinstateing = false;
+  isReinstating = false;
+  getDeletedCallOffs = true;
   showAuditLogPopup = false;
   refreshParentComponent = false;
-  calloffsDataSource: DataSource;
+  callOffsDataSource: DataSource;
+  viewOptions = [
+    { text: 'Show All Deleted', value: true },
+    { text: 'Show Deleted In Office', value: false },
+  ];
   selectedCallRef: number | null = null;
   plotServicesData: { [key: number]: VCalloffServiceDeleted[] } = {};
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
@@ -44,8 +49,18 @@ export class DeletedCalloffsComponent implements OnInit {
     private _editSiteAppServiceProxy: EditSiteAppServiceProxy,
   ) {}
 
+  onViewChange(event: any) {
+    this.getDeletedCallOffs = event.value;
+    this.callOffsDataSource = new DataSource({
+      paginate: true,
+      key: 'callref',
+      pageSize: this.pageSize,
+      load: (loadOptions) => this.fetchData(loadOptions),
+    });
+  }
+
   ngOnInit() {
-    this.calloffsDataSource = new DataSource({
+    this.callOffsDataSource = new DataSource({
       paginate: true,
       key: 'callref',
       pageSize: this.pageSize,
@@ -122,7 +137,7 @@ export class DeletedCalloffsComponent implements OnInit {
   }
 
   onReinstateClick(event: any): void {
-    this.isReinstateing = true;
+    this.isReinstating = true;
 
     const data = event as getDeletedTasksModel;
     const serviceDeletedIds = this.plotServicesData[data.callref].map((x) => x.id);
@@ -131,13 +146,13 @@ export class DeletedCalloffsComponent implements OnInit {
       .reinstateCallOff(data.callref, data.siteId, serviceDeletedIds)
       .pipe(
         take(1),
-        finalize(() => (this.isReinstateing = false)),
+        finalize(() => (this.isReinstating = false)),
       )
       .subscribe({
         next: () => {
           this._schedulerCommand.ShowMessage(`Call Off ${data.callref} Reinstated Successfully`, MessagesTypes.success);
 
-          this.calloffsDataSource = new DataSource({
+          this.callOffsDataSource = new DataSource({
             paginate: true,
             key: 'callref',
             pageSize: this.pageSize,

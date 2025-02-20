@@ -9,4 +9,5 @@ export class VSiteNotesModel {
   callRef: number;
   important: boolean | null;
   isHovered: boolean = false;
+  expireDate: Date;
 }

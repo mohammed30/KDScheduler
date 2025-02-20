@@ -990,6 +990,8 @@ public class CallOffAppService(
 
     public async Task<List<VSiteNotes>> GetVSiteNotes(int callRef)
     {
+       
+
         var query = await VSiteNotesRepository
             .GetAll()
             .Where(x => x.CallRef == callRef)
@@ -997,6 +999,7 @@ public class CallOffAppService(
             .ToListAsync();
 
         return query;
+      
     }
 
     public async Task<List<CallOffService>> GetCallOffServices(int callRef)

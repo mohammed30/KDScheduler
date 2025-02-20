@@ -42,15 +42,6 @@
     ></dx-button>
 
     <dx-button
-      icon="trash"
-      [type]="'default'"
-      mode="contained"
-      text="Show In Office Deleted"
-      (onClick)="openDeletedPopup()"
-      [elementAttr]="{ class: '!shadow-md !rounded' }"
-    ></dx-button>
-
-    <dx-button
       mode="contained"
       type="default"
       [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
@@ -81,7 +72,6 @@
   (closePopup)="closePopup($event)"
   *ngIf="isDeletedCalloffsVisible"
   [isPopupVisible]="isDeletedCalloffsVisible"
-  [getDeletedCallOffs]="getDeletedCallOffs"
 ></app-deleted-calloffs>
 <app-customer-summary
   [endDate]="endDate"
@@ -91,4 +81,5 @@
   [isVisible]="isCustomerDialogVisible"
   [customerName]="selectedCustomer.text"
   (onClosePopup)="closeCustomerDialog()"
+  (onClickOnCallOff)="onCellClick($event)"
 ></app-customer-summary>
