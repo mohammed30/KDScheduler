@@ -158,7 +158,8 @@ saveCallOff() {
   model.sitetext = this.callOffData.site;
   model.typeid = this.callOffData.typeId;
   model.status = this.callOffData.status;
-  model.callref = this.callOffData.callRef;
+  // model.callref = this.callOffData.callRef;
+  model.callref = 0;
   model.duration = this.callOffData.duration;
   model.job_notes = this.callOffData.jobNotes || '';
   model.plot_description = this.callOffData.plots;

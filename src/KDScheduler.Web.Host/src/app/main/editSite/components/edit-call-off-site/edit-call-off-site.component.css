@@ -1,0 +1,5 @@
+.grid-container {
+    height: 100vh; /* Full viewport height */
+    display: flex;
+    flex-direction: column;
+  }

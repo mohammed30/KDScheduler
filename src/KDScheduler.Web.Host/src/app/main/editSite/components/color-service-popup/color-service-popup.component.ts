@@ -25,7 +25,7 @@ export class colorServiceComponent implements OnChanges, OnInit {
   isShowColorsServicepopupVisible: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
 
-  isShowCalloffColorsSitepopupVisible:boolean=true;
+  isShowCalloffColorsSitepopupVisible:boolean=false;
   colours: ColoursDto[] = [];
   listOfSelectedColors: number[] = [];
   standardColors: Color[] = [];
@@ -70,6 +70,7 @@ this.isShowCalloffColorsSitepopupVisible=false
 
   constructor( private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private schedulerQueryService: schedulerQueryService) {}
   ngOnInit(): void {
+    debugger
     this.GetPlotColors(this.plotData.plotid);
     this.GetAllColours();
     this.loadAllColors()

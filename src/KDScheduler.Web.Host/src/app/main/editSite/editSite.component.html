@@ -281,6 +281,19 @@
       </div>
 
       <div class="contacts-section">
+        <!-- <div class="color-filters-container">
+          <div *ngFor="let key of getServiceColumns()" class="color-filter">
+            <span class="column-title">{{ key }}</span>
+            <div class="color-buttons">
+              <button 
+                *ngFor="let colorId of colorFilters[key]"
+                class="color-toggle"
+                (click)="toggleColorFilter(colorId, key)">
+                {{ colorId }}
+              </button>
+            </div>
+          </div>
+        </div> -->
         <div>
           <dx-data-grid
             id="MainGrid"
@@ -421,7 +434,7 @@
                   <!-- <h3>{{ tab.label }}</h3> -->
                   <dx-text-area
                     [(value)]="tab.content"
-                    [autoResizeEnabled]="false"
+                    [autoResizeEnabled]="true"
                     [inputAttr]="{ 'aria-label': tab.label }"
                     class="full-size-textarea"
                   ></dx-text-area>
