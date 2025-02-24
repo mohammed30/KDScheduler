@@ -15,6 +15,8 @@ import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 import {  StatusClassesWithGradient } from '@app/main/schedule/Enums/status-classes';
 import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
 import { DateTime } from '@node_modules/@types/luxon';
+import { EditSiteAppServiceProxy } from '../../editSite.service';
+import { SchedulerMapperService } from '@app/main/schedule/services/scheduler-mapper.service';
 
 @Component({
   selector: 'app-edit-call-off-site',
@@ -63,6 +65,7 @@ export class EditCallOffSiteComponent  implements OnInit {
   ];
 
   private _totalPrice: number = 0;
+  CalloffDataSource: any;
 
   get totalPrice(): number {
     return this._totalPrice;
@@ -73,15 +76,16 @@ export class EditCallOffSiteComponent  implements OnInit {
   }
 
   constructor(
-    private _scedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
+    private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private _schedulerMapper: SchedulerMapperService, private _scedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
   ngOnInit(): void {
     debugger
     this.loadCallOffServices();
+    this.GetCalloffDetails(this.callOffData.callRef.toString());
   }
 
   ngOnChanges(): void {
-    // this.loadCallOffServices();
+    this.loadCallOffServices();
     // if (this.callOffData.colors.trim()) this.loadColors();
   }
   updateTotal() {
@@ -106,6 +110,31 @@ export class EditCallOffSiteComponent  implements OnInit {
   //       },
   //     });
   // }
+  GetCalloffDetails(calloffid: string) {
+    this._EditSiteAppServiceProxy
+        .GetCalloffDetails(calloffid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                this.CalloffDataSource = itemsArray.map((item) => item.calloff);
+                // console.log(this.CalloffDataSource , "this.CalloffDataSource ");
+                this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref);
+                this.callOffData.datescheduled=this.CalloffDataSource[0]?.datescheduled;
+                this.callOffData.requestedBy=this.CalloffDataSource[0]?.requested_by;
+                this.callOffData.noOfStaff=this.CalloffDataSource[0]?.index_staff_number;
+                this.callOffData.sitetext=this.CalloffDataSource[0]?.sitetext;
+                this.callOffData.date=this.CalloffDataSource[0]?.date_created;
+                this.callOffData.otherJobs=this.CalloffDataSource[0]?.job_notes;
+                this.callOffData.otherPrice=this.CalloffDataSource[0]?.totalprice;
+                this.callOffData.fitToCancellation=this.CalloffDataSource[0]?.date_created;
+                this.callOffData.am=this.CalloffDataSource[0]?.am;
+                this.callOffData.notes=this.CalloffDataSource[0]?.notes;
+                // this.callRef=Number(this.CalloffDataSource[0]?.callref);
+                // this.calloffId =Number(this.CalloffDataSource[0]?.id);
+            },
+        });
+  }
   loadCallOffServices() {
     this._scedulerQuery
       .getVCallOffServices(this.callOffData.callRef)
@@ -139,17 +168,42 @@ export class EditCallOffSiteComponent  implements OnInit {
   // updateTotal() {
   //   return this.totalPrice + this.callOffData.notesprice;
   // }
-
   saveCallOff() {
+    debugger;
     if (this.isSaving) return;
 
     this.isSaving = true;
+
     const model = new UpdateCallOffParameters();
-    if (this.reminderDate) model.reminderDate = this.reminderDate.toISOString();
-    else model.reminderDate = null;
+    
+  
+    model.input = new CalloffDto(); 
+
+    if (this.reminderDate) {
+        model.reminderDate = this.reminderDate.toISOString();
+    } else {
+        model.reminderDate = null;
+    }
+
     model.updatedServices = this.updatedService;
     model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
-    // model.input = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
+
+  
+    // model.input.callref = this.callOffData?.callRef;
+    model.input.duration = this.callOffData?.duration ?? 1; 
+    model.input.job_notes = this.callOffData?.jobNotes;
+    model.input.notes = this.callOffData?.notes;
+    model.input.am = this.callOffData?.am ?? false;
+    // model.input.index_staff_number = this.callOffData.index_staff_number;
+    // model.input.index_staff_qty = this.callOffData?.index_staff_qty;
+    model.input.colours = '';
+    model.input.notesprice = this.callOffData?.notesprice;
+    model.input.requested_by = this.callOffData?.requestBy ;
+    model.input.plot_description = this.callOffData?.plot_description;
+    model.input.next_available = false;
+    model.input.sitetext = this.callOffData?.sitetext ;
+    
+    model.input.index_staff_qty= this.callOffData?.noOfStaff ;
 
     this._schedulerCommand
       .UpdateCallOff(model)
@@ -169,7 +223,52 @@ export class EditCallOffSiteComponent  implements OnInit {
           this.isSaving = false;
         },
       });
-  }
+}
+
+
+
+  // saveCallOff() {
+  //   debugger
+  //   if (this.isSaving) return;
+
+  //   this.isSaving = true;
+  //   // const model = new UpdateCallOffParameters();
+  //   // if (this.reminderDate) model.reminderDate = this.reminderDate.toISOString();
+  //   // else model.reminderDate = null;
+  //   // model.updatedServices = this.updatedService;
+  //   // model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
+  //   // model.input = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
+  //   const model = new UpdateCallOffParameters();
+  //   if (this.reminderDate) model.reminderDate = this.reminderDate.toISOString();
+  //   else model.reminderDate = null;
+  //   model.updatedServices = this.updatedService;
+  //   model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
+  //   model.input.callref =this.callOffData.callRef;
+  //   model.input.duration=this.callOffData.duration;
+  //   model.input.job_notes=this.callOffData.jobNotes;
+  //   model.input.am=this.callOffData.am;
+  //   model.input.siteName=this.callOffData.sitetext;
+  //   model.input.index_staff_number=this.callOffData.noOfStaff;
+  //   // model.input.am=this.callOffData.am;
+  //   this._schedulerCommand
+  //     .UpdateCallOff(model)
+  //     .pipe(take(1))
+  //     .subscribe({
+  //       next: () => {
+  //         this._schedulerCommand.ShowMessage(
+  //           `Call Off ${this.callOffData.callRef} Updated Successfully`,
+  //           MessagesTypes.success,
+  //         );
+
+  //         this.isSaving = false;
+  //         this.closePopup(false);
+  //       },
+  //       error: (err) => {
+  //         console.error(err);
+  //         this.isSaving = false;
+  //       },
+  //     });
+  // }
 
   // closePopup() {
   //   this.isPopupVisible = false;

@@ -152,11 +152,10 @@ private isSelectingZeros = false;
 public plotData: plotModel;
 public callOffData: calloffUpdateModel;
 public reminderData: RemindersUpdateModel;
-  plotServiceDataSource: any[] = []; // Source for dynamic service names
-  plotDataSource: any[] = []; // Data for rows in the grid
-  staticColumns: any[] = []; // Static columns like plot_ref and house_name
-  // dynamicColumns: any[] = []; // Dynamic columns from service_name
-  // allColumns: any[] = []; // Combined columns for the grid
+  plotServiceDataSource: any[] = []; 
+  plotDataSource: any[] = []; 
+  staticColumns: any[] = []; 
+
     Cdata: GridData[] = [];
     @Input() IsEditMode: boolean = false;
     @ViewChild('paginator', { static: true }) paginator: Paginator;
@@ -188,7 +187,7 @@ public reminderData: RemindersUpdateModel;
     isShowCalloffNotespopupVisible: boolean = false;
     isShowAuditLogCalloffpopupVisible: boolean = false;
     isShowEditCalloffpopupVisible: boolean = false;
-    isShowCalloffColorsSitepopupVisible :boolean= false;
+    // isShowCalloffColorsSitepopupVisible :boolean= false;
     isShowColorsServicepopupVisible:boolean= false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
@@ -265,7 +264,7 @@ loadOptions: any = {
       { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
       { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event,this.loadOptions) },
       { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff(event) },
-      { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showCalloffColors(event) },
+      { text: 'Edit Colors' ,icon: 'palette',onItemClick: () => this.showColorService(event) },
       { text: 'Audit Log' ,icon: 'info',onItemClick: () => this.ShowAuditLogCalloff(event) },
       ];
     // Define context menu items for other columns
@@ -363,23 +362,24 @@ loadOptions: any = {
       this.isEditCalloff=false;
     }
     showCalloffColors(event){
-      // this.isShowCalloffColorsSitepopupVisible = true;
-      this.plotData.plotid=this.selectedRowData.plotid;
-      this.plotData.siteId= this.siteId;
+    
       this.isShowColorsServicepopupVisible= true;
     }
     showColorService(event){
+      this.plotData.plotid=this.selectedRowData.plotid;
+      this.plotData.siteId= this.siteId;
       this.isShowColorsServicepopupVisible = true;
     }
-    closeCalloffColors()
-    {
-      this.isShowCalloffColorsSitepopupVisible = false;
-    }
+    // closeCalloffColors()
+    // {
+    //   this.isShowCalloffColorsSitepopupVisible = false;
+    // }
+    
     closeEditCalloff(){
       this.isShowEditCalloffpopupVisible = false;
     }
     closeColorService(){
-      this.isShowColorsServicepopupVisible = false;
+      this.isShowColorsServicepopupVisible= false;
     }
     ShowAddSnagCalloff(event) {
       this.showAddSnagPopup();
@@ -433,7 +433,8 @@ loadOptions: any = {
         if (this.IsEditSite == true ) {
           if (this.siteId) {
             this.MainGridDataSource = new DataSourceforGrid();
-            this.MainGridDataSource.key = 'plotid';
+            // this.MainGridDataSource.key = 'plot_ref';
+            this.MainGridDataSource.key = 'plot_Number';
             this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
             // console.log(this.MainGridDataSource,'MainGridDataSource')
             this.GetSiteDetails(this.siteId); // Your logic to handle the siteId
@@ -578,8 +579,8 @@ loadOptions: any = {
 
   // closeButtonOptions: Record<string, unknown>;
    fillEmptyCell(columnName: string, rowData: any): string {
-    if (columnName === 'house_name' && !rowData[columnName]) {
-      return 'Unknown House'; // Default value for house_name
+    if (columnName === 'house_Type' && !rowData[columnName]) {
+      return 'Unknown House'; 
     }
 
     if (columnName === 'External Frames' && !rowData[columnName]) {
@@ -874,17 +875,7 @@ onCloseDeleteSnagPopup() {
     }
     onCloseDeleteSnagePopup(event: boolean) {
     }
-    // combineColumns() {
-    //   // Static columns for plot_ref and house_name
-    //   this.staticColumns = [
-    //     { dataField: 'plot_id', caption: 'plotid' , visible: false },
-    //     { dataField: 'plot_ref', caption: 'Plot Number' },
-    //     { dataField: 'house_name', caption: 'House Type' }
-    //   ];
     
-    //   // Combine static and dynamic columns
-    //   // this.allColumns = [...this.staticColumns, ...this.dynamicColumns];
-    // }
 
     onRowPrepared(e: any): void {
       this.showLoadPanel(); // Show the loading indicator at the start
@@ -1119,9 +1110,7 @@ onCloseDeleteSnagPopup() {
     ShowAddEditNote(selectedRow: any): void {
       this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
       this.callOffData.callRef = this.callRef;
-      this.isShowCalloffNotespopupVisible= true;
-      // this.isShowEditCalloffpopupVisible= true;
-     
+      this.isShowCalloffNotespopupVisible= true;     
     }
     onRowSelectionChanged(e: any) {
       if (e.selectedRowsData.length > 0) {
@@ -1143,8 +1132,8 @@ onCloseDeleteSnagPopup() {
       // if (selectedRow && selectedRow.plotid) {
         this.plotData.plotref = String(this.selectedRowData.plot_ref).replace(/\s/g, "");
         this.plotData.plotid=this.selectedRowData.plotid;
-        this.plotData.plotref=this.selectedRowData.plot_ref.replace(/^\s+|\s+$/g, '');
-        this.plotData.houseType=this.selectedRowData.house_name.replace(/^\s+|\s+$/g, '');
+        this.plotData.plotref=this.selectedRowData.plot_Number.replace(/^\s+|\s+$/g, '');
+        this.plotData.houseType=this.selectedRowData.house_Type.replace(/^\s+|\s+$/g, '');
         this.plotData.IsEdit =true;
         this.plotData.siteId= this.siteId;
       this.isShowAddNewPlotPopupVisible=true;
@@ -1175,7 +1164,7 @@ onCloseDeleteSnagPopup() {
         return;
       }
     
-      const allowedColumns = ['house_name', 'plot_ref']; 
+      const allowedColumns = ['house_Type', 'plot_Number']; 
     
       if (allowedColumns.includes(e.column.dataField)) {
         e.event.preventDefault(); 
@@ -1438,7 +1427,7 @@ onCloseDeleteSnagPopup() {
     if (!column.dataField || column.command) return;
   
     // Ignore certain columns
-    if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
+    if (['plot_Number', 'house_Type', 'plot_id'].includes(column.dataField)) {
       return;
     }
   
@@ -1662,7 +1651,7 @@ onCloseDeleteSnagPopup() {
     return;
   }
       // 3) If this column is one of your "plot" columns
-      if (['plot_ref', 'house_name', 'plot_id'].includes(dataField)) {
+      if (['plot_Number', 'house_Type', 'plot_id'].includes(dataField)) {
         // Example: override the items or insert a special "Edit Plot" item
         // that receives the rowData:
          e.items = this.contextMenuForPlot
@@ -2564,7 +2553,7 @@ DeletePlot(plotId: string, loadOptions: any): void {
           this.GdataSource = new DataSource({
             store: new ArrayStore({
               data: response.body.result,
-              key: "plotid",
+              key: "plot_Number",
             }),
             paginate: true,
             pageSize: 10,
@@ -2661,8 +2650,8 @@ GetPloteDetails(siteid: string) {
           next: (response) => {
               const itemsArray = response.body.result.items;
               this.plotDataSource = itemsArray.map((item) => ({
-                  plot_ref: item.plot.plot_ref.trim(),
-                  house_name: item.plot.house_name.trim(),
+                  plot_Number: item.plot.plot_Number.trim(),
+                  house_Type: item.plot.house_Type.trim(),
                   ...item.plot 
               }));
 

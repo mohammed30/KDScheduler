@@ -17,14 +17,15 @@ import { EditSiteAppServiceProxy } from '../../editSite.service';
   styleUrls: ['./color-service-popup.component.css'],
 })
 export class colorServiceComponent implements OnChanges, OnInit {
-  @Input() isColorPopupVisible = false;
-  @Input() currentColor = '';
   @Input() isPopupVisible: boolean;
+  // @Input() isColorPopupVisible = false;
+  @Input() currentColor = '';
   @Input() plotData:  plotModel;
   @Output() onSelectedColor = new EventEmitter<number[]>();
   isShowColorsServicepopupVisible: boolean = true;
-  @Output() onClosePopup = new EventEmitter<boolean>();
+  @Output() onClose = new EventEmitter<boolean>();
 
+  isShowCalloffColorsSitepopupVisible:boolean=true;
   colours: ColoursDto[] = [];
   listOfSelectedColors: number[] = [];
   standardColors: Color[] = [];
@@ -32,13 +33,17 @@ export class colorServiceComponent implements OnChanges, OnInit {
   colorGroups = [];
   filteredColorGroups = [];
   searchTerm: string = '';
+  colorLookupData: any[];
+  
+  
 
+  
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
     type: 'danger',
     icon: 'close',
-    onClick: () => this.closeColorPopup(false),
+    onClick: () => this.closePopup(false),
   };
 
   saveButtonOptions = {
@@ -48,57 +53,93 @@ export class colorServiceComponent implements OnChanges, OnInit {
     type: 'success',
     // onClick: () => this.saveSelectedColors(),
   };
+  AllColoursDataSource: any;
+  showColorsPopup(){
+    this.isShowCalloffColorsSitepopupVisible=true;
+  }
+  closeCalloffColors(){
+this.isShowCalloffColorsSitepopupVisible=false
+  }
+  
+  closePopup(refreshData: boolean): void {
+    debugger
+    this.isPopupVisible = false;
+    this.onClose.emit(refreshData);
+  }
   plotServiceColorsDataSources: any;
 
   constructor( private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private schedulerQueryService: schedulerQueryService) {}
   ngOnInit(): void {
-    // console.log(this.plotData,'plotData')
     this.GetPlotColors(this.plotData.plotid);
+    this.GetAllColours();
+    this.loadAllColors()
   }
+
   ngOnChanges(): void {
     this.GetPlotColors(this.plotData.plotid);
   }
-  GetPlotColors(plotid: string)
-  {
-    this._EditSiteAppServiceProxy.GetPlotColors(plotid).subscribe((data) => {
-      const itemsArray = data.body.result;
-      console.log(data,'itemsArraye')
-      // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
-      this.plotServiceColorsDataSources = itemsArray.map((item) => item.plotColours);
-      console.log('this.plotServiceColorsDataSources', this.plotServiceColorsDataSources);
-    });
+  getColorById(colorId: number): string {
+    const color = this.colorLookupData.find(c => c.id === colorId);
+    return color ? color.hexColor : '#CCCCCC'; // Default if not found
+}
+
+getColorNameById(colorId: number): string {
+    const color = this.colorLookupData.find(c => c.id === colorId);
+    return color ? color.colour_Name : 'Unknown'; // Default if not found
+}
+
+onColorChanged(event: any, data: any) {
+  const selectedColor = this.AllColoursDataSource.find(c => c.id === event.value);
+  if (selectedColor) {
+    data.data.colour_ID = selectedColor.id;
   }
-  // private loadPlotColors(plotid:string): void {
-  //   debugger;
-  //   this._EditSiteAppServiceProxy
-  //     .loadPlotColors()
-  //     .pipe(take(1))
-  //     .subscribe({
-  //       next: (res) => {
-  //         this.colours = res;
-  //         this.specialColors = this.mapColors(res.filter((x) => x.special));
-  //         this.standardColors = this.mapColors(res.filter((x) => !x.special));
-  //         this.colorGroups = [
-  //           { title: 'Special Colours', colors: this.specialColors },
-  //           { title: 'Standard Colours', colors: this.standardColors },
-  //         ];
-  //         this.filteredColorGroups = [...this.colorGroups];
-  //         if (this.currentColor) {
-  //           this.selectInitialColors();
-  //         }
-  //       },
-  //     });
-  // }
+}
+  GetPlotColors(plotid: string) {
+    this._EditSiteAppServiceProxy.GetPlotColors(plotid).subscribe((data) => {
+        const itemsArray = data.body.result;
+        this.plotServiceColorsDataSources = itemsArray.map((item) => item.plotColours);
+        this.colorLookupData = this.extractUniqueColors(this.plotServiceColorsDataSources);
+        console.log('plotServiceColorsDataSources:', this.plotServiceColorsDataSources);
+        console.log('colorLookupData:', this.colorLookupData);
+    });
+}
+  extractUniqueColors(colorsList: any[]): any[] {
+    const uniqueColorsMap = new Map();
+    colorsList.forEach(color => {
+        if (!uniqueColorsMap.has(color.colour_ID)) {
+            uniqueColorsMap.set(color.colour_ID, {
+                id: color.colour_ID,
+                colour_Name: color.colour_Name.trim(),
+                hexColor: color.hexColor.trim()
+            });
+        }
+    });
+
+    return Array.from(uniqueColorsMap.values());
+}
+
+loadAllColors() {
+  this.colorLookupData = [...this.AllColoursDataSource];
+}
+GetAllColours(){
+     this._EditSiteAppServiceProxy
+            .getColors()
+            .pipe()
+            .subscribe({
+                next: (response) => {
+                    const itemsArray = response.body.result.items;
+                    // console.log(response, "this.responsee");
+                    this.AllColoursDataSource= itemsArray.map((item) => item.colours);
+                    console.log(this.AllColoursDataSource, "this.AllColoursDataSource");
+                  
+                },
+            });
+    }
   getColor(hexColor: string | undefined): string {
-    if (!hexColor) return '#CCCCCC'; // Default color if missing
+    if (!hexColor) return '#CCCCCC';
     return hexColor;
   }
-  
-  
-  closePopup(refreshData: boolean): void {
-    this.isPopupVisible = false;
-    this.onClosePopup.emit(refreshData);
-  }
+
   private mapColors(colorDtos: ColoursDto[]): Color[] {
     return colorDtos.map((col) => {
       const color = new Color();
@@ -150,17 +191,6 @@ export class colorServiceComponent implements OnChanges, OnInit {
       this.listOfSelectedColors = this.listOfSelectedColors.filter((id) => id !== color.id);
     }
   }
-
-  // saveSelectedColors(): void {
-  //   this.onSelectedColor.emit(this.listOfSelectedColors);
-  //   this.closeColorPopup();
-  // }
-
-  closeColorPopup(refreshData: boolean): void {
-    this.isColorPopupVisible = false;
-    this.onClosePopup.emit(refreshData);
-  }
-
   getGradientColor(decimal: number): string {
     const B = Math.floor(decimal / (256 * 256));
     const G = Math.floor((decimal - B * 256 * 256) / 256);

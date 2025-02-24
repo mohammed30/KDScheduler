@@ -1498,8 +1498,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 var plotDict = new Dictionary<string, object>
             {
                 { "plotid", item.Plot.Id },
-                { "plot_ref", item.Plot.plot_ref },
-                { "house_name", item.Plot.house_name }
+                { "plot_Number", item.Plot.plot_ref },
+                { "house_Type", item.Plot.house_name }
             };
 
                 foreach (var service in item.Services)
@@ -1582,7 +1582,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             var plotDict = (IDictionary<string, object>)dynamicPlot;
 
             // Add fixed properties
-            plotDict["plot_ref"] = plot.plot_ref;
+            plotDict["plot_number"] = plot.plot_ref;
             plotDict["house_name"] = plot.house_name;
 
             // Add dynamic properties

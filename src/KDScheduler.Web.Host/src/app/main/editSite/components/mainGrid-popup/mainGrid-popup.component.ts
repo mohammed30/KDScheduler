@@ -91,7 +91,6 @@ export class MainGridComponent implements OnInit ,OnChanges {
 
   }
   ngOnChanges(): void {
-    debugger;
     var  displayValue = this.popupData;
    this.callOffData  = {
     date: new Date(),

@@ -18,7 +18,7 @@ export class EditSiteAppServiceProxy {
         this.http = http;
         this.baseUrl = baseUrl ?? "";
     }
-
+ 
   GetAllCustomers(
     AllFilter: boolean,
     ActiveCustomersFilter: boolean,
@@ -117,6 +117,7 @@ export class EditSiteAppServiceProxy {
   
     return this.http.get(url, options);
   }
+
   GetSiteData(customerid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Site/GetSiteById`;
     let params = new HttpParams();
@@ -132,6 +133,7 @@ export class EditSiteAppServiceProxy {
 
     return this.http.get(url, options);
   }
+
   getPriorityEntities(): PriorityEntity[] {
     return priorityEntities;
   }
@@ -396,7 +398,17 @@ GetSiteDetails(siteid: string): Observable<any> {
   };
   return this.http.get(url, options);
 }
-
+getColors(): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Colours/GetAllColoursService`;
+  const options = {
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+    }),
+  };
+  return this.http.get(url, options);
+}
 updateCallOffForPlot(callOffId: string, targetCell:string,plotId: string, columnName: string): Observable<any> {
   const apiUrl = `${this.baseUrl}/api/services/app/Site/UpdateCallOffForPlot`;
 
