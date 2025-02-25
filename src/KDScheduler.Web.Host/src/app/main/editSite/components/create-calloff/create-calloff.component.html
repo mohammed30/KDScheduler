@@ -13,7 +13,7 @@
 <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center justify-between gap-3 w-full">
   <!-- Left Side: Icon + Title -->
   <div class="flex items-center gap-3">
-    <img src="../../../../../assets/icons/reminder.png" alt="Popup Icon" class="h-8" />
+    <img src="../../../../../assets/icons/document-icon.svg" alt="Popup Icon" class="h-8" />
     <h1 class="text-left font-semibold">Create Call Off</h1>
   </div>
 
@@ -55,7 +55,7 @@
       <div class="flex flex-col">
         <label class="font-semibold text-gray-700">No. of Staff</label>
         <dx-number-box 
-          [(value)]="callOffData.staffNumber" 
+          [(value)]="callOffData.noOfStaff" 
           [showSpinButtons]="false"
         ></dx-number-box>
       </div>
@@ -91,7 +91,7 @@
 
   <div>
     <label class="block font-semibold text-gray-700">Plots</label>
-    <dx-text-box [(value)]="callOffData.plots"></dx-text-box>
+    <dx-text-box [(value)]="callOffData.plot_description"></dx-text-box>
   </div>
   <div>
     <label class="block font-semibold text-gray-700">Services</label>

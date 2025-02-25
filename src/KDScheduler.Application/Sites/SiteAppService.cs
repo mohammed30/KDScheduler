@@ -640,7 +640,6 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
     {
         try
         {
-            // 1. Validate Inputs
             if (string.IsNullOrWhiteSpace(callOffId))
             {
                 throw new UserFriendlyException("Call Off ID is required.");
@@ -656,13 +655,11 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 throw new UserFriendlyException("Column Name is required.");
             }
 
-            // 2. Parse Plot ID
             if (!int.TryParse(plotId, out int intPlotId))
             {
                 throw new UserFriendlyException($"Invalid Plot ID: '{plotId}' is not a valid number.");
             }
 
-            // 3. Split CallOffId and Validate Parts
             var parts = callOffId.Split(';');
             if (parts.Length < 2)
             {
@@ -682,7 +679,6 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             {
                 throw new UserFriendlyException($"Invalid Call Off: '{parts[2]}' is not a valid number.");
             }
-            // 4. Fetch Source Plot Service
             var sourcePlotService = await _plotServiceRepository.GetAll()
                 .Where(s => s.Id== PserviceId && s.callref == callOff && s.status == status && !s.deleted)
                 .FirstOrDefaultAsync();
@@ -700,10 +696,9 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             {
                 throw new UserFriendlyException($"Invalid Cell ID: '{Targetparts[1]}' is not a valid Id.");
             }
-            // 5. Normalize Column Name for Comparison
             var normalizedColumnName = columnName.Replace(" ", "").Replace("-", "").ToLower();
 
-            // 6. Fetch Target Plot Service
+
             var plotService = await _plotServiceRepository.GetAll()
                 .Where(s => s.Id == TargetCellId && !s.deleted)
                 .FirstOrDefaultAsync(s =>
@@ -715,22 +710,18 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 throw new UserFriendlyException($"No Plot Service found for Plot ID '{plotId}' and Column '{columnName}'.");
             }
 
-            // 7. Update Target Plot Service
             plotService.callref = sourcePlotService.callref;
             plotService.status = sourcePlotService.status;
             plotService.assigned = sourcePlotService.assigned;
             plotService.assignedid = sourcePlotService.assignedid;
             plotService.scheduled = sourcePlotService.scheduled;
 
-            // 8. Save Changes
             await _plotServiceRepository.UpdateAsync(plotService);
             await CurrentUnitOfWork.SaveChangesAsync();
-
-            //return "Call Off updated successfully."; 
         }
         catch (UserFriendlyException)
         {
-            throw; // Re-throw if it's already user-friendly
+            throw;
         }
         catch (Exception ex)
         {
@@ -840,7 +831,7 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
             throw new UserFriendlyException("An error occurred while updating the site. Please try again.");
         }
     }
-
+  
     public virtual async Task<List<GetSiteForViewDto>> GetSiteDetailsByCustomerIdAsync(string customerId)
     {
         if (!int.TryParse(customerId, out int parsedCustomerId))
