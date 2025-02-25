@@ -81,7 +81,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         this.isFullScreenMode = isFullScreen;
         this._schedulerUtilities.isAppointmentFetched = false;
         setTimeout(() => {
-          this.cdr.detectChanges();
+          this.scheduler.instance._refresh();
           this._schedulerUtilities.isAppointmentFetched = true;
         }, 1000);
       }

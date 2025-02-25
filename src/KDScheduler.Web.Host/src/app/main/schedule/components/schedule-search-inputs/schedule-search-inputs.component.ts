@@ -17,6 +17,7 @@ export class ScheduleSearchInputsComponent {
   @Input() customerList: customerListModel[] = [];
 
   @Output() onRefreshEvent = new EventEmitter();
+  @Output() onShowApplicatorChanges = new EventEmitter();
   @Output() onClickOnCallOff = new EventEmitter<number>();
   @Output() onCallOffSearch = new EventEmitter<number>();
   @Output() updateAccordionData = new EventEmitter<AccordionDataUpdate>();
@@ -101,7 +102,13 @@ export class ScheduleSearchInputsComponent {
     this.selectedCustomer = new customerListModel();
   }
 
+  showDeletedApplicators = false;
   onCellClick(event: any) {
     this.onClickOnCallOff.emit(event);
+  }
+
+  onShowApplicatorValueChanges(e: any) {
+    this._schedulerUtilities.showDeletedApplicators = this.showDeletedApplicators;
+    this.onShowApplicatorChanges.emit();
   }
 }

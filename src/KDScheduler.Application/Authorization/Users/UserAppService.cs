@@ -1,4 +1,11 @@
-﻿using Abp;
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using System.Threading.Tasks;
+using Abp;
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Authorization.Roles;
@@ -12,10 +19,6 @@ using Abp.Organizations;
 using Abp.Runtime.Session;
 using Abp.UI;
 using Abp.Zero.Configuration;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using KDScheduler.Authorization.Permissions;
 using KDScheduler.Authorization.Permissions.Dto;
 using KDScheduler.Authorization.Roles;
@@ -26,15 +29,12 @@ using KDScheduler.Exporting;
 using KDScheduler.Net.Emailing;
 using KDScheduler.Notifications;
 using KDScheduler.Organizations.Dto;
-using KDScheduler.Url;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Linq.Dynamic.Core;
-using System.Threading.Tasks;
 using KDScheduler.Staffs;
+using KDScheduler.Url;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace KDScheduler.Authorization.Users
 {
@@ -81,7 +81,9 @@ namespace KDScheduler.Authorization.Users
             UserManager userManager,
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
-            IOptions<UserOptions> userOptions, IEmailSettingsChecker emailSettingsChecker)
+            IOptions<UserOptions> userOptions,
+            IEmailSettingsChecker emailSettingsChecker
+        )
         {
             _roleManager = roleManager;
             _userEmailer = userEmailer;
@@ -113,27 +115,19 @@ namespace KDScheduler.Authorization.Users
 
             var userCount = await query.CountAsync();
 
-            var users = await query
-                .OrderBy(input.Sorting)
-                .PageBy(input)
-                .ToListAsync();
+            var users = await query.OrderBy(input.Sorting).PageBy(input).ToListAsync();
 
             var userListDtos = ObjectMapper.Map<List<UserListDto>>(users);
             await FillRoleNames(userListDtos);
 
-            return new PagedResultDto<UserListDto>(
-                userCount,
-                userListDtos
-            );
+            return new PagedResultDto<UserListDto>(userCount, userListDtos);
         }
 
         public async Task<FileDto> GetUsersToExcel(GetUsersToExcelInput input)
         {
             var query = GetUsersFilteredQuery(input);
 
-            var users = await query
-                .OrderBy(input.Sorting)
-                .ToListAsync();
+            var users = await query.OrderBy(input.Sorting).ToListAsync();
 
             var userListDtos = ObjectMapper.Map<List<UserListDto>>(users);
             await FillRoleNames(userListDtos);
@@ -146,17 +140,20 @@ namespace KDScheduler.Authorization.Users
             return await Task.FromResult(EntityExportHelper.GetEntityColumnNames<UserListDto>());
         }
 
-        [AbpAuthorize(AppPermissions.Pages_Administration_Users_Create, AppPermissions.Pages_Administration_Users_Edit)]
+        [AbpAuthorize(
+            AppPermissions.Pages_Administration_Users_Create,
+            AppPermissions.Pages_Administration_Users_Edit
+        )]
         public async Task<GetUserForEditOutput> GetUserForEdit(NullableIdDto<long> input)
         {
             //Getting all available roles
-            var userRoleDtos = await _roleManager.Roles
-                .OrderBy(r => r.DisplayName)
+            var userRoleDtos = await _roleManager
+                .Roles.OrderBy(r => r.DisplayName)
                 .Select(r => new UserRoleDto
                 {
                     RoleId = r.Id,
                     RoleName = r.Name,
-                    RoleDisplayName = r.DisplayName
+                    RoleDisplayName = r.DisplayName,
                 })
                 .ToArrayAsync();
 
@@ -165,10 +162,12 @@ namespace KDScheduler.Authorization.Users
             var output = new GetUserForEditOutput
             {
                 Roles = userRoleDtos,
-                AllOrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(allOrganizationUnits),
+                AllOrganizationUnits = ObjectMapper.Map<List<OrganizationUnitDto>>(
+                    allOrganizationUnits
+                ),
                 MemberedOrganizationUnits = new List<string>(),
                 AllowedUserNameCharacters = _userOptions.Value.AllowedUserNameCharacters,
-                IsSMTPSettingsProvided = await _emailSettingsChecker.EmailSettingsValidAsync()
+                IsSMTPSettingsProvided = await _emailSettingsChecker.EmailSettingsValidAsync(),
             };
 
             if (!input.Id.HasValue)
@@ -178,17 +177,23 @@ namespace KDScheduler.Authorization.Users
                 {
                     IsActive = true,
                     ShouldChangePasswordOnNextLogin = true,
-                    IsTwoFactorEnabled =
-                        await SettingManager.GetSettingValueAsync<bool>(AbpZeroSettingNames.UserManagement
-                            .TwoFactorLogin.IsEnabled),
-                    IsLockoutEnabled =
-                        await SettingManager.GetSettingValueAsync<bool>(AbpZeroSettingNames.UserManagement.UserLockOut
-                            .IsEnabled)
+                    IsTwoFactorEnabled = await SettingManager.GetSettingValueAsync<bool>(
+                        AbpZeroSettingNames.UserManagement.TwoFactorLogin.IsEnabled
+                    ),
+                    IsLockoutEnabled = await SettingManager.GetSettingValueAsync<bool>(
+                        AbpZeroSettingNames.UserManagement.UserLockOut.IsEnabled
+                    ),
                 };
 
-                foreach (var defaultRole in await _roleManager.Roles.Where(r => r.IsDefault).ToListAsync())
+                foreach (
+                    var defaultRole in await _roleManager
+                        .Roles.Where(r => r.IsDefault)
+                        .ToListAsync()
+                )
                 {
-                    var defaultUserRole = userRoleDtos.FirstOrDefault(ur => ur.RoleName == defaultRole.Name);
+                    var defaultUserRole = userRoleDtos.FirstOrDefault(ur =>
+                        ur.RoleName == defaultRole.Name
+                    );
                     if (defaultUserRole != null)
                     {
                         defaultUserRole.IsAssigned = true;
@@ -206,11 +211,16 @@ namespace KDScheduler.Authorization.Users
                 var organizationUnits = await UserManager.GetOrganizationUnitsAsync(user);
                 output.MemberedOrganizationUnits = organizationUnits.Select(ou => ou.Code).ToList();
 
-                var allRolesOfUsersOrganizationUnits = GetAllRoleNamesOfUsersOrganizationUnits(input.Id.Value);
+                var allRolesOfUsersOrganizationUnits = GetAllRoleNamesOfUsersOrganizationUnits(
+                    input.Id.Value
+                );
 
                 foreach (var userRoleDto in userRoleDtos)
                 {
-                    userRoleDto.IsAssigned = await UserManager.IsInRoleAsync(user, userRoleDto.RoleName);
+                    userRoleDto.IsAssigned = await UserManager.IsInRoleAsync(
+                        user,
+                        userRoleDto.RoleName
+                    );
                     userRoleDto.InheritedFromOrganizationUnit =
                         allRolesOfUsersOrganizationUnits.Contains(userRoleDto.RoleName);
                 }
@@ -221,16 +231,20 @@ namespace KDScheduler.Authorization.Users
 
         private List<string> GetAllRoleNamesOfUsersOrganizationUnits(long userId)
         {
-            return (from userOu in _userOrganizationUnitRepository.GetAll()
-                join roleOu in _organizationUnitRoleRepository.GetAll() on userOu.OrganizationUnitId equals roleOu
-                    .OrganizationUnitId
+            return (
+                from userOu in _userOrganizationUnitRepository.GetAll()
+                join roleOu in _organizationUnitRoleRepository.GetAll()
+                    on userOu.OrganizationUnitId equals roleOu.OrganizationUnitId
                 join userOuRoles in _roleRepository.GetAll() on roleOu.RoleId equals userOuRoles.Id
                 where userOu.UserId == userId
-                select userOuRoles.Name).ToList();
+                select userOuRoles.Name
+            ).ToList();
         }
 
         [AbpAuthorize(AppPermissions.Pages_Administration_Users_ChangePermissions)]
-        public async Task<GetUserPermissionsForEditOutput> GetUserPermissionsForEdit(EntityDto<long> input)
+        public async Task<GetUserPermissionsForEditOutput> GetUserPermissionsForEdit(
+            EntityDto<long> input
+        )
         {
             var user = await UserManager.GetUserByIdAsync(input.Id);
             var permissions = PermissionManager.GetAllPermissions();
@@ -238,9 +252,11 @@ namespace KDScheduler.Authorization.Users
 
             return new GetUserPermissionsForEditOutput
             {
-                Permissions = ObjectMapper.Map<List<FlatPermissionDto>>(permissions).OrderBy(p => p.DisplayName)
+                Permissions = ObjectMapper
+                    .Map<List<FlatPermissionDto>>(permissions)
+                    .OrderBy(p => p.DisplayName)
                     .ToList(),
-                GrantedPermissionNames = grantedPermissions.Select(p => p.Name).ToList()
+                GrantedPermissionNames = grantedPermissions.Select(p => p.Name).ToList(),
             };
         }
 
@@ -255,15 +271,16 @@ namespace KDScheduler.Authorization.Users
         public async Task UpdateUserPermissions(UpdateUserPermissionsInput input)
         {
             var user = await UserManager.GetUserByIdAsync(input.Id);
-            var grantedPermissions =
-                PermissionManager.GetPermissionsFromNamesByValidating(input.GrantedPermissionNames);
+            var grantedPermissions = PermissionManager.GetPermissionsFromNamesByValidating(
+                input.GrantedPermissionNames
+            );
             await UserManager.SetGrantedPermissionsAsync(user, grantedPermissions);
         }
 
         public async Task CreateOrUpdateUser(CreateOrUpdateUserInput input)
         {
             if (input.User.Id.HasValue)
-            {                
+            {
                 await UpdateUserAsync(input);
             }
             else
@@ -296,13 +313,9 @@ namespace KDScheduler.Authorization.Users
         {
             Debug.Assert(input.User.Id != null, "input.User.Id should be set.");
 
-            var user = await UserManager.FindByIdAsync(input.User.Id.Value.ToString());
-
-            if (user is null)
-            {
-                throw new AbpException(L("UserNotFound"));
-            }
-
+            var user =
+                await UserManager.FindByIdAsync(input.User.Id.Value.ToString())
+                ?? throw new AbpException(L("UserNotFound"));
             var isEmailChanged = user.EmailAddress != input.User.EmailAddress;
 
             if (isEmailChanged)
@@ -357,7 +370,7 @@ namespace KDScheduler.Authorization.Users
             var user = ObjectMapper.Map<User>(input.User); //Passwords is not mapped (see mapping configuration)
             user.TenantId = AbpSession.TenantId;
             staff.TenantId = (int)user.TenantId;
-            user.Staff = staff;           
+            user.Staff = staff;
             //Set password
             if (input.SetRandomPassword)
             {
@@ -370,7 +383,9 @@ namespace KDScheduler.Authorization.Users
                 await UserManager.InitializeOptionsAsync(AbpSession.TenantId);
                 foreach (var validator in _passwordValidators)
                 {
-                    CheckErrors(await validator.ValidateAsync(UserManager, user, input.User.Password));
+                    CheckErrors(
+                        await validator.ValidateAsync(UserManager, user, input.User.Password)
+                    );
                 }
 
                 user.Password = _passwordHasher.HashPassword(user, input.User.Password);
@@ -390,7 +405,9 @@ namespace KDScheduler.Authorization.Users
             await CurrentUnitOfWork.SaveChangesAsync(); //To get new user's Id.
 
             //Notifications
-            await _notificationSubscriptionManager.SubscribeToAllAvailableNotificationsAsync(user.ToUserIdentifier());
+            await _notificationSubscriptionManager.SubscribeToAllAvailableNotificationsAsync(
+                user.ToUserIdentifier()
+            );
             await _appNotifier.WelcomeToTheApplicationAsync(user);
 
             //Organization Units
@@ -413,9 +430,11 @@ namespace KDScheduler.Authorization.Users
             /* This method is optimized to fill role names to given list. */
             var userIds = userListDtos.Select(u => u.Id);
 
-            var userRoles = await _userRoleRepository.GetAll()
+            var userRoles = await _userRoleRepository
+                .GetAll()
                 .Where(userRole => userIds.Contains(userRole.UserId))
-                .Select(userRole => userRole).ToListAsync();
+                .Select(userRole => userRole)
+                .ToListAsync();
 
             var distinctRoleIds = userRoles.Select(userRole => userRole.RoleId).Distinct();
 
@@ -445,52 +464,69 @@ namespace KDScheduler.Authorization.Users
                     }
                 }
 
-                userListDto.Roles = userListDto.Roles.Where(r => r.RoleName != null).OrderBy(r => r.RoleName).ToList();
+                userListDto.Roles = userListDto
+                    .Roles.Where(r => r.RoleName != null)
+                    .OrderBy(r => r.RoleName)
+                    .ToList();
             }
         }
 
         private IQueryable<User> GetUsersFilteredQuery(IGetUsersInput input)
         {
-            var query = UserManager.Users
-                .WhereIf(input.Role.HasValue, u => u.Roles.Any(r => r.RoleId == input.Role.Value))
-                .WhereIf(input.OnlyLockedUsers,
-                    u => u.LockoutEndDateUtc.HasValue && u.LockoutEndDateUtc.Value > DateTime.UtcNow)
+            var query = UserManager
+                .Users.WhereIf(
+                    input.Role.HasValue,
+                    u => u.Roles.Any(r => r.RoleId == input.Role.Value)
+                )
+                .WhereIf(
+                    input.OnlyLockedUsers,
+                    u => u.LockoutEndDateUtc.HasValue && u.LockoutEndDateUtc.Value > DateTime.UtcNow
+                )
                 .WhereIf(
                     !input.Filter.IsNullOrWhiteSpace(),
                     u =>
-                        u.Name.Contains(input.Filter) ||
-                        u.Surname.Contains(input.Filter) ||
-                        u.UserName.Contains(input.Filter) ||
-                        u.EmailAddress.Contains(input.Filter)
+                        u.Name.Contains(input.Filter)
+                        || u.Surname.Contains(input.Filter)
+                        || u.UserName.Contains(input.Filter)
+                        || u.EmailAddress.Contains(input.Filter)
                 );
 
             if (input.Permissions != null && input.Permissions.Any(p => !p.IsNullOrWhiteSpace()))
             {
-                var staticRoleNames = _roleManagementConfig.StaticRoles.Where(
-                    r => r.GrantAllPermissionsByDefault &&
-                         r.Side == AbpSession.MultiTenancySide
-                ).Select(r => r.RoleName).ToList();
+                var staticRoleNames = _roleManagementConfig
+                    .StaticRoles.Where(r =>
+                        r.GrantAllPermissionsByDefault && r.Side == AbpSession.MultiTenancySide
+                    )
+                    .Select(r => r.RoleName)
+                    .ToList();
 
                 input.Permissions = input.Permissions.Where(p => !string.IsNullOrEmpty(p)).ToList();
 
-                var userIds = from user in query
-                    join ur in _userRoleRepository.GetAll() on user.Id equals ur.UserId into urJoined
+                var userIds =
+                    from user in query
+                    join ur in _userRoleRepository.GetAll()
+                        on user.Id equals ur.UserId
+                        into urJoined
                     from ur in urJoined.DefaultIfEmpty()
                     join urr in _roleRepository.GetAll() on ur.RoleId equals urr.Id into urrJoined
                     from urr in urrJoined.DefaultIfEmpty()
-                    join up in _userPermissionRepository.GetAll()
-                            .Where(userPermission => input.Permissions.Contains(userPermission.Name)) on user.Id equals
-                        up.UserId into upJoined
+                    join up in _userPermissionRepository
+                        .GetAll()
+                        .Where(userPermission => input.Permissions.Contains(userPermission.Name))
+                        on user.Id equals up.UserId
+                        into upJoined
                     from up in upJoined.DefaultIfEmpty()
-                    join rp in _rolePermissionRepository.GetAll()
-                            .Where(rolePermission => input.Permissions.Contains(rolePermission.Name)) on
-                        new {RoleId = ur == null ? 0 : ur.RoleId} equals new {rp.RoleId} into rpJoined
+                    join rp in _rolePermissionRepository
+                        .GetAll()
+                        .Where(rolePermission => input.Permissions.Contains(rolePermission.Name))
+                        on new { RoleId = ur == null ? 0 : ur.RoleId } equals new { rp.RoleId }
+                        into rpJoined
                     from rp in rpJoined.DefaultIfEmpty()
-                    where (up != null && up.IsGranted) ||
-                          (up == null && rp != null && rp.IsGranted) ||
-                          (up == null && rp == null && staticRoleNames.Contains(urr.Name))
-                    group user by user.Id
-                    into userGrouped
+                    where
+                        (up != null && up.IsGranted)
+                        || (up == null && rp != null && rp.IsGranted)
+                        || (up == null && rp == null && staticRoleNames.Contains(urr.Name))
+                    group user by user.Id into userGrouped
                     select userGrouped.Key;
 
                 query = UserManager.Users.Where(e => userIds.Contains(e.Id));

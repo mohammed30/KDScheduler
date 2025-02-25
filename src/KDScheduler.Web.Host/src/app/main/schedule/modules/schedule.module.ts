@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { AppSharedModule } from '@app/shared/app-shared.module';
 import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
-import { MaterialModule } from '@app/shared/modules/material.module';
 import { CustomerSummaryPopupComponent } from '../components/customer-summary-popup/customer-summary-popup.component';
 import { InOfficePopupComponent } from '../components/in-office-popup/in-office-popup.component';
 import { OutstandingTaskPopupComponent } from '../components/outstanding-task-popup/outstanding-task-popup.component';
@@ -22,6 +21,8 @@ import { CallOffColorComponent } from '../components/call-off-color/call-off-col
 import { SchedulerUtilitiesService } from '../services/scheduler-utilities.service';
 import { SchedulerMapperService } from '../services/scheduler-mapper.service';
 import { SchedulerAccordionComponent } from '../components/scheduler-accordion/scheduler-accordion.component';
+import { BrowserModule } from '@angular/platform-browser';
+import { CommonModule } from '@angular/common';
 
 @NgModule({
   providers: [schedulerQueryService, SchedulerMapperService, schedulerCommandService, SchedulerUtilitiesService],
@@ -42,7 +43,7 @@ import { SchedulerAccordionComponent } from '../components/scheduler-accordion/s
     OutstandingTaskPopupComponent,
     EditOrAddSnagCalloffComponent,
   ],
-  imports: [AppSharedModule, ScheduleRoutingModule, DevExtreemModule, MaterialModule],
+  imports: [AppSharedModule, ScheduleRoutingModule, DevExtreemModule, CommonModule],
   exports: [EditOrAddSnagCalloffComponent, DeletedCalloffsComponent],
 })
 export class ScheduleModule {}
