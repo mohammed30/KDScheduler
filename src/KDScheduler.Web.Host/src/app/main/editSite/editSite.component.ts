@@ -821,7 +821,7 @@ toggleColorFilter(colorId: string, column: string) {
      }
       private addNewNote() {
       this._schedulerCommandService
-        .addNewNoteToSite(this.siteId, this.newNoteText, this.flagAsImportant)
+        .addNewNoteToSite(Number(this.siteId), this.newNoteText, this.flagAsImportant)
         .pipe(take(1))
         .subscribe({
           next: () => {
