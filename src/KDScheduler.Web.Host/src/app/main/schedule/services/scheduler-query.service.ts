@@ -73,19 +73,21 @@ export class schedulerQueryService {
       );
   }
 
-  getApplicators(): Observable<Resource[]> {
-    return this.http.get<any[]>(`${this.apiUrl}Staff/GetApplicators`).pipe(
-      map((res: any) => {
-        const result = res.result as applicatorModel[];
-        return result.map((applicator) => ({
-          id: applicator.id,
-          text: applicator.fullname,
-          wagetype: applicator.wagetype,
-          applicatorId: applicator.applicator,
-          color: this.getApplicatorColor(applicator.admin),
-        }));
-      }),
-    );
+  getApplicators(showDeletedApplicators: boolean): Observable<Resource[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}Staff/GetApplicators?showDeletedApplicators=${showDeletedApplicators}`)
+      .pipe(
+        map((res: any) => {
+          const result = res.result as applicatorModel[];
+          return result.map((applicator) => ({
+            id: applicator.id,
+            text: applicator.fullname,
+            wagetype: applicator.wagetype,
+            applicatorId: applicator.applicator,
+            color: this.getApplicatorColor(applicator.admin),
+          }));
+        }),
+      );
   }
 
   getApplicatorColor(admin: number): string {

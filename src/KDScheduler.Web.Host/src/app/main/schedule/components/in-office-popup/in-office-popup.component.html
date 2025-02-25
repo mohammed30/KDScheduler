@@ -9,17 +9,31 @@
   [closeOnOutsideClick]="true"
   [title]="popupData.type + ' Settings'"
 >
-  <!-- Popup Content -->
+  <!-- Popup Content Template -->
   <div *dxTemplate="let data of 'content'" class="p-4 bg-gray-50 rounded-lg space-y-6">
-    <!-- Title -->
-    <h3 class="text-lg font-semibold text-gray-700 mb-2">Configure Availability</h3>
+    <!-- Header -->
+    <header>
+      <h3 class="text-xl font-semibold text-gray-700 mb-4">Configure Availability</h3>
+    </header>
 
-    <dx-radio-group
-      [items]="availabilityOptions"
-      [(value)]="selectedOption"
-      valueExpr="value"
-      displayExpr="label"
-    ></dx-radio-group>
+    <!-- Availability Options -->
+    <section>
+      <dx-radio-group
+        [items]="availabilityOptions"
+        [(value)]="selectedOption"
+        valueExpr="value"
+        displayExpr="label"
+        class="mb-4"
+      ></dx-radio-group>
+    </section>
+
+    <!-- Duration Slider (Custom Option) -->
+    <section *ngIf="selectedOption === 'custom'">
+      <label class="block text-gray-600 text-sm mb-1">Duration ({{ durationPercentage }}% of Workday)</label>
+      <dx-slider [min]="5" [max]="100" [step]="5" [(value)]="durationPercentage"></dx-slider>
+    </section>
+
+    <!-- Load Panel -->
     <dx-load-panel [visible]="isDataSaved"></dx-load-panel>
   </div>
 
@@ -28,7 +42,7 @@
     widget="dxButton"
     toolbar="bottom"
     location="after"
-    [options]="button.options"
     *ngFor="let button of toolbarButtons"
+    [options]="button.options"
   ></dxi-toolbar-item>
 </dx-popup>

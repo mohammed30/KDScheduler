@@ -18,6 +18,7 @@
             [customerList]="_schedulerUtilities.customerList"
             (onRefreshEvent)="_schedulerUtilities.onRefreshEvent(cdr, scheduler)"
             (updateAccordionData)="_schedulerUtilities.updateAccordionData($event)"
+            (onShowApplicatorChanges)="_schedulerUtilities.onRefreshEvent(cdr, scheduler)"
             (onCallOffSearch)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
             (onClickOnCallOff)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
           ></app-schedule-search-inputs>

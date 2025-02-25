@@ -1,37 +1,36 @@
 <div class="flex flex-wrap justify-between items-center mb-4 w-full">
-  <!-- Left Section: Inputs -->
-  <div class="flex flex-wrap items-center gap-4 w-full md:w-3/5">
-    <!-- Search Call-Offs -->
-    <div class="flex-1">
-      <dx-text-box
-        [(value)]="searchCallOffs"
-        placeholder="Search Call-Offs using Call-Off Reference"
-        stylingMode="filled"
-        class="w-full"
-        (onValueChanged)="onSearchCallRef($event)"
-      ></dx-text-box>
-    </div>
+  <div class="flex items-center gap-4 w-full md:w-3/5">
+    <dx-text-box
+      stylingMode="filled"
+      class="w-full flex-1"
+      [(value)]="searchCallOffs"
+      (onValueChanged)="onSearchCallRef($event)"
+      label="Search Call-Offs using Call-Off Reference"
+    ></dx-text-box>
 
-    <!-- Search Customers -->
-    <div class="flex-1">
-      <dx-autocomplete
-        valueExpr="text"
-        displayExpr="text"
-        stylingMode="filled"
-        #customerAutocomplete
-        [(value)]="searchCustomers"
-        class="w-full"
-        placeholder="Search Customers"
-        [dataSource]="filteredCustomerList"
-        (onValueChanged)="filterCustomerList()"
-        (onSelectionChanged)="onCustomerSelected($event)"
-        (onFocusIn)="showAllCustomers(customerAutocomplete)"
-      ></dx-autocomplete>
-    </div>
+    <dx-autocomplete
+      valueExpr="text"
+      displayExpr="text"
+      stylingMode="filled"
+      class="w-full flex-1"
+      #customerAutocomplete
+      label="Search Customers"
+      [(value)]="searchCustomers"
+      [dataSource]="filteredCustomerList"
+      (onValueChanged)="filterCustomerList()"
+      (onSelectionChanged)="onCustomerSelected($event)"
+      (onFocusIn)="showAllCustomers(customerAutocomplete)"
+    ></dx-autocomplete>
+
+    <dx-check-box
+      class="w-full flex-1"
+      text="Show Deleted Applicators"
+      [(value)]="showDeletedApplicators"
+      (onValueChanged)="onShowApplicatorValueChanges($event)"
+    ></dx-check-box>
   </div>
 
-  <!-- Right Section: Buttons -->
-  <div class="flex flex-wrap gap-2 mt-4 md:mt-0">
+  <div class="flex gap-2 mt-4 md:mt-0">
     <dx-button
       icon="trash"
       [type]="'danger'"

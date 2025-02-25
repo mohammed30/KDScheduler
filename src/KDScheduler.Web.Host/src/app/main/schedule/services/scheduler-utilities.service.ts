@@ -25,6 +25,7 @@ export class SchedulerUtilitiesService {
   currentView = 'Week View';
   isAccordionVisible = false;
   isAppointmentFetched = false;
+  showDeletedApplicators = false;
   applicators: Resource[] = [];
   outStandingTasks: Task[] = [];
   cancellationTasks: Task[] = [];
@@ -52,6 +53,16 @@ export class SchedulerUtilitiesService {
     this.createSchedulerView('Day View', 'timelineDay'),
     this.createSchedulerView('Month View', 'timelineMonth'),
   ];
+
+  private _slotHeight: number = 80;
+  get slotHeight(): number {
+    return this._slotHeight;
+  }
+  set slotHeight(val: number) {
+    this._slotHeight = val;
+    // Update the CSS variable on the document's root element
+    document.documentElement.style.setProperty('--slot-height', `${val}px`);
+  }
 
   //----------- ToolTip ------------------------
   private tooltipElement: HTMLElement | null = null;
@@ -714,7 +725,7 @@ export class SchedulerUtilitiesService {
 
   getApplicators() {
     this._schedulerQuery
-      .getApplicators()
+      .getApplicators(this.showDeletedApplicators)
       .pipe(take(1))
       .subscribe({
         next: (applicators) => {

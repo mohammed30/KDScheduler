@@ -1,11 +1,6 @@
-h2 {
-    font-size: 1.25rem;
-  }
-  mat-radio-group {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .mat-radio-button {
-    margin-left: 0;
-  }
+::ng-deep .dx-slider-bar {
+  background-color: transparent !important;
+  height: 4px !important;
+  border: none !important;
+  background: transparent !important;
+}
