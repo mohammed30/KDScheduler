@@ -101,7 +101,53 @@ public class ColoursAppService : KDSchedulerAppServiceBase, IColoursAppService
         }
         return new PagedResultDto<GetColoursForViewDto>(totalCount, results);
     }
+    public virtual async Task<PagedResultDto<GetColoursForViewDto>> GetAllColoursService()
+    {
+        var filteredColours = _coloursRepository
+            .GetAll().Where(x => !x.deleted);
 
+
+        var pagedAndFilteredColours = filteredColours
+            .OrderBy(x => x.colour);
+            //.PageBy(input);
+
+        var colours =
+            from o in pagedAndFilteredColours
+            select new
+            {
+                o.Id,
+                o.colour,
+                o.rgb,
+                o.deleted,
+                o.special,
+                o.last_update,
+            };
+
+        var totalCount = await filteredColours.CountAsync();
+
+        var dbList = await colours.ToListAsync();
+        var results = new List<GetColoursForViewDto>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetColoursForViewDto()
+            {
+                Colours = new ColoursDto
+                {
+                    // id = o.Id,
+                    colour = o.colour,
+                    rgb = o.rgb,
+                    deleted = o.deleted,
+                    special = o.special,
+                    last_update = BitConverter.ToString(o.last_update),
+                    Id = o.Id,
+                },
+            };
+
+            results.Add(res);
+        }
+        return new PagedResultDto<GetColoursForViewDto>(totalCount, results);
+    }
     public virtual async Task<GetColoursForViewDto> GetColoursForView(int id)
     {
         var colours = await _coloursRepository.GetAsync(id);

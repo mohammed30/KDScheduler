@@ -10,11 +10,17 @@ using Abp.Extensions;
 using Abp.Linq.Extensions;
 using Abp.UI;
 using KDScheduler.Authorization;
+using KDScheduler.Colour;
+using KDScheduler.Customers.Dtos;
 using KDScheduler.Dto;
 using KDScheduler.Exporting;
 using KDScheduler.Plot_colour.Dtos;
+using KDScheduler.Plot_services.Dtos;
+using KDScheduler.Plots;
+using KDScheduler.Sites;
 using KDScheduler.Storage;
 using Microsoft.EntityFrameworkCore;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace KDScheduler.Plot_colour
 {
@@ -22,10 +28,11 @@ namespace KDScheduler.Plot_colour
     public class Plot_coloursAppService : KDSchedulerAppServiceBase, IPlot_coloursAppService
     {
         private readonly IRepository<Plot_colours> _plot_coloursRepository;
-
-        public Plot_coloursAppService(IRepository<Plot_colours> plot_coloursRepository)
+        private readonly IRepository<Colours> _coloursRepository;
+        public Plot_coloursAppService(IRepository<Plot_colours> plot_coloursRepository,IRepository<Colours> coloursRepository)
         {
             _plot_coloursRepository = plot_coloursRepository;
+            _coloursRepository = coloursRepository;
         }
 
         public virtual async Task<PagedResultDto<GetPlot_coloursForViewDto>> GetAll(
@@ -101,6 +108,127 @@ namespace KDScheduler.Plot_colour
 
             return new PagedResultDto<GetPlot_coloursForViewDto>(totalCount, results);
         }
+        public async Task<List<GetPlotColoursForViewDto>> GetPlotColoursByPlotIdAsync(string plotId)
+        {
+            try
+            {
+                // Convert string plotId to int
+                if (!int.TryParse(plotId, out int inPlotId))
+                {
+                    throw new ArgumentException("Invalid Plot ID.");
+                }
+
+                // Query and group data
+                var dbList = await _plot_coloursRepository.GetAll()
+                    .Where(pc => pc.plotid == inPlotId) // Filter by Plot ID
+                    .GroupBy(pc => new { pc.Service_name, pc.Sub_Service_Name, pc.Colour_ID }) // Group by columns
+                    .Select(g => new
+                    {
+                        ServiceName = g.Key.Service_name,
+                        SubServiceName = g.Key.Sub_Service_Name,
+                        ColourId = g.Key.Colour_ID,
+                        Qty = g.Count() // Count grouped records
+                    })
+                    .ToListAsync(); // Execute query
+
+                // Get Colour Name and RGB values from "colours" table
+                var colourIds = dbList.Select(d => d.ColourId).Distinct().ToList();
+                var colours = await _coloursRepository.GetAll()
+                    .Where(c => colourIds.Contains(c.Id))
+                    .Select(c => new { c.Id, c.colour, c.rgb }) // Fetch Colour Name & RGB
+                    .ToDictionaryAsync(c => c.Id, c => new { c.colour, c.rgb });
+
+                // Map to DTO
+                var results = dbList.Select(item => new GetPlotColoursForViewDto
+                {
+                    PlotColours = new Plot_coloursDto
+                    {
+                        plotid = inPlotId, // Assigning plotId since it's grouped
+                        Service_name = item.ServiceName,
+                        Sub_Service_Name = item.SubServiceName,
+                        Colour_ID = item.ColourId,
+                        Colour_Name = colours.ContainsKey(item.ColourId) ? colours[item.ColourId].colour : "Unknown", // Assign Colour Name
+                        HexColor = colours.ContainsKey(item.ColourId) ? ConvertRgbToHex(colours[item.ColourId].rgb) : "#CCCCCC" // Convert RGB to HEX
+                    }
+                }).ToList();
+
+                return results;
+            }
+            catch (ArgumentException argEx)
+            {
+                Console.WriteLine($"[ERROR] Invalid input: {argEx.Message}");
+                return new List<GetPlotColoursForViewDto>(); // Return empty list on input error
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] Failed to retrieve plot colours: {ex.Message}");
+                return new List<GetPlotColoursForViewDto>(); // Return empty list on general error
+            }
+        }
+
+        private string ConvertRgbToHex(int rgb)
+        {
+            return $"#{rgb:X6}"; // Converts integer RGB to HEX format
+        }
+        //public async Task<List<GetPlotColoursForViewDto>> GetPlotColoursByPlotIdAsync(string plotId)
+        //{
+        //    try
+        //    {
+        //        // Convert string plotId to int
+        //        if (!int.TryParse(plotId, out int inPlotId))
+        //        {
+        //            throw new ArgumentException("Invalid Plot ID.");
+        //        }
+
+        //        // Query and group data
+        //        var dbList = await _plot_coloursRepository.GetAll()
+        //            .Where(pc => pc.plotid == inPlotId) // Filter by Plot ID
+        //            .GroupBy(pc => new { pc.Service_name, pc.Sub_Service_Name, pc.Colour_ID }) // Group by columns
+        //            .Select(g => new
+        //            {
+        //                ServiceName = g.Key.Service_name,
+        //                SubServiceName = g.Key.Sub_Service_Name,
+        //                ColourId = g.Key.Colour_ID,
+        //                Qty = g.Count() // Count grouped records
+        //            })
+        //            .ToListAsync(); // Execute query
+
+        //        // Map to DTO
+        //        var results = dbList.Select(item => new GetPlotColoursForViewDto
+        //        {
+        //            PlotColours = new Plot_coloursDto
+        //            {
+        //                plotid = inPlotId, // Assigning plotId since it's grouped
+        //                Service_name = item.ServiceName,
+        //                Sub_Service_Name = item.SubServiceName,
+        //                Colour_ID = item.ColourId,
+        //                // Add default values for other fields if needed
+        //                // qty = item.Qty,
+        //                // unit_cost = 0,
+        //                // price = 0,
+        //                // callref = "",
+        //                // scheduled = null,
+        //                // assigned = null,
+        //                // completed = null,
+        //                // houseID = 0,
+        //                // status = ""
+        //            }
+        //        }).ToList();
+
+        //        return results;
+        //    }
+        //    catch (ArgumentException argEx)
+        //    {
+        //        Console.WriteLine($"[ERROR] Invalid input: {argEx.Message}");
+        //        return new List<GetPlotColoursForViewDto>(); // Return empty list on input error
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Console.WriteLine($"[ERROR] Failed to retrieve plot colours: {ex.Message}");
+        //        return new List<GetPlotColoursForViewDto>(); // Return empty list on general error
+        //    }
+        //}
+
 
         public virtual async Task<GetPlot_coloursForViewDto> GetPlot_coloursForView(int id)
         {

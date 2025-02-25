@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges } from '@angular/core';
 // import { VCalloffService } from '../../models/vcall-off-service-model';
 // import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { take, takeLast } from 'rxjs';
+import { catchError, take, takeLast, tap, throwError } from 'rxjs';
 import { Appointment, calloffUpdateModel } from '../../models/calloff-model';
 // import { StatusClasses } from '../../Enums/status-classes';
 // import { schedulerCommandService } from '../../services/scheduler-command.service';
@@ -12,14 +12,17 @@ import { schedulerQueryService } from '@app/main/schedule/services/scheduler-que
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { UpdateCallOffParameters } from '@app/main/schedule/models/selected-service-dto';
 import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
-import {  StatusClassesWithGradient } from '@app/main/schedule/Enums/status-classes';
+import { StatusClassesWithGradient } from '@app/main/schedule/Enums/status-classes';
 import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler-utilities.service';
 import { DateTime } from '@node_modules/@types/luxon';
+import { EditSiteAppServiceProxy ,Tab, TabService} from '../../editSite.service';
+import { SchedulerMapperService } from '@app/main/schedule/services/scheduler-mapper.service';
 
 @Component({
   selector: 'app-edit-call-off-site',
   templateUrl: './edit-call-off-site.component.html',
   styleUrls: ['./edit-call-off-site.component.css'],
+  providers: [TabService], 
 })
 export class EditCallOffSiteComponent  implements OnInit {
   @Input() isPopupVisible: boolean;
@@ -28,13 +31,23 @@ export class EditCallOffSiteComponent  implements OnInit {
   isShowEditCalloffpopupVisible :boolean = true;
   @Input() callOffData: calloffUpdateModel;
   @Input() plotId :string;
-
+  employees: Tab[];
   callOffServices: any;
   updatedService: VCalloffService[] = [];
   isColorPopupVisible: boolean = false;
+  dataSourceExestingCalloff: any;
+  dataSourcePartComplete: any;
   reminderDate: Date | null;
   colours: ColoursDto[];
   isSaving = false;
+  isShowButtonVisible: boolean = false;
+  MainGridSelectedRowData:  any[] = [];
+  PartCallOffGridRowData: any = null; 
+  isDrawerOpen: any;
+  toggleDrawer() {
+    this.isDrawerOpen = !this.isDrawerOpen;
+        console.log('Drawer toggled:', this.isDrawerOpen); // Debugging
+  }
 
   closeButtonOptions = {
     text: 'Close',
@@ -63,6 +76,7 @@ export class EditCallOffSiteComponent  implements OnInit {
   ];
 
   private _totalPrice: number = 0;
+  CalloffDataSource: any;
 
   get totalPrice(): number {
     return this._totalPrice;
@@ -73,16 +87,52 @@ export class EditCallOffSiteComponent  implements OnInit {
   }
 
   constructor(
-    private _scedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
-  ) {}
+    private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private TabService: TabService,private _schedulerMapper: SchedulerMapperService, private _scedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
+  ) {
+    this.employees = TabService.getEmployees();
+  }
   ngOnInit(): void {
-    debugger
+    // this.callOffData.siteId ="544";
+    this.GetSitePartCompleteById(this.callOffData.siteId);
+    // this.GetSiteExestingCalloffById(this.callOffData.siteId);
     this.loadCallOffServices();
+    this.GetCalloffDetails(this.callOffData.callRef.toString());
   }
 
   ngOnChanges(): void {
-    // this.loadCallOffServices();
+    this.loadCallOffServices();
     // if (this.callOffData.colors.trim()) this.loadColors();
+  }
+      
+  GetSitePartCompleteById(siteId: string) {
+    this._EditSiteAppServiceProxy.GetSitePartCompleteById(siteId).subscribe({
+     next: (response) => {
+       const itemsArray = response.body.result.items;
+       this.dataSourcePartComplete = itemsArray.map((item) => item.calloff);
+       console.log(this.dataSourcePartComplete, "this.dataSourcePartComplete5");
+     },
+     error: (err) => {
+         console.error('Error saving reminder:', err);
+     },
+ });
+}
+  getCallOffTypeName(typeIdObj: { typeid?: number }): string {
+    const callOffTypeMap = {
+      0: 'CallOff',
+      1: 'Snag',
+      2: 'SiteVisit',
+      3: 'Extra',
+      4: 'SnagExtra',
+      5: 'Meeting',
+      6: 'InOffice',
+      7: 'SickAndHoliday',
+      9: 'SnagCallOff',
+      10: 'UnAvailable'
+    };
+  
+    return typeIdObj && typeIdObj.typeid !== undefined 
+      ? callOffTypeMap[typeIdObj.typeid] || 'Unknown' 
+      : 'Unknown';
   }
   updateTotal() {
     return this.totalPrice;
@@ -106,6 +156,31 @@ export class EditCallOffSiteComponent  implements OnInit {
   //       },
   //     });
   // }
+  GetCalloffDetails(calloffid: string) {
+    this._EditSiteAppServiceProxy
+        .GetCalloffDetails(calloffid)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                const itemsArray = response.body.result.items;
+                this.CalloffDataSource = itemsArray.map((item) => item.calloff);
+                // console.log(this.CalloffDataSource , "this.CalloffDataSource ");
+                this.callOffData.callRef=Number(this.CalloffDataSource[0]?.callref);
+                this.callOffData.datescheduled=this.CalloffDataSource[0]?.datescheduled;
+                this.callOffData.requestedBy=this.CalloffDataSource[0]?.requested_by;
+                this.callOffData.noOfStaff=this.CalloffDataSource[0]?.index_staff_number;
+                this.callOffData.sitetext=this.CalloffDataSource[0]?.sitetext;
+                this.callOffData.date=this.CalloffDataSource[0]?.date_created;
+                this.callOffData.otherJobs=this.CalloffDataSource[0]?.job_notes;
+                this.callOffData.otherPrice=this.CalloffDataSource[0]?.totalprice;
+                this.callOffData.fitToCancellation=this.CalloffDataSource[0]?.date_created;
+                this.callOffData.am=this.CalloffDataSource[0]?.am;
+                this.callOffData.notes=this.CalloffDataSource[0]?.notes;
+                // this.callRef=Number(this.CalloffDataSource[0]?.callref);
+                // this.calloffId =Number(this.CalloffDataSource[0]?.id);
+            },
+        });
+  }
   loadCallOffServices() {
     this._scedulerQuery
       .getVCallOffServices(this.callOffData.callRef)
@@ -139,17 +214,49 @@ export class EditCallOffSiteComponent  implements OnInit {
   // updateTotal() {
   //   return this.totalPrice + this.callOffData.notesprice;
   // }
+  addToExistingCallOff(){
+    this.AddToExistingCallOff();
+  }
+  addToNewCallOff(){
 
+    this.SaveNewCallOff();
+  }
   saveCallOff() {
+    debugger;
     if (this.isSaving) return;
 
     this.isSaving = true;
+
     const model = new UpdateCallOffParameters();
-    if (this.reminderDate) model.reminderDate = this.reminderDate.toISOString();
-    else model.reminderDate = null;
+    
+  
+    model.input = new CalloffDto(); 
+
+    if (this.reminderDate) {
+        model.reminderDate = this.reminderDate.toISOString();
+    } else {
+        model.reminderDate = null;
+    }
+
     model.updatedServices = this.updatedService;
     model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
-    // model.input = this._schedulerCommand.mapCalloffToAppointment(this.callOffData);
+
+  
+    // model.input.callref = this.callOffData?.callRef;
+    model.input.duration = this.callOffData?.duration ?? 1; 
+    model.input.job_notes = this.callOffData?.jobNotes;
+    model.input.notes = this.callOffData?.notes;
+    model.input.am = this.callOffData?.am ?? false;
+    // model.input.index_staff_number = this.callOffData.index_staff_number;
+    // model.input.index_staff_qty = this.callOffData?.index_staff_qty;
+    model.input.colours = '';
+    model.input.notesprice = this.callOffData?.notesprice;
+    model.input.requested_by = this.callOffData?.requestBy ;
+    model.input.plot_description = this.callOffData?.plot_description;
+    model.input.next_available = false;
+    model.input.sitetext = this.callOffData?.sitetext ;
+    
+    model.input.index_staff_qty= this.callOffData?.noOfStaff ;
 
     this._schedulerCommand
       .UpdateCallOff(model)
@@ -169,23 +276,192 @@ export class EditCallOffSiteComponent  implements OnInit {
           this.isSaving = false;
         },
       });
+}
+
+SaveNewCallOff() {
+  if (!this.callOffData) {
+      console.error('Call Off data is missing.');
+      return;
+  }
+  this.callOffData.targetCellsData = this.MainGridSelectedRowData
+  .filter(row => row.status === 9)
+  .map(row => row.id);
+
+  // Ensure selected rows exist
+  if (this.MainGridSelectedRowData && this.MainGridSelectedRowData.length > 0) {
+      console.log("Updating callOffData from selected rows:", this.MainGridSelectedRowData);
+      debugger;
+
+      // Store all selected row IDs
+      this.callOffData.targetCellsData = this.MainGridSelectedRowData.map(row => row.id);
+
+      // Check if any selected row has status = 9
+      const hasStatus9 = this.MainGridSelectedRowData.some(row => row.status === 9);
+      if (hasStatus9) {
+          console.warn("One or more selected rows have status = 9. Processing accordingly...");
+          this._schedulerCommand.ShowMessage('Selected row(s) contain status = 9.', MessagesTypes.warning);
+      }
+
+      // Update service description from the first selected row
+      this.callOffData.service_description = this.MainGridSelectedRowData[0]?.serviceName || this.callOffData.service_description;
+
+      // Force status to 4
+      this.callOffData.status = 4;
+  } else {
+      console.warn("No row selected from MainGrid.");
   }
 
-  // closePopup() {
-  //   this.isPopupVisible = false;
-  //   // this.onClose.emit(this.callOffData);
-  //   this.onClose.emit(this.callOffData);
-  // }
+  this.isSaving = true;
+
+  const model = new CalloffDto();
+  model.am = this.callOffData.am;
+  model.staffid = this.callOffData.staffId;
+  model.sitetext = this.callOffData.site;
+  model.typeid = this.callOffData.typeId;
+  model.status = this.callOffData.status;
+  model.callref = this.callOffData.callRef;
+  model.duration = this.callOffData.duration;
+  model.job_notes = this.callOffData.jobNotes || '';
+  model.plot_description = this.callOffData.plots;
+  model.requested_by = this.callOffData.requestBy;
+  model.index_staff_qty = this.callOffData.noOfStaff || 1;
+  model.service_description = this.callOffData.service_description || '';
+  model.totalprice = this.callOffData.applicatorPrice;
+  model.datescheduled = this.callOffData.datescheduled;
+  model.hide_site_notes = this.callOffData.hideSiteNotes;
+  model.next_available =false;
+  model.hide_spec_notes = this.callOffData.hideSpecificationNotes;
+  model.siteid = Number(this.callOffData.siteId);
+
+  this._EditSiteAppServiceProxy.SaveNewCallOffe(model)
+      .pipe(
+          take(1),
+          tap((newSavedCalloff: any) => {
+              console.log('Call Off saved:', newSavedCalloff);
+              this._schedulerCommand.ShowMessage(`Call Off saved successfully`, MessagesTypes.success);
+
+              const callref = newSavedCalloff?.result?.callref;
+              if (!callref) {
+                  console.error('CallRef is missing from the response.');
+                  return;
+              }
+
+              const plotserviceIds = this.callOffData.targetCellsData;
+              console.log("Updating plot service call-offs for:", plotserviceIds);
+
+              this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(plotserviceIds, callref)
+                  .pipe(take(1))
+                  .subscribe({
+                      next: () => {
+                          this.isSaving = false;
+                          this.isPopupVisible = false;
+                          this.onClose.emit(true);
+                      },
+                      error: (updateError) => {
+                          console.error('Error updating plot service call-off:', updateError);
+                          this._schedulerCommand.ShowMessage('Failed to update Call Off.', MessagesTypes.error);
+                      }
+                  });
+
+          }),
+          catchError(error => {
+              console.error('Error saving Call Off:', error);
+              this._schedulerCommand.ShowMessage('Failed to save Call Off.', MessagesTypes.error);
+              return throwError(() => error);
+          })
+      )
+      .subscribe({
+          next: () => {
+              this.isSaving = false;
+          },
+          error: () => {
+              this.isSaving = false;
+          }
+      });
+}
+
+AddToExistingCallOff() {
+  if (!this.callOffData) {
+      console.error('Call Off data is missing.');
+      return;
+  }
+
+  // Ensure there are selected rows in MainGrid
+  if (!this.MainGridSelectedRowData || this.MainGridSelectedRowData.length === 0) {
+      console.warn("No row selected from MainGrid.");
+      this._schedulerCommand.ShowMessage('Please select at least one row from MainGrid.', MessagesTypes.warning);
+      return;
+  }
+
+  // Filter and get only rows where status = 9
+  const filteredRows = this.MainGridSelectedRowData.filter(row => row.status === 9);
+
+  // Validate if at least one row has status = 9
+  if (filteredRows.length === 0) {
+      console.warn("No selected row has status = 9. Operation not allowed.");
+      this._schedulerCommand.ShowMessage('At least one selected row must have status = 9.', MessagesTypes.error);
+      return;
+  }
+
+  // Store filtered row IDs
+  this.callOffData.targetCellsData = filteredRows.map(row => row.id);
+  console.log("Processing rows with status = 9:", this.callOffData.targetCellsData);
+
+  // Ensure a row is selected in PartGrid to update callRef
+  if (!this.PartCallOffGridRowData) {
+      console.warn("No row selected from PartGrid.");
+      this._schedulerCommand.ShowMessage('Please select a row from PartGrid to update CallRef.', MessagesTypes.warning);
+      return;
+  }
+
+  // Update callRef from PartGrid selected row
+  const existingCallRef = this.PartCallOffGridRowData.callref;
+  if (!existingCallRef) {
+      console.error("Selected PartGrid row does not have a valid callRef.");
+      this._schedulerCommand.ShowMessage('Selected row from PartGrid does not have a valid CallRef.', MessagesTypes.error);
+      return;
+  }
+
+  console.log("Updating to existing CallRef:", existingCallRef);
+
+  this.isSaving = true;
+
+  this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(this.callOffData.targetCellsData, existingCallRef)
+      .pipe(take(1))
+      .subscribe({
+          next: () => {
+              console.log("Successfully added to existing CallOff:", existingCallRef);
+              this._schedulerCommand.ShowMessage(`Added to existing CallOff ${existingCallRef} successfully`, MessagesTypes.success);
+              this.isSaving = false;
+              this.isPopupVisible = false;
+              this.onClose.emit(true);
+          },
+          error: (updateError) => {
+              console.error('Error adding to existing CallOff:', updateError);
+              this._schedulerCommand.ShowMessage('Failed to add to existing CallOff.', MessagesTypes.error);
+              this.isSaving = false;
+          }
+      });
+}
+ 
+onPartCallOffGridSelectionChanged(e: any){
+  if (e.selectedRowsData.length > 0) {
+    debugger
+    this.PartCallOffGridRowData = e.selectedRowsData[0];
+    // console.log("PartCallOffGridRowData   Data:", this.PartCallOffGridRowData);
+  } else {
+    this.PartCallOffGridRowData = null; 
+  }
+}
+
   closePopup(refreshData: boolean): void {
     this.isPopupVisible = false;
-    // this.refreshData =false;
     this.onClose.emit(refreshData);
   }
   onRowPrepared(e: any): void {
     if (e.rowType === 'data') {
       const status = e.data.status;
-      const typeId = e.data.typeId;
-
+      const typeId = e.data.typeid;
       e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
       const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
@@ -193,8 +469,13 @@ export class EditCallOffSiteComponent  implements OnInit {
   }
 
   onSelectionChanged(e: any): void {
+    if (e.selectedRowsData.length > 0) {
+      this.MainGridSelectedRowData = e.selectedRowsData;
+      console.log("Selected Row Data:", this.MainGridSelectedRowData);
+    } else {
+      this.MainGridSelectedRowData = []; 
+    }
     if (!e.selectedRowsData.length && !e.currentDeselectedRowKeys.length) return;
-
     e.selectedRowsData.forEach((row: VCalloffService) => {
       this.updateRowSelection(row.id, true, -row.price);
     });
@@ -204,6 +485,11 @@ export class EditCallOffSiteComponent  implements OnInit {
     });
 
     this.callOffServices = [...this.callOffServices];
+    if (e.selectedRowsData.length > 0) {
+      this.isShowButtonVisible = e.selectedRowsData.some(row => row.status === 9);
+    } else {
+      this.isShowButtonVisible = false;
+    }
   }
 
   private updateRowSelection(rowId: number, isRemoved: boolean, priceChange: number): void {

@@ -1125,12 +1125,13 @@ table tbody tr:nth-child(even) {
 .blue { background-color: #60a5fa; }
 .pink { background-color: #f9a8d4; }
 
-/* .unknown{background-color: #FFC8C8;} */
-.Unassigned {background-color:#FFC8C8}
+/* .unknown{background-color: #FFFFC8;} */
+.Unassigned{background-color: #FFFFC8;}
+.Unscheduled{background-color:#FFC8C8}
 .Unauthorised{background-color:#C8FFC8}
 .Reminder { background-color: #FDC48A; }
 .Assigned { background-color: #C8FFC8; }
-.PartAssigned { background-color: #c8c8ff; }
+.PartAssigned { background-color: #bbcf8d; }
 .Confirmed {background-color:#64C864}
 .PartComplete{background-color:#FFC8FF}
 .Complete {background-color:#c8c8ff}

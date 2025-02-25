@@ -1,0 +1,164 @@
+<dx-popup
+  [(visible)]="isShowColorsServicepopupVisible"
+  [width]="'50%'"
+  [height]="'70%'"
+  [dragEnabled]="true"
+  [showCloseButton]="true"
+  (onHidden)="closePopup(false)"
+  [closeOnOutsideClick]="false"
+  titleTemplate="titleTemplate"
+ >
+<div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
+  <img src="../../../../../assets/common/images/color.svg" alt="Popup Icon" class="h-8" />
+  <h1>Service Colours</h1>
+</div>
+  <div  class="p-6 bg-white rounded-lg">
+ 
+    <dx-button
+      class="toolbar-buttons"
+      height="30px"
+      stylingMode="Outlined"
+      (onClick)="showColorsPopup()"
+      hint="Colours"
+      text="Colours"
+      icon="../../../assets/common/images/Tools.png"
+    ></dx-button>
+    <dx-scroll-view class="!h-[calc(100vh-486px)] overflow-auto border-t border-gray-200">
+ 
+      <dx-data-grid
+      [dataSource]="plotServiceColorsDataSources"
+      [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: false }"
+      [showBorders]="true"
+      [height]="300"
+
+    >
+
+  <dxi-column
+  dataField="service_name"
+  caption="Service"
+  alignment="Center"
+></dxi-column>
+<dxi-column
+dataField="sub_Service_Name"
+caption="Sub Service"
+alignment="Center"
+></dxi-column>
+ 
+<!-- <dxi-column
+dataField="colour_Name"
+caption="Colour"
+alignment="Center"
+></dxi-column> -->
+<!-- Colour Selection Column in Grid -->
+<dxi-column dataField="colour_ID" width="200" editorOptions="statusTemplate">
+  <dxo-lookup [dataSource]="AllColoursDataSource"
+  displayExpr="colour"
+  valueExpr="colour">
+  </dxo-lookup>
+  <!-- <dxi-validation-rule type="required"></dxi-validation-rule>
+<dxi-validation-rule 
+type="custom" 
+[validationCallback]="validateUniqueServiceName" 
+message="Service Name must be unique">
+</dxi-validation-rule> -->
+</dxi-column>
+<dxi-column 
+  dataField="colour_ID"
+  caption="Colour"
+  [lookup]="{ dataSource: colorLookupData, valueExpr: 'id', displayExpr: 'colour_Name' }"
+
+>
+</dxi-column>
+<!-- [cellTemplate]="'colorCellTemplate'"
+[editCellTemplate]="'colorEditTemplate'" -->
+<!-- 1. Cell Template (Shows color box + name in the grid cell) -->
+<div *dxTemplate="let data of 'colorCellTemplate'">
+  <div class="flex items-center gap-2">
+    <span
+      class="w-6 h-6 rounded border"
+      [ngStyle]="{ 'background-color': getColorById(data.data.colour_ID) }"
+    ></span>
+    <span>{{ getColorNameById(data.data.colour_ID) }}</span>
+  </div>
+</div>
+
+<!-- 2. Edit Cell Template (Uses SelectBox for color selection) -->
+<div *dxTemplate="let data of 'colorEditTemplate'">
+  <dxo-lookup [dataSource]="AllColoursDataSource"
+  displayExpr="service_name"
+  valueExpr="service_name">
+  </dxo-lookup>
+  <!-- <dx-select-box
+  [dataSource]="AllColoursDataSource"
+  [(value)]="data.data.colour_ID"
+  (onOpened)="loadAllColors()"
+  (onValueChanged)="onColorChanged($event, data)"
+  displayExpr="colour_Name"
+  valueExpr="id"
+  fieldTemplate="colorFieldTemplate"
+  itemTemplate="colorItemTemplate"
+>
+</dx-select-box> -->
+</div>
+
+<!-- 3. Field Template (Shows read-only TextBox with color name) -->
+<div *dxTemplate="let data of 'colorFieldTemplate'">
+  <dx-text-box
+    [value]="data.colour_Name"
+    [readOnly]="true"
+  ></dx-text-box>
+</div>
+
+<!-- 4. Item Template (Shows color box + name in dropdown list) -->
+<div *dxTemplate="let data of 'colorItemTemplate'">
+  <div class="flex items-center gap-2">
+    <span
+      class="w-6 h-6 rounded border"
+      [ngStyle]="{ 'background-color': data.hexColor }"
+    ></span>
+    <span>{{ data.colour_Name }}</span>
+  </div>
+</div>
+
+<dxi-column caption="Colour" width="150px"[cellTemplate]="'colorCellTemplate'"></dxi-column>
+
+
+
+<div *dxTemplate="let data of 'colorCellTemplate'">
+  <div 
+    [ngStyle]="{ 'background-color': getColor(data.data.hexColor), 'width': '100%', 'height': '20px', 'border-radius': '4px' }">
+  </div>
+</div>
+
+
+ 
+<div *dxTemplate="let status of 'statusTemplate'">
+  <div *ngIf="status === null" ; else elseBlock>
+    <span>(All)</span>
+  </div>
+  <div dx-template #elseBlock>
+    <img
+      src="images/icons/status-{{ status.id }}.svg"
+      class="status-icon middle"
+    />
+    <span class="middle">{{ status.name }}</span>
+  </div>
+</div>
+    </dx-data-grid>
+    </dx-scroll-view>
+  </div>
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
+</dx-popup>
+<app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site>
