@@ -3,13 +3,16 @@ class Color extends ColoursDto {
 }
 
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
-import { ColoursDto } from '@shared/service-proxies/service-proxies';
+import { ColoursDto, Plot_coloursDto } from '@shared/service-proxies/service-proxies';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 
 import { take } from 'rxjs';
 import { InputModalityDetector } from '@node_modules/@angular/cdk/a11y';
 import { plotModel } from '../../models/calloff-model';
 import { EditSiteAppServiceProxy } from '../../editSite.service';
+import { ConsoleLogger } from '@node_modules/@microsoft/signalr/dist/esm/Utils';
+import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
+import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 
 @Component({
   selector: 'app-color-service-popup',
@@ -51,7 +54,7 @@ export class colorServiceComponent implements OnChanges, OnInit {
     stylingMode: 'contained',
     text: 'Save',
     type: 'success',
-    // onClick: () => this.saveSelectedColors(),
+    onClick: () => this.saveColors(),
   };
   AllColoursDataSource: any;
   showColorsPopup(){
@@ -62,29 +65,53 @@ this.isShowCalloffColorsSitepopupVisible=false
   }
   
   closePopup(refreshData: boolean): void {
-    debugger
     this.isPopupVisible = false;
     this.onClose.emit(refreshData);
   }
   plotServiceColorsDataSources: any;
 
-  constructor( private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private schedulerQueryService: schedulerQueryService) {}
+  constructor( private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private schedulerQueryService: schedulerQueryService, private _schedulerCommand: schedulerCommandService,) {}
   ngOnInit(): void {
-    debugger
     this.GetPlotColors(this.plotData.plotid);
     this.GetAllColours();
-    this.loadAllColors()
+    // this.loadAllColors()
   }
 
   ngOnChanges(): void {
     this.GetPlotColors(this.plotData.plotid);
   }
   getColorById(colorId: number): string {
+    debugger
     const color = this.colorLookupData.find(c => c.id === colorId);
     return color ? color.hexColor : '#CCCCCC'; // Default if not found
 }
+saveColors(){
 
+   const model = new Plot_coloursDto({
+        id: null,
+        service_name:  "test",
+        sub_Service_Name:"test2",
+        colour_ID: 5,
+        plotid: 6,
+      });
+ this._EditSiteAppServiceProxy.saveColorService(model).subscribe({
+         next: (response) => {
+             this._schedulerCommand.ShowMessage('Plot colour added successfully.', MessagesTypes.success);
+  
+             this.isPopupVisible = false;
+             this.onClose.emit(true); 
+
+         },
+         error: (err) => {
+             this._schedulerCommand.ShowMessage('Failed to save Plot colour.', MessagesTypes.error);
+ 
+       
+         },
+     });
+}
 getColorNameById(colorId: number): string {
+  debugger
+  // console.log(colorId,'colorId');
     const color = this.colorLookupData.find(c => c.id === colorId);
     return color ? color.colour_Name : 'Unknown'; // Default if not found
 }
@@ -95,11 +122,34 @@ onColorChanged(event: any, data: any) {
     data.data.colour_ID = selectedColor.id;
   }
 }
+convertRGBToHex(rgb: number): string {
+  if (!rgb) return '#000000';  
+  const r = (rgb >> 16) & 255;
+  const g = (rgb >> 8) & 255;
+  const b = rgb & 255;
+  return (
+    '#' +
+    [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('')
+  ).toUpperCase();
+}
+
+onSelectionChanged(selectedRowKeys, cellInfo, dropDownBoxComponent) {
+  cellInfo.setValue(selectedRowKeys[0]);
+  if (selectedRowKeys.length > 0) {
+    dropDownBoxComponent.close();
+  }
+}
+ 
+
+getSelectedRowKeys<T>(value: T): T[] {
+  return value !== null && value !== undefined ? [value] : [];
+}
+dropDownOptions = { width: 350 };
   GetPlotColors(plotid: string) {
     this._EditSiteAppServiceProxy.GetPlotColors(plotid).subscribe((data) => {
         const itemsArray = data.body.result;
         this.plotServiceColorsDataSources = itemsArray.map((item) => item.plotColours);
-        this.colorLookupData = this.extractUniqueColors(this.plotServiceColorsDataSources);
+        // this.colorLookupData = this.extractUniqueColors(this.plotServiceColorsDataSources);
         console.log('plotServiceColorsDataSources:', this.plotServiceColorsDataSources);
         console.log('colorLookupData:', this.colorLookupData);
     });
@@ -131,7 +181,10 @@ GetAllColours(){
                     const itemsArray = response.body.result.items;
                     // console.log(response, "this.responsee");
                     this.AllColoursDataSource= itemsArray.map((item) => item.colours);
-                    console.log(this.AllColoursDataSource, "this.AllColoursDataSource");
+                    console.log(this.AllColoursDataSource, "this.AllColoursDataSource5555");
+                    const allColors = itemsArray.reduce((acc, x) => acc.concat(x.colours), []);
+                    this.AllColoursDataSource = allColors;
+                    this.colorLookupData = allColors;
                   
                 },
             });

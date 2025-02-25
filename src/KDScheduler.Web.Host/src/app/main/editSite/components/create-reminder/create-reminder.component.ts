@@ -126,14 +126,10 @@ deleteReminder() {
 }
     this._EditSiteAppServiceProxy.DeleteReminder(this.reminderData.callRef).subscribe({
       next: (response) => {
-        // this._schedulerCommand.ShowMessage('Reminder added successfully.', MessagesTypes.success);
-        // this.isSaving = false;
-        // this.isPopupVisible = false;
-        // this.onClose.emit(true); 
+
     },
     error: (err) => {
-        // this._schedulerCommand.ShowMessage('Failed to save Reminder.', MessagesTypes.error);
-        // this.isSaving = false;
+        this._schedulerCommand.ShowMessage('Failed to delete Reminder.', MessagesTypes.error);
     },
 });
 
