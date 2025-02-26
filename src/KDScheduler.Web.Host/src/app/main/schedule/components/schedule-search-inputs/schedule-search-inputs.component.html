@@ -21,7 +21,16 @@
       (onSelectionChanged)="onCustomerSelected($event)"
       (onFocusIn)="showAllCustomers(customerAutocomplete)"
     ></dx-autocomplete>
-
+    <dx-select-box
+      [dataSource]="heightOptions"
+      [value]="heightOptions[0].value"
+      (onValueChanged)="onHeightChange($event)"
+      displayExpr="label"
+      valueExpr="value"
+      label="Select Cell Height"
+      [width]="'100%'"
+      class="w-full flex-1"
+    ></dx-select-box>
     <dx-check-box
       class="w-full flex-1"
       text="Show Deleted Applicators"

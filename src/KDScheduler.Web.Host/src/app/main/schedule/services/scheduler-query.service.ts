@@ -82,9 +82,10 @@ export class schedulerQueryService {
           return result.map((applicator) => ({
             id: applicator.id,
             text: applicator.fullname,
+            delete: applicator.deleted,
             wagetype: applicator.wagetype,
             applicatorId: applicator.applicator,
-            color: this.getApplicatorColor(applicator.admin),
+            color: applicator.deleted ? '#D3D3D3' : this.getApplicatorColor(applicator.admin),
           }));
         }),
       );
@@ -332,6 +333,12 @@ export class schedulerQueryService {
 
   getColors(): Observable<ColoursDto[]> {
     return this.http.get<any>(`${this.apiUrl}Colours/GetAllColours`).pipe(map((res) => res.result));
+  }
+
+  GetColorsCallOffFromPlotServices(callRef: number): Observable<ColoursDto[]> {
+    return this.http
+      .get<any>(`${this.apiUrl}Calloff/GetColorsCallOffFromPlotServices?callRef=${callRef}`)
+      .pipe(map((res) => res.result));
   }
 
   getServicesDeleted(callRef: number): Observable<VCalloffServiceDeleted[]> {

@@ -1,12 +1,6 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
-
-::ng-deep .dx-slider-bar {
-  background-color: transparent !important;
-  height: 4px !important;
-  border: none !important;
-}
 /* You can add global styles to this file, and also import other style files */
 .margin-left-5 {
   margin-left: 5px !important;

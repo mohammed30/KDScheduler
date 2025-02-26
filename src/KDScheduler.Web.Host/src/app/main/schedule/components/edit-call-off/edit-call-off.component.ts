@@ -18,8 +18,8 @@ import { SchedulerMapperService } from '../../services/scheduler-mapper.service'
 })
 export class EditCallOffComponent implements OnInit {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
+  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
 
   isSaving = false;
   colors: ColorsDto[];
@@ -75,21 +75,16 @@ export class EditCallOffComponent implements OnInit {
   ngOnInit(): void {
     this.loadCallOffServices();
     this.originalDuration = this.callOffData.duration;
-    if (this.callOffData.colors?.trim()) this.loadColors();
+    this.loadColors();
   }
 
   private loadColors(): void {
     this._schedulerQuery
-      .getColors()
+      .GetColorsCallOffFromPlotServices(this.callOffData.callref)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
-          const colorList = this.callOffData.colors
-            .trim()
-            .split(',')
-            .map((color) => color.trim());
-
-          this.colors = res.filter((color) => colorList.includes(color.id.toString()));
+          this.colors = res;
         },
         error: (err) => {
           console.error('Error loading colors:', err);
