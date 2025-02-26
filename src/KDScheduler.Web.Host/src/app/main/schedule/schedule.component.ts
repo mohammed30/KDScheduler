@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Injector,
+  OnDestroy,
+  Output,
+  Renderer2,
+  ViewChild,
+} from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -44,6 +53,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   selectedAppointemntToInsert = new Appointment();
 
   // Popup Confirmation Complete Configurations
+  cellHeight = 36;
   completionDate: Date;
   isPartComplete = false;
   showPartComplete = false;
@@ -61,6 +71,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   constructor(
     injector: Injector,
+    private renderer: Renderer2,
     public cdr: ChangeDetectorRef,
     private _schedulerQuery: schedulerQueryService,
     private _schedulerMapper: SchedulerMapperService,
@@ -81,10 +92,21 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         this.isFullScreenMode = isFullScreen;
         this._schedulerUtilities.isAppointmentFetched = false;
         setTimeout(() => {
-          this.scheduler.instance._refresh();
+          this.scheduler.instance.repaint();
           this._schedulerUtilities.isAppointmentFetched = true;
         }, 1000);
       }
+    });
+
+    this._schedulerUtilities.cellHeight$.subscribe((height) => {
+      this._schedulerUtilities.isAppointmentFetched = false;
+
+      document.documentElement.style.setProperty('--cell-height', `${height}px`);
+
+      setTimeout(() => {
+        this.scheduler.instance.repaint();
+        this._schedulerUtilities.isAppointmentFetched = true;
+      }, 10);
     });
   }
 
@@ -452,8 +474,9 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onCurrentViewChange($event: any) {
+    this._schedulerUtilities.isAppointmentFetched = false;
     this._schedulerUtilities.currentView = $event;
-    this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr, this.scheduler);
+    this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr, this.scheduler, null);
   }
   //---------------------------------- Context menu -------------------------------------------------------
   contextMenuItems: any[] = [];

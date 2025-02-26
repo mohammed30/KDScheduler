@@ -25,6 +25,8 @@ using KDScheduler.Calloffs;
 using KDScheduler.Calloffs.Dtos;
 using KDScheduler.CalloffServiceDeleted;
 using KDScheduler.CallOffServicePath;
+using KDScheduler.Colour;
+using KDScheduler.Plot_colour;
 using KDScheduler.Plot_service_deleteds;
 using KDScheduler.Plot_services;
 using KDScheduler.Plots;
@@ -50,10 +52,12 @@ public class CallOffAppService(
     IRepository<Plot> plotRepository,
     IRepository<Staff> staffRepository,
     IRepository<Audit> auditRepository,
+    IRepository<Colours> coloursRepository,
     IRepository<CallOff> callOffRepository,
     IRepository<VCalloff> vCallOffRepository,
     IRepository<Reminders> reminderRepository,
     IRepository<VSiteNotes> VSiteNotesRepository,
+    IRepository<Plot_colours> plotColorsRepository,
     IRepository<Plot_service> plot_serviceRepository,
     IRepository<Site_Contact> Site_ContactRepository,
     IRepository<Staff_holiday> staff_holidayRepository,
@@ -120,7 +124,7 @@ public class CallOffAppService(
                     endDateTime = currentStartDateTime.AddMinutes(totalTaskDurationInMinutes);
                     if (crossSlotCallOff.Count == 0)
                         result.Add(
-                            CreateCallOffDto(
+                            await CreateCallOffDto(
                                 callOff,
                                 currentStartDateTime,
                                 endDateTime,
@@ -136,7 +140,7 @@ public class CallOffAppService(
                     currentStartDateTime.Date + defaultStartTime + TimeSpan.FromMinutes(10 * 60);
                 if (crossSlotCallOff.Count == 0)
                     result.Add(
-                        CreateCallOffDto(
+                        await CreateCallOffDto(
                             callOff,
                             currentStartDateTime,
                             endOfDay,
@@ -227,7 +231,7 @@ public class CallOffAppService(
             .ToListAsync();
     }
 
-    private static CalloffDto CreateCallOffDto(
+    private async Task<CalloffDto> CreateCallOffDto(
         CallOff callOff,
         DateTime startDateTime,
         DateTime endDateTime,
@@ -240,12 +244,11 @@ public class CallOffAppService(
             Id = callOff.Id,
             StartDate = startDateTime,
             EndDate = endDateTime,
-            IsGhost = false, // Default value
+            IsGhost = false,
             notes = callOff.notes?.Trim(),
             status = callOff.status,
             typeid = callOff.typeid,
             siteid = callOff.siteid,
-            colours = callOff.colours,
             staffid = callOff.staffid,
             callref = callOff.callref,
             sitetext = callOff.sitetext?.Trim(),
@@ -275,6 +278,38 @@ public class CallOffAppService(
             ftc_duration = callOff.ftc_duration,
         };
     }
+
+    public async Task<List<Colours>> GetColorsCallOffFromPlotServices(int callRef)
+    {
+        var plotServices = await plot_serviceRepository
+            .GetAll()
+            .Where(x => x.callref == callRef)
+            .Select(x => x.plotid)
+            .Distinct()
+            .ToListAsync();
+
+        if (plotServices.Count != 0)
+        {
+            var plotColors = await plotColorsRepository
+                .GetAll()
+                .Where(x => plotServices.Contains(x.plotid))
+                .Select(x => x.Colour_ID)
+                .Distinct()
+                .ToListAsync();
+
+            if (plotColors.Count != 0)
+            {
+                var colors = await coloursRepository
+                    .GetAll()
+                    .Where(x => plotColors.Contains(x.Id))
+                    .ToListAsync();
+                return colors;
+            }
+        }
+
+        return null;
+    }
+
     #endregion
 
     #region Export CallOff To Pdf
@@ -990,8 +1025,6 @@ public class CallOffAppService(
 
     public async Task<List<VSiteNotes>> GetVSiteNotes(int callRef)
     {
-       
-
         var query = await VSiteNotesRepository
             .GetAll()
             .Where(x => x.CallRef == callRef)
@@ -999,7 +1032,6 @@ public class CallOffAppService(
             .ToListAsync();
 
         return query;
-      
     }
 
     public async Task<List<CallOffService>> GetCallOffServices(int callRef)
@@ -1599,7 +1631,7 @@ public class CallOffAppService(
             var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
             var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
 
-            var result = CreateCallOffDto(
+            var result = await CreateCallOffDto(
                 callOff,
                 startDateTime,
                 endDateTime,
@@ -1612,10 +1644,11 @@ public class CallOffAppService(
         catch (Exception ex)
         {
             Logger.Error("Error occurred while creating CallOff", ex);
-            throw new UserFriendlyException("An error occurred while processing the request. Please try again later.");
+            throw new UserFriendlyException(
+                "An error occurred while processing the request. Please try again later."
+            );
         }
     }
-
 
     private async Task<CallOff> UpdateGhost(CalloffDto model)
     {
@@ -2224,12 +2257,11 @@ public class CallOffAppService(
         CallOff originalCallOff
     )
     {
-        var lastCallRef = await GetLastCallRef();
         var newCallOff = CreateNewCallOff(
             notSelectedServicesClone,
             createdByName,
             originalCallOff,
-            lastCallRef
+            await GetLastCallRef()
         );
         await callOffRepository.InsertAsync(newCallOff);
 
@@ -2296,8 +2328,9 @@ public class CallOffAppService(
         string createdByName,
         CallOff originalCallOff,
         int lastCallRef
-    ) =>
-        new()
+    )
+    {
+        return new()
         {
             callref = lastCallRef + 1,
             plot_description = string.Empty,
@@ -2318,6 +2351,7 @@ public class CallOffAppService(
             date_created = DateTime.Now,
             TenantId = AbpSession?.TenantId ?? 1,
         };
+    }
 
     private async Task UpdatePlotServicesStatus(List<Plot_service> plotServices, int status)
     {
@@ -2392,7 +2426,13 @@ public class CallOffAppService(
         var bankHolidays = await GetBankHolidays(startDateTime, endDateTime);
         var staffHolidays = await GetStaffHolidays(startDateTime, endDateTime);
 
-        return CreateCallOffDto(callOff, startDateTime, endDateTime, bankHolidays, staffHolidays);
+        return await CreateCallOffDto(
+            callOff,
+            startDateTime,
+            endDateTime,
+            bankHolidays,
+            staffHolidays
+        );
     }
 
     public async Task UpdateCallOff(UpdateCallOffParameters model)

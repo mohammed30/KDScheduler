@@ -53,7 +53,7 @@
                 (onAppointmentRendered)="onAppointmentRendered($event)"
                 (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
                 (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
-                (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler)"
+                (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler, null)"
               >
                 <dxo-scrolling mode="standard"></dxo-scrolling>
                 <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
@@ -68,7 +68,8 @@
                   [intervalCount]="view.intervalCount"
                   [firstDayOfWeek]="view.firstDayOfWeek"
                   [groupOrientation]="view.groupOrientation"
-                  [cellDuration]="_schedulerUtilities.cellDuration"
+                  [cellDuration]="view.cellDuration"
+                  maxAppointmentsPerCell="unlimited"
                 ></dxi-view>
 
                 <!-- Appointment Dragging -->

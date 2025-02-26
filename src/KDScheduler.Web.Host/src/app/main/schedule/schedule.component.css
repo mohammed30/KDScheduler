@@ -19,9 +19,20 @@
    Scheduler Specific Adjustments
 ============================ */
 /* Cell Sizes */
+:root {
+  --cell-height: 35px;
+}
 ::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-cell-sizes-vertical,
 ::ng-deep .dx-scheduler-date-table .dx-scheduler-cell-sizes-vertical {
-  height: 80px !important;
+  height: var(--cell-height) !important;
+}
+
+::ng-deep .dx-scheduler-timeline .dx-scheduler-date-table .dx-scheduler-date-table-cell {
+  min-height: var(--cell-height) !important;
+}
+
+::ng-deep .dx-scheduler-timeline .dx-scheduler-group-header {
+  min-height: var(--cell-height) !important;
 }
 
 /* Group Header Adjustments */
@@ -59,7 +70,7 @@
 
 /* Appointments */
 ::ng-deep .dx-scheduler-appointment {
-  min-height: 50px !important;
+  height: var(--cell-height) !important;
   white-space: normal !important;
   display: flex !important;
   align-items: center !important;

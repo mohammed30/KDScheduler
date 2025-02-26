@@ -54,11 +54,15 @@
                 "glob": "**/*.*",
                 "input": "node_modules/primeng/resources/themes/mdc-dark-indigo/",
                 "output": "assets/primeng/themes/mdc-dark-indigo/"
+              },
+              {
+                "glob": "**/*",
+                "input": "./node_modules/devextreme/dist/css/",
+                "output": "assets"
               }
             ],
             "styles": [
-              "node_modules/devextreme/dist/css/dx.light.css",
-              "node_modules/ngx-spinner/animations/ball-clip-rotate.css",
+              "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/animate.css/animate.min.css",
               "node_modules/quill/dist/quill.core.css",
               "node_modules/quill/dist/quill.snow.css",
@@ -67,6 +71,7 @@
               "node_modules/primeicons/primeicons.css",
               "node_modules/sweetalert2/dist/sweetalert2.css",
               "node_modules/cookieconsent/build/cookieconsent.min.css",
+              "node_modules/ngx-spinner/animations/ball-clip-rotate.css",
               "src/assets/primeng/file-upload/css/primeng.file-upload.css",
               "src/assets/primeng/autocomplete/css/primeng.autocomplete.less",
               "src/assets/primeng/tree/css/primeng.tree.css",
@@ -75,6 +80,7 @@
               "src/assets/metronic/common/fonts/keenthemes-icons/ki.css",
               "src/assets/ngx-bootstrap/bs-datepicker.css",
               "src/assets/metronic/vendors/global/vendors.bundle.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",
               "src/styles.css"
@@ -195,7 +201,6 @@
             "karmaConfig": "./karma.conf.js",
             "polyfills": "src/polyfills.ts",
             "styles": [
-              "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/animate.css/animate.min.css",
               "node_modules/quill/dist/quill.core.css",
               "node_modules/quill/dist/quill.snow.css",
