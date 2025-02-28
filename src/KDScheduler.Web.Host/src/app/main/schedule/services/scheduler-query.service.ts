@@ -143,6 +143,12 @@ export class schedulerQueryService {
         return 'Part Complete';
       case CallOffStatus.Assigned:
         return 'Assigned';
+      case CallOffStatus.UnAssigned:
+        return 'UnAssigned';
+      case CallOffStatus.PartAssigned:
+        return 'Part Assigned';
+      case CallOffStatus.Confirmed:
+        return 'Confirmed';
       default:
         return stause.toString();
     }
@@ -260,6 +266,14 @@ export class schedulerQueryService {
 
   getVCallOffServices(callRef: number): Observable<VCalloffService[]> {
     return this.http.get<VCalloffService[]>(`${this.apiUrl}Calloff/GetVCallOffServices?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
+  getSnagCallOffs(callRef: number): Observable<CalloffDto[]> {
+    return this.http.get<CalloffDto[]>(`${this.apiUrl}Calloff/GetSnagCallOffs?callRef=${callRef}`).pipe(
       map((res: any) => {
         return res.result;
       }),

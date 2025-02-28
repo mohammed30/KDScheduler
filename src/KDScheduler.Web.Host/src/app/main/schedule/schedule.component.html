@@ -3,15 +3,16 @@
     <div class="kt-subheader kt-grid__item">
       <div [class]="containerClass">
         <div class="kt-subheader__main">
-          <h3 class="kt-subheader__title !mt-4">
+          <h3 class="kt-subheader__title" [class.hidden]="isFullScreenMode">
             <span>{{ 'Schedule' | localize }}</span>
           </h3>
         </div>
       </div>
     </div>
     <div [class]="containerClass + ' kt-grid__item kt-grid__item--fluid'">
-      <div class="kt-portlet kt-portlet--mobile">
-        <div class="kt-portlet__body kt-portlet__body--fit">
+      <div class="bg-white rounded-xl">
+        <!-- Search Section -->
+        <div class="border-b border-slate-200">
           <app-schedule-search-inputs
             [endDate]="_schedulerUtilities.endDate"
             [startDate]="_schedulerUtilities.startDate"
@@ -22,116 +23,125 @@
             (onCallOffSearch)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
             (onClickOnCallOff)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
           ></app-schedule-search-inputs>
+        </div>
 
-          <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFetched"></dx-load-panel>
+        <dx-load-panel [visible]="!_schedulerUtilities.isAppointmentFetched"></dx-load-panel>
 
-          <div class="flex space-x-2" [class.overflow-hidden]="isFullScreenMode">
-            <div
-              [ngClass]="{
-                'w-full': isFullScreenMode,
-                'w-4/5': !isFullScreenMode,
-                '!h-[calc(100vh-247px)]': !isFullScreenMode,
-                '!h-[calc(100vh-100px)]': isFullScreenMode,
-              }"
+        <!-- Main Content -->
+        <div class="flex" [class.overflow-hidden]="isFullScreenMode">
+          <!-- Scheduler Section -->
+          <div
+            [ngClass]="{
+              'w-full': isFullScreenMode,
+              'w-4/5': !isFullScreenMode,
+              '!h-[calc(100vh-245px)]': !isFullScreenMode,
+              '!h-[calc(100vh-63px)]': isFullScreenMode,
+            }"
+            class="bg-white rounded-lg border border-slate-200"
+          >
+            <dx-scheduler
+              width="100%"
+              height="100%"
+              id="scheduler"
+              [groups]="['ownerId']"
+              dataCellTemplate="dataCellTemplate"
+              (onCellClick)="onCellClick($event)"
+              resourceCellTemplate="resourceCellTemplate"
+              (onAppointmentDblClick)="onCellClick($event)"
+              [currentDate]="_schedulerUtilities.currentDate"
+              [currentView]="_schedulerUtilities.currentView"
+              (onCellContextMenu)="onCellContextMenu($event)"
+              [views]="['Day View', 'Week View', 'Month View']"
+              (currentViewChange)="onCurrentViewChange($event)"
+              [dataSource]="_schedulerUtilities.appointmentsData"
+              (onAppointmentUpdating)="onAppointmentUpdating($event)"
+              (onAppointmentRendered)="onAppointmentRendered($event)"
+              (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
+              (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
+              (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler, null)"
             >
-              <dx-scheduler
-                width="100%"
-                height="100%"
-                id="scheduler"
-                [groups]="['ownerId']"
-                dataCellTemplate="dataCellTemplate"
-                (onCellClick)="onCellClick($event)"
-                resourceCellTemplate="resourceCellTemplate"
-                (onAppointmentDblClick)="onCellClick($event)"
-                [currentDate]="_schedulerUtilities.currentDate"
-                [currentView]="_schedulerUtilities.currentView"
-                (onCellContextMenu)="onCellContextMenu($event)"
-                [views]="['Day View', 'Week View', 'Month View']"
-                (currentViewChange)="onCurrentViewChange($event)"
-                [dataSource]="_schedulerUtilities.appointmentsData"
-                (onAppointmentUpdating)="onAppointmentUpdating($event)"
-                (onAppointmentRendered)="onAppointmentRendered($event)"
-                (onAppointmentContextMenu)="onAppointmentContextMenu($event)"
-                (onAppointmentTooltipShowing)="onAppointmentTooltipShowing($event)"
-                (currentDateChange)="_schedulerUtilities.onCurrentDateChange($event, cdr, scheduler, null)"
+              <dxo-scrolling mode="standard"></dxo-scrolling>
+              <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
+
+              <!-- Views Configuration -->
+              <dxi-view
+                *ngFor="let view of _schedulerUtilities.schedulerViews"
+                [name]="view.name"
+                [type]="view.type"
+                [endDayHour]="view.endDayHour"
+                [startDayHour]="view.startDayHour"
+                [intervalCount]="view.intervalCount"
+                [firstDayOfWeek]="view.firstDayOfWeek"
+                [groupOrientation]="view.groupOrientation"
+                [cellDuration]="view.cellDuration"
+                maxAppointmentsPerCell="unlimited"
+              ></dxi-view>
+
+              <!-- Appointment Dragging -->
+              <dxo-appointment-dragging
+                [onAdd]="onAppointmentAdd"
+                [onDragEnd]="onAppointmentDragEnd"
+                [onDragMove]="onAppointmentDragMove"
+                [onDragStart]="onAppointmentDragStart"
+                [group]="_schedulerUtilities.draggingGroupName"
+              ></dxo-appointment-dragging>
+
+              <!-- Resources -->
+              <dxi-resource
+                fieldExpr="ownerId"
+                label="Applicators"
+                [allowMultiple]="false"
+                [useColorAsDefault]="true"
+                [dataSource]="_schedulerUtilities.applicators"
+              ></dxi-resource>
+
+              <!-- Resource Cell Template -->
+              <div
+                *dxTemplate="let employee of 'resourceCellTemplate'"
+                [style.background]="employee.color"
+                class="w-full h-full flex items-center px-3 transition-all duration-200 hover:brightness-95"
               >
-                <dxo-scrolling mode="standard"></dxo-scrolling>
-                <dxo-editing [allowDragging]="true" [allowResizing]="true" [allowUpdating]="true"></dxo-editing>
-
-                <!-- Views Configuration -->
-                <dxi-view
-                  *ngFor="let view of _schedulerUtilities.schedulerViews"
-                  [name]="view.name"
-                  [type]="view.type"
-                  [endDayHour]="view.endDayHour"
-                  [startDayHour]="view.startDayHour"
-                  [intervalCount]="view.intervalCount"
-                  [firstDayOfWeek]="view.firstDayOfWeek"
-                  [groupOrientation]="view.groupOrientation"
-                  [cellDuration]="view.cellDuration"
-                  maxAppointmentsPerCell="unlimited"
-                ></dxi-view>
-
-                <!-- Appointment Dragging -->
-                <dxo-appointment-dragging
-                  [onAdd]="onAppointmentAdd"
-                  [onDragEnd]="onAppointmentDragEnd"
-                  [onDragMove]="onAppointmentDragMove"
-                  [onDragStart]="onAppointmentDragStart"
-                  [group]="_schedulerUtilities.draggingGroupName"
-                ></dxo-appointment-dragging>
-
-                <!-- Resources -->
-                <dxi-resource
-                  fieldExpr="ownerId"
-                  label="Applicators"
-                  [allowMultiple]="false"
-                  [useColorAsDefault]="true"
-                  [dataSource]="_schedulerUtilities.applicators"
-                ></dxi-resource>
-
-                <!-- Resource Cell Template -->
-                <div
-                  [style.background]="employee.color"
-                  class="!w-full !h-full !bg-cover !flex !items-center !align-middle"
-                  *dxTemplate="let employee of 'resourceCellTemplate'"
-                >
+                <div class="flex items-center gap-3 w-full">
                   <img
-                    alt="{{ employee.text }}"
-                    class="h-10 mr-2 rounded-full"
                     [src]="_schedulerUtilities.getApplicatorIcon(employee)"
+                    [alt]="employee.text"
+                    class="h-10 w-10 rounded-full object-cover border-2 border-white shadow-sm transition-transform duration-200 hover:scale-105"
                   />
-                  <h3 class="font-bold break-words leading-tight text-base">{{ employee.text }}</h3>
+                  <h3 class="font-semibold text-base text-gray-800">{{ employee.text }}</h3>
                 </div>
+              </div>
 
-                <!-- Data Cell Template -->
-                <div
-                  class="!w-full !h-full !bg-cover"
-                  *dxTemplate="let dataCell of 'dataCellTemplate'"
-                  [style.background]="_schedulerUtilities.getResourceColor(dataCell.groupIndex)"
-                ></div>
-              </dx-scheduler>
+              <!-- Data Cell Template -->
+              <div
+                *dxTemplate="let dataCell of 'dataCellTemplate'"
+                class="w-full h-full transition-all duration-200 hover:opacity-90"
+                [style.background]="_schedulerUtilities.getResourceColor(dataCell.groupIndex)"
+              ></div>
+            </dx-scheduler>
 
-              <dx-context-menu
-                [target]="target"
-                [disabled]="disabled"
-                [items]="contextMenuItems"
-                (onItemClick)="onContextMenuItemClick($event)"
-              >
-                <div *dxTemplate="let e of 'item'">
-                  <div class="flex items-center gap-2">
-                    <i [ngClass]="e.icon" class="text-base w-5 text-center"></i>
-                    <span class="flex-1">{{ e.text }}</span>
-                    <i *ngIf="e.items?.length" class="dx-icon-spinnext ml-2"></i>
-                  </div>
+            <!-- Context Menu -->
+            <dx-context-menu
+              [target]="target"
+              [disabled]="disabled"
+              [items]="contextMenuItems"
+              (onItemClick)="onContextMenuItemClick($event)"
+            >
+              <div *dxTemplate="let e of 'item'">
+                <div class="flex items-center gap-3 px-3 py-2 hover:bg-slate-50 transition-colors duration-200">
+                  <i [ngClass]="e.icon" class="text-base w-5 text-center text-slate-600"></i>
+                  <span class="flex-1 text-slate-700">{{ e.text }}</span>
+                  <i *ngIf="e.items?.length" class="dx-icon-spinnext text-slate-400"></i>
                 </div>
-              </dx-context-menu>
-            </div>
+              </div>
+            </dx-context-menu>
+          </div>
 
-            <!-- Accordion -->
-            <div id="accordion" class="w-1/4 bg-gray-100" [class.hidden]="isFullScreenMode">
-              <app-scheduler-accordion></app-scheduler-accordion>
-            </div>
+          <!-- Accordion Section -->
+          <div
+            [class.hidden]="isFullScreenMode"
+            class="w-1/4 bg-white rounded-lg border border-slate-200 overflow-hidden transition-all duration-300"
+          >
+            <app-scheduler-accordion></app-scheduler-accordion>
           </div>
         </div>
       </div>
@@ -176,7 +186,7 @@
 ></app-outstanding-task-popup>
 
 <app-in-office-popup
-  [popupData]="popupInOfficData"
+  [popupData]="popupInOfficeData"
   *ngIf="isPopupInOfficeVisible"
   [isVisible]="isPopupInOfficeVisible"
   (onPopupClose)="isPopupInOfficeVisible = false"
@@ -184,24 +194,24 @@
 ></app-in-office-popup>
 
 <app-audit-log-popup
-  [callRef]="selectedCallref"
+  [callRef]="selectedCallRef"
   *ngIf="isPopupAuditLogVisible"
   [showPopup]="isPopupAuditLogVisible"
   (closePopup)="isPopupAuditLogVisible = false"
 ></app-audit-log-popup>
 
 <app-admin-calloff-notes
-  [callRef]="selectedCallref"
-  *ngIf="isPopopNotesVisible"
-  [visible]="isPopopNotesVisible"
+  [callRef]="selectedCallRef"
+  *ngIf="isPopupNotesVisible"
+  [visible]="isPopupNotesVisible"
   (onClose)="onNotePopupClose($event)"
 ></app-admin-calloff-notes>
 
 <app-confirmation-popup
-  [callRef]="selectedCallref"
+  [callRef]="selectedCallRef"
   [showPartComplete]="showPartComplete"
-  *ngIf="isPopupForConfirmCompelteVisiable"
-  [isVisible]="isPopupForConfirmCompelteVisiable"
-  (cancel)="isPopupForConfirmCompelteVisiable = false"
+  *ngIf="isPopupForConfirmCompleteVisible"
+  [isVisible]="isPopupForConfirmCompleteVisible"
+  (cancel)="isPopupForConfirmCompleteVisible = false"
   (confirm)="handleConfirmation($event)"
 ></app-confirmation-popup>

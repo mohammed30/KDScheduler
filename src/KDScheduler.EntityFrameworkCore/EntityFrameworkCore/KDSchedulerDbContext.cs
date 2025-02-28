@@ -13,6 +13,7 @@ using KDScheduler.CallOff_Report;
 using KDScheduler.CallOffs;
 using KDScheduler.CalloffServiceDeleted;
 using KDScheduler.CallOffServicePath;
+using KDScheduler.CallOffSnags;
 using KDScheduler.Chat;
 using KDScheduler.Colour;
 using KDScheduler.Customers;
@@ -120,6 +121,8 @@ public class KDSchedulerDbContext
     public virtual DbSet<UserDelegation> UserDelegations { get; set; }
 
     public virtual DbSet<RecentPassword> RecentPasswords { get; set; }
+    public virtual DbSet<CallOffAndSnags> CallOffAndSnags { get; set; }
+    public virtual DbSet<CallOffAndSnagPlot> CallOffAndSnagPlots { get; set; }
 
     //----------------------- Views ------------------------------------
     public DbSet<VCalloff> VCalloff { get; set; }
@@ -192,6 +195,18 @@ public class KDSchedulerDbContext
             s.HasKey(x => x.Id);
             s.HasOne(x => x.Users).WithOne(x => x.Staff).HasForeignKey<Staff>(x => x.UserId);
         });
+
+        modelBuilder
+            .Entity<CallOffAndSnags>()
+            .HasMany(c => c.PlotIds)
+            .WithOne(p => p.CallOffAndSnags)
+            .HasForeignKey(p => p.CallOffAndSnagsId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder
+            .Entity<CallOffAndSnags>()
+            .HasIndex(c => c.TenantId)
+            .HasDatabaseName("IX_CallOffAndSnags_TenantId");
 
         modelBuilder.Entity<Site_notes>(s =>
         {

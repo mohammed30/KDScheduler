@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
-import dxTabs from '@node_modules/devextreme/ui/tabs';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
+import { DxiPaneModule } from 'devextreme-angular/ui/nested';
 import {
   DxValidatorModule,
   DxSwitchModule,
@@ -49,6 +49,7 @@ import {
 } from 'devextreme-angular';
 
 const modules = [
+  DxiPaneModule,
   DxValidatorModule,
   DxDrawerModule,
   DxSwitchModule,

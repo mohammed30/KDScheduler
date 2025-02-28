@@ -6,7 +6,6 @@
   [title]="selectedAppointment.appointment.text"
   [width]="'60%'"
   [height]="'auto'"
-  [closeOnOutsideClick]="true"
   (onHiding)="onClosePopup.emit(); isPopupVisible = false"
   [showCloseButton]="true"
 >
@@ -151,8 +150,29 @@
       </div>
     </div>
 
-    <div class="pt-2 border-t border-black" *ngIf="selectedAppointment.appointment.notes">
-      <p class="font-semibold" [innerHTML]="selectedAppointment.appointment.notes"></p>
+    <div class="pt-2 border-t border-black flex gap-2">
+      <div class="w-1/2">
+        <p
+          class="font-semibold"
+          *ngIf="selectedAppointment.appointment.notes"
+          [innerHTML]="selectedAppointment.appointment.notes"
+        ></p>
+      </div>
+
+      <div class="w-1/2">
+        <div class="flex gap-4 items-center" *ngIf="colors.length > 0">
+          <div class="flex gap-2 items-center w-full overflow-x-auto whitespace-nowrap border rounded-lg p-3">
+            <ng-container *ngFor="let color of colors">
+              <dx-button
+                class="w-8 h-8 shadow-sm rounded-full border"
+                [stylingMode]="'text'"
+                [elementAttr]="{ style: 'background: ' + getGradientColor(color.rgb) }"
+                [hint]="color.colour"
+              ></dx-button>
+            </ng-container>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </dx-popup>
