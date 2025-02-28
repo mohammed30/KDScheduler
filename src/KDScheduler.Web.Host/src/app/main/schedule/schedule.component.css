@@ -87,24 +87,3 @@
   flex-direction: column;
   justify-content: center;
 }
-
-/* ============================
-   Accordion Adjustments
-============================ */
-::ng-deep #accordion {
-  width: 20%;
-}
-
-::ng-deep #accordion .header {
-  margin: 0;
-  font-size: 20px;
-  align-self: center;
-}
-
-::ng-deep #accordion p {
-  margin: 0;
-}
-
-::ng-deep .dx-theme-material #accordion .dx-accordion-item-title {
-  display: flex;
-}

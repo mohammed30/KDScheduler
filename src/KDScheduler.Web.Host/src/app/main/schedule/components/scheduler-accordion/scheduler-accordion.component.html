@@ -6,9 +6,13 @@
   [activeStateEnabled]="true"
   [dataSource]="_schedulerUtilities.accordionData"
   [selectedItemKeys]="[_schedulerUtilities.accordionData[0]]"
+  class="rounded-lg border border-gray-200"
 >
-  <div *dxTemplate="let section of 'title'">
-    <div class="font-sans font-bold">{{ section.title }}</div>
+  <div *dxTemplate="let section of 'title'" class="bg-gray-50 hover:bg-gray-100 transition-colors">
+    <div class="font-sans font-bold text-gray-800 flex items-center space-x-2">
+      <span class="text-primary">{{ section.title }}</span>
+      <span class="text-sm text-gray-500">({{ section.tasks?.length || 0 }} items)</span>
+    </div>
   </div>
 
   <div *dxTemplate="let section of 'item'">
@@ -26,16 +30,22 @@
           (onDragStart)="onItemDragStart($event)"
           [group]="_schedulerUtilities.draggingGroupName"
           (click)="_schedulerUtilities.onTaskClick(task)"
-          class="mb-3 dx-card !flex !items-center !space-x-2 p-2 !border !rounded-md !shadow-sm !cursor-pointer hover:!bg-gray-200"
+          class="dx-card !flex !items-center !justify-between p-3 !border !rounded-lg !shadow-sm !cursor-pointer hover:!bg-gray-50 transition-colors"
         >
-          <img
-            class="w-6"
-            alt="Task Icon"
-            [src]="_schedulerUtilities.getTaskIcon(task, _schedulerUtilities.currentTasks)"
-          />
-          <span [title]="task.text" class="block truncate text-ellipsis whitespace-nowrap overflow-hidden ml-2">
-            {{ task.text }}
-          </span>
+          <div class="flex items-center space-x-3 flex-1 min-w-0">
+            <img
+              class="w-6 h-6 object-contain"
+              alt="Task Icon"
+              [src]="_schedulerUtilities.getTaskIcon(task, _schedulerUtilities.currentTasks)"
+            />
+            <span
+              [title]="task.text"
+              class="block truncate text-ellipsis whitespace-nowrap overflow-hidden text-gray-700 font-medium"
+            >
+              {{ task.text }}
+            </span>
+          </div>
+          <i class="fas fa-grip-vertical text-gray-400 ml-2"></i>
         </dx-draggable>
       </dx-draggable>
     </dx-scroll-view>

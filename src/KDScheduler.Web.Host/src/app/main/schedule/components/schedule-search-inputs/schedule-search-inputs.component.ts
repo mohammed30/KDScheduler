@@ -1,5 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, output, Output, ViewChild } from '@angular/core';
-import { NotifyService } from 'abp-ng2-module';
+import { Component, EventEmitter, Input, OnChanges, output, Output, ViewChild, OnInit } from '@angular/core';
 import { AccordionDataUpdate, Task } from '../../models/tasks-model';
 import { customerListModel } from '../../models/applicator-model';
 import { DxAutocompleteComponent } from 'devextreme-angular';
@@ -10,7 +9,7 @@ import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.se
   templateUrl: './schedule-search-inputs.component.html',
   styleUrls: ['./schedule-search-inputs.component.css'],
 })
-export class ScheduleSearchInputsComponent {
+export class ScheduleSearchInputsComponent implements OnInit {
   @Input() endDate!: Date;
   @Input() startDate!: Date;
   @Input() taskIndex!: number;
@@ -33,29 +32,39 @@ export class ScheduleSearchInputsComponent {
   selectedCustomer: customerListModel = new customerListModel();
   @ViewChild('customerAutocomplete', { static: true }) customerAutocomplete!: DxAutocompleteComponent;
 
-  heightOptions = [
-    { label: 'Small', value: 35 },
-    { label: 'Medium', value: 40 },
-    { label: 'Large', value: 45 },
-    { label: 'Extra Large ', value: 50 },
+  readonly heightOptions = [
+    { value: 35, label: 'Small' },
+    { value: 45, label: 'Medium' },
+    { value: 50, label: 'Large' },
   ];
-  selectedHeight = this.heightOptions[0].value;
 
-  constructor(
-    private notify: NotifyService,
-    public _schedulerUtilities: SchedulerUtilitiesService,
-  ) {
+  selectedHeight: number = 35;
+  private readonly HEIGHT_STORAGE_KEY = 'scheduler-cell-height';
+
+  constructor(public _schedulerUtilities: SchedulerUtilitiesService) {
     this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
       this.isFullScreenMode = isFullScreen;
     });
-
     this._schedulerUtilities.cellHeight$.subscribe((height) => {
       this.selectedHeight = height;
     });
   }
 
-  onHeightChange(event: any) {
-    this._schedulerUtilities.setCellHeight(event.value);
+  ngOnInit() {
+    this.initializeHeight();
+  }
+
+  private initializeHeight(): void {
+    const storedHeight = sessionStorage.getItem(this.HEIGHT_STORAGE_KEY);
+    this.selectedHeight = storedHeight ? parseInt(storedHeight, 10) : 35;
+    this._schedulerUtilities.setCellHeight(this.selectedHeight);
+  }
+
+  onHeightChange(e: any): void {
+    const newHeight: number = e.value;
+    sessionStorage.setItem(this.HEIGHT_STORAGE_KEY, newHeight.toString());
+    this.selectedHeight = newHeight;
+    this._schedulerUtilities.setCellHeight(this.selectedHeight);
   }
 
   toggleFullScreen(): void {
@@ -68,7 +77,7 @@ export class ScheduleSearchInputsComponent {
       this.onCallOffSearch.emit(searchValue);
       this.searchCallOffs = '';
     } else {
-      this.notify.error('Please enter a valid call reference.');
+      this._schedulerUtilities.showErrorMessage('Please enter a valid call reference.');
       this.searchCallOffs = '';
     }
   }
