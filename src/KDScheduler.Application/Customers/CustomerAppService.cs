@@ -44,6 +44,7 @@ using KDScheduler.Plot_colour.Dtos;
 using static KDScheduler.Customers.CustomerAppService;
 using KDScheduler.Colour;
 using KDScheduler.Plot_colour;
+using Castle.MicroKernel;
 
 namespace KDScheduler.Customers;
 
@@ -2089,6 +2090,97 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("An error occurred while retrieving the calloff ID. Please try again.");
         }
     }
+    //[HttpGet]
+    //public async Task<decimal?> GetPlotServiceData(string PloiId,string service_name)
+    //{
+    //    try
+    //    {
+    //        if (string.IsNullOrEmpty(PloiId))
+    //        {
+    //            throw new UserFriendlyException("Invalid PloiId.");
+    //        }
+    //        int IntReference = Convert.ToInt32(PloiId);
+    //        var _Plot= await _plotRepository.GetAll()
+    //                          .Where(c => c.Id == IntReference)
+    //                          .FirstOrDefaultAsync();
+
+    //        if (_Plot == null)
+    //        {
+    //            throw new UserFriendlyException("No plot found with the given service_name.");
+    //        }
+    //        var _houseService = await _houseServiceRepository.GetAll()
+    //                         .Where(c => c.houseID == _Plot.houseid && c.service_name.Trim() == service_name.Trim())
+    //                         .FirstOrDefaultAsync();
+    //        if(_houseService == null)
+    //        {
+    //            throw new UserFriendlyException("No house Service  found with the given service_name.");
+    //        }
+
+    //        return _houseService.price;
+    //    }
+    //    catch (UserFriendlyException)
+    //    {
+    //        throw;
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        Logger.Error("Error retrieving house Service", ex);
+    //        throw new UserFriendlyException("An error occurred while retrieving the house Service. Please try again.");
+    //    }
+    //}
+    [HttpGet]
+    public async Task<PlotServiceData> GetPlotServiceData(string PloiId, string service_name)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(PloiId))
+            {
+                throw new UserFriendlyException("Invalid PloiId. Please provide a valid Plot ID.");
+            }
+
+            if (string.IsNullOrEmpty(service_name))
+            {
+                throw new UserFriendlyException("Service name cannot be empty.");
+            }
+
+            int IntReference = Convert.ToInt32(PloiId);
+
+            var plotHouseId = await _plotRepository.GetAll()
+                .Where(c => c.Id == IntReference)
+                .Select(c => c.houseid)
+                .FirstOrDefaultAsync();
+
+            if (plotHouseId == null)
+            {
+                throw new UserFriendlyException($"No plot found with the given ID: {PloiId}.");
+            }
+
+            var houseService = await _houseServiceRepository.GetAll()
+                .Where(c => c.houseID == plotHouseId && c.service_name == service_name)
+                .Select(c => new PlotServiceData
+                {
+                    unit_cost = c.unit_cost,
+                    Qty = c.qty,
+                    TotalPrice = c.price
+                })
+                .FirstOrDefaultAsync();
+
+            return houseService ?? new PlotServiceData { unit_cost = 0, Qty = 0, TotalPrice = 0 };
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error retrieving house service", ex);
+            return new PlotServiceData { unit_cost = 0, Qty = 0, TotalPrice = 0 };
+        }
+    }
+
+    public class PlotServiceData
+    {
+        public decimal unit_cost { get; set; }
+        public int Qty { get; set; }
+        public decimal TotalPrice { get; set; }
+    }
+
 
     public async Task<int> SaveNewPlot(PlotDto input)
     {
@@ -2193,6 +2285,60 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("Error saving new plot service", ex.Message);
         }
     }
+    public async Task SaveNewPlotServicemultiple(Plot_serviceDto input)
+    {
+        try
+        {
+            if (input.houseID == 0)
+            {
+                var houseIdFromPlot = await _plotRepository.GetAll()
+                    .Where(c => c.Id == input.plotid)
+                    .Select(c => c.houseid)
+                    .FirstOrDefaultAsync();
+
+                if (houseIdFromPlot > 0)
+                {
+                    input.houseID = houseIdFromPlot;
+                }
+                else
+                {
+                    throw new UserFriendlyException($"No houseID found for plotId {input.plotid}");
+                }
+            }
+
+            var plotService = new Plot_service
+            {
+                assignedid = input.assignedid,
+                scheduled = input.scheduled,
+                completed = input.completed,
+                service_name = input.service_name,
+                siteid = input.siteid,
+                houseID = input.houseID, 
+                priority = input.priority,
+                plotid = input.plotid,
+                price = input.price,
+                sell = input.sell,
+                time = input.time,
+                calloffid_remove = input.calloffid_remove,
+                assigned = input.assigned,
+                callref = input.callref,
+                inisitals = "0",
+                permetre = input.permetre,
+                qty = input.qty,
+                unit_cost = input.unit_cost,
+                qty_complete = input.qty_complete,
+                duplicated = input.duplicated,
+            };
+
+            await _plotServiceRepository.InsertAsync(plotService);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException("Error saving new plot service", ex.Message);
+        }
+    }
+
     [HttpPost]
     public async Task UpdatePlotService([FromBody] Plot_serviceDto plotServiceDto)
     {

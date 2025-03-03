@@ -37,7 +37,7 @@ export class colorServiceComponent implements OnChanges, OnInit {
   filteredColorGroups = [];
   searchTerm: string = '';
   colorLookupData: any[];
-  
+  AllServiceDataSources: any;
   
 
   
@@ -72,6 +72,7 @@ this.isShowCalloffColorsSitepopupVisible=false
 
   constructor( private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private schedulerQueryService: schedulerQueryService, private _schedulerCommand: schedulerCommandService,) {}
   ngOnInit(): void {
+    this.GetMaintServiceDetails();
     this.GetPlotColors(this.plotData.plotid);
     this.GetAllColours();
     // this.loadAllColors()
@@ -85,29 +86,83 @@ this.isShowCalloffColorsSitepopupVisible=false
     const color = this.colorLookupData.find(c => c.id === colorId);
     return color ? color.hexColor : '#CCCCCC'; // Default if not found
 }
-saveColors(){
 
-   const model = new Plot_coloursDto({
-        id: null,
-        service_name:  "test",
-        sub_Service_Name:"test2",
-        colour_ID: 5,
-        plotid: 6,
-      });
- this._EditSiteAppServiceProxy.saveColorService(model).subscribe({
-         next: (response) => {
-             this._schedulerCommand.ShowMessage('Plot colour added successfully.', MessagesTypes.success);
-  
-             this.isPopupVisible = false;
-             this.onClose.emit(true); 
+saveColors() {
+  if (!this.plotServiceColorsDataSources || this.plotServiceColorsDataSources.length === 0) {
+    this._schedulerCommand.ShowMessage('No colors selected to save.', MessagesTypes.warning);
+    return;
+  }
 
-         },
-         error: (err) => {
-             this._schedulerCommand.ShowMessage('Failed to save Plot colour.', MessagesTypes.error);
- 
-       
-         },
-     });
+  const saveRequests = this.plotServiceColorsDataSources.map((item) => {
+    debugger
+    const model = new Plot_coloursDto({
+      // id: item.id ?? null, 
+      id: this.isGuid(item.id) ? null : item.id,
+      service_name: item.service_name.trim() || "Default Service",
+      sub_Service_Name: item.sub_Service_Name.trim() || " ",
+      colour_ID: item.colour_ID,
+      plotid: Number( this.plotData?.plotid) || null,
+    });
+
+    return this._EditSiteAppServiceProxy.saveColorService(model).pipe(take(1));
+  });
+
+  Promise.all(saveRequests.map(req => req.toPromise()))
+    .then(() => {
+      this._schedulerCommand.ShowMessage('Plot colors saved successfully.', MessagesTypes.success);
+      this.refreshGrid();
+      this.isPopupVisible = false;
+      this.onClose.emit(true);
+    })
+    .catch(() => {
+      this._schedulerCommand.ShowMessage('Failed to save Plot colors.', MessagesTypes.error);
+    });
+}
+refreshGrid() {
+  if (this.plotData?.plotid) {
+    this.GetPlotColors(this.plotData.plotid); // Refresh grid by fetching latest data
+  }
+}
+GetMaintServiceDetails(){
+  {
+    this._EditSiteAppServiceProxy.GetMaintServiceDetails().subscribe((data) => {
+      const itemsArray = data.body.result.items;
+      // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
+      this.AllServiceDataSources = itemsArray.map((item) => item.maint_service);
+     console.log('this.AllServiceDataSources', this.AllServiceDataSources);
+    });
+  }
+}
+onRowInserted(event) {
+  const newColor = event.data;
+
+  if (!newColor.service_name || !newColor.sub_Service_Name || !newColor.colour_ID) {
+    this._schedulerCommand.ShowMessage('Please fill in all required fields.', MessagesTypes.warning);
+    return;
+  }
+
+  const model = new Plot_coloursDto({
+    id: null, // New row should not have an ID
+    service_name: newColor.service_name.trim(),
+    sub_Service_Name: newColor.sub_Service_Name.trim(),
+    colour_ID: newColor.colour_ID,
+    plotid:Number( this.plotData?.plotid)|| null,
+  });
+
+  this._EditSiteAppServiceProxy.saveColorService(model).subscribe({
+    next: (response) => {
+      this._schedulerCommand.ShowMessage('Plot color added successfully.', MessagesTypes.success);
+      this.GetPlotColors(this.plotData.plotid); // Refresh grid after saving
+    },
+    error: (err) => {
+      this._schedulerCommand.ShowMessage('Failed to add Plot color.', MessagesTypes.error);
+    },
+  });
+}
+isGuid(value: any): boolean {
+  if (!value) return false; // Ensure empty/null values are not treated as GUIDs
+  const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return guidRegex.test(value);
 }
 getColorNameById(colorId: number): string {
   debugger

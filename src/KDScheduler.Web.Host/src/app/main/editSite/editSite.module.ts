@@ -34,12 +34,13 @@ import { MainGridComponent } from './components/mainGrid-popup/mainGrid-popup.co
 import { AdminCalloffNotesComponent } from './components/admin-calloff-notes/admin-calloff-notes.component';
 import { CreateCalloffComponent } from './components/create-calloff/create-calloff.component';
 import { colorServiceComponent } from './components/color-service-popup/color-service-popup.component';
+import { AddServiceMultiPlotsComponent } from './components/add-service-multiPlots/add-service-multiPlots.component';
 
 
 
 @NgModule({
   declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent,AuditLogSitePopupComponent
-    ,colorServiceComponent,CreateCalloffComponent,AdminCalloffNotesComponent,MainGridComponent,EditSnagPopupComponent,EditMeetingCallOffSiteComponent,DeletedCalloffsComponent,VariationRulesComponent,AdminSiteNotesComponent,AuditLogCalloffPopupComponent,CreateReminderComponent,EditCallOffSiteComponent,CallOffColorSiteComponent],
+    ,AddServiceMultiPlotsComponent,colorServiceComponent,CreateCalloffComponent,AdminCalloffNotesComponent,MainGridComponent,EditSnagPopupComponent,EditMeetingCallOffSiteComponent,DeletedCalloffsComponent,VariationRulesComponent,AdminSiteNotesComponent,AuditLogCalloffPopupComponent,CreateReminderComponent,EditCallOffSiteComponent,CallOffColorSiteComponent],
   imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule,ScheduleModule],
 })
 export class EditSiteModule {}

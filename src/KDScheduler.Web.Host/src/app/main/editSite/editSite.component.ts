@@ -79,10 +79,10 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   gridDataSourceCustomerName: any;
   colorFilters: { [key: string]: string[] } = {};
   selectedPlots:  string[] = [];
-
+  copiedRows: any[] = [];
   selectedColumns: string[] = [];
   ColordataSource: any[];
-  
+  selectedRows: any[] = [];
   onRowRemoved(event: RowRemovedEvent) {
     const contactId = event.data.Site_Contact_id; // Get the ID of the contact
     // this.message.confirm(
@@ -142,7 +142,7 @@ onRowInserted(event: RowInsertedEvent) {
     deleted: false, // Always false when adding
   });
 
-    console.log('Sending to API:', newContact);
+    // console.log('Sending to API:', newContact);
 
     this._EditSiteAppServiceProxy.AddSiteContact(newContact).subscribe({
       next: (response) => {
@@ -160,8 +160,25 @@ onRowInserted(event: RowInsertedEvent) {
   customerName: any;
   newSiteId: any;
   IsEditSite: boolean = false;
-  // @Input() CustomerId: string;
+  copySelectedRows() {
+    if (this.copiedRows.length === 0) {
+      this._schedulerCommand.ShowMessage('No rows selected to copy.', MessagesTypes.warning);
+      return;
+    }
+  
+    // Store in an array and log for debugging
+    // console.log('Copied Rows:', this.copiedRows);
+    this._schedulerCommand.ShowMessage(`${this.copiedRows.length} rows copied.`, MessagesTypes.success);
+  }
+  getCopiedRows() {
+    return this.copiedRows;
+  }
+  onSelectionChanged(e: any): void {
+    // this.selectedRows = e.selectedRowsData;
+    // this.updateContextMenu(e);
+  }
 
+  
   closeCalloffpopup() {
     this.isDoubleClickPopupVisible = false;
   }
@@ -193,6 +210,7 @@ public reminderData: RemindersUpdateModel;
     isHouseTypesPopupVisible: boolean = false;
     isSyteVisitsPopupVisible: boolean = false;
     isShowAddNewPlotPopupVisible: boolean = false;
+    isShowAddServiceMultiplePlotPopupVisible: boolean = false;
     isVariationRulesPopupVisible: boolean = false;
     isAuditLogPopupVisible: boolean = false;
     isAdminSiteNotesPopupVisible: boolean = false;
@@ -285,6 +303,7 @@ loadOptions: any = {
     currentEditedNote: VSiteNotesModel | null = null;
     contextMenuForPlot = [{text: 'Add New Plot', icon: 'addtableheader',onItemClick: () => this.ShowAddNewPlot(event)},
       { text: 'Edit Plot',icon: 'edittableheader',onItemClick: () => this.ShowEditPlot(event) },
+      { text: 'Add Plot Service',icon: 'increaseindent',onItemClick: () => this.ShowAddServiceMultiplePlot(event) },
       { text: 'Delete Plot' ,icon: 'trash',onItemClick: () => this.ShowDeletePlot(event,this.loadOptions) },
       { text: 'Add Snag',icon: 'add',onItemClick: () => this.ShowAddSnagCalloff(event) },
       { text: 'Edit Colours' ,icon: 'palette',onItemClick: () => this.showColorService(event) },
@@ -336,6 +355,7 @@ loadOptions: any = {
         private _gridDataService: GridDataService2 ,
         private _schedulerQueryService: schedulerQueryService,
         private _schedulerCommandService:schedulerCommandService,
+        private _schedulerCommand: schedulerCommandService,
         private route: ActivatedRoute,private router: Router,
         private cdr: ChangeDetectorRef,
             private sanitizer: DomSanitizer,
@@ -418,6 +438,9 @@ loadOptions: any = {
     }
     closeAddNewPlot() {
       this.isShowAddNewPlotPopupVisible = false;
+    }
+    closeAddServiceMultiplePlot() {
+      this.isShowAddServiceMultiplePlotPopupVisible = false;
     }
     showAuditLogPopup() {
    ;
@@ -1113,6 +1136,11 @@ toggleColorFilter(colorId: string, column: string) {
         this.ShowAddNewPlot(event)
         this.IsEdit = true;
       }
+
+      if (action === 'Add Plot Service') {
+        this.ShowAddServiceMultiplePlot(event)
+        this.IsEdit = false;
+      }
       else if (action === 'Delete Plot') {
         // this.ShowDeletePlot(event)
         this.ShowDeletePlot(event, this.loadOptions);
@@ -1226,10 +1254,11 @@ toggleColorFilter(colorId: string, column: string) {
     }
     onRowSelectionChanged(e: any) {
       if (e.selectedRowsData.length > 0) {
-        this.selectedRowData = e.selectedRowsData[0]; // Get first selected row
+        this.selectedRowData = e.selectedRowsData[0]; 
+        this.copiedRows = e.selectedRowsData;
         console.log('Selected Row:', this.selectedRowData);
       } else {
-        this.selectedRowData = null; // No row selected
+        this.selectedRowData = null; 
       }
     }
     ShowAddNewPlot(selectedRow: any): void {
@@ -1238,7 +1267,17 @@ toggleColorFilter(colorId: string, column: string) {
       this.plotData.siteId= this.siteId;
       this.isShowAddNewPlotPopupVisible=true;
     }
-  
+    ShowAddServiceMultiplePlot(selectedRow: any): void {
+      this.plotData.plotid=selectedRow.plotid;
+      this.plotData.IsEdit =false;
+      this.plotData.siteId= this.siteId;
+      this.copiedRows = this.copiedRows.map(({ plotid, plot_Number, house_Type }) => ({
+        plotid,
+        plot_Number: plot_Number.trim(), // Trim extra spaces if needed
+        house_Type: house_Type.trim()
+      }));
+      this.isShowAddServiceMultiplePlotPopupVisible=true;
+    }
     ShowEditPlot(selectedRowData: any): void {
      var o = this.selectedRowData
       // if (selectedRow && selectedRow.plotid) {
@@ -1754,17 +1793,19 @@ toggleColorFilter(colorId: string, column: string) {
       if (['plot_Number', 'house_Type', 'plot_id'].includes(dataField)) {
         // Example: override the items or insert a special "Edit Plot" item
         // that receives the rowData:
-         e.items = this.contextMenuForPlot
-        // e.items = [
-        //   {
-        //     text: 'Edit Plot',
-        //     icon: 'edittableheader',
-        //     onItemClick: () => this.ShowEditPlot(rowData),
-        //   },
-          // You can still merge in your existing contextMenuForPlot, e.g.:
-          // ...this.contextMenuForPlot
-        // ];
-        return;
+        //  e.items = this.contextMenuForPlot
+        this.selectedRows = this.copiedRows;
+        const multipleRowsSelected = this.selectedRows.length > 1;
+        e.items = [
+          { text: 'Add New Plot', icon: 'addtableheader', onItemClick: () => this.ShowAddNewPlot(event) },
+          { text: 'Edit Plot', icon: 'edittableheader', onItemClick: () => this.ShowEditPlot(event) },
+          multipleRowsSelected ? { text: 'Add Plot Service', icon: 'increaseindent', onItemClick: () => this.ShowAddServiceMultiplePlot(event) } : null,
+          { text: 'Delete Plot', icon: 'trash', onItemClick: () => this.ShowDeletePlot(event, this.loadOptions) },
+          { text: 'Add Snag', icon: 'add', onItemClick: () => this.ShowAddSnagCalloff(event) },
+          { text: 'Edit Colours', icon: 'palette', onItemClick: () => this.showColorService(event) },
+          { text: 'Audit Log', icon: 'info', onItemClick: () => this.ShowAuditLogCalloff(event) }
+      ].filter(Boolean); 
+      return;
       }
   
       // 4) If the cell's content starts with '0'

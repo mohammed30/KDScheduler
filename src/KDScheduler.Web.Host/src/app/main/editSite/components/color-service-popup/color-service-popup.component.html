@@ -27,28 +27,34 @@
  
       <dx-data-grid
       [dataSource]="plotServiceColorsDataSources"
-      [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: false }"
+      [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: true , newRowPosition: 'bottom'}"
       [showBorders]="true"
-      [height]="300"
-
+      [height]="400"
+      keyExpr="id"
+      (onRowInserted)="onRowInserted($event)"
     >
-
+    <dxi-column
+    dataField="id"
+    caption="ID"
+    dataType="number"
+    alignment="Center"
+    [visible]="false"
+  ></dxi-column>
   <dxi-column
   dataField="service_name"
   caption="Service"
   alignment="Center"
-></dxi-column>
+>
+<dxo-lookup [dataSource]="AllServiceDataSources"
+displayExpr="service_name"
+valueExpr="service_name">
+</dxo-lookup>
+</dxi-column>
 <dxi-column
 dataField="sub_Service_Name"
 caption="Sub Service"
 alignment="Center"
 ></dxi-column>
- 
-<!-- <dxi-column
-dataField="colour_Name"
-caption="Colour"
-alignment="Center"  
-></dxi-column> -->
 <dxi-column
 caption="Colour"
     dataField="colour_ID"

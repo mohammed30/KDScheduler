@@ -19,29 +19,29 @@ public class Plot_service : Entity, IMustHaveTenant
     [Required]
     public virtual int houseID { get; set; }
 
-    [Required]
-    [StringLength(
-        Plot_serviceConsts.Maxservice_nameLength,
-        MinimumLength = Plot_serviceConsts.Minservice_nameLength
-    )]
+    //[Required]
+    //[StringLength(
+    //    Plot_serviceConsts.Maxservice_nameLength,
+    //    MinimumLength = Plot_serviceConsts.Minservice_nameLength
+    //)]
     public virtual string service_name { get; set; }
 
-    [Required]
+    //[Required]
     public virtual int priority { get; set; }
 
-    [Required]
+    //[Required]
     public virtual int plotid { get; set; }
 
-    [Required]
+    //[Required]
     public virtual int jobid { get; set; }
 
-    [Required]
+    //[Required]
     public virtual int status { get; set; }
 
-    [Required]
+    //[Required]
     public virtual int siteid { get; set; }
 
-    [Required]
+    //[Required]
     public virtual bool deleted { get; set; }
 
     [Required]
@@ -59,26 +59,26 @@ public class Plot_service : Entity, IMustHaveTenant
     [Required]
     public virtual decimal time { get; set; }
 
-    [Required]
+    //[Required]
     public virtual int calloffid_remove { get; set; }
 
-    [StringLength(
-        Plot_serviceConsts.MaxassignedLength,
-        MinimumLength = Plot_serviceConsts.MinassignedLength
-    )]
+    //[StringLength(
+    //    Plot_serviceConsts.MaxassignedLength,
+    //    MinimumLength = Plot_serviceConsts.MinassignedLength
+    //)]
     public virtual string assigned { get; set; }
 
     [Required]
     public virtual int callref { get; set; }
 
-    [Required]
-    [StringLength(
-        Plot_serviceConsts.MaxinisitalsLength,
-        MinimumLength = Plot_serviceConsts.MininisitalsLength
-    )]
+    //[Required]
+    //[StringLength(
+    //    Plot_serviceConsts.MaxinisitalsLength,
+    //    MinimumLength = Plot_serviceConsts.MininisitalsLength
+    //)]
     public virtual string inisitals { get; set; }
 
-    [Required]
+    //[Required]
     public virtual bool permetre { get; set; }
 
     [Required]
@@ -93,10 +93,10 @@ public class Plot_service : Entity, IMustHaveTenant
     [Required]
     public virtual bool duplicated { get; set; }
 
-    [StringLength(
-        Plot_serviceConsts.Maxlast_updateLength,
-        MinimumLength = Plot_serviceConsts.Minlast_updateLength
-    )]
-    [Timestamp]
+    //[StringLength(
+    //    Plot_serviceConsts.Maxlast_updateLength,
+    //    MinimumLength = Plot_serviceConsts.Minlast_updateLength
+    //)]
+    //[Timestamp]
     public virtual byte[] last_update { get; set; }
 }
