@@ -121,9 +121,9 @@ namespace KDScheduler.Plot_colour
                 // Query and group data
                 var dbList = await _plot_coloursRepository.GetAll()
                     .Where(pc => pc.plotid == inPlotId) // Filter by Plot ID
-                    .GroupBy(pc => new { pc.Service_name, pc.Sub_Service_Name, pc.Colour_ID }) // Group by columns
+                    .GroupBy(pc => new { pc.Service_name, pc.Sub_Service_Name, pc.Colour_ID,pc.Id }) // Group by columns
                     .Select(g => new
-                    {
+                    {   Id=g.Key.Id,
                         ServiceName = g.Key.Service_name,
                         SubServiceName = g.Key.Sub_Service_Name,
                         ColourId = g.Key.Colour_ID,
@@ -142,7 +142,7 @@ namespace KDScheduler.Plot_colour
                 var results = dbList.Select(item => new GetPlotColoursForViewDto
                 {
                     PlotColours = new Plot_coloursDto
-                    {
+                    {   Id=item.Id,
                         plotid = inPlotId, // Assigning plotId since it's grouped
                         Service_name = item.ServiceName,
                         Sub_Service_Name = item.SubServiceName,

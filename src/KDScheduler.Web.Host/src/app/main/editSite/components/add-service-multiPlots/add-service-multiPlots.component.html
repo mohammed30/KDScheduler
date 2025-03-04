@@ -1,0 +1,96 @@
+<dx-popup
+  [(visible)]="isShowAddServiceMultiplePlotPopupVisible"
+  [width]="'50%'"
+  [height]="'80%'"
+  [dragEnabled]="true"
+  [showCloseButton]="true"
+  (onHidden)="closePopup(false)"
+  [closeOnOutsideClick]="false"
+  titleTemplate="titleTemplate"
+>
+
+<div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
+  <img src="../../../../../assets/common/images/plot.png" alt="Popup Icon" class="h-8" />
+  <h1>Add Plot Service</h1>
+</div>
+<!-- <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
+  <img src="../../../../../assets/icons/screwdriver-svgrepo-com.svg" alt="Popup Icon" class="h-8" />
+  <h1>Add Snag</h1>
+</div> -->
+  <div class="popup-content">
+    <div class="flex">
+
+      <div class="flex items-center gap-2">
+        <!-- Select Box -->
+        <label for="Service" class="font-bold">Plot Service:</label>
+        <dx-select-box
+          id="Service"
+          [dataSource]="AllServiceDataSources"
+          displayExpr="service_name"
+          valueExpr="id"
+          (onSelectionChanged)="onServiceSelectionChanged($event)" 
+          class="flex-1"
+        ></dx-select-box>
+        <!-- (onSelectionChanged)="onServiceSelectionChanged($event)" -->
+        <!-- Add Button (Right Aligned) -->
+        <dx-button 
+        [disabled]="!selectedService"
+          text="Add Service" 
+          icon="plus"
+          type="success"
+          (onClick)="addService()">
+        </dx-button>
+      </div>
+    </div>
+
+
+    <!-- Services Table -->
+    <dx-data-grid
+      [dataSource]="copiedRows"
+      [columns]="dynamicColumns"
+      [editing]="{ mode: 'cell', allowUpdating: true }"
+      [showBorders]="true"
+      [height]="400"
+      [width]="'100%'"
+      class="mb-6"
+      columnAutoWidth="true"
+      keyExpr="plotid"
+      (onCellPrepared)="onCellPrepared($event)"
+      (onCellValueChanged)="onCellValueChanged($event)">
+      <!--   
+  <dxi-column
+  dataField="plotid"
+  caption="plotid"
+  alignment="Center"
+  [visible]="false"
+  width="100"
+></dxi-column>
+<dxi-column
+dataField="plot_Number"
+caption="Plot Number"
+alignment="Center"
+width="100"
+></dxi-column>
+<dxi-column
+dataField="house_Type"
+caption="House Type"
+alignment="Center"
+width="100"
+></dxi-column> -->
+
+    </dx-data-grid>
+
+  </div>
+  <dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="closeButtonOptions"
+></dxi-toolbar-item>
+<dxi-toolbar-item
+  widget="dxButton"
+  toolbar="bottom"
+  location="after"
+  [options]="saveButtonOptions"
+></dxi-toolbar-item>
+</dx-popup>

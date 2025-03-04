@@ -14,7 +14,7 @@
 </div>
   <div  class="p-6 bg-white rounded-lg">
  
-    <dx-button
+    <!-- <dx-button
       class="toolbar-buttons"
       height="30px"
       stylingMode="Outlined"
@@ -22,56 +22,91 @@
       hint="Colours"
       text="Colours"
       icon="../../../assets/common/images/Tools.png"
-    ></dx-button>
+    ></dx-button> -->
     <dx-scroll-view class="!h-[calc(100vh-486px)] overflow-auto border-t border-gray-200">
  
       <dx-data-grid
       [dataSource]="plotServiceColorsDataSources"
-      [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: false }"
+      [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: true , newRowPosition: 'bottom'}"
       [showBorders]="true"
-      [height]="300"
-
+      [height]="400"
+      keyExpr="id"
+      (onRowInserted)="onRowInserted($event)"
     >
-
+    <dxi-column
+    dataField="id"
+    caption="ID"
+    dataType="number"
+    alignment="Center"
+    [visible]="false"
+  ></dxi-column>
   <dxi-column
   dataField="service_name"
   caption="Service"
   alignment="Center"
-></dxi-column>
+>
+<dxo-lookup [dataSource]="AllServiceDataSources"
+displayExpr="service_name"
+valueExpr="service_name">
+</dxo-lookup>
+</dxi-column>
 <dxi-column
 dataField="sub_Service_Name"
 caption="Sub Service"
 alignment="Center"
 ></dxi-column>
- 
-<!-- <dxi-column
-dataField="colour_Name"
+<dxi-column
 caption="Colour"
-alignment="Center"
-></dxi-column> -->
-<!-- Colour Selection Column in Grid -->
-<dxi-column dataField="colour_ID" width="200" editorOptions="statusTemplate">
-  <dxo-lookup [dataSource]="AllColoursDataSource"
-  displayExpr="colour"
-  valueExpr="colour">
-  </dxo-lookup>
-  <!-- <dxi-validation-rule type="required"></dxi-validation-rule>
-<dxi-validation-rule 
-type="custom" 
-[validationCallback]="validateUniqueServiceName" 
-message="Service Name must be unique">
-</dxi-validation-rule> -->
-</dxi-column>
-<dxi-column 
-  dataField="colour_ID"
-  caption="Colour"
-  [lookup]="{ dataSource: colorLookupData, valueExpr: 'id', displayExpr: 'colour_Name' }"
-
->
-</dxi-column>
-<!-- [cellTemplate]="'colorCellTemplate'"
-[editCellTemplate]="'colorEditTemplate'" -->
-<!-- 1. Cell Template (Shows color box + name in the grid cell) -->
+    dataField="colour_ID"
+    [width]="200"
+    [allowSorting]="true"
+    editCellTemplate="singleDropDownBoxEditor" 
+  >
+    <dxo-lookup [dataSource]="AllColoursDataSource" displayExpr="colour" valueExpr="id">
+    </dxo-lookup>
+   </dxi-column>
+<div *dxTemplate="let cellInfo of 'singleDropDownBoxEditor'">
+  <dx-drop-down-box
+    [dropDownOptions]="dropDownOptions"
+    [dataSource]="AllColoursDataSource"
+    [(value)]="cellInfo.value"
+    [inputAttr]="{ 'aria-label': 'id' }"
+    displayExpr="colour"
+    valueExpr="id"
+    contentTemplate="contentTemplate"
+  >
+    <div *dxTemplate="let e of 'contentTemplate'">
+      <dx-data-grid
+      [selectedRowKeys]="getSelectedRowKeys(cellInfo.value)"
+      (onSelectionChanged)="onSelectionChanged($event.selectedRowKeys, cellInfo, e.component)"
+        [dataSource]="AllColoursDataSource"
+        [remoteOperations]="false"
+        keyExpr="id"
+        [focusedRowEnabled]="false"
+        [focusedRowKey]="cellInfo.id"
+        [hoverStateEnabled]="true">
+        <dxi-column dataField="id" [visible]="false"></dxi-column>
+        <dxi-column caption="Colour Name" [width]="170" dataField="colour"></dxi-column>
+        <dxi-column caption="" [cellTemplate]="'colorCellTemplate'"></dxi-column>
+        <dxi-column caption=""dataField="special"></dxi-column>
+        <div *dxTemplate="let cell of 'colorCellTemplate'">
+          <div
+            [ngStyle]="{
+              'background-color': convertRGBToHex(cell.data.rgb),
+              'width': '50px',
+              'height': '20px',
+              'border': '1px solid #ccc'
+            }">
+          </div>
+        </div>
+        <dxo-paging [enabled]="false"></dxo-paging>
+        <dxo-scrolling mode="virtual"></dxo-scrolling>
+        <dxo-selection mode="single"></dxo-selection>
+      </dx-data-grid>
+    </div>
+  </dx-drop-down-box>
+</div>
+<!-- ------------- -->
 <div *dxTemplate="let data of 'colorCellTemplate'">
   <div class="flex items-center gap-2">
     <span
@@ -82,26 +117,13 @@ message="Service Name must be unique">
   </div>
 </div>
 
-<!-- 2. Edit Cell Template (Uses SelectBox for color selection) -->
 <div *dxTemplate="let data of 'colorEditTemplate'">
   <dxo-lookup [dataSource]="AllColoursDataSource"
   displayExpr="service_name"
   valueExpr="service_name">
   </dxo-lookup>
-  <!-- <dx-select-box
-  [dataSource]="AllColoursDataSource"
-  [(value)]="data.data.colour_ID"
-  (onOpened)="loadAllColors()"
-  (onValueChanged)="onColorChanged($event, data)"
-  displayExpr="colour_Name"
-  valueExpr="id"
-  fieldTemplate="colorFieldTemplate"
-  itemTemplate="colorItemTemplate"
->
-</dx-select-box> -->
 </div>
 
-<!-- 3. Field Template (Shows read-only TextBox with color name) -->
 <div *dxTemplate="let data of 'colorFieldTemplate'">
   <dx-text-box
     [value]="data.colour_Name"
@@ -120,15 +142,15 @@ message="Service Name must be unique">
   </div>
 </div>
 
-<dxi-column caption="Colour" width="150px"[cellTemplate]="'colorCellTemplate'"></dxi-column>
+<!-- <dxi-column caption="Colour" width="150px"[cellTemplate]="'colorCellTemplate'"></dxi-column> -->
 
 
 
-<div *dxTemplate="let data of 'colorCellTemplate'">
+<!-- <div *dxTemplate="let data of 'colorCellTemplate'">
   <div 
     [ngStyle]="{ 'background-color': getColor(data.data.hexColor), 'width': '100%', 'height': '20px', 'border-radius': '4px' }">
   </div>
-</div>
+</div> -->
 
 
  

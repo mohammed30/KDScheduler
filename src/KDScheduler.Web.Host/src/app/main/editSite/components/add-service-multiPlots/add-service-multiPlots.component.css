@@ -1,0 +1,48 @@
+/* 
+.popup-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+   */
+  /* .form-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+   */
+   .form-container {
+    display: flex;
+    flex-direction: column; /* Stack rows */
+    gap: 10px; /* Space between rows */
+  }
+  
+  .form-group {
+    display: flex;
+    align-items: center; /* Align label & input in the same row */
+    gap: 10px; /* Space between label & input */
+  }
+  
+  label {
+    width: 120px; /* Adjust label width */
+    text-align: right;
+    font-weight: bold;
+  }
+  
+  dx-text-box, dx-select-box {
+    flex-grow: 1; /* Makes input take full width */
+    width: 200px; /* Adjust as needed */
+  }
+  .flex {
+    display: flex;
+    align-items: center;
+    /* justify-content: space-between; */
+  }
+  
+  .gap-2 {
+    gap: 10px;
+  }
+  
+  .flex-1 {
+    flex: 1; /* Makes the select box take full available space */
+  }

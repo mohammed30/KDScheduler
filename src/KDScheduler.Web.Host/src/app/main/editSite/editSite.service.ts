@@ -1,10 +1,12 @@
 import { Injectable, Optional , Inject,  InjectionToken} from '@angular/core';
-import { map, Observable, throwError as _observableThrow, of as _observableOf  } from 'rxjs';
+import { map, Observable, throwError as _observableThrow, of as _observableOf, of  } from 'rxjs';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams ,HttpResponse, HttpResponseBase} from '@angular/common/http';
-import { API_BASE_URL, CalloffDto, HouseDto, Plot_serviceDto, PlotDto, Site_ContactDto, SiteDto,  } from '@shared/service-proxies/service-proxies';
+import { API_BASE_URL, CalloffDto, HouseDto, Plot_coloursDto, Plot_serviceDto, PlotDto, Site_ContactDto, SiteDto,  } from '@shared/service-proxies/service-proxies';
 import { CallOffStatus } from '../schedule/Enums/call-off-status';
-import { mergeMap as _observableMergeMap, catchError as _observableCatch } from 'rxjs/operators';
+import { mergeMap as _observableMergeMap, catchError as _observableCatch, catchError } from 'rxjs/operators';
 import { RemindersDto } from '@shared/service-proxies/service-proxies';
+import { ConsoleLogger } from '@node_modules/@microsoft/signalr/dist/esm/Utils';
+import { PlotServiceData } from './models/PlotServiceData';
 
 
 @Injectable()
@@ -517,6 +519,40 @@ createReminder(model: RemindersDto): Observable<any> {
       }),
     );
 }
+saveColorService(model: Plot_coloursDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Plot_colours/CreateOrEdit`;
+  const content = JSON.stringify(model);
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
+}
 SaveNewCallOff(model: CalloffDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/CallOff/CreateNewCallOff`;
   const content = JSON.stringify(model);
@@ -720,6 +756,40 @@ private processSaveNewPlot(response: HttpResponseBase): Observable<any> {
       observer.complete();
     });
   }
+}
+SaveNewPlotServicemultiple(model: Plot_serviceDto): Observable<any> {
+  const url = `${this.baseUrl}/api/services/app/Customer/SaveNewPlotServicemultiple`;
+  const content = JSON.stringify(model);
+  const options = {
+    body: content,
+    observe: 'response' as const,
+    responseType: 'json' as const,
+    headers: new HttpHeaders({
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }),
+  };
+
+  return this.http
+    .request('post', url, options)
+    .pipe(
+      _observableMergeMap((response: any) => {
+        return this.processSaveNewCallOff(response);
+      }),
+    )
+    .pipe(
+      _observableCatch((response: any) => {
+        if (response instanceof HttpResponseBase) {
+          try {
+            return this.processSaveNewCallOff(response as any);
+          } catch (e) {
+            return _observableThrow(e) as Observable<any>;
+          }
+        } else {
+          return _observableThrow(response) as Observable<any>;
+        }
+      }),
+    );
 }
 SaveNewPlotService(model: Plot_serviceDto): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/SaveNewPlotService`;
@@ -1017,6 +1087,33 @@ UpdateHouseDetails(model: HouseDto): Observable<any> {
       }),
     );
 }
+GetPlotServiceData(PloiId: string, service_name: string): Observable<PlotServiceData> {
+  const url = `${this.baseUrl}/api/services/app/Customer/GetPlotServiceData`;
+
+  const params = new HttpParams()
+    .set('PloiId', PloiId)
+    .set('service_name', service_name);
+
+  return this.http.get<{ result: PlotServiceData }>(url, { params }).pipe(
+    map(response => {
+      if (response && response.result) {
+        // console.log('API Response:', response);
+        return response.result;
+      }
+      return { unit_cost: 0, qty: 0, totalPrice: 0 } as PlotServiceData;
+    }),
+    catchError(error => {
+      console.error('Error fetching service data:', error);
+      return of({ unit_cost: 0, qty: 0, totalPrice: 0 });
+    })
+  );
+}
+
+
+
+
+
+ 
 GetCalloffId(reference:string): Observable<any> {
   const url = `${this.baseUrl}/api/services/app/Customer/GetCalloffId`;
   let params = new HttpParams()

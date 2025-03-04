@@ -44,6 +44,7 @@ using KDScheduler.Plot_colour.Dtos;
 using static KDScheduler.Customers.CustomerAppService;
 using KDScheduler.Colour;
 using KDScheduler.Plot_colour;
+using Castle.MicroKernel;
 
 namespace KDScheduler.Customers;
 
@@ -1536,80 +1537,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
     }
 
-    private readonly Dictionary<int, List<Dictionary<string, object>>> _gridDetailsCache = new();
-    public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(string siteId, string strpageNumber, string strpageSize)
-    {
-        int inSiteId = Convert.ToInt32(siteId);
-        int pageNumber = int.Parse(strpageNumber);
-        int pageSize = int.Parse(strpageSize);
-
-        try
-        {
-            var query = from plot in _plotRepository.GetAll()
-                        join plotService in _plotServiceRepository.GetAll()
-                            on plot.Id equals plotService.plotid into plotServices
-                        where plot.siteid == inSiteId && !plot.deleted
-                        select new
-                        {
-                            Plot = new
-                            {
-                                plot.Id,
-                                plot.plot_ref,
-                                plot.house_name,
-                            },
-                            Services = plotServices
-                                .Where(ps => !ps.deleted)
-                                .Select(ps => new
-                                {
-                                    ps.service_name,
-                                    ps.scheduled,
-                                    ps.status,
-                                    ps.callref,
-                                    ps.price,
-                                    plotServiceId = ps.Id
-                                })
-                        };
-
-            var totalCount = await query.CountAsync();
-            var paginatedData = await query
-                .OrderBy(x => x.Plot.plot_ref.Length).ThenBy(x => x.Plot.plot_ref)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            var results = new List<Dictionary<string, object>>();
-            foreach (var item in paginatedData)
-            {
-                var plotDict = new Dictionary<string, object>
-            {
-                { "plotid", item.Plot.Id },
-                { "plot_Number", item.Plot.plot_ref },
-                { "house_Type", item.Plot.house_name }
-            };
-
-                foreach (var service in item.Services)
-                {
-                    var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
-                    plotDict[serviceName] = await FormatServiceData(service);
-                }
-
-                results.Add(plotDict);
-            }
-
-            // Return the paginated result
-            return new PlotPagedResult<Dictionary<string, object>>
-            {
-                TotalCount = totalCount,
-                Data = results
-            };
-        }
-        catch (Exception ex)
-        {
-            throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
-        }
-    }
-    //public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(
-    // string siteId, string strpageNumber, string strpageSize)
+    //private readonly Dictionary<int, List<Dictionary<string, object>>> _gridDetailsCache = new();
+    //public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(string siteId, string strpageNumber, string strpageSize)
     //{
     //    int inSiteId = Convert.ToInt32(siteId);
     //    int pageNumber = int.Parse(strpageNumber);
@@ -1638,10 +1567,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //                                ps.status,
     //                                ps.callref,
     //                                ps.price,
-    //                                ps.Id, // Service ID
-    //                                Colour_IDs = (from plotColor in _plot_coloursRepository.GetAll()
-    //                                              where plotColor.plotid == ps.plotid
-    //                                              select plotColor.Colour_ID).Distinct().ToList()
+    //                                plotServiceId = ps.Id
     //                            })
     //                    };
 
@@ -1665,18 +1591,13 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //            foreach (var service in item.Services)
     //            {
     //                var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
-    //                string formattedServiceData = await FormatServiceData(service);
-
-    //                // Remove duplicates and join color IDs, if any exist
-    //                string colorIds = service.Colour_IDs.Any() ? string.Join(",", service.Colour_IDs.Distinct()) : "";
-
-    //                // Ensure color IDs appear at the end
-    //                plotDict[serviceName] = string.IsNullOrEmpty(colorIds) ? formattedServiceData : $"{formattedServiceData}:{colorIds}";
+    //                plotDict[serviceName] = await FormatServiceData(service);
     //            }
 
     //            results.Add(plotDict);
     //        }
 
+    //        // Return the paginated result
     //        return new PlotPagedResult<Dictionary<string, object>>
     //        {
     //            TotalCount = totalCount,
@@ -1688,42 +1609,95 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //        throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
     //    }
     //}
-
-
-
-
-
-    private async Task<string> FormatServiceData(dynamic service)
+    public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(
+     string siteId, string strpageNumber, string strpageSize)
     {
-        string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
-        string serviceId = service.plotServiceId.ToString(); // Using the alias defined in the LINQ query
-        int? callRef = service.callref;
-        int notesCount = 0;
-        int reminderFlag = 0; // Default to 0 (no reminder)
+        int inSiteId = Convert.ToInt32(siteId);
+        int pageNumber = int.Parse(strpageNumber);
+        int pageSize = int.Parse(strpageSize);
 
-        if (callRef.HasValue && callRef.Value != 0)
+        try
         {
-            // Count the number of notes associated with this call reference
-            notesCount = await _siteNoteRepository.GetAll()
-                .Where(c => c.callref == callRef.Value && !c.deleted)
-                .CountAsync();
+            var query = from plot in _plotRepository.GetAll()
+                        join plotService in _plotServiceRepository.GetAll()
+                            on plot.Id equals plotService.plotid into plotServices
+                        where plot.siteid == inSiteId && !plot.deleted
+                        select new
+                        {
+                            Plot = new
+                            {
+                                plot.Id,
+                                plot.plot_ref,
+                                plot.house_name,
+                            },
+                            Services = plotServices
+                                .Where(ps => !ps.deleted)
+                                .Select(ps => new
+                                {
+                                    ps.service_name,
+                                    ps.scheduled,
+                                    ps.status,
+                                    ps.callref,
+                                    ps.price,
+                                    ps.Id, // Service ID
+                                    Colour_IDs = (from plotColor in _plot_coloursRepository.GetAll()
+                                                  where plotColor.plotid == ps.plotid
+                                                  select plotColor.Colour_ID).Distinct().ToList()
+                                })
+                        };
 
-            // Check if a reminder exists for this call reference
-            bool reminderExists = await _reminderRepository.GetAll()
-                .AnyAsync(r => r.reference == callRef.Value);
+            var totalCount = await query.CountAsync();
+            var paginatedData = await query
+                .OrderBy(x => x.Plot.plot_ref.Length).ThenBy(x => x.Plot.plot_ref)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
 
-            // If a reminder exists, set reminderFlag to 1
-            reminderFlag = reminderExists ? 1 : 0;
+            var results = new List<Dictionary<string, object>>();
+            foreach (var item in paginatedData)
+            {
+                var plotDict = new Dictionary<string, object>
+            {
+                { "plotid", item.Plot.Id },
+                { "plot_Number", item.Plot.plot_ref },
+                { "house_Type", item.Plot.house_name }
+            };
 
-            return $"{service.status};{serviceId};{callRef.Value};{scheduledDate};{notesCount};{reminderFlag}";
+                foreach (var service in item.Services)
+                {
+                    var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
+                    string formattedServiceData = await FormatServiceData(service);
+
+                    // Remove duplicates and join color IDs, if any exist
+                    string colorIds = service.Colour_IDs.Any() ? string.Join(",", service.Colour_IDs.Distinct()) : "";
+
+                    // Ensure color IDs appear at the end
+                    plotDict[serviceName] = string.IsNullOrEmpty(colorIds) ? formattedServiceData : $"{formattedServiceData}:{colorIds}";
+                }
+
+                results.Add(plotDict);
+            }
+
+            return new PlotPagedResult<Dictionary<string, object>>
+            {
+                TotalCount = totalCount,
+                Data = results
+            };
         }
-
-        return $"{service.status};{serviceId};{service.price?.ToString("F2") ?? "N/A"}";
+        catch (Exception ex)
+        {
+            throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
+        }
     }
+
+
+
+
+
     //private async Task<string> FormatServiceData(dynamic service)
     //{
     //    string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
-    //    string serviceId = service.Id.ToString();
+    //    string serviceId = service.plotServiceId.ToString(); // Using the alias defined in the LINQ query
     //    int? callRef = service.callref;
     //    int notesCount = 0;
     //    int reminderFlag = 0; // Default to 0 (no reminder)
@@ -1747,6 +1721,33 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
     //    return $"{service.status};{serviceId};{service.price?.ToString("F2") ?? "N/A"}";
     //}
+    private async Task<string> FormatServiceData(dynamic service)
+    {
+        string scheduledDate = service.scheduled?.ToString("dd/MM") ?? "N/A";
+        string serviceId = service.Id.ToString();
+        int? callRef = service.callref;
+        int notesCount = 0;
+        int reminderFlag = 0; // Default to 0 (no reminder)
+
+        if (callRef.HasValue && callRef.Value != 0)
+        {
+            // Count the number of notes associated with this call reference
+            notesCount = await _siteNoteRepository.GetAll()
+                .Where(c => c.callref == callRef.Value && !c.deleted)
+                .CountAsync();
+
+            // Check if a reminder exists for this call reference
+            bool reminderExists = await _reminderRepository.GetAll()
+                .AnyAsync(r => r.reference == callRef.Value);
+
+            // If a reminder exists, set reminderFlag to 1
+            reminderFlag = reminderExists ? 1 : 0;
+
+            return $"{service.status};{serviceId};{callRef.Value};{scheduledDate};{notesCount};{reminderFlag}";
+        }
+
+        return $"{service.status};{serviceId};{service.price?.ToString("F2") ?? "N/A"}";
+    }
     public virtual async Task<List<dynamic>> GetGridDetails(string siteId)
 {
     int inSiteId = Convert.ToInt32(siteId);
@@ -2089,6 +2090,97 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("An error occurred while retrieving the calloff ID. Please try again.");
         }
     }
+    //[HttpGet]
+    //public async Task<decimal?> GetPlotServiceData(string PloiId,string service_name)
+    //{
+    //    try
+    //    {
+    //        if (string.IsNullOrEmpty(PloiId))
+    //        {
+    //            throw new UserFriendlyException("Invalid PloiId.");
+    //        }
+    //        int IntReference = Convert.ToInt32(PloiId);
+    //        var _Plot= await _plotRepository.GetAll()
+    //                          .Where(c => c.Id == IntReference)
+    //                          .FirstOrDefaultAsync();
+
+    //        if (_Plot == null)
+    //        {
+    //            throw new UserFriendlyException("No plot found with the given service_name.");
+    //        }
+    //        var _houseService = await _houseServiceRepository.GetAll()
+    //                         .Where(c => c.houseID == _Plot.houseid && c.service_name.Trim() == service_name.Trim())
+    //                         .FirstOrDefaultAsync();
+    //        if(_houseService == null)
+    //        {
+    //            throw new UserFriendlyException("No house Service  found with the given service_name.");
+    //        }
+
+    //        return _houseService.price;
+    //    }
+    //    catch (UserFriendlyException)
+    //    {
+    //        throw;
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        Logger.Error("Error retrieving house Service", ex);
+    //        throw new UserFriendlyException("An error occurred while retrieving the house Service. Please try again.");
+    //    }
+    //}
+    [HttpGet]
+    public async Task<PlotServiceData> GetPlotServiceData(string PloiId, string service_name)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(PloiId))
+            {
+                throw new UserFriendlyException("Invalid PloiId. Please provide a valid Plot ID.");
+            }
+
+            if (string.IsNullOrEmpty(service_name))
+            {
+                throw new UserFriendlyException("Service name cannot be empty.");
+            }
+
+            int IntReference = Convert.ToInt32(PloiId);
+
+            var plotHouseId = await _plotRepository.GetAll()
+                .Where(c => c.Id == IntReference)
+                .Select(c => c.houseid)
+                .FirstOrDefaultAsync();
+
+            if (plotHouseId == null)
+            {
+                throw new UserFriendlyException($"No plot found with the given ID: {PloiId}.");
+            }
+
+            var houseService = await _houseServiceRepository.GetAll()
+                .Where(c => c.houseID == plotHouseId && c.service_name == service_name)
+                .Select(c => new PlotServiceData
+                {
+                    unit_cost = c.unit_cost,
+                    Qty = c.qty,
+                    TotalPrice = c.price
+                })
+                .FirstOrDefaultAsync();
+
+            return houseService ?? new PlotServiceData { unit_cost = 0, Qty = 0, TotalPrice = 0 };
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("Error retrieving house service", ex);
+            return new PlotServiceData { unit_cost = 0, Qty = 0, TotalPrice = 0 };
+        }
+    }
+
+    public class PlotServiceData
+    {
+        public decimal unit_cost { get; set; }
+        public int Qty { get; set; }
+        public decimal TotalPrice { get; set; }
+    }
+
 
     public async Task<int> SaveNewPlot(PlotDto input)
     {
@@ -2193,6 +2285,60 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("Error saving new plot service", ex.Message);
         }
     }
+    public async Task SaveNewPlotServicemultiple(Plot_serviceDto input)
+    {
+        try
+        {
+            if (input.houseID == 0)
+            {
+                var houseIdFromPlot = await _plotRepository.GetAll()
+                    .Where(c => c.Id == input.plotid)
+                    .Select(c => c.houseid)
+                    .FirstOrDefaultAsync();
+
+                if (houseIdFromPlot > 0)
+                {
+                    input.houseID = houseIdFromPlot;
+                }
+                else
+                {
+                    throw new UserFriendlyException($"No houseID found for plotId {input.plotid}");
+                }
+            }
+
+            var plotService = new Plot_service
+            {
+                assignedid = input.assignedid,
+                scheduled = input.scheduled,
+                completed = input.completed,
+                service_name = input.service_name,
+                siteid = input.siteid,
+                houseID = input.houseID, 
+                priority = input.priority,
+                plotid = input.plotid,
+                price = input.price,
+                sell = input.sell,
+                time = input.time,
+                calloffid_remove = input.calloffid_remove,
+                assigned = input.assigned,
+                callref = input.callref,
+                inisitals = "0",
+                permetre = input.permetre,
+                qty = input.qty,
+                unit_cost = input.unit_cost,
+                qty_complete = input.qty_complete,
+                duplicated = input.duplicated,
+            };
+
+            await _plotServiceRepository.InsertAsync(plotService);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException("Error saving new plot service", ex.Message);
+        }
+    }
+
     [HttpPost]
     public async Task UpdatePlotService([FromBody] Plot_serviceDto plotServiceDto)
     {
