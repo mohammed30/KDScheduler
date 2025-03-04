@@ -15,7 +15,7 @@ import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.se
 })
 export class InOfficePopupComponent {
   constructor(
-    private _scehdulerCommand: schedulerCommandService,
+    private _schedulerCommand: schedulerCommandService,
     private _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
   @Input() isVisible: boolean = false;
@@ -24,14 +24,24 @@ export class InOfficePopupComponent {
   @Output() onAppointmentCreated = new EventEmitter<Appointment>();
 
   selectedOption: string = 'available';
+  durationPercentage: number = 100;
   isDataSaved: boolean = false;
+  format = (value: string) => `${value}%`;
 
   availabilityOptions = [
     { label: 'Available', value: 'available' },
     { label: 'All Day', value: 'allDay' },
     { label: 'AM Only', value: 'amOnly' },
     { label: 'PM Only', value: 'pmOnly' },
+    { label: 'Percent Of Day (%)', value: 'custom' },
   ];
+
+  onAvailabilityChange(value: string): void {
+    this.selectedOption = value;
+    if (value === 'custom') {
+      this.durationPercentage = 50;
+    }
+  }
 
   toolbarButtons = [
     {
@@ -67,33 +77,30 @@ export class InOfficePopupComponent {
     }
 
     this.isDataSaved = true;
-    const model = this.createCalloffModel();
+    const model = this.createCallOffModel();
     if (
       this._schedulerUtilities.checkPeriodConflict(this.popupData.startDate, model.duration, this.popupData.ownerId[0])
     ) {
       this._schedulerUtilities.showErrorMessage(
-        'calloff cannot be added: Duration exceeds available time or conflicts with existing calloff.',
+        'callOff cannot be added: Duration exceeds available time or conflicts with existing callOff.',
       );
       this.isDataSaved = false;
       return;
     }
 
-    this._scehdulerCommand
+    this._schedulerCommand
       .checkConflictBeforeInsert(model)
       .pipe(take(1))
       .subscribe({
         next: (response: string) => {
-          if (!response) {
-            this.saveCallOff(model);
-          } else {
-            this.showConflictMessage(response);
-          }
+          if (!response) this.saveCallOff(model);
+          else this._schedulerUtilities.showErrorMessage(`There is already an '${response}' flag set for this date`);
         },
         error: (error) => this.handleSaveError(error, 'Error while checking conflicts.'),
       });
   }
 
-  private createCalloffModel(): CalloffDto {
+  private createCallOffModel(): CalloffDto {
     const model = new CalloffDto();
     model.sitetext = '    ';
     model.requested_by = '   ';
@@ -110,26 +117,27 @@ export class InOfficePopupComponent {
   }
 
   private calculateDuration(): number {
-    return this.selectedOption === 'amOnly' || this.selectedOption === 'pmOnly' ? 50 : 100;
+    if (this.selectedOption === 'amOnly' || this.selectedOption === 'pmOnly') {
+      return 50;
+    } else if (this.selectedOption === 'custom') {
+      return this.durationPercentage;
+    }
+    return 100;
   }
 
   private calculateStartTime(): number {
     return this.selectedOption === 'amOnly' ? 0 : this.selectedOption === 'pmOnly' ? 30 : 0;
   }
 
-  private showConflictMessage(response: string): void {
-    this._scehdulerCommand.ShowMessage(`There is already an '${response}' flag set for this date`, MessagesTypes.error);
-  }
-
   private handleSaveError(error: any, message: string): void {
     this.isDataSaved = false;
     console.error(error);
-    this._scehdulerCommand.ShowMessage(message, MessagesTypes.error);
+    this._schedulerCommand.ShowMessage(message, MessagesTypes.error);
   }
 
   private saveCallOff(model: CalloffDto): void {
     this.isDataSaved = false;
-    this._scehdulerCommand
+    this._schedulerCommand
       .createNewCallOff(model)
       .pipe(
         take(1),

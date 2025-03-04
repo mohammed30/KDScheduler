@@ -54,6 +54,11 @@
                 "glob": "**/*.*",
                 "input": "node_modules/primeng/resources/themes/mdc-dark-indigo/",
                 "output": "assets/primeng/themes/mdc-dark-indigo/"
+              },
+              {
+                "glob": "**/*",
+                "input": "./node_modules/devextreme/dist/css/",
+                "output": "assets"
               }
             ],
             "styles": [
@@ -75,7 +80,6 @@
               "src/assets/metronic/common/fonts/keenthemes-icons/ki.css",
               "src/assets/ngx-bootstrap/bs-datepicker.css",
               "src/assets/metronic/vendors/global/vendors.bundle.css",
-              "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/devextreme/dist/css/dx.light.css",
               "src/app/shared/core.less",
               "src/app/shared/layout/layout.less",

@@ -25,6 +25,7 @@ export class SchedulerUtilitiesService {
   currentView = 'Week View';
   isAccordionVisible = false;
   isAppointmentFetched = false;
+  showDeletedApplicators = false;
   applicators: Resource[] = [];
   outStandingTasks: Task[] = [];
   cancellationTasks: Task[] = [];
@@ -48,10 +49,17 @@ export class SchedulerUtilitiesService {
 
   cellDuration = 600;
   schedulerViews = [
-    this.createSchedulerView('Week View', 'timelineWeek'),
-    this.createSchedulerView('Day View', 'timelineDay'),
-    this.createSchedulerView('Month View', 'timelineMonth'),
+    this.createSchedulerView(this.cellDuration, 'Week View', 'timelineWeek'),
+    this.createSchedulerView(this.cellDuration, 'Day View', 'timelineDay'),
+    this.createSchedulerView(this.cellDuration, 'Month View', 'timelineMonth'),
   ];
+
+  private cellHeightSubject = new BehaviorSubject<number>(36);
+  cellHeight$ = this.cellHeightSubject.asObservable();
+
+  setCellHeight(value: number) {
+    this.cellHeightSubject.next(value);
+  }
 
   //----------- ToolTip ------------------------
   private tooltipElement: HTMLElement | null = null;
@@ -70,6 +78,7 @@ export class SchedulerUtilitiesService {
   ) {}
 
   private createSchedulerView(
+    cellDuration: number,
     name: string,
     type: string,
     startDayHour: number = 8,
@@ -78,7 +87,7 @@ export class SchedulerUtilitiesService {
     firstDayOfWeek: number = 1,
     groupOrientation: string = 'vertical',
   ): any {
-    return { name, type, startDayHour, endDayHour, intervalCount, firstDayOfWeek, groupOrientation };
+    return { name, type, startDayHour, endDayHour, intervalCount, firstDayOfWeek, groupOrientation, cellDuration };
   }
 
   showErrorMessage(message: string): void {
@@ -661,7 +670,7 @@ export class SchedulerUtilitiesService {
   }
 
   onRefreshEvent(cdr: ChangeDetectorRef, scheduler: DxSchedulerComponent) {
-    this.onCurrentDateChange(this.currentDate, cdr, scheduler);
+    this.onCurrentDateChange(this.currentDate, cdr, scheduler, null);
     this.getTasks();
     this.getApplicators();
   }
@@ -714,7 +723,7 @@ export class SchedulerUtilitiesService {
 
   getApplicators() {
     this._schedulerQuery
-      .getApplicators()
+      .getApplicators(this.showDeletedApplicators)
       .pipe(take(1))
       .subscribe({
         next: (applicators) => {
@@ -732,7 +741,7 @@ export class SchedulerUtilitiesService {
     newDate: Date,
     cdr: ChangeDetectorRef,
     scheduler: DxSchedulerComponent,
-    callRef: number = -1,
+    callRef: number | null,
   ): void {
     this.isAppointmentFetched = false;
     this.currentDate = newDate;
@@ -766,12 +775,16 @@ export class SchedulerUtilitiesService {
     scheduler: DxSchedulerComponent,
   ): void {
     this.fetchTasksAndCustomers(startDate, endDate, callRef, scheduler)
-      .pipe(take(1))
+      .pipe(
+        finalize(() => {
+          this.ngZone.run(() => {
+            this.isAppointmentFetched = true;
+            cdr.detectChanges();
+          });
+        }),
+        take(1),
+      )
       .subscribe({
-        next: () => {
-          cdr.detectChanges();
-          this.isAppointmentFetched = true;
-        },
         error: (error) => {
           this.showErrorMessage('An error occurred while fetching data');
           console.error(`An error occurred: ${error}`);

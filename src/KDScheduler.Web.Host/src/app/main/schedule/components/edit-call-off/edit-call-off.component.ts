@@ -6,7 +6,7 @@ import { Appointment } from '../../models/calloff-model';
 import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
-import { ColoursDto as ColorsDto } from '@shared/service-proxies/service-proxies';
+import { CalloffDto, ColoursDto as ColorsDto } from '@shared/service-proxies/service-proxies';
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
@@ -18,8 +18,8 @@ import { SchedulerMapperService } from '../../services/scheduler-mapper.service'
 })
 export class EditCallOffComponent implements OnInit {
   @Input() isPopupVisible: boolean;
-  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
+  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
 
   isSaving = false;
   colors: ColorsDto[];
@@ -28,6 +28,7 @@ export class EditCallOffComponent implements OnInit {
   isColorPopupVisible: boolean = false;
   updatedService: VCalloffService[] = [];
   callOffServices: VCalloffService[] = [];
+  snagCallOffs: CalloffDto[] = [];
 
   closeButtonOptions = {
     text: 'Close',
@@ -55,6 +56,8 @@ export class EditCallOffComponent implements OnInit {
     { dataField: 'price', caption: 'Price', dataType: 'number', allowEditing: false },
   ];
 
+  snagGridColumns = [];
+
   private _totalPrice: number = 0;
 
   get totalPrice(): number {
@@ -73,23 +76,19 @@ export class EditCallOffComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadSnagCallOffs();
     this.loadCallOffServices();
     this.originalDuration = this.callOffData.duration;
-    if (this.callOffData.colors?.trim()) this.loadColors();
+    this.loadColors();
   }
 
   private loadColors(): void {
     this._schedulerQuery
-      .getColors()
+      .GetColorsCallOffFromPlotServices(this.callOffData.callref)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
-          const colorList = this.callOffData.colors
-            .trim()
-            .split(',')
-            .map((color) => color.trim());
-
-          this.colors = res.filter((color) => colorList.includes(color.id.toString()));
+          this.colors = res;
         },
         error: (err) => {
           console.error('Error loading colors:', err);
@@ -107,6 +106,29 @@ export class EditCallOffComponent implements OnInit {
           service.removed = false;
         });
         this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
+      });
+  }
+
+  loadSnagCallOffs() {
+    this._schedulerQuery
+      .getSnagCallOffs(this.callOffData.callref)
+      .pipe(take(1))
+      .subscribe((services) => {
+        this.snagCallOffs = services;
+        this.snagGridColumns = [
+          { dataField: 'callref', caption: 'Call Ref', allowEditing: false },
+          { dataField: 'sitetext', caption: 'Site Text', allowEditing: false },
+          {
+            dataField: 'status',
+            caption: 'Status',
+            dataType: 'number',
+            allowEditing: false,
+            calculateCellValue: (rowData: CalloffDto) => {
+              return this._schedulerQuery.getStatuses(rowData.status);
+            },
+          },
+          { dataField: 'duration', caption: 'Duration Percent of Day', dataType: 'number', allowEditing: false },
+        ];
       });
   }
 

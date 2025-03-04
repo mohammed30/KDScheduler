@@ -73,19 +73,22 @@ export class schedulerQueryService {
       );
   }
 
-  getApplicators(): Observable<Resource[]> {
-    return this.http.get<any[]>(`${this.apiUrl}Staff/GetApplicators`).pipe(
-      map((res: any) => {
-        const result = res.result as applicatorModel[];
-        return result.map((applicator) => ({
-          id: applicator.id,
-          text: applicator.fullname,
-          wagetype: applicator.wagetype,
-          applicatorId: applicator.applicator,
-          color: this.getApplicatorColor(applicator.admin),
-        }));
-      }),
-    );
+  getApplicators(showDeletedApplicators: boolean): Observable<Resource[]> {
+    return this.http
+      .get<any[]>(`${this.apiUrl}Staff/GetApplicators?showDeletedApplicators=${showDeletedApplicators}`)
+      .pipe(
+        map((res: any) => {
+          const result = res.result as applicatorModel[];
+          return result.map((applicator) => ({
+            id: applicator.id,
+            text: applicator.fullname,
+            delete: applicator.deleted,
+            wagetype: applicator.wagetype,
+            applicatorId: applicator.applicator,
+            color: applicator.deleted ? '#D3D3D3' : this.getApplicatorColor(applicator.admin),
+          }));
+        }),
+      );
   }
 
   getApplicatorColor(admin: number): string {
@@ -140,6 +143,12 @@ export class schedulerQueryService {
         return 'Part Complete';
       case CallOffStatus.Assigned:
         return 'Assigned';
+      case CallOffStatus.UnAssigned:
+        return 'UnAssigned';
+      case CallOffStatus.PartAssigned:
+        return 'Part Assigned';
+      case CallOffStatus.Confirmed:
+        return 'Confirmed';
       default:
         return stause.toString();
     }
@@ -263,6 +272,14 @@ export class schedulerQueryService {
     );
   }
 
+  getSnagCallOffs(callRef: number): Observable<CalloffDto[]> {
+    return this.http.get<CalloffDto[]>(`${this.apiUrl}Calloff/GetSnagCallOffs?callRef=${callRef}`).pipe(
+      map((res: any) => {
+        return res.result;
+      }),
+    );
+  }
+
   getVSiteNotes(callRef: number): Observable<VSiteNotesModel[]> {
     return this.http.get<VCalloffService[]>(`${this.apiUrl}CallOff/GetVSiteNotes?callRef=${callRef}`).pipe(
       map((res: any) => {
@@ -330,6 +347,12 @@ export class schedulerQueryService {
 
   getColors(): Observable<ColoursDto[]> {
     return this.http.get<any>(`${this.apiUrl}Colours/GetAllColours`).pipe(map((res) => res.result));
+  }
+
+  GetColorsCallOffFromPlotServices(callRef: number): Observable<ColoursDto[]> {
+    return this.http
+      .get<any>(`${this.apiUrl}Calloff/GetColorsCallOffFromPlotServices?callRef=${callRef}`)
+      .pipe(map((res) => res.result));
   }
 
   getServicesDeleted(callRef: number): Observable<VCalloffServiceDeleted[]> {

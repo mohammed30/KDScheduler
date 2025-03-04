@@ -1,69 +1,87 @@
-<div class="flex flex-wrap justify-between items-center mb-4 w-full">
-  <!-- Left Section: Inputs -->
-  <div class="flex flex-wrap items-center gap-4 w-full md:w-3/5">
-    <!-- Search Call-Offs -->
-    <div class="flex-1">
-      <dx-text-box
-        [(value)]="searchCallOffs"
-        placeholder="Search Call-Offs using Call-Off Reference"
-        stylingMode="filled"
-        class="w-full"
-        (onValueChanged)="onSearchCallRef($event)"
-      ></dx-text-box>
+<div class="flex flex-col w-full p-4 bg-white rounded-lg shadow-sm">
+  <div class="flex items-center justify-between gap-3 w-full">
+    <!-- Call-Offs Search -->
+    <dx-text-box
+      stylingMode="filled"
+      class="flex-1 w-[40%]"
+      [(value)]="searchCallOffs"
+      (onValueChanged)="onSearchCallRef($event)"
+      label="Search Call-Offs"
+      placeholder="Enter call-off reference..."
+    ></dx-text-box>
+
+    <!-- Customer Search -->
+    <dx-autocomplete
+      valueExpr="text"
+      displayExpr="text"
+      stylingMode="filled"
+      class="flex-1 w-[40%]"
+      #customerAutocomplete
+      label="Search Customers"
+      placeholder="Select customer..."
+      [(value)]="searchCustomers"
+      [dataSource]="filteredCustomerList"
+      (onValueChanged)="filterCustomerList()"
+      (onSelectionChanged)="onCustomerSelected($event)"
+      (onFocusIn)="showAllCustomers(customerAutocomplete)"
+    ></dx-autocomplete>
+
+    <!-- Height Selection -->
+    <dx-select-box
+      [dataSource]="heightOptions"
+      [(value)]="selectedHeight"
+      (onValueChanged)="onHeightChange($event)"
+      displayExpr="label"
+      valueExpr="value"
+      label="Cell Height"
+      placeholder="Select height..."
+      class="flex-1 min-w-[150px]"
+      stylingMode="filled"
+    ></dx-select-box>
+
+    <!-- Checkbox -->
+    <dx-check-box
+      class="flex-1 w-[10%] self-end mb-2"
+      text="Show Deleted Applicators"
+      [(value)]="showDeletedApplicators"
+      (onValueChanged)="onShowApplicatorValueChanges($event)"
+    ></dx-check-box>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-2 items-end">
+      <dx-button
+        icon="trash"
+        [type]="'danger'"
+        text="Show Deleted"
+        [stylingMode]="'contained'"
+        (onClick)="openDeletedPopup()"
+        [elementAttr]="{ class: '!shadow-md !rounded ' }"
+      ></dx-button>
+
+      <dx-button
+        mode="contained"
+        type="default"
+        [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
+        id="kt_aside_toggle"
+        data-kt-toggle="true"
+        data-kt-toggle-state="active"
+        data-kt-toggle-target="body"
+        data-kt-toggle-name="aside-minimize"
+        (onClick)="toggleFullScreen()"
+        [elementAttr]="{ class: '!shadow-md  !rounded ' }"
+      >
+        <i class="!text-white" [class]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"></i>
+      </dx-button>
+
+      <dx-button
+        icon="refresh"
+        hint="Refresh"
+        mode="contained"
+        [type]="'success'"
+        (onClick)="onRefresh()"
+        [elementAttr]="{ class: '!shadow-md !rounded ' }"
+      ></dx-button>
     </div>
-
-    <!-- Search Customers -->
-    <div class="flex-1">
-      <dx-autocomplete
-        valueExpr="text"
-        displayExpr="text"
-        stylingMode="filled"
-        #customerAutocomplete
-        [(value)]="searchCustomers"
-        class="w-full"
-        placeholder="Search Customers"
-        [dataSource]="filteredCustomerList"
-        (onValueChanged)="filterCustomerList()"
-        (onSelectionChanged)="onCustomerSelected($event)"
-        (onFocusIn)="showAllCustomers(customerAutocomplete)"
-      ></dx-autocomplete>
-    </div>
-  </div>
-
-  <!-- Right Section: Buttons -->
-  <div class="flex flex-wrap gap-2 mt-4 md:mt-0">
-    <dx-button
-      icon="trash"
-      [type]="'danger'"
-      text="Show Deleted"
-      [stylingMode]="'contained'"
-      (onClick)="openDeletedPopup()"
-      [elementAttr]="{ class: '!shadow-md !rounded' }"
-    ></dx-button>
-
-    <dx-button
-      mode="contained"
-      type="default"
-      [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
-      id="kt_aside_toggle"
-      data-kt-toggle="true"
-      data-kt-toggle-state="active"
-      data-kt-toggle-target="body"
-      data-kt-toggle-name="aside-minimize"
-      (onClick)="toggleFullScreen()"
-      [elementAttr]="{ class: '!shadow-md !px-4 !rounded' }"
-    >
-      <i class="!text-white" [class]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"></i>
-    </dx-button>
-
-    <dx-button
-      icon="refresh"
-      hint="Refresh"
-      mode="contained"
-      [type]="'success'"
-      (onClick)="onRefresh()"
-      [elementAttr]="{ class: '!shadow-md !px-4 !rounded' }"
-    ></dx-button>
   </div>
 </div>
 

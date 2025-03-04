@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Injector,
+  OnDestroy,
+  Output,
+  Renderer2,
+  ViewChild,
+} from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -35,23 +44,24 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   disabled = true;
   groups: string[] = [];
   isFullScreenMode = false;
-  selectedCallref!: number;
+  selectedCallRef!: number;
   selectedTask!: CalloffModel;
-  isPopopNotesVisible = false;
+  isPopupNotesVisible = false;
   crossScrollingEnabled = false;
   selectedApplicator!: Resource;
   target = appointmentClassName;
-  selectedAppointemntToInsert = new Appointment();
+  selectedAppointmentToInsert = new Appointment();
 
   // Popup Confirmation Complete Configurations
+  cellHeight = 36;
   completionDate: Date;
   isPartComplete = false;
   showPartComplete = false;
-  isPopupForConfirmCompelteVisiable = false;
+  isPopupForConfirmCompleteVisible = false;
   selectedAppointmentForUpdateStatus: Appointment;
   selectedAppointmentToUpdate = new Appointment();
 
-  popupInOfficData!: PopupInOffecDataModel;
+  popupInOfficeData!: PopupInOffecDataModel;
   isPopForEditSnag = false;
   popupForAddVisible = false;
   isPopupAuditLogVisible = false;
@@ -61,6 +71,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   constructor(
     injector: Injector,
+    private renderer: Renderer2,
     public cdr: ChangeDetectorRef,
     private _schedulerQuery: schedulerQueryService,
     private _schedulerMapper: SchedulerMapperService,
@@ -81,24 +92,35 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         this.isFullScreenMode = isFullScreen;
         this._schedulerUtilities.isAppointmentFetched = false;
         setTimeout(() => {
-          this.cdr.detectChanges();
+          this.scheduler.instance.repaint();
           this._schedulerUtilities.isAppointmentFetched = true;
         }, 1000);
       }
     });
+
+    this._schedulerUtilities.cellHeight$.subscribe((height) => {
+      this._schedulerUtilities.isAppointmentFetched = false;
+
+      document.documentElement.style.setProperty('--cell-height', `${height}px`);
+
+      setTimeout(() => {
+        this.scheduler.instance.repaint();
+        this._schedulerUtilities.isAppointmentFetched = true;
+      }, 10);
+    });
   }
 
   onNotePopupClose(event: { isCancel: boolean; isAddNote: boolean; isRemoveNote: boolean }): void {
-    this.isPopopNotesVisible = false;
+    this.isPopupNotesVisible = false;
     if (event.isCancel && !event.isAddNote && !event.isRemoveNote) return;
 
     this._schedulerUtilities.isAppointmentFetched = false;
     const schedulerInstance = this.scheduler.instance;
-    this._schedulerUtilities.appointmentsData.forEach((calloff) => {
-      if (calloff.callref === this.selectedCallref) {
-        const targetCallOff = calloff;
+    this._schedulerUtilities.appointmentsData.forEach((callOff) => {
+      if (callOff.callref === this.selectedCallRef) {
+        const targetCallOff = callOff;
 
-        const updatedCallOff = { ...calloff };
+        const updatedCallOff = { ...callOff };
         if (event.isAddNote) updatedCallOff.note_count++;
         if (event.isRemoveNote) updatedCallOff.note_count--;
 
@@ -106,7 +128,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       }
     });
 
-    this._schedulerUtilities.focusOnCallOff(this.selectedCallref);
+    this._schedulerUtilities.focusOnCallOff(this.selectedCallRef);
     this._schedulerUtilities.isAppointmentFetched = true;
   }
 
@@ -368,7 +390,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     if (event.cancel) return;
     this._schedulerUtilities.isAppointmentFetched = false;
 
-    const slotDetails = this._schedulerUtilities.getSlotDetails(this.selectedAppointemntToInsert);
+    const slotDetails = this._schedulerUtilities.getSlotDetails(this.selectedAppointmentToInsert);
 
     const isTaskValid = this.validateTaskForSlot(event.task, slotDetails);
     if (!isTaskValid) return;
@@ -384,7 +406,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
     if (!task) {
       this._schedulerUtilities.isAppointmentFetched = true;
-      this._schedulerUtilities.showErrorMessage('calloff not found in cancellation or outstanding tasks.');
+      this._schedulerUtilities.showErrorMessage('CallOff not found in cancellation or outstanding tasks.');
       return;
     }
 
@@ -403,7 +425,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     ) {
       this._schedulerUtilities.isAppointmentFetched = true;
       this._schedulerUtilities.showErrorMessage(
-        'calloff cannot be added: Duration exceeds available time or conflicts with existing calloff.',
+        'CallOff cannot be added: Duration exceeds available time or conflicts with existing CallOff.',
       );
       return false;
     }
@@ -452,8 +474,9 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   onCurrentViewChange($event: any) {
+    this._schedulerUtilities.isAppointmentFetched = false;
     this._schedulerUtilities.currentView = $event;
-    this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr, this.scheduler);
+    this._schedulerUtilities.onCurrentDateChange(this._schedulerUtilities.currentDate, this.cdr, this.scheduler, null);
   }
   //---------------------------------- Context menu -------------------------------------------------------
   contextMenuItems: any[] = [];
@@ -569,7 +592,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         ...ContextMenuItemsConfig[ContextMenuItemKey.ViewAuditLog],
         onItemClick: () => {
           this.isPopupAuditLogVisible = true;
-          this.selectedCallref = element.callref;
+          this.selectedCallRef = element.callref;
         },
       },
       deleteMenuItem,
@@ -577,8 +600,8 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       {
         ...ContextMenuItemsConfig[ContextMenuItemKey.AddOrEditNotes],
         onItemClick: () => {
-          this.isPopopNotesVisible = true;
-          this.selectedCallref = element.callref;
+          this.isPopupNotesVisible = true;
+          this.selectedCallRef = element.callref;
         },
       },
     ];
@@ -744,7 +767,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   private showCompletionPopup(element: Appointment): void {
-    this.selectedCallref = element.callref;
+    this.selectedCallRef = element.callref;
     this.selectedAppointmentForUpdateStatus = element;
     this.showPartComplete = ![
       CallOffType.Snag,
@@ -755,7 +778,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
       CallOffType.UnAvailable,
     ].includes(element.typeId);
 
-    this.isPopupForConfirmCompelteVisiable = true;
+    this.isPopupForConfirmCompleteVisible = true;
   }
 
   handleConfirmation(event: { completionDate: Date; isPartComplete: boolean; selectedServices: VCalloffService[] }) {
@@ -862,10 +885,10 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this.target = cellClassName;
     const applicatorId = +cellData.groups.ownerId;
     this.selectedApplicator = this._schedulerUtilities.applicators.find((x) => x.id === Number(applicatorId));
-    this.selectedAppointemntToInsert = new Appointment();
-    this.selectedAppointemntToInsert.startDate = cellData.startDate;
-    this.selectedAppointemntToInsert.endDate = cellData.endDate;
-    this.selectedAppointemntToInsert.ownerId = [applicatorId];
+    this.selectedAppointmentToInsert = new Appointment();
+    this.selectedAppointmentToInsert.startDate = cellData.startDate;
+    this.selectedAppointmentToInsert.endDate = cellData.endDate;
+    this.selectedAppointmentToInsert.ownerId = [applicatorId];
 
     this.contextMenuItems = [
       {
@@ -894,12 +917,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   openInOfficeDialog(startDate: Date, ownerId: number[]): void {
-    this.popupInOfficData = { startDate, type: 'In Office', ownerId: ownerId, typeId: 6, status: 6 };
+    this.popupInOfficeData = { startDate, type: 'In Office', ownerId: ownerId, typeId: 6, status: 6 };
     this.isPopupInOfficeVisible = true;
   }
 
   openUnavailableDialog(startDate: Date, ownerId: number[]): void {
-    this.popupInOfficData = { startDate, type: 'Unavailable', ownerId: ownerId, typeId: 10, status: 6 };
+    this.popupInOfficeData = { startDate, type: 'Unavailable', ownerId: ownerId, typeId: 10, status: 6 };
     this.isPopupInOfficeVisible = true;
   }
 
@@ -916,7 +939,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this._schedulerUtilities.currentTasks = [];
     this._schedulerUtilities.cancellTasks = [];
     this._schedulerUtilities.customerList = [];
-    this.popupInOfficData = null;
+    this.popupInOfficeData = null;
     this._schedulerUtilities.appointmentsData = [];
     this._schedulerUtilities.accordionData = [];
     this.isPopupInOfficeVisible = false;

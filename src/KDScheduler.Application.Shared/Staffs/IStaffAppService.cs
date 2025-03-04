@@ -20,6 +20,6 @@ namespace KDScheduler.Staffs
         Task CreateOrEdit(CreateOrEditStaffDto input);
 
         Task Delete(EntityDto input);
-        Task<List<StaffDto>> GetApplicators();
+        Task<List<StaffDto>> GetApplicators(bool showDeletedApplicators);
     }
 }

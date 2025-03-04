@@ -1,0 +1,27 @@
+:host ::ng-deep {
+  .detail-popup {
+    .dx-popup-content {
+      padding: 0;
+    }
+
+    .dx-datagrid {
+      background: white;
+    }
+
+    .dx-button {
+      &:hover {
+        transform: scale(1.1);
+        transition: transform 0.2s ease;
+      }
+    }
+  }
+}
+
+.prose {
+  line-height: 1.6;
+  color: #374151;
+
+  p {
+    margin-bottom: 1em;
+  }
+}
