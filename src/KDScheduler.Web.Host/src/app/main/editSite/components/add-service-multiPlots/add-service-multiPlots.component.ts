@@ -209,7 +209,7 @@ debugger
           columns: [
               { dataField: `${newColumnField}_unit_cost`,alignment: 'center', caption: 'Unit Cost', dataType: 'number',format: { type: 'currency', currency: 'GBP', precision: 2 },allowEditing: true },
               { dataField: `${newColumnField}_qty`, alignment: 'center',caption: 'Qty', dataType: 'number',allowEditing: true },
-              { dataField: `${newColumnField}_totalPrice`,alignment: 'center', caption: 'Price', dataType: 'number', format: { type: 'currency', currency: 'GBP',precision: 2 },allowEditing: false }
+              { dataField: `${newColumnField}_totalPrice`,alignment: 'center', caption: 'Price', dataType: 'number', format: { type: 'currency', currency: 'GBP',precision: 2 },allowEditing: true }
           ],
           headerCellTemplate: (container) => {
               const headerDiv = document.createElement('div');

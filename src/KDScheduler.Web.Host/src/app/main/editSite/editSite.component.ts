@@ -1836,6 +1836,7 @@ toggleColorFilter(colorId: string, column: string) {
           ];
         } else {
           // Otherwise keep existing zeroStartMenuItems
+          debugger
           e.items = this.zeroStartMenuItems;
 
         }
