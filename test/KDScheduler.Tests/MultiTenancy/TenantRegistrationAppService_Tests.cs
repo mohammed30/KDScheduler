@@ -33,7 +33,7 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(edition);
+                context.SubscribeEditions.Add(edition);
                 await context.SaveChangesAsync();
             });
 
@@ -68,7 +68,7 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(edition);
+                context.SubscribeEditions.Add(edition);
                 await context.SaveChangesAsync();
             });
 
@@ -101,7 +101,7 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(edition);
+                context.SubscribeEditions.Add(edition);
                 await context.SaveChangesAsync();
             });
 

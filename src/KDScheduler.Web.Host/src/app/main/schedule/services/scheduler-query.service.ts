@@ -272,8 +272,18 @@ export class schedulerQueryService {
     );
   }
 
-  getSnagCallOffs(callRef: number): Observable<CalloffDto[]> {
-    return this.http.get<CalloffDto[]>(`${this.apiUrl}Calloff/GetSnagCallOffs?callRef=${callRef}`).pipe(
+  getSnagCallOffs(callRef: number, typeId: number): Observable<CalloffDto[]> {
+    return this.http
+      .get<CalloffDto[]>(`${this.apiUrl}Calloff/GetSnagCallOffs?callRef=${callRef}&typeId=${typeId}`)
+      .pipe(
+        map((res: any) => {
+          return res.result;
+        }),
+      );
+  }
+
+  getMaxDateForCallRef(callRef: number): Observable<Date> {
+    return this.http.get<Date>(`${this.apiUrl}Calloff/GetMaxDateForCallRef?CallRef=${callRef}`).pipe(
       map((res: any) => {
         return res.result;
       }),

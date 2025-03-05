@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Injectable, NgZone } from '@angular/core';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
-import { StatusClassesSite, StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
+import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
 import { customerListModel, Resource } from '../models/applicator-model';
 import { tasksModel, Task, AccordionDataUpdate } from '../models/tasks-model';
 import { DateTime } from 'luxon';
@@ -15,7 +15,6 @@ import { DxSchedulerComponent } from 'devextreme-angular';
 import { SchedulerMapperService } from './scheduler-mapper.service';
 import { AppointmentCondition } from '../Enums/appointment-condition';
 import { moreDetailCallOffPopupParamters } from '../models/callOff-models-for-detail';
-import { scheduler } from 'timers/promises';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 @Injectable()
@@ -31,7 +30,16 @@ export class SchedulerUtilitiesService {
   cancellationTasks: Task[] = [];
   cancellTasks: tasksModel[] = [];
   currentTasks: tasksModel[] = [];
-  accordionData: accordionModel[] = [];
+  private accordionDataSubject = new BehaviorSubject<accordionModel[]>([]);
+  accordionData$ = this.accordionDataSubject.asObservable();
+
+  get accordionData(): accordionModel[] {
+    return this.accordionDataSubject.getValue();
+  }
+  setAccordionData(data: accordionModel[]) {
+    this.accordionDataSubject.next(data);
+  }
+
   appointmentsData: Appointment[] = [];
   customerList: customerListModel[] = [];
   readonly draggingGroupName = 'tasksGroup';
@@ -617,23 +625,7 @@ export class SchedulerUtilitiesService {
   //---------------------------------------------------------------------------------------------------------------------------
   onCallOffSearch(callRef: number, scheduler: DxSchedulerComponent, cdr: ChangeDetectorRef): void {
     this.isAppointmentFetched = false;
-
-    const appointment = this.appointmentsData.find((x) => x.callref === callRef);
-    if (appointment) {
-      this.handleExistingAppointment(callRef, cdr, appointment, scheduler);
-      return;
-    }
-
     this.fetchCallOffByReference(callRef, cdr, scheduler);
-  }
-
-  private handleExistingAppointment(
-    callRef: number,
-    cdr: ChangeDetectorRef,
-    appointment: Appointment,
-    scheduler: DxSchedulerComponent,
-  ): void {
-    this.onCurrentDateChange(appointment.startDate, cdr, scheduler, callRef);
   }
 
   private fetchCallOffByReference(callRef: number, cdr: ChangeDetectorRef, scheduler: DxSchedulerComponent): void {
@@ -687,11 +679,13 @@ export class SchedulerUtilitiesService {
           this.outStandingTasks = outstandingTasks.map((task: tasksModel) => ({
             id: task.id,
             text: task.callDesc,
+            callRef: task.callRef,
           }));
 
           this.cancellationTasks = cancellationTasks.map((task: tasksModel) => ({
             id: task.id,
             text: task.callDesc,
+            callRef: task.callRef,
           }));
 
           this.currentTasks = outstandingTasks;
@@ -709,7 +703,7 @@ export class SchedulerUtilitiesService {
   }
 
   updateAccordionData(accordionDataUpdate: AccordionDataUpdate) {
-    this.accordionData = [
+    this.setAccordionData([
       {
         title: 'Outstanding Call-Offs',
         tasks: accordionDataUpdate.filterOutStandingTasks,
@@ -718,7 +712,7 @@ export class SchedulerUtilitiesService {
         title: 'Cancellation Call-Offs',
         tasks: accordionDataUpdate.filterCancellationTasks,
       },
-    ];
+    ]);
   }
 
   getApplicators() {
@@ -1345,6 +1339,44 @@ export class SchedulerUtilitiesService {
           console.error(err.message);
           if (index !== -1) this.appointmentsData[index] = { ...originalAppointment };
           e.cancel = true;
+        },
+      });
+  }
+
+  //----------------------------------- Date Mismatch ----------------------------------------------------
+
+  handleDateMismatch(
+    task: tasksModel,
+    taskStartDate: Date,
+    taskEndDate: Date | null,
+    slotStartDate: Date,
+    slotEndDate: Date,
+    slotDetails: any,
+    message: any,
+  ) {
+    this.isAppointmentFetched = true;
+
+    this._schedulerQuery
+      .getMaxDateForCallRef(task.callRef)
+      .pipe(take(1))
+      .subscribe({
+        next: (maxDate) => {
+          if (maxDate) {
+            message.error(
+              `This callOff has already been part scheduled for ${new Date(maxDate).toLocaleDateString('en-GB')}.\nPlease add this callOff to the same date.`,
+            );
+            return;
+          } else {
+            const confirmationMessage = this.getDateMismatchMessage(taskStartDate, slotStartDate);
+            message.confirm(confirmationMessage, 'Dates do not match!!', (result: boolean) => {
+              if (result) {
+                this.updateTaskDates(task, taskStartDate, taskEndDate, slotStartDate, slotEndDate, slotDetails);
+              }
+            });
+          }
+        },
+        error: (err) => {
+          console.error(err);
         },
       });
   }

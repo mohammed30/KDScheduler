@@ -44,7 +44,7 @@ namespace KDScheduler.Tests.HostDashboard
                         WaitingDayAfterExpire = 10
                     };
 
-                    context.SubscribableEditions.Add(specialEdition);
+                    context.SubscribeEditions.Add(specialEdition);
                     context.SaveChanges();
 
                     CreatePaidPayment(context, new SubscriptionPayment
@@ -138,7 +138,7 @@ namespace KDScheduler.Tests.HostDashboard
                         WaitingDayAfterExpire = 10
                     };
 
-                    context.SubscribableEditions.Add(specialEdition);
+                    context.SubscribeEditions.Add(specialEdition);
                     context.SaveChanges();
 
                     CreatePaidPayment(context, new SubscriptionPayment
@@ -198,21 +198,21 @@ namespace KDScheduler.Tests.HostDashboard
             UsingDbContext(
                 context =>
                 {
-                    context.SubscribableEditions.RemoveRange(context.SubscribableEditions);
+                    context.SubscribeEditions.RemoveRange(context.SubscribeEditions);
 
                     var newSpecialEdition = new SubscribableEdition
                     {
                         DisplayName = "Special Edition"
                     };
 
-                    context.SubscribableEditions.Add(newSpecialEdition);
+                    context.SubscribeEditions.Add(newSpecialEdition);
 
                     var newPremiumEdition = new SubscribableEdition
                     {
                         DisplayName = "Premium Edition"
                     };
 
-                    context.SubscribableEditions.Add(newPremiumEdition);
+                    context.SubscribeEditions.Add(newPremiumEdition);
                     context.SaveChanges();
 
                     context.Tenants.Add(new Tenant("SpecialEditionTenant", "Special Tenant")
@@ -265,7 +265,7 @@ namespace KDScheduler.Tests.HostDashboard
             UsingDbContext(
                 context =>
                 {
-                    var standardEdition = context.SubscribableEditions.First();
+                    var standardEdition = context.SubscribeEditions.First();
                     CreatePaidPayment(context, new SubscriptionPayment
                     {
                         SubscriptionPaymentProducts = new List<SubscriptionPaymentProduct>
@@ -338,7 +338,7 @@ namespace KDScheduler.Tests.HostDashboard
             UsingDbContext(
                 context =>
                 {
-                    var standardEdition = context.SubscribableEditions.First();
+                    var standardEdition = context.SubscribeEditions.First();
                     CreatePaidPayment(context, new SubscriptionPayment
                     {
                         SubscriptionPaymentProducts = new List<SubscriptionPaymentProduct>()
@@ -405,7 +405,7 @@ namespace KDScheduler.Tests.HostDashboard
             UsingDbContext(
                 context =>
                 {
-                    var standardEdition = context.SubscribableEditions.First();
+                    var standardEdition = context.SubscribeEditions.First();
                     CreatePaidPayment(context, new SubscriptionPayment
                     {
                         SubscriptionPaymentProducts = new List<SubscriptionPaymentProduct>
@@ -467,7 +467,7 @@ namespace KDScheduler.Tests.HostDashboard
             UsingDbContext(
                 context =>
                 {
-                    var standardEdition = context.SubscribableEditions.First();
+                    var standardEdition = context.SubscribeEditions.First();
                     CreatePaidPayment(context, new SubscriptionPayment
                     {
                         SubscriptionPaymentProducts = new List<SubscriptionPaymentProduct>

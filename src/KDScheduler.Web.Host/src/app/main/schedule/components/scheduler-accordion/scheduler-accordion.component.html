@@ -1,11 +1,28 @@
+<dx-text-box
+  [showClearButton]="true"
+  placeholder="Search by Call Ref..."
+  (onValueChanged)="onSearchChange($event)"
+  class="w-full"
+  [height]="56"
+>
+  <dxi-button
+    location="before"
+    name="search"
+    [options]="{
+      icon: 'search',
+      stylingMode: 'text',
+    }"
+  ></dxi-button>
+</dx-text-box>
+
 <dx-accordion
   [multiple]="false"
   [collapsible]="true"
   [deferRendering]="false"
   [animationDuration]="300"
   [activeStateEnabled]="true"
-  [dataSource]="_schedulerUtilities.accordionData"
-  [selectedItemKeys]="[_schedulerUtilities.accordionData[0]]"
+  [dataSource]="filteredAccordionData"
+  [selectedItemKeys]="[filteredAccordionData[0]]"
   class="rounded-lg border border-gray-200"
 >
   <div *dxTemplate="let section of 'title'" class="bg-gray-50 hover:bg-gray-100 transition-colors">
@@ -16,7 +33,7 @@
   </div>
 
   <div *dxTemplate="let section of 'item'">
-    <dx-scroll-view class="w-full max-h-[calc(100vh-379px)] overflow-y-auto">
+    <dx-scroll-view class="w-full max-h-[calc(100vh-444px)] overflow-y-auto">
       <dx-draggable
         data="dropArea"
         (onDragStart)="onListDragStart($event)"

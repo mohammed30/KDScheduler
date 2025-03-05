@@ -2,13 +2,23 @@
   <div class="flex items-center justify-between gap-3 w-full">
     <!-- Call-Offs Search -->
     <dx-text-box
+      [showClearButton]="true"
       stylingMode="filled"
       class="flex-1 w-[40%]"
-      [(value)]="searchCallOffs"
-      (onValueChanged)="onSearchCallRef($event)"
       label="Search Call-Offs"
+      [(value)]="searchCallOffs"
       placeholder="Enter call-off reference..."
-    ></dx-text-box>
+      (onValueChanged)="onSearchCallRef($event)"
+    >
+      <dxi-button
+        location="before"
+        name="search"
+        [options]="{
+          icon: 'search',
+          stylingMode: 'text',
+        }"
+      ></dxi-button>
+    </dx-text-box>
 
     <!-- Customer Search -->
     <dx-autocomplete
@@ -17,33 +27,43 @@
       stylingMode="filled"
       class="flex-1 w-[40%]"
       #customerAutocomplete
+      [showClearButton]="true"
       label="Search Customers"
-      placeholder="Select customer..."
       [(value)]="searchCustomers"
+      placeholder="Select customer..."
       [dataSource]="filteredCustomerList"
       (onValueChanged)="filterCustomerList()"
       (onSelectionChanged)="onCustomerSelected($event)"
       (onFocusIn)="showAllCustomers(customerAutocomplete)"
-    ></dx-autocomplete>
+    >
+      <dxi-button
+        location="before"
+        name="search"
+        [options]="{
+          icon: 'search',
+          stylingMode: 'text',
+        }"
+      ></dxi-button>
+    </dx-autocomplete>
 
     <!-- Height Selection -->
     <dx-select-box
-      [dataSource]="heightOptions"
-      [(value)]="selectedHeight"
-      (onValueChanged)="onHeightChange($event)"
-      displayExpr="label"
       valueExpr="value"
+      displayExpr="label"
       label="Cell Height"
+      stylingMode="filled"
+      [(value)]="selectedHeight"
       placeholder="Select height..."
       class="flex-1 min-w-[150px]"
-      stylingMode="filled"
+      [dataSource]="heightOptions"
+      (onValueChanged)="onHeightChange($event)"
     ></dx-select-box>
 
     <!-- Checkbox -->
     <dx-check-box
-      class="flex-1 w-[10%] self-end mb-2"
       text="Show Deleted Applicators"
       [(value)]="showDeletedApplicators"
+      class="flex-1 w-[10%] self-end mb-2"
       (onValueChanged)="onShowApplicatorValueChanges($event)"
     ></dx-check-box>
 
@@ -59,16 +79,16 @@
       ></dx-button>
 
       <dx-button
-        mode="contained"
         type="default"
-        [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
+        mode="contained"
         id="kt_aside_toggle"
         data-kt-toggle="true"
-        data-kt-toggle-state="active"
         data-kt-toggle-target="body"
-        data-kt-toggle-name="aside-minimize"
+        data-kt-toggle-state="active"
         (onClick)="toggleFullScreen()"
+        data-kt-toggle-name="aside-minimize"
         [elementAttr]="{ class: '!shadow-md  !rounded ' }"
+        [hint]="isFullScreenMode ? 'Exit Full Screen' : 'Full Screen'"
       >
         <i class="!text-white" [class]="isFullScreenMode ? 'bi bi-fullscreen-exit' : 'bi bi-fullscreen'"></i>
       </dx-button>
@@ -91,6 +111,7 @@
   *ngIf="isDeletedCalloffsVisible"
   [isPopupVisible]="isDeletedCalloffsVisible"
 ></app-deleted-calloffs>
+
 <app-customer-summary
   [endDate]="endDate"
   [startDate]="startDate"

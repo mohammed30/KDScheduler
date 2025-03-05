@@ -10,6 +10,8 @@ import { CalloffDto, ColoursDto as ColorsDto } from '@shared/service-proxies/ser
 import { UpdateCallOffParameters } from '../../models/selected-service-dto';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
+import { CallOffStatus } from '../../Enums/call-off-status';
+import { CallOffType } from '../../Enums/call-off-type';
 
 @Component({
   selector: 'app-edit-call-off',
@@ -19,9 +21,12 @@ import { SchedulerMapperService } from '../../services/scheduler-mapper.service'
 export class EditCallOffComponent implements OnInit {
   @Input() isPopupVisible: boolean;
   @Input() callOffData: Appointment;
+
+  @Output() onCallOffSearch = new EventEmitter<number>();
   @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
 
   isSaving = false;
+  readonly CallOffType = CallOffType;
   colors: ColorsDto[];
   originalDuration: number;
   reminderDate: Date | null;
@@ -111,7 +116,7 @@ export class EditCallOffComponent implements OnInit {
 
   loadSnagCallOffs() {
     this._schedulerQuery
-      .getSnagCallOffs(this.callOffData.callref)
+      .getSnagCallOffs(this.callOffData.callref, this.callOffData.typeId)
       .pipe(take(1))
       .subscribe((services) => {
         this.snagCallOffs = services;
@@ -127,13 +132,22 @@ export class EditCallOffComponent implements OnInit {
               return this._schedulerQuery.getStatuses(rowData.status);
             },
           },
-          { dataField: 'duration', caption: 'Duration Percent of Day', dataType: 'number', allowEditing: false },
+          { dataField: 'duration', caption: 'Duration', dataType: 'number', allowEditing: false },
         ];
       });
   }
 
   updateTotal() {
     return this.totalPrice + this.callOffData.notesprice;
+  }
+
+  onRowClick(e: any): void {
+    if (e.rowType === 'data') {
+      if (e.data.status !== CallOffStatus.PartAssigned) {
+        this.onCallOffSearch.emit(e.data.callref);
+        this.closePopup(true);
+      }
+    }
   }
 
   saveCallOff() {
@@ -186,6 +200,7 @@ export class EditCallOffComponent implements OnInit {
       const status = e.data.status;
       const typeId = e.data.typeId;
 
+      e.rowElement.style.cursor = status !== CallOffStatus.PartAssigned ? 'pointer' : 'default';
       e.rowElement.classList.remove(...Object.values(StatusClassesWithGradient).flatMap((cls) => cls.split(' ')));
       const colorClasses = this._schedulerUtilities.getStatusColor(status, typeId);
       colorClasses.split(' ').forEach((cls) => e.rowElement.classList.add(cls));
