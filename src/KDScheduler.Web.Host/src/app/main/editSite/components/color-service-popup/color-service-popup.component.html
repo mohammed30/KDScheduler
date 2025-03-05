@@ -14,15 +14,7 @@
 </div>
   <div  class="p-6 bg-white rounded-lg">
  
-    <!-- <dx-button
-      class="toolbar-buttons"
-      height="30px"
-      stylingMode="Outlined"
-      (onClick)="showColorsPopup()"
-      hint="Colours"
-      text="Colours"
-      icon="../../../assets/common/images/Tools.png"
-    ></dx-button> -->
+
     <dx-scroll-view class="!h-[calc(100vh-486px)] overflow-auto border-t border-gray-200">
  
       <dx-data-grid
@@ -65,6 +57,7 @@ caption="Colour"
     <dxo-lookup [dataSource]="AllColoursDataSource" displayExpr="colour" valueExpr="id">
     </dxo-lookup>
    </dxi-column>
+   <dxi-column caption="Color2" [cellTemplate]="'colorCellTemplate'"></dxi-column>
 <div *dxTemplate="let cellInfo of 'singleDropDownBoxEditor'">
   <dx-drop-down-box
     [dropDownOptions]="dropDownOptions"
@@ -88,7 +81,7 @@ caption="Colour"
         <dxi-column dataField="id" [visible]="false"></dxi-column>
         <dxi-column caption="Colour Name" [width]="170" dataField="colour"></dxi-column>
         <dxi-column caption="" [cellTemplate]="'colorCellTemplate'"></dxi-column>
-        <dxi-column caption=""dataField="special"></dxi-column>
+        <dxi-column caption="Special"dataField="special"></dxi-column>
         <div *dxTemplate="let cell of 'colorCellTemplate'">
           <div
             [ngStyle]="{

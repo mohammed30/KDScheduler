@@ -301,6 +301,7 @@
             [dataSource]="MainGridDataSource"
             [remoteOperations]="true"
             [showBorders]="true"
+            [allowColumnReordering]="true"
             [columnAutoWidth]="true"
             [columnHidingEnabled]="true"
             (onCellClick)="onCellClick($event)"
@@ -308,12 +309,26 @@
             (onRowPrepared)="onRowPrepared($event)"
             (onContextMenuPreparing)="onContextMenuPreparing($event)"
             (onSelectionChanged)="onRowSelectionChanged($event)"
-            (onContentReady)="onContentReady($event)"
+          
             [allowColumnResizing]="true"
             (onSelectionChanged)="onSelectionChanged($event)"
           >
-          <!-- <dxi-column dataField="plot_id" caption="Plot ID" [visible]="false"></dxi-column> -->
-          <!-- <dxi-column dataField="service_name" caption="Service" alignment="Center"></dxi-column> -->
+          <!-- <dxi-column dataField="plotid" caption="Plot ID" [visible]="false"></dxi-column>
+          <dxi-column dataField="plot_Number" caption="Plot Number"></dxi-column>
+          <dxi-column dataField="house_Type" caption="House Type"></dxi-column>
+
+          <ng-container *ngFor="let service of serviceColumns">
+            <dxi-column [dataField]="service" [caption]="service">
+              <ng-template #cellTemplate let-data>
+                <div
+                  style="padding: 5px; text-align: center; border-radius: 3px;"
+                  [style.background]="data.value ? '#C0C0FF' : 'transparent'"
+                >
+                  {{ data.value }}
+                </div>
+              </ng-template>
+            </dxi-column>
+          </ng-container> -->
 
             <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
             <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>

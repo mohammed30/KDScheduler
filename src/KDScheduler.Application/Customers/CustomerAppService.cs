@@ -1610,7 +1610,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //    }
     //}
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(
-     string siteId, string strpageNumber, string strpageSize)
+        string siteId, string strpageNumber, string strpageSize)
     {
         int inSiteId = Convert.ToInt32(siteId);
         int pageNumber = int.Parse(strpageNumber);
@@ -1640,9 +1640,14 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                                     ps.callref,
                                     ps.price,
                                     ps.Id, // Service ID
-                                    Colour_IDs = (from plotColor in _plot_coloursRepository.GetAll()
-                                                  where plotColor.plotid == ps.plotid
-                                                  select plotColor.Colour_ID).Distinct().ToList()
+                                    ColourData = (from plotColor in _plot_coloursRepository.GetAll()
+                                                  join color in _coloursRepository.GetAll()
+                                                  on plotColor.Colour_ID equals color.Id
+                                                  where plotColor.plotid == ps.plotid && plotColor.Service_name == ps.service_name
+                                                  select new
+                                                  {
+                                                      color.rgb // Only return RGB values
+                                                  }).Distinct().ToList()
                                 })
                         };
 
@@ -1668,11 +1673,18 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
                     string formattedServiceData = await FormatServiceData(service);
 
-                    // Remove duplicates and join color IDs, if any exist
-                    string colorIds = service.Colour_IDs.Any() ? string.Join(",", service.Colour_IDs.Distinct()) : "";
+                    // Extract RGB values and convert them to Hex format
+                    var hexColors = service.ColourData
+                        .Select(c => $"#{c.rgb.ToString("X6")}") // Convert to hex format (#RRGGBB)
+                        .Distinct();
 
-                    // Ensure color IDs appear at the end
-                    plotDict[serviceName] = string.IsNullOrEmpty(colorIds) ? formattedServiceData : $"{formattedServiceData}:{colorIds}";
+                    // Ensure only RGB values appear at the end
+                    string rgbInfo = hexColors.Any() ? string.Join(",", hexColors) : "";
+
+                    // Assign formatted service data with colors (if available)
+                    plotDict[serviceName] = !string.IsNullOrEmpty(rgbInfo)
+                        ? $"{formattedServiceData}:{rgbInfo}"
+                        : formattedServiceData;
                 }
 
                 results.Add(plotDict);
@@ -1689,6 +1701,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
         }
     }
+
 
 
 
