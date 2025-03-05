@@ -154,6 +154,7 @@
   [callOffData]="selectedAppointmentToUpdate"
   [isPopupVisible]="isPopupEditCallOffVisible"
   (onClose)="onCloseEditCallOffPopup($event)"
+  (onCallOffSearch)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
 ></app-edit-call-off>
 
 <app-edit-meeting-call-off

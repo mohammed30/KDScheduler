@@ -53,22 +53,22 @@ public class CallOffAppService(
     IRepository<Plot> plotRepository,
     IRepository<Staff> staffRepository,
     IRepository<Audit> auditRepository,
-    IRepository<Colours> coloursRepository,
+    IRepository<Colours> colorsRepository,
     IRepository<CallOff> callOffRepository,
     IRepository<VCalloff> vCallOffRepository,
     IRepository<Reminders> reminderRepository,
     IRepository<VSiteNotes> VSiteNotesRepository,
+    IRepository<CallOffPlot> CallOffPlotRepository,
     IRepository<Plot_colours> plotColorsRepository,
     IRepository<Plot_service> plot_serviceRepository,
     IRepository<Site_Contact> Site_ContactRepository,
     IRepository<Staff_holiday> staff_holidayRepository,
     IRepository<CallOffReport> CallOffReportRepository,
+    IRepository<CallOffAndSnags> CallOffSnagsRepository,
     IRepository<CallOffService> callOffServiceRepository,
     IRepository<VCalloffService> vCallOffServiceRepository,
-    IRepository<CallOffAndSnags> CallOffAndSnagsRepository,
     IRepository<Staff_bankholiday> staff_bankHolidayRepository,
     IRepository<VscheduleCustomer> vScheduleCustomerRepository,
-    IRepository<CallOffAndSnagPlot> CallOffAndSnagPlotsRepository,
     IRepository<Plot_service_deleted> plotServiceDeletedRepository,
     IRepository<VCalloffServiceDeleted> VCallOffServiceDeletedRepository
 ) : KDSchedulerAppServiceBase, ICallOffAppService
@@ -234,36 +234,35 @@ public class CallOffAppService(
             .ToListAsync();
     }
 
-    private CalloffDto CreateCallOffDto(
+    private static CalloffDto CreateCallOffDto(
         CallOff callOff,
         DateTime startDateTime,
         DateTime endDateTime,
         List<Staff_bankholiday> bankHolidays,
         List<Staff_holiday> staffHolidays
-    )
-    {
-        return new CalloffDto
+    ) =>
+        new()
         {
             Id = callOff.Id,
-            StartDate = startDateTime,
-            EndDate = endDateTime,
             IsGhost = false,
-            notes = callOff.notes?.Trim(),
+            EndDate = endDateTime,
             status = callOff.status,
             typeid = callOff.typeid,
             siteid = callOff.siteid,
+            StartDate = startDateTime,
             staffid = callOff.staffid,
             callref = callOff.callref,
-            sitetext = callOff.sitetext?.Trim(),
             duration = callOff.duration,
+            notes = callOff.notes?.Trim(),
             start_time = callOff.start_time,
             note_count = callOff.note_count,
             ftc_status = callOff.ftc_status,
             created_by = callOff.created_by,
             totalprice = callOff.totalprice,
             notesprice = callOff.notesprice,
-            datescheduled = callOff.datescheduled,
+            sitetext = callOff.sitetext?.Trim(),
             requested_by = callOff.requested_by,
+            datescheduled = callOff.datescheduled,
             job_notes = callOff.job_notes?.Trim(),
             next_available = callOff.next_available,
             index_staff_qty = callOff.index_staff_qty,
@@ -280,7 +279,6 @@ public class CallOffAppService(
             ftc_start_time = callOff.ftc_start_time,
             ftc_duration = callOff.ftc_duration,
         };
-    }
 
     public async Task<List<Colours>> GetColorsCallOffFromPlotServices(int callRef)
     {
@@ -304,7 +302,7 @@ public class CallOffAppService(
         if (plotColors.Count == 0)
             return null;
 
-        return await coloursRepository.GetAll().Where(x => plotColors.Contains(x.Id)).ToListAsync();
+        return await colorsRepository.GetAll().Where(x => plotColors.Contains(x.Id)).ToListAsync();
     }
 
     #endregion
@@ -578,31 +576,40 @@ public class CallOffAppService(
     }
     #endregion
 
-    public async Task<List<CalloffDto>> GetSnagCallOffs(int callRef)
+    public async Task<List<CalloffDto>> GetSnagCallOffs(int callRef, int typeId)
     {
-        var snagCallOffIds = await CallOffAndSnagsRepository
+        var isSnagCallOff = typeId == (int)CallOffType.SnagCallOff;
+
+        var snagCallOffIds = await CallOffSnagsRepository
             .GetAll()
-            .Where(x => x.OriginalCallRef == callRef)
-            .Select(x => x.SnagCallRef)
+            .Where(x => !isSnagCallOff ? x.OriginalCallRef == callRef : x.SnagCallRef == callRef)
+            .Select(x => !isSnagCallOff ? x.SnagCallOffId : x.OriginalCallOffId)
             .ToListAsync();
 
         if (snagCallOffIds.Count == 0)
             return [];
 
-        try
-        {
-            var snagCallOffs = await callOffRepository
-                .GetAll()
-                .Where(x => snagCallOffIds.Contains(x.callref))
-                .ToListAsync();
+        var snagCallOffs = await callOffRepository
+            .GetAll()
+            .Where(x => snagCallOffIds.Contains(x.Id))
+            .ToListAsync();
 
-            var data = ObjectMapper.Map<List<CalloffDto>>(snagCallOffs);
-            return data;
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        return ObjectMapper.Map<List<CalloffDto>>(snagCallOffs);
+    }
+
+    public async Task<DateTime?> GetMaxDateForCallRef(int CallRef)
+    {
+        var maxDate = await callOffRepository
+            .GetAll()
+            .Where(x => x.callref == CallRef && x.staffid > 0)
+            .Select(x => x.datescheduled)
+            .Distinct()
+            .ToListAsync();
+
+        if (maxDate.Count != 0)
+            return maxDate.Max().Date;
+
+        return null;
     }
 
     [AbpAuthorize(AppPermissions.Pages_Calloff_Create)]
@@ -1557,19 +1564,11 @@ public class CallOffAppService(
         );
 
         if (AbpSession.TenantId != null)
-        {
             callOff.TenantId = (int)AbpSession.TenantId;
-        }
 
-        try
-        {
-            await callOffRepository.InsertAsync(callOff);
-            await CurrentUnitOfWork.SaveChangesAsync();
-        }
-        catch (Exception ex)
-        {
-            throw new Exception("Error creating CallOff", ex);
-        }
+        await callOffRepository.InsertAsync(callOff);
+        await CurrentUnitOfWork.SaveChangesAsync();
+
         var (startDateTime, endDateTime) = CalculateTaskDates(callOff);
 
         return MapToCallOffDto(callOff, startDateTime, endDateTime);
@@ -2108,9 +2107,7 @@ public class CallOffAppService(
             await AddAuditEntry(parameters, callOffs[0], customer, createdByName);
 
             if (IsStatusCompleted(parameters))
-            {
                 await UpdateSiteStatus(callOffs[0].siteid, SiteStatus.Active);
-            }
 
             var plotServices = await GetPlotServicesByCallRef(parameters.CallRef);
             if (parameters.SelectedServices != null && parameters.SelectedServices.Count != 0)
@@ -2124,9 +2121,7 @@ public class CallOffAppService(
                 );
             }
             else
-            {
                 await UpdatePlotServicesStatus(plotServices, parameters.NewStatus);
-            }
 
             await CurrentUnitOfWork.SaveChangesAsync();
         }
@@ -2139,15 +2134,11 @@ public class CallOffAppService(
         }
     }
 
-    private async Task<List<CallOff>> GetCallOffsByCallRef(int callRef)
-    {
-        return await callOffRepository.GetAll().Where(x => x.callref == callRef).ToListAsync();
-    }
+    private async Task<List<CallOff>> GetCallOffsByCallRef(int callRef) =>
+        await callOffRepository.GetAll().Where(x => x.callref == callRef).ToListAsync();
 
-    private async Task<List<Plot_service>> GetPlotServicesByCallRef(int callRef)
-    {
-        return await plot_serviceRepository.GetAll().Where(x => x.callref == callRef).ToListAsync();
-    }
+    private async Task<List<Plot_service>> GetPlotServicesByCallRef(int callRef) =>
+        await plot_serviceRepository.GetAll().Where(x => x.callref == callRef).ToListAsync();
 
     private async Task UpdateCallOffsStatus(List<CallOff> callOffs, CompleteParams completeParams)
     {
@@ -2155,9 +2146,8 @@ public class CallOffAppService(
         {
             callOff.status = completeParams.NewStatus;
             if (IsStatusCompleted(completeParams))
-            {
                 callOff.datecomplete = completeParams.DateComplete.Value;
-            }
+
             await callOffRepository.UpdateAsync(callOff);
         }
     }
@@ -2341,26 +2331,17 @@ public class CallOffAppService(
         // Create the main CallOffAndSnags record (without PlotId)
         var registerSnagOnCallOff = new CallOffAndSnags
         {
+            OriginalCallOffId = originalCallOff.Id,
+            SnagCallOffId = newCallOff.Id,
+
             OriginalCallRef = originalCallOff.callref,
             SnagCallRef = newCallOff.callref,
+
             TenantId = AbpSession?.TenantId ?? 0,
         };
-
         // Insert into CallOffAndSnags and get the generated ID
-        var insertedCallOff = await CallOffAndSnagsRepository.InsertAsync(registerSnagOnCallOff);
+        await CallOffSnagsRepository.InsertAsync(registerSnagOnCallOff);
         await CurrentUnitOfWork.SaveChangesAsync();
-
-        // Insert related PlotIds
-        foreach (var plotId in plotServices)
-        {
-            var plotRecord = new CallOffAndSnagPlot
-            {
-                CallOffAndSnagsId = insertedCallOff.Id,
-                PlotId = plotId,
-            };
-
-            await CallOffAndSnagPlotsRepository.InsertAsync(plotRecord);
-        }
     }
 
     private async Task<int> GetLastCallRef()

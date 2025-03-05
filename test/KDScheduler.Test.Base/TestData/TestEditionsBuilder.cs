@@ -37,7 +37,7 @@ namespace KDScheduler.Test.Base.TestData
                 AnnualPrice = annualPrice
             };
 
-            _context.SubscribableEditions.Add(edition);
+            _context.SubscribeEditions.Add(edition);
         }
     }
 }

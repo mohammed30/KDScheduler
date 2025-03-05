@@ -52,6 +52,7 @@ export interface tasksModel {
 export class Task {
   id: number;
   text: string;
+  callRef: number;
 }
 
 export interface AccordionDataUpdate {

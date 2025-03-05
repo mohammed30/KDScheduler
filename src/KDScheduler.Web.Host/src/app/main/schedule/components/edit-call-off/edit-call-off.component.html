@@ -134,17 +134,25 @@
     </div>
 
     <!-- Snag Call-Offs Panel -->
-    <div class="mb-8">
+    <div class="mb-8" *ngIf="snagCallOffs.length > 0">
       <dx-accordion
-        [dataSource]="[{ title: 'Snags', id: 'snags' }]"
-        [selectedItems]="['snags']"
-        [collapsible]="true"
+        [dataSource]="[
+          { title: callOffData.typeId === CallOffType.SnagCallOff ? 'Original Call-Offs' : 'Snags', id: 'snags' },
+        ]"
         [multiple]="false"
+        [collapsible]="true"
+        [selectedItems]="['snags']"
         class="shadow-sm border rounded-lg overflow-hidden"
       >
         <div *dxTemplate="let item of 'title'" class="p-4">
           <div class="flex items-center gap-2">
-            <i class="dx-icon dx-icon-warning text-amber-500"></i>
+            <i
+              class="dx-icon"
+              [ngClass]="{
+                'dx-icon-doc text-blue-500': callOffData.typeId === CallOffType.SnagCallOff,
+                'dx-icon-warning text-amber-500': callOffData.typeId !== CallOffType.SnagCallOff,
+              }"
+            ></i>
             <span class="font-medium">{{ item.title }}</span>
           </div>
         </div>
@@ -159,6 +167,7 @@
             [columnResizingMode]="'widget'"
             [disabled]="callOffData.isGhost"
             (onRowPrepared)="onRowPrepared($event)"
+            (onRowClick)="onRowClick($event)"
           >
             <dxo-paging [pageSize]="5"></dxo-paging>
             <dxo-load-panel [enabled]="true"></dxo-load-panel>

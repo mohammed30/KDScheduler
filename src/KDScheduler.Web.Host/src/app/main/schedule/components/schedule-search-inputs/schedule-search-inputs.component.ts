@@ -62,9 +62,9 @@ export class ScheduleSearchInputsComponent implements OnInit {
 
   onHeightChange(e: any): void {
     const newHeight: number = e.value;
-    sessionStorage.setItem(this.HEIGHT_STORAGE_KEY, newHeight.toString());
     this.selectedHeight = newHeight;
     this._schedulerUtilities.setCellHeight(this.selectedHeight);
+    sessionStorage.setItem(this.HEIGHT_STORAGE_KEY, newHeight.toString());
   }
 
   toggleFullScreen(): void {
@@ -73,10 +73,8 @@ export class ScheduleSearchInputsComponent implements OnInit {
 
   onSearchCallRef(event: any): void {
     const searchValue = event.value.trim();
-    if (searchValue && !isNaN(+searchValue)) {
-      this.onCallOffSearch.emit(searchValue);
-      this.searchCallOffs = '';
-    } else {
+    if (searchValue && !isNaN(+searchValue)) this.onCallOffSearch.emit(searchValue);
+    else {
       this._schedulerUtilities.showErrorMessage('Please enter a valid call reference.');
       this.searchCallOffs = '';
     }

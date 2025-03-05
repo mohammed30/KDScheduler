@@ -437,8 +437,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const taskStartDate = this._schedulerUtilities.parseDate(task.dateScheduled);
     const taskEndDate = this._schedulerUtilities.parseDate(task.endDate);
     const slotStartDate = this._schedulerUtilities.parseDate(slotDetails.startDate);
-    if (taskStartDate) slotStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), 0, 0);
     const slotEndDate = this._schedulerUtilities.parseDate(slotDetails.endDate);
+
+    if (taskStartDate) {
+      slotStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), 0, 0);
+    }
+
     if (!taskStartDate) {
       this._schedulerUtilities.updateTaskDates(
         task,
@@ -448,21 +452,10 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         slotEndDate,
         slotDetails,
       );
-    } else if (taskStartDate.getTime() !== slotStartDate.getTime()) {
-      this._schedulerUtilities.isAppointmentFetched = true;
-      const confirmationMessage = this._schedulerUtilities.getDateMismatchMessage(taskStartDate, slotStartDate);
-      this.message.confirm(confirmationMessage, 'Dates do not match!!', (result: boolean) => {
-        if (result)
-          this._schedulerUtilities.updateTaskDates(
-            task,
-            taskStartDate,
-            taskEndDate,
-            slotStartDate,
-            slotEndDate,
-            slotDetails,
-          );
-      });
-    } else
+      return;
+    }
+
+    if (taskStartDate.getTime() === slotStartDate.getTime()) {
       this._schedulerUtilities.updateTaskDates(
         task,
         taskStartDate,
@@ -471,6 +464,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         slotEndDate,
         slotDetails,
       );
+      return;
+    }
+
+    this._schedulerUtilities.handleDateMismatch(
+      task,
+      taskStartDate,
+      taskEndDate,
+      slotStartDate,
+      slotEndDate,
+      slotDetails,
+      this.message,
+    );
   }
 
   onCurrentViewChange($event: any) {
@@ -941,7 +946,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this._schedulerUtilities.customerList = [];
     this.popupInOfficeData = null;
     this._schedulerUtilities.appointmentsData = [];
-    this._schedulerUtilities.accordionData = [];
     this.isPopupInOfficeVisible = false;
     this._schedulerUtilities.outStandingTasksForPopup = [];
     this._schedulerUtilities.highlightedCallOff = null;

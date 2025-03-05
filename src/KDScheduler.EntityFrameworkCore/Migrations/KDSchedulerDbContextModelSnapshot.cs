@@ -68,7 +68,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpEditions", (string)null);
+                    b.ToTable("AbpEditions");
 
                     b.HasDiscriminator().HasValue("Edition");
 
@@ -109,7 +109,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpFeatures", (string)null);
+                    b.ToTable("AbpFeatures");
 
                     b.HasDiscriminator().HasValue("FeatureSetting");
 
@@ -189,7 +189,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpAuditLogs", (string)null);
+                    b.ToTable("AbpAuditLogs");
                 });
 
             modelBuilder.Entity("Abp.Authorization.PermissionSetting", b =>
@@ -226,7 +226,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Name");
 
-                    b.ToTable("AbpPermissions", (string)null);
+                    b.ToTable("AbpPermissions");
 
                     b.HasDiscriminator().HasValue("PermissionSetting");
 
@@ -266,7 +266,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "ClaimType");
 
-                    b.ToTable("AbpRoleClaims", (string)null);
+                    b.ToTable("AbpRoleClaims");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserAccount", b =>
@@ -327,7 +327,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserName");
 
-                    b.ToTable("AbpUserAccounts", (string)null);
+                    b.ToTable("AbpUserAccounts");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserClaim", b =>
@@ -363,7 +363,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "ClaimType");
 
-                    b.ToTable("AbpUserClaims", (string)null);
+                    b.ToTable("AbpUserClaims");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserLogin", b =>
@@ -402,7 +402,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "LoginProvider", "ProviderKey");
 
-                    b.ToTable("AbpUserLogins", (string)null);
+                    b.ToTable("AbpUserLogins");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserLoginAttempt", b =>
@@ -455,7 +455,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenancyName", "UserNameOrEmailAddress", "Result");
 
-                    b.ToTable("AbpUserLoginAttempts", (string)null);
+                    b.ToTable("AbpUserLoginAttempts");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserOrganizationUnit", b =>
@@ -492,7 +492,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpUserOrganizationUnits", (string)null);
+                    b.ToTable("AbpUserOrganizationUnits");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserRole", b =>
@@ -526,7 +526,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpUserRoles", (string)null);
+                    b.ToTable("AbpUserRoles");
                 });
 
             modelBuilder.Entity("Abp.Authorization.Users.UserToken", b =>
@@ -564,7 +564,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpUserTokens", (string)null);
+                    b.ToTable("AbpUserTokens");
                 });
 
             modelBuilder.Entity("Abp.BackgroundJobs.BackgroundJobInfo", b =>
@@ -610,7 +610,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("IsAbandoned", "NextTryTime");
 
-                    b.ToTable("AbpBackgroundJobs", (string)null);
+                    b.ToTable("AbpBackgroundJobs");
                 });
 
             modelBuilder.Entity("Abp.Configuration.Setting", b =>
@@ -654,7 +654,7 @@ namespace KDScheduler.Migrations
                     b.HasIndex("TenantId", "Name", "UserId")
                         .IsUnique();
 
-                    b.ToTable("AbpSettings", (string)null);
+                    b.ToTable("AbpSettings");
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicEntityProperty", b =>
@@ -683,7 +683,7 @@ namespace KDScheduler.Migrations
                         .IsUnique()
                         .HasFilter("[EntityFullName] IS NOT NULL AND [TenantId] IS NOT NULL");
 
-                    b.ToTable("AbpDynamicEntityProperties", (string)null);
+                    b.ToTable("AbpDynamicEntityProperties");
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicEntityPropertyValue", b =>
@@ -711,7 +711,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("DynamicEntityPropertyId");
 
-                    b.ToTable("AbpDynamicEntityPropertyValues", (string)null);
+                    b.ToTable("AbpDynamicEntityPropertyValues");
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicProperty", b =>
@@ -744,7 +744,7 @@ namespace KDScheduler.Migrations
                         .IsUnique()
                         .HasFilter("[PropertyName] IS NOT NULL AND [TenantId] IS NOT NULL");
 
-                    b.ToTable("AbpDynamicProperties", (string)null);
+                    b.ToTable("AbpDynamicProperties");
                 });
 
             modelBuilder.Entity("Abp.DynamicEntityProperties.DynamicPropertyValue", b =>
@@ -769,7 +769,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("DynamicPropertyId");
 
-                    b.ToTable("AbpDynamicPropertyValues", (string)null);
+                    b.ToTable("AbpDynamicPropertyValues");
                 });
 
             modelBuilder.Entity("Abp.EntityHistory.EntityChange", b =>
@@ -806,7 +806,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("EntityTypeFullName", "EntityId");
 
-                    b.ToTable("AbpEntityChanges", (string)null);
+                    b.ToTable("AbpEntityChanges");
                 });
 
             modelBuilder.Entity("Abp.EntityHistory.EntityChangeSet", b =>
@@ -859,7 +859,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AbpEntityChangeSets", (string)null);
+                    b.ToTable("AbpEntityChangeSets");
                 });
 
             modelBuilder.Entity("Abp.EntityHistory.EntityPropertyChange", b =>
@@ -902,7 +902,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("EntityChangeId");
 
-                    b.ToTable("AbpEntityPropertyChanges", (string)null);
+                    b.ToTable("AbpEntityPropertyChanges");
                 });
 
             modelBuilder.Entity("Abp.Localization.ApplicationLanguage", b =>
@@ -958,7 +958,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Name");
 
-                    b.ToTable("AbpLanguages", (string)null);
+                    b.ToTable("AbpLanguages");
                 });
 
             modelBuilder.Entity("Abp.Localization.ApplicationLanguageText", b =>
@@ -1008,7 +1008,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Source", "LanguageName", "Key");
 
-                    b.ToTable("AbpLanguageTexts", (string)null);
+                    b.ToTable("AbpLanguageTexts");
                 });
 
             modelBuilder.Entity("Abp.Notifications.NotificationInfo", b =>
@@ -1069,7 +1069,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpNotifications", (string)null);
+                    b.ToTable("AbpNotifications");
                 });
 
             modelBuilder.Entity("Abp.Notifications.NotificationSubscriptionInfo", b =>
@@ -1116,7 +1116,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "NotificationName", "EntityTypeName", "EntityId", "UserId");
 
-                    b.ToTable("AbpNotificationSubscriptions", (string)null);
+                    b.ToTable("AbpNotificationSubscriptions");
                 });
 
             modelBuilder.Entity("Abp.Notifications.TenantNotificationInfo", b =>
@@ -1166,7 +1166,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AbpTenantNotifications", (string)null);
+                    b.ToTable("AbpTenantNotifications");
                 });
 
             modelBuilder.Entity("Abp.Notifications.UserNotificationInfo", b =>
@@ -1198,7 +1198,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("UserId", "State", "CreationTime");
 
-                    b.ToTable("AbpUserNotifications", (string)null);
+                    b.ToTable("AbpUserNotifications");
                 });
 
             modelBuilder.Entity("Abp.OpenIddict.Applications.OpenIddictApplication", b =>
@@ -1527,7 +1527,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Code");
 
-                    b.ToTable("AbpOrganizationUnits", (string)null);
+                    b.ToTable("AbpOrganizationUnits");
                 });
 
             modelBuilder.Entity("Abp.Organizations.OrganizationUnitRole", b =>
@@ -1562,7 +1562,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "RoleId");
 
-                    b.ToTable("AbpOrganizationUnitRoles", (string)null);
+                    b.ToTable("AbpOrganizationUnitRoles");
                 });
 
             modelBuilder.Entity("Abp.Webhooks.WebhookEvent", b =>
@@ -1592,7 +1592,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpWebhookEvents", (string)null);
+                    b.ToTable("AbpWebhookEvents");
                 });
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSendAttempt", b =>
@@ -1626,7 +1626,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("WebhookEventId");
 
-                    b.ToTable("AbpWebhookSendAttempts", (string)null);
+                    b.ToTable("AbpWebhookSendAttempts");
                 });
 
             modelBuilder.Entity("Abp.Webhooks.WebhookSubscriptionInfo", b =>
@@ -1663,16 +1663,17 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AbpWebhookSubscriptions", (string)null);
+                    b.ToTable("AbpWebhookSubscriptions");
                 });
 
             modelBuilder.Entity("KDScheduler.Audits.Audit", b =>
                 {
                     b.Property<int>("Id")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
 
-                    b.Property<int>("TenantId")
-                        .HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("calloffid")
                         .HasColumnType("int");
@@ -1712,9 +1713,9 @@ namespace KDScheduler.Migrations
                     b.Property<int>("type")
                         .HasColumnType("int");
 
-                    b.HasIndex("TenantId");
+                    b.HasKey("Id");
 
-                    b.ToTable("audit", (string)null);
+                    b.ToTable("audit");
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Delegation.UserDelegation", b =>
@@ -1767,7 +1768,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "TargetUserId");
 
-                    b.ToTable("AppUserDelegations", (string)null);
+                    b.ToTable("AppUserDelegations");
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Roles.Role", b =>
@@ -1838,7 +1839,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "NormalizedName");
 
-                    b.ToTable("AbpRoles", (string)null);
+                    b.ToTable("AbpRoles");
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Users.RecentPassword", b =>
@@ -1865,7 +1866,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AppRecentPasswords", (string)null);
+                    b.ToTable("AppRecentPasswords");
                 });
 
             modelBuilder.Entity("KDScheduler.Authorization.Users.User", b =>
@@ -2011,16 +2012,176 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "NormalizedUserName");
 
-                    b.ToTable("AbpUsers", (string)null);
+                    b.ToTable("AbpUsers");
                 });
 
-            modelBuilder.Entity("KDScheduler.Calloffs.Calloff", b =>
+            modelBuilder.Entity("KDScheduler.CallOffServicePath.CallOffService", b =>
                 {
-                    b.Property<bool>("AM")
-                        .HasColumnType("bit");
+                    b.Property<int>("CallRef")
+                        .HasColumnType("int")
+                        .HasColumnName("callref");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("deleted");
+
+                    b.Property<int>("PlotId")
+                        .HasColumnType("int")
+                        .HasColumnName("plotid");
+
+                    b.Property<string>("PlotRef")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("plot_ref");
+
+                    b.Property<string>("ServiceName")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("service_name");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("calloff_service", (string)null);
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOffSnags.CallOffAndSnagPlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CallOffAndSnagsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlotId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CallOffAndSnagsId");
+
+                    b.ToTable("SnagPlots");
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOffSnags.CallOffAndSnags", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OriginalCallOffId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OriginalCallRef")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SnagCallOffId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SnagCallRef")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OriginalCallOffId");
+
+                    b.HasIndex("SnagCallOffId");
+
+                    b.ToTable("CallOffSnags");
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOffSnags.CallOffPlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CallOffId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlotId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CallOffId");
+
+                    b.HasIndex("PlotId");
+
+                    b.ToTable("CallOffPlots");
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOff_Report.CallOffReport", b =>
+                {
+                    b.Property<int>("CallRef")
+                        .HasColumnType("int")
+                        .HasColumnName("callref");
+
+                    b.Property<DateTime?>("DateScheduled")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("datescheduled");
+
+                    b.Property<string>("HouseName")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("house_name");
 
                     b.Property<int>("Id")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("PlotRef")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("plot_ref");
+
+                    b.Property<int?>("Priority")
+                        .HasColumnType("int")
+                        .HasColumnName("priority");
+
+                    b.Property<int?>("Qty")
+                        .HasColumnType("int")
+                        .HasColumnName("qty");
+
+                    b.Property<string>("ServiceName")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("service_name");
+
+                    b.Property<string>("Staff")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("staff");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
+
+                    b.Property<decimal?>("UnitCost")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("unit_cost");
+
+                    b.ToTable("calloff_report");
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOffs.CallOff", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AM")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Reminder_Notes")
                         .HasMaxLength(1073741823)
@@ -2040,7 +2201,6 @@ namespace KDScheduler.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("created_by")
-                        .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
@@ -2121,12 +2281,10 @@ namespace KDScheduler.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("requested_by")
-                        .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("service_description")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -2134,7 +2292,6 @@ namespace KDScheduler.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("sitetext")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -2142,7 +2299,6 @@ namespace KDScheduler.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("staff")
-                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -2161,9 +2317,82 @@ namespace KDScheduler.Migrations
                     b.Property<int>("typeid")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("calloff", (string)null);
+                    b.ToTable("calloff");
+                });
+
+            modelBuilder.Entity("KDScheduler.CalloffServiceDeleted.VCalloffServiceDeleted", b =>
+                {
+                    b.Property<string>("Assigned")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("assigned");
+
+                    b.Property<int>("CallRef")
+                        .HasColumnType("int")
+                        .HasColumnName("callref");
+
+                    b.Property<DateTime?>("Completed")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("completed");
+
+                    b.Property<bool>("Duplicated")
+                        .HasColumnType("bit")
+                        .HasColumnName("duplicated");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("PlotId")
+                        .HasColumnType("int")
+                        .HasColumnName("plotid");
+
+                    b.Property<string>("PlotRef")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("plot_ref");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("Qty")
+                        .HasColumnType("int")
+                        .HasColumnName("qty");
+
+                    b.Property<int>("QtyComplete")
+                        .HasColumnType("int")
+                        .HasColumnName("qty_complete");
+
+                    b.Property<DateTime?>("Scheduled")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("scheduled");
+
+                    b.Property<string>("ServiceName")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("service_name");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("unit_cost");
+
+                    b.Property<int>("XSelStatus")
+                        .HasColumnType("int")
+                        .HasColumnName("xselstatus");
+
+                    b.Property<int>("XxSel")
+                        .HasColumnType("int")
+                        .HasColumnName("xxsel");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vcalloff_service_deleted", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Chat.ChatMessage", b =>
@@ -2216,13 +2445,16 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId", "ReadState");
 
-                    b.ToTable("AppChatMessages", (string)null);
+                    b.ToTable("AppChatMessages");
                 });
 
             modelBuilder.Entity("KDScheduler.Colour.Colours", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -2235,9 +2467,11 @@ namespace KDScheduler.Migrations
                     b.Property<bool>("deleted")
                         .HasColumnType("bit");
 
-                    b.Property<string>("last_update")
+                    b.Property<byte[]>("last_update")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("rgb")
                         .HasColumnType("int");
@@ -2245,15 +2479,20 @@ namespace KDScheduler.Migrations
                     b.Property<bool>("special")
                         .HasColumnType("bit");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("colours", (string)null);
+                    b.ToTable("colours");
                 });
 
             modelBuilder.Entity("KDScheduler.Customers.Customer", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -2324,9 +2563,11 @@ namespace KDScheduler.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("customer", (string)null);
+                    b.ToTable("customer");
                 });
 
             modelBuilder.Entity("KDScheduler.Friendships.Friendship", b =>
@@ -2376,13 +2617,16 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "UserId");
 
-                    b.ToTable("AppFriendships", (string)null);
+                    b.ToTable("AppFriendships");
                 });
 
             modelBuilder.Entity("KDScheduler.House_services.House_service", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -2425,15 +2669,20 @@ namespace KDScheduler.Migrations
                     b.Property<decimal>("unit_sell")
                         .HasColumnType("decimal(18,2)");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("house_service", (string)null);
+                    b.ToTable("house_service");
                 });
 
             modelBuilder.Entity("KDScheduler.Houses.House", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -2452,15 +2701,20 @@ namespace KDScheduler.Migrations
                     b.Property<int>("siteid")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("house", (string)null);
+                    b.ToTable("house");
                 });
 
             modelBuilder.Entity("KDScheduler.Jobs.Job", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -2496,15 +2750,20 @@ namespace KDScheduler.Migrations
                     b.Property<int>("status")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("job", (string)null);
+                    b.ToTable("job");
                 });
 
             modelBuilder.Entity("KDScheduler.Maint_services.Maint_service", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -2535,15 +2794,20 @@ namespace KDScheduler.Migrations
                     b.Property<decimal>("unit_sell")
                         .HasColumnType("decimal(18,2)");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("maint_service", (string)null);
+                    b.ToTable("maint_service");
                 });
 
             modelBuilder.Entity("KDScheduler.Maint_sub_services.Maint_sub_service", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Service_Name")
                         .IsRequired()
@@ -2561,9 +2825,11 @@ namespace KDScheduler.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("maint_sub_service", (string)null);
+                    b.ToTable("maint_sub_service");
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Accounting.Invoice", b =>
@@ -2591,7 +2857,7 @@ namespace KDScheduler.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AppInvoices", (string)null);
+                    b.ToTable("AppInvoices");
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Payments.SubscriptionPayment", b =>
@@ -2665,7 +2931,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("Status", "CreationTime");
 
-                    b.ToTable("AppSubscriptionPayments", (string)null);
+                    b.ToTable("AppSubscriptionPayments");
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Payments.SubscriptionPaymentProduct", b =>
@@ -2719,7 +2985,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("SubscriptionPaymentId");
 
-                    b.ToTable("AppSubscriptionPaymentProducts", (string)null);
+                    b.ToTable("AppSubscriptionPaymentProducts");
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Tenant", b =>
@@ -2827,15 +3093,18 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenancyName");
 
-                    b.ToTable("AbpTenants", (string)null);
+                    b.ToTable("AbpTenants");
                 });
 
             modelBuilder.Entity("KDScheduler.Plot_colour.Plot_colours", b =>
                 {
-                    b.Property<int>("Colour_ID")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<int>("Id")
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Colour_ID")
                         .HasColumnType("int");
 
                     b.Property<string>("Service_name")
@@ -2854,108 +3123,144 @@ namespace KDScheduler.Migrations
                     b.Property<int>("plotid")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot_colours", (string)null);
+                    b.ToTable("plot_colours");
                 });
 
             modelBuilder.Entity("KDScheduler.Plot_service_deleteds.Plot_service_deleted", b =>
                 {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Assigned")
+                        .HasMaxLength(90)
+                        .HasColumnType("nvarchar(90)")
+                        .HasColumnName("assigned");
+
+                    b.Property<int>("AssignedId")
+                        .HasColumnType("int")
+                        .HasColumnName("assignedid");
+
+                    b.Property<int>("CallOffIdRemove")
+                        .HasColumnType("int")
+                        .HasColumnName("calloffid_remove");
+
+                    b.Property<int>("CallRef")
+                        .HasColumnType("int")
+                        .HasColumnName("callref");
+
                     b.Property<DateTime>("Completed")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasColumnName("completed");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("deleted");
 
                     b.Property<bool>("Duplicated")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasColumnName("duplicated");
 
                     b.Property<int>("HouseId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("houseID");
 
                     b.Property<string>("Inisitals")
                         .IsRequired()
                         .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("inisitals");
+
+                    b.Property<int>("JobId")
+                        .HasColumnType("int")
+                        .HasColumnName("jobid");
 
                     b.Property<int>("OrigId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("origid");
 
                     b.Property<bool>("Permetre")
-                        .HasColumnType("bit");
+                        .HasColumnType("bit")
+                        .HasColumnName("permetre");
+
+                    b.Property<int>("PlotId")
+                        .HasColumnType("int")
+                        .HasColumnName("plotid");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int")
+                        .HasColumnName("priority");
 
                     b.Property<int>("Qty")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("qty");
 
                     b.Property<int>("QtyComplete")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("qty_complete");
 
                     b.Property<DateTime>("Scheduled")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasColumnName("scheduled");
 
                     b.Property<decimal>("Sell")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("sell");
 
                     b.Property<int>("ServiceID")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("serviceID");
 
                     b.Property<string>("ServiceName")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("service_name");
+
+                    b.Property<int>("SiteId")
+                        .HasColumnType("int")
+                        .HasColumnName("siteid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
 
                     b.Property<int>("TenantId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("TenantId");
 
                     b.Property<decimal>("Time")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("time");
 
                     b.Property<decimal>("UnitCost")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("unit_cost");
 
-                    b.Property<string>("assigned")
-                        .HasMaxLength(90)
-                        .HasColumnType("nvarchar(90)");
-
-                    b.Property<int>("assignedid")
-                        .HasColumnType("int");
-
-                    b.Property<int>("calloffid_remove")
-                        .HasColumnType("int");
-
-                    b.Property<int>("callref")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("deleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("jobid")
-                        .HasColumnType("int");
-
-                    b.Property<int>("plotid")
-                        .HasColumnType("int");
-
-                    b.Property<int>("priority")
-                        .HasColumnType("int");
-
-                    b.Property<int>("siteid")
-                        .HasColumnType("int");
-
-                    b.Property<int>("status")
-                        .HasColumnType("int");
+                    b.HasKey("Id");
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot_service_deleted", (string)null);
+                    b.ToTable("plot_service_deleted");
                 });
 
             modelBuilder.Entity("KDScheduler.Plot_services.Plot_service", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -2993,9 +3298,11 @@ namespace KDScheduler.Migrations
                     b.Property<int>("jobid")
                         .HasColumnType("int");
 
-                    b.Property<string>("last_update")
+                    b.Property<byte[]>("last_update")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
+                        .HasColumnType("rowversion");
 
                     b.Property<bool>("permetre")
                         .HasColumnType("bit");
@@ -3041,15 +3348,20 @@ namespace KDScheduler.Migrations
                     b.Property<decimal>("unit_cost")
                         .HasColumnType("decimal(18,2)");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot_service", (string)null);
+                    b.ToTable("plot_service");
                 });
 
             modelBuilder.Entity("KDScheduler.Plots.Plot", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3061,17 +3373,13 @@ namespace KDScheduler.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("house_name")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("houseid")
                         .HasColumnType("int");
 
                     b.Property<string>("plot_ref")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("plot_status")
                         .HasColumnType("int");
@@ -3082,15 +3390,20 @@ namespace KDScheduler.Migrations
                     b.Property<int>("tmp")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("plot", (string)null);
+                    b.ToTable("plot");
                 });
 
             modelBuilder.Entity("KDScheduler.Reminder.Reminders", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3127,15 +3440,20 @@ namespace KDScheduler.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("reminders", (string)null);
+                    b.ToTable("reminders");
                 });
 
             modelBuilder.Entity("KDScheduler.Serials.Serial", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3148,20 +3466,25 @@ namespace KDScheduler.Migrations
                     b.Property<int>("value")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("serial", (string)null);
+                    b.ToTable("serial");
                 });
 
             modelBuilder.Entity("KDScheduler.Site_Contacts.Site_Contact", b =>
                 {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
-
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3196,15 +3519,24 @@ namespace KDScheduler.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("site_Contact", (string)null);
+                    b.ToTable("site_Contact");
                 });
 
             modelBuilder.Entity("KDScheduler.Site_note.Site_notes", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ExpireDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("expire_date");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3223,7 +3555,6 @@ namespace KDScheduler.Migrations
 
                     b.Property<string>("notes")
                         .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("siteid")
@@ -3232,18 +3563,23 @@ namespace KDScheduler.Migrations
                     b.Property<int>("staffid")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("site_notes", (string)null);
+                    b.ToTable("site_notes");
                 });
 
             modelBuilder.Entity("KDScheduler.Sites.Site", b =>
                 {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
                     b.Property<bool>("Complete_Overide")
                         .HasColumnType("bit");
-
-                    b.Property<int>("Id")
-                        .HasColumnType("int");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3252,17 +3588,13 @@ namespace KDScheduler.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("company")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("complete")
                         .HasColumnType("int");
 
                     b.Property<string>("createdby")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("createddate")
                         .HasColumnType("datetime2");
@@ -3283,82 +3615,52 @@ namespace KDScheduler.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("notes_Sanitary")
-                        .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("notes_ext_frames")
-                        .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("notes_int_frames")
-                        .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("notes_internal")
-                        .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("notes_part_skiting")
-                        .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("notes_preplaster")
-                        .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("notes_site")
-                        .IsRequired()
-                        .HasMaxLength(1073741823)
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("payment_terms")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("purchase_order")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("qslimit")
                         .HasColumnType("int");
 
                     b.Property<string>("site_address_1")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("site_address_2")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("site_address_3")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("site_address_4")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("site_address_5")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("site_name")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("site_status")
                         .HasColumnType("int");
@@ -3378,15 +3680,20 @@ namespace KDScheduler.Migrations
                     b.Property<int>("validation4")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("site", (string)null);
+                    b.ToTable("site");
                 });
 
             modelBuilder.Entity("KDScheduler.Staff_bankholidays.Staff_bankholiday", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3405,15 +3712,20 @@ namespace KDScheduler.Migrations
                     b.Property<DateTime>("todate")
                         .HasColumnType("datetime2");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("staff_bankholiday", (string)null);
+                    b.ToTable("staff_bankholiday");
                 });
 
             modelBuilder.Entity("KDScheduler.Staff_holidays.Staff_holiday", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
@@ -3439,18 +3751,26 @@ namespace KDScheduler.Migrations
                     b.Property<int>("type")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("staff_holiday", (string)null);
+                    b.ToTable("staff_holiday");
                 });
 
             modelBuilder.Entity("KDScheduler.Staffs.Staff", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
 
                     b.Property<int>("admin")
                         .HasColumnType("int");
@@ -3539,9 +3859,15 @@ namespace KDScheduler.Migrations
                     b.Property<int>("wagetype")
                         .HasColumnType("int");
 
+                    b.HasKey("Id");
+
                     b.HasIndex("TenantId");
 
-                    b.ToTable("staff", (string)null);
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("staff");
                 });
 
             modelBuilder.Entity("KDScheduler.Storage.BinaryObject", b =>
@@ -3565,7 +3891,348 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AppBinaryObjects", (string)null);
+                    b.ToTable("AppBinaryObjects");
+                });
+
+            modelBuilder.Entity("KDScheduler.VCallOff.VCalloff", b =>
+                {
+                    b.Property<bool?>("AM")
+                        .HasColumnType("bit")
+                        .HasColumnName("AM");
+
+                    b.Property<int>("CallRef")
+                        .HasColumnType("int")
+                        .HasColumnName("callref");
+
+                    b.Property<string>("Company")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("company");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("created_by");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int")
+                        .HasColumnName("customerid");
+
+                    b.Property<DateTime>("DateComplete")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("datecomplete");
+
+                    b.Property<DateTime>("DateScheduled")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("datescheduled");
+
+                    b.Property<int>("Deleted")
+                        .HasColumnType("int")
+                        .HasColumnName("deleted");
+
+                    b.Property<bool?>("DisableNo")
+                        .HasColumnType("bit")
+                        .HasColumnName("disable_no");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int")
+                        .HasColumnName("duration");
+
+                    b.Property<bool?>("HideSiteNotes")
+                        .HasColumnType("bit")
+                        .HasColumnName("hide_site_notes");
+
+                    b.Property<bool?>("HideSpecNotes")
+                        .HasColumnType("bit")
+                        .HasColumnName("hide_spec_notes");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IndexStaffNumber")
+                        .HasColumnType("int")
+                        .HasColumnName("index_staff_number");
+
+                    b.Property<int>("IndexStaffQty")
+                        .HasColumnType("int")
+                        .HasColumnName("index_staff_qty");
+
+                    b.Property<string>("JobNotes")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("job_notes");
+
+                    b.Property<bool?>("NextAvailable")
+                        .HasColumnType("bit")
+                        .HasColumnName("next_available");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("NotesExtFrames")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes_ext_frames");
+
+                    b.Property<string>("NotesIntFrames")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes_int_frames");
+
+                    b.Property<string>("NotesInternal")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes_internal");
+
+                    b.Property<string>("NotesPartSkirting")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes_part_skiting");
+
+                    b.Property<string>("NotesPrePlaster")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes_preplaster");
+
+                    b.Property<decimal>("NotesPrice")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("notesprice");
+
+                    b.Property<string>("NotesSanitary")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes_Sanitary");
+
+                    b.Property<string>("NotesSite")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes_site");
+
+                    b.Property<string>("PlotDescription")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("plot_description");
+
+                    b.Property<string>("RequestedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("requested_by");
+
+                    b.Property<string>("ServiceDescription")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("service_description");
+
+                    b.Property<string>("SiteAddress1")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("site_address_1");
+
+                    b.Property<string>("SiteAddress2")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("site_address_2");
+
+                    b.Property<string>("SiteAddress3")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("site_address_3");
+
+                    b.Property<string>("SiteAddress4")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("site_address_4");
+
+                    b.Property<string>("SiteAddress5")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("site_address_5");
+
+                    b.Property<int>("SiteId")
+                        .HasColumnType("int")
+                        .HasColumnName("siteid");
+
+                    b.Property<string>("SiteName")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("site_name");
+
+                    b.Property<string>("SiteText")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("sitetext");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("int")
+                        .HasColumnName("slot");
+
+                    b.Property<string>("Staff")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("staff");
+
+                    b.Property<int>("StaffId")
+                        .HasColumnType("int")
+                        .HasColumnName("staffid");
+
+                    b.Property<int>("StartTime")
+                        .HasColumnType("int")
+                        .HasColumnName("start_time");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("totalprice");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int")
+                        .HasColumnName("typeid");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vcalloff", (string)null);
+                });
+
+            modelBuilder.Entity("KDScheduler.VCallOffService.VCalloffService", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Assigned")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("assigned");
+
+                    b.Property<int>("CallRef")
+                        .HasColumnType("int")
+                        .HasColumnName("callref");
+
+                    b.Property<DateTime?>("Completed")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("completed");
+
+                    b.Property<bool>("Duplicated")
+                        .HasColumnType("bit")
+                        .HasColumnName("duplicated");
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("int")
+                        .HasColumnName("houseID");
+
+                    b.Property<byte[]>("LastUpdate")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("last_update");
+
+                    b.Property<int>("PlotId")
+                        .HasColumnType("int")
+                        .HasColumnName("plotid");
+
+                    b.Property<string>("PlotRef")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("plot_ref");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("Qty")
+                        .HasColumnType("int")
+                        .HasColumnName("qty");
+
+                    b.Property<int>("QtyComplete")
+                        .HasColumnType("int")
+                        .HasColumnName("qty_complete");
+
+                    b.Property<DateTime?>("Scheduled")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("scheduled");
+
+                    b.Property<string>("ServiceName")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("service_name");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasColumnType("DECIMAL(18,2)")
+                        .HasColumnName("unit_cost");
+
+                    b.Property<int>("XselStatus")
+                        .HasColumnType("int")
+                        .HasColumnName("xselstatus");
+
+                    b.Property<int>("Xxsel")
+                        .HasColumnType("int")
+                        .HasColumnName("xxsel");
+
+                    b.HasKey("Id");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vcalloff_service", (string)null);
+                });
+
+            modelBuilder.Entity("KDScheduler.VScheduleCustomer.VscheduleCustomer", b =>
+                {
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int")
+                        .HasColumnName("customerid");
+
+                    b.Property<string>("Company")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("company");
+
+                    b.Property<DateTime?>("DateScheduled")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("datescheduled");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int")
+                        .HasColumnName("duration");
+
+                    b.Property<int>("StartTime")
+                        .HasColumnType("int")
+                        .HasColumnName("start_time");
+
+                    b.HasKey("CustomerId");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vschedule_customers", (string)null);
+                });
+
+            modelBuilder.Entity("KDScheduler.VSiteNotes", b =>
+                {
+                    b.Property<int>("CallRef")
+                        .HasColumnType("int")
+                        .HasColumnName("callref");
+
+                    b.Property<DateTime?>("Date")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("date");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("bit")
+                        .HasColumnName("deleted");
+
+                    b.Property<DateTime?>("ExpireDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("expire_date");
+
+                    b.Property<int?>("Id")
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<bool?>("Important")
+                        .HasColumnType("bit")
+                        .HasColumnName("important");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("notes");
+
+                    b.Property<int?>("SiteId")
+                        .HasColumnType("int")
+                        .HasColumnName("siteid");
+
+                    b.Property<string>("Staff")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("staff");
+
+                    b.Property<int?>("StaffId")
+                        .HasColumnType("int")
+                        .HasColumnName("staffid");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vsite_notes", (string)null);
                 });
 
             modelBuilder.Entity("KDScheduler.Editions.SubscribableEdition", b =>
@@ -3587,7 +4254,7 @@ namespace KDScheduler.Migrations
                     b.Property<int?>("WaitingDayAfterExpire")
                         .HasColumnType("int");
 
-                    b.ToTable("AbpEditions", (string)null);
+                    b.ToTable("AbpEditions");
 
                     b.HasDiscriminator().HasValue("SubscribableEdition");
                 });
@@ -3601,7 +4268,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("EditionId", "Name");
 
-                    b.ToTable("AbpFeatures", (string)null);
+                    b.ToTable("AbpFeatures");
 
                     b.HasDiscriminator().HasValue("EditionFeatureSetting");
                 });
@@ -3612,7 +4279,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("TenantId", "Name");
 
-                    b.ToTable("AbpFeatures", (string)null);
+                    b.ToTable("AbpFeatures");
 
                     b.HasDiscriminator().HasValue("TenantFeatureSetting");
                 });
@@ -3626,7 +4293,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AbpPermissions", (string)null);
+                    b.ToTable("AbpPermissions");
 
                     b.HasDiscriminator().HasValue("RolePermissionSetting");
                 });
@@ -3640,7 +4307,7 @@ namespace KDScheduler.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AbpPermissions", (string)null);
+                    b.ToTable("AbpPermissions");
 
                     b.HasDiscriminator().HasValue("UserPermissionSetting");
                 });
@@ -3837,6 +4504,55 @@ namespace KDScheduler.Migrations
                     b.Navigation("LastModifierUser");
                 });
 
+            modelBuilder.Entity("KDScheduler.CallOffSnags.CallOffAndSnagPlot", b =>
+                {
+                    b.HasOne("KDScheduler.CallOffSnags.CallOffAndSnags", "CallOffAndSnags")
+                        .WithMany()
+                        .HasForeignKey("CallOffAndSnagsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CallOffAndSnags");
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOffSnags.CallOffAndSnags", b =>
+                {
+                    b.HasOne("KDScheduler.CallOffs.CallOff", "OriginalCallOff")
+                        .WithMany()
+                        .HasForeignKey("OriginalCallOffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("KDScheduler.CallOffs.CallOff", "SnagCallOff")
+                        .WithMany()
+                        .HasForeignKey("SnagCallOffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OriginalCallOff");
+
+                    b.Navigation("SnagCallOff");
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOffSnags.CallOffPlot", b =>
+                {
+                    b.HasOne("KDScheduler.CallOffs.CallOff", "CallOff")
+                        .WithMany("CallOffPlots")
+                        .HasForeignKey("CallOffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("KDScheduler.Plots.Plot", "Plot")
+                        .WithMany("CallOffPlots")
+                        .HasForeignKey("PlotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CallOff");
+
+                    b.Navigation("Plot");
+                });
+
             modelBuilder.Entity("KDScheduler.MultiTenancy.Payments.SubscriptionPaymentProduct", b =>
                 {
                     b.HasOne("KDScheduler.MultiTenancy.Payments.SubscriptionPayment", null)
@@ -3871,6 +4587,15 @@ namespace KDScheduler.Migrations
                     b.Navigation("Edition");
 
                     b.Navigation("LastModifierUser");
+                });
+
+            modelBuilder.Entity("KDScheduler.Staffs.Staff", b =>
+                {
+                    b.HasOne("KDScheduler.Authorization.Users.User", "Users")
+                        .WithOne("Staff")
+                        .HasForeignKey("KDScheduler.Staffs.Staff", "UserId");
+
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("Abp.Application.Features.EditionFeatureSetting", b =>
@@ -3943,12 +4668,24 @@ namespace KDScheduler.Migrations
 
                     b.Navigation("Settings");
 
+                    b.Navigation("Staff");
+
                     b.Navigation("Tokens");
+                });
+
+            modelBuilder.Entity("KDScheduler.CallOffs.CallOff", b =>
+                {
+                    b.Navigation("CallOffPlots");
                 });
 
             modelBuilder.Entity("KDScheduler.MultiTenancy.Payments.SubscriptionPayment", b =>
                 {
                     b.Navigation("SubscriptionPaymentProducts");
+                });
+
+            modelBuilder.Entity("KDScheduler.Plots.Plot", b =>
+                {
+                    b.Navigation("CallOffPlots");
                 });
 #pragma warning restore 612, 618
         }
