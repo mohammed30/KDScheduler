@@ -82,7 +82,6 @@ this.isShowCalloffColorsSitepopupVisible=false
     this.GetPlotColors(this.plotData.plotid);
   }
   getColorById(colorId: number): string {
-    debugger
     const color = this.colorLookupData.find(c => c.id === colorId);
     return color ? color.hexColor : '#CCCCCC'; // Default if not found
 }
@@ -165,7 +164,6 @@ isGuid(value: any): boolean {
   return guidRegex.test(value);
 }
 getColorNameById(colorId: number): string {
-  debugger
   // console.log(colorId,'colorId');
     const color = this.colorLookupData.find(c => c.id === colorId);
     return color ? color.colour_Name : 'Unknown'; // Default if not found
@@ -175,6 +173,7 @@ onColorChanged(event: any, data: any) {
   const selectedColor = this.AllColoursDataSource.find(c => c.id === event.value);
   if (selectedColor) {
     data.data.colour_ID = selectedColor.id;
+    console.log('selectedColor:', selectedColor);
   }
 }
 convertRGBToHex(rgb: number): string {
@@ -189,11 +188,23 @@ convertRGBToHex(rgb: number): string {
 }
 
 onSelectionChanged(selectedRowKeys, cellInfo, dropDownBoxComponent) {
-  cellInfo.setValue(selectedRowKeys[0]);
   if (selectedRowKeys.length > 0) {
+    const selectedColorId = selectedRowKeys[0];
+
+    // Find the row in `plotServiceColorsDataSources` and update it
+    const rowIndex = this.plotServiceColorsDataSources.findIndex(item => item.id === cellInfo.data.id);
+    if (rowIndex !== -1) {
+      this.plotServiceColorsDataSources[rowIndex].colour_ID = selectedColorId;
+    }
+
+    cellInfo.setValue(selectedColorId); // Update the cell value
     dropDownBoxComponent.close();
+
+    console.log('Updated plotServiceColorsDataSources:', this.plotServiceColorsDataSources);
   }
 }
+
+
  
 
 getSelectedRowKeys<T>(value: T): T[] {

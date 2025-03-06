@@ -418,7 +418,6 @@ loadOptions: any = {
       this.isShowColorsServicepopupVisible= true;
     }
     showColorService(event){
-      debugger
       this.plotData.plotid=this.selectedRowData.plotid;
       this.plotData.siteId= this.siteId;
       this.isShowColorsServicepopupVisible = true;
@@ -481,33 +480,33 @@ loadOptions: any = {
         this.siteId = params['siteId'];
       // -----testing colors
 
-      const jsonData = {
-        totalCount: 30,
-        data: [
-          {
-            plotid: 48498,
-            plot_Number: '1         ',
-            house_Type: 'A                             ',
-            ExternalFrames: '0;353427;9.99:22,16,28,34',
-            InternalFrames: '0;353428;4.32:22,16,28,34',
-            Sanitary: '0;353429;11.55:22,16,28,34',
-            PartLSkirtings: '0;353430;5.55:22,16,28,34',
-            TiledVinylFloors: '10;338019;44268;24/02;2;0:22,16,28,34',
-          },
-          {
-            plotid: 48499,
-            plot_Number: '2         ',
-            house_Type: 'A                             ',
-            ExternalFrames: '0;353431;9.99:16,34,28,22',
-            InternalFrames: '10;338021;40823;11/11;3;0:16,34,28,22',
-            Sanitary: '0;353432;11.55:16,34,28,22',
-            PartLSkirtings: '0;353433;5.55:16,34,28,22',
-            TiledVinylFloors: '10;338024;44268;24/02;2;0:16,34,28,22',
-          },
-        ],
-      };
+      // const jsonData = {
+      //   totalCount: 30,
+      //   data: [
+      //     {
+      //       plotid: 48498,
+      //       plot_Number: '1         ',
+      //       house_Type: 'A                             ',
+      //       ExternalFrames: '0;353427;9.99:22,16,28,34',
+      //       InternalFrames: '0;353428;4.32:22,16,28,34',
+      //       Sanitary: '0;353429;11.55:22,16,28,34',
+      //       PartLSkirtings: '0;353430;5.55:22,16,28,34',
+      //       TiledVinylFloors: '10;338019;44268;24/02;2;0:22,16,28,34',
+      //     },
+      //     {
+      //       plotid: 48499,
+      //       plot_Number: '2         ',
+      //       house_Type: 'A                             ',
+      //       ExternalFrames: '0;353431;9.99:16,34,28,22',
+      //       InternalFrames: '10;338021;40823;11/11;3;0:16,34,28,22',
+      //       Sanitary: '0;353432;11.55:16,34,28,22',
+      //       PartLSkirtings: '0;353433;5.55:16,34,28,22',
+      //       TiledVinylFloors: '10;338024;44268;24/02;2;0:16,34,28,22',
+      //     },
+      //   ],
+      // };
   
-      this.processColorData(jsonData.data);
+      // this.processColorData(jsonData.data);
     
     
    
@@ -519,7 +518,7 @@ loadOptions: any = {
             // this.MainGridDataSource.key = 'plot_ref';
             this.MainGridDataSource.key = 'plot_Number';
             this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
-
+            // this.getServiceColumns();
             this.GetSiteDetails(this.siteId);  
             const defaultPageNumber = '1';
             const defaultPageSize = '10';
@@ -1002,7 +1001,7 @@ toggleColorFilter(colorId: string, column: string) {
               let parts = cellValue.split(":"); // Extract parts before and after `:`
               let price = parts[0].trim(); // First part (before `:`) is the price
               let colorCodes = parts.length > 1 ? parts[1].split(",").map(c => c.trim()) : [];
-  debugger
+
               // Avoid adding £ for "Plot Number" and "House Type" columns
               if (columnField !== "plot_Number" && columnField !== "house_Type") {
                   if (price.startsWith("0;")) {
@@ -1815,7 +1814,7 @@ toggleColorFilter(colorId: string, column: string) {
           ];
         } else {
           // Otherwise keep existing zeroStartMenuItems
-          debugger
+      
           e.items = this.zeroStartMenuItems;
 
         }
@@ -1893,7 +1892,50 @@ toggleColorFilter(colorId: string, column: string) {
   //   ].filter(Boolean); // Removes 'false' entries when conditions are not met
   // }
   serviceColumns: string[] = []; // Store detected service columns
+  getServiceKeys(): string[] {
+  
+    if (!this.MainGridDataSource || !this.MainGridDataSource.data?.length) {
+      return [];
+    }
+  
+    return Object.keys(this.MainGridDataSource.data[0]).filter(
+      key => !['plotid', 'plot_Number', 'house_Type'].includes(key)
+    );
+  }
+  
+  // getServiceColumns(): string[] {
+  //   // debugger
+  //   if (this.MainGridDataSource.totalCount ===  0) {
+  //     return [];
+  //   }
+  // console.log(this.MainGridDataSource.totalCount,'this.MainGridDataSource.totalCount')
+  //   // Get first row and filter out non-service columns
+  //   const firstRow = this.MainGridDataSource[0];
+  //   return Object.keys(firstRow).filter(key => !['plotid', 'plot_Number', 'house_Type'].includes(key));
+  // }
+  getServiceColumns(): string[] {
+    // debugger;
+    if (!this.MainGridDataSource) {
+        console.log("MainGridDataSource is undefined");
+        return [];
+    }
 
+    console.log(this.MainGridDataSource.totalCount, 'this.MainGridDataSource.totalCount');
+
+    if (this.MainGridDataSource.totalCount === 0) {
+        return [];
+    }
+
+    // Ensure 'data' array exists
+    if (!this.MainGridDataSource.data?.length) {
+        console.log("MainGridDataSource data array is empty");
+        return [];
+    }
+
+    // Get first row and filter out non-service columns
+    const firstRow = this.MainGridDataSource.data[0];
+    return Object.keys(firstRow).filter(key => !['plotid', 'plot_Number', 'house_Type'].includes(key));
+}
   detectServiceColumns() {
     // if (this.MainGridDataSource.length > 0) {
       const allColumns = Object.keys(this.MainGridDataSource[0]); // Get all keys
@@ -2344,12 +2386,7 @@ toggleColorFilter(colorId: string, column: string) {
           });
         
     }
-    getServiceColumns(): string[] {
-      debugger
-      return Object.keys(this.data[0]).filter(
-        (key) => !["plotid", "plot_Number", "house_Type"].includes(key)
-      );
-    }
+
     processData(data: any[]) {
       this.columnColorIds = {};
   

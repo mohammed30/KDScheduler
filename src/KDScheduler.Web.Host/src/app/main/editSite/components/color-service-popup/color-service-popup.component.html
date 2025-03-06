@@ -57,7 +57,7 @@ caption="Colour"
     <dxo-lookup [dataSource]="AllColoursDataSource" displayExpr="colour" valueExpr="id">
     </dxo-lookup>
    </dxi-column>
-   <dxi-column caption="Color2" [cellTemplate]="'colorCellTemplate'"></dxi-column>
+   <dxi-column caption="Color2" [cellTemplate]="'colorCellBackgroundTemplate'"></dxi-column>
 <div *dxTemplate="let cellInfo of 'singleDropDownBoxEditor'">
   <dx-drop-down-box
     [dropDownOptions]="dropDownOptions"
@@ -69,6 +69,7 @@ caption="Colour"
     contentTemplate="contentTemplate"
   >
     <div *dxTemplate="let e of 'contentTemplate'">
+      
       <dx-data-grid
       [selectedRowKeys]="getSelectedRowKeys(cellInfo.value)"
       (onSelectionChanged)="onSelectionChanged($event.selectedRowKeys, cellInfo, e.component)"
@@ -92,7 +93,12 @@ caption="Colour"
             }">
           </div>
         </div>
-        <dxo-paging [enabled]="false"></dxo-paging>
+        <dxo-search-panel
+        [visible]="true"
+        [width]="150"
+        placeholder="Search..."
+      ></dxo-search-panel>
+        <dxo-paging [enabled]="true"></dxo-paging>
         <dxo-scrolling mode="virtual"></dxo-scrolling>
         <dxo-selection mode="single"></dxo-selection>
       </dx-data-grid>
@@ -100,7 +106,7 @@ caption="Colour"
   </dx-drop-down-box>
 </div>
 <!-- ------------- -->
-<div *dxTemplate="let data of 'colorCellTemplate'">
+<div *dxTemplate="let data of 'colorCellBackgroundTemplate'">
   <div class="flex items-center gap-2">
     <span
       class="w-6 h-6 rounded border"
