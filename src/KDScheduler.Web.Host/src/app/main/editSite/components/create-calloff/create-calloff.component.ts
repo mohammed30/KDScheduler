@@ -244,5 +244,10 @@ extractSecondValuesArray(cellsData: { cellValue: string }[]): string[] {
     .map(value => (typeof value === 'string' ? value.split(';')[1] : null)) // Extract the second value
     .filter((value): value is string => value !== null); // Filter out null values
 }
-  
+getGradientColor(decimal: number): string {
+  const B = Math.floor(decimal / (256 * 256));
+  const G = Math.floor((decimal - B * 256 * 256) / 256);
+  const R = decimal - B * 256 * 256 - G * 256;
+  return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
 }
+} 

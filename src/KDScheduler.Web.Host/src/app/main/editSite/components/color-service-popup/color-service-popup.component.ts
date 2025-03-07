@@ -25,6 +25,8 @@ export class colorServiceComponent implements OnChanges, OnInit {
   @Input() currentColor = '';
   @Input() plotData:  plotModel;
   @Output() onSelectedColor = new EventEmitter<number[]>();
+  @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
+
   isShowColorsServicepopupVisible: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
 
@@ -110,6 +112,7 @@ saveColors() {
     .then(() => {
       this._schedulerCommand.ShowMessage('Plot colors saved successfully.', MessagesTypes.success);
       this.refreshGrid();
+      this.MainGridUpdated.emit();
       this.isPopupVisible = false;
       this.onClose.emit(true);
     })

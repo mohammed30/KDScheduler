@@ -1610,7 +1610,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //    }
     //}
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(
-        string siteId, string strpageNumber, string strpageSize)
+     string siteId, string strpageNumber, string strpageSize)
     {
         int inSiteId = Convert.ToInt32(siteId);
         int pageNumber = int.Parse(strpageNumber);
@@ -1659,6 +1659,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 .ToListAsync();
 
             var results = new List<Dictionary<string, object>>();
+            var serviceHeaders = new Dictionary<string, string>(); // Store service names and colors
+
             foreach (var item in paginatedData)
             {
                 var plotDict = new Dictionary<string, object>
@@ -1676,10 +1678,16 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     // Extract RGB values and convert them to Hex format
                     var hexColors = service.ColourData
                         .Select(c => $"#{c.rgb.ToString("X6")}") // Convert to hex format (#RRGGBB)
-                        .Distinct();
+                        .Distinct()
+                        .ToList();
 
-                    // Ensure only RGB values appear at the end
                     string rgbInfo = hexColors.Any() ? string.Join(",", hexColors) : "";
+
+                    // Store service header with color info if not already stored
+                    if (!serviceHeaders.ContainsKey(serviceName))
+                    {
+                        serviceHeaders[serviceName] = $"{serviceName}:{rgbInfo}";
+                    }
 
                     // Assign formatted service data with colors (if available)
                     plotDict[serviceName] = !string.IsNullOrEmpty(rgbInfo)
@@ -1690,10 +1698,14 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 results.Add(plotDict);
             }
 
+            // Convert service headers to a delimited string
+            string headerInfo = string.Join(";", serviceHeaders.Values);
+
             return new PlotPagedResult<Dictionary<string, object>>
             {
                 TotalCount = totalCount,
-                Data = results
+                Data = results,
+                ExtraInfo = headerInfo // Include service names and colors in the response
             };
         }
         catch (Exception ex)
@@ -1701,7 +1713,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
         }
     }
-
 
 
 

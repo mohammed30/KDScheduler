@@ -83,7 +83,13 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   selectedColumns: string[] = [];
   ColordataSource: any[];
   selectedRows: any[] = [];
-  
+  selectedColors: { [key: string]: Set<string> } = {};
+  customerId: any;
+  customerName: any;
+  newSiteId: any;
+  IsEditSite: boolean = false;
+  colorMapping: Record<string, string>;
+  public myObject: any = {}; 
   onRowRemoved(event: RowRemovedEvent) {
     const contactId = event.data.Site_Contact_id; // Get the ID of the contact
     // this.message.confirm(
@@ -157,10 +163,94 @@ onRowInserted(event: RowInsertedEvent) {
     });
   }
 
-  customerId: any;
-  customerName: any;
-  newSiteId: any;
-  IsEditSite: boolean = false;
+ 
+  onToolbarPreparing(e: any): void {
+    const dataGrid = e.component;
+  
+    e.toolbarOptions.items.unshift({
+      location: 'before',
+      template: 'colorFilterTemplate',
+    });
+  
+    // Add color boxes dynamically to service columns
+    setTimeout(() => {
+      dataGrid.getVisibleColumns().forEach((column: any) => {
+        if (!['plotid', 'plot_Number', 'house_Type'].includes(column.dataField)) {
+          this.addColorFilterToHeader(column.dataField, dataGrid);
+        }
+      });
+    });
+  }
+  
+  onContentReady(e: any) {
+    console.log("onContentReady triggered");
+    setTimeout(() => {
+      e.component.getVisibleColumns().forEach((column: any) => {
+        console.log("Processing column:", column.dataField);
+        if (!['plotid', 'plot_Number', 'house_Type'].includes(column.dataField)) {
+          this.addColorFilterToHeader(column.dataField, e.component);
+        }
+      });
+    });
+  }
+  
+  addColorFilterToHeader(columnName: string, dataGrid: any): void {
+    const headerCell = dataGrid
+      .element()
+      .querySelector(`td[aria-label="${columnName}"]`);
+  
+    if (!headerCell) return;
+  
+    // Clear existing content to prevent duplicates
+    headerCell.innerHTML = columnName;
+  
+    const filterContainer = document.createElement('div');
+    filterContainer.style.display = 'flex';
+    filterContainer.style.justifyContent = 'center';
+    filterContainer.style.marginTop = '5px';
+  
+    // Add color boxes for filtering
+    if (this.colorFilters[columnName]) {
+      this.colorFilters[columnName].forEach((color: string) => {
+        const colorBox = document.createElement('div');
+        colorBox.style.width = '12px';
+        colorBox.style.height = '12px';
+        colorBox.style.borderRadius = '3px';
+        colorBox.style.backgroundColor = color;
+        colorBox.style.margin = '2px';
+        colorBox.style.cursor = 'pointer';
+        colorBox.onclick = () => this.toggleColorFilter(color, columnName);
+        filterContainer.appendChild(colorBox);
+      });
+    }
+  
+    headerCell.appendChild(filterContainer);
+  }
+  
+  toggleColorFilter(color: string, column: string) {
+    if (!this.selectedColors[column]) {
+      this.selectedColors[column] = new Set();
+    }
+  
+    if (this.selectedColors[column].has(color)) {
+      this.selectedColors[column].delete(color);
+    } else {
+      this.selectedColors[column].add(color);
+    }
+  
+    console.log('Filtered Colors:', this.selectedColors);
+    this.applyColorFilter(column);
+  }
+  
+  applyColorFilter(column: string) {
+    this.MainGrid.instance.filter([
+      [column, 'contains', Array.from(this.selectedColors[column]).join(',')],
+    ]);
+  }
+  
+ 
+   
+  
   copySelectedRows() {
     if (this.copiedRows.length === 0) {
       this._schedulerCommand.ShowMessage('No rows selected to copy.', MessagesTypes.warning);
@@ -519,6 +609,8 @@ loadOptions: any = {
             this.MainGridDataSource.key = 'plot_Number';
             this.MainGridDataSource.load = (loadOptions: any) => this.fetchData(loadOptions);
             // this.getServiceColumns();
+            
+
             this.GetSiteDetails(this.siteId);  
             const defaultPageNumber = '1';
             const defaultPageSize = '10';
@@ -628,34 +720,32 @@ loadOptions: any = {
     // }
     fetchData(loadOptions: any): Promise<any> {
       const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
-      const pageSize = loadOptions.take || this.pageSize; // Use default if not provided
+      const pageSize = loadOptions.take || this.pageSize;
     
       return this._EditSiteAppServiceProxy
         .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
         .pipe(
           tap(response => {
             console.log('Response test:', response);
+            this.colorMapping = this.parseExtraInfo(response.extraInfo); 
           }),
           map((response) => ({
-            data: response.data || [],  
-            totalCount: response.totalCount || 0, 
+            data: response.data || [],
+            totalCount: response.totalCount || 0
           }))
         )
         .toPromise()
         .then((result) => {
           setTimeout(() => {
             if (this.MainGrid) {
-              this.MainGrid.instance.columnOption("plotid", "visible", true);
+              this.MainGrid.instance.columnOption("plotid", "visible", false);
+              // this.MainGrid.instance.columnOption("plot_Number", "visible", false);
             }
           }, 0);
-          this.extractUniqueColors();
           return result;
-        })
-        .catch((error) => {
-          console.error('Error fetching data:', error);
-          return { data: [], totalCount: 0 };
         });
     }
+    
       emailButtonOptions: Record<string, unknown>;
 
   // closeButtonOptions: Record<string, unknown>;
@@ -695,23 +785,63 @@ loadOptions: any = {
 
     this.ColordataSource = data;
   }
-
-  selectedColors: { [key: string]: Set<string> } = {};
-
-
-toggleColorFilter(colorId: string, column: string) {
-  if (!this.selectedColors[column]) {
-    this.selectedColors[column] = new Set();
+  parseExtraInfo(extraInfo: string): Record<string, string> {
+    const colorMap: Record<string, string> = {};
+    if (extraInfo) {
+      extraInfo.split(";").forEach(item => {
+        const [serviceName, color] = item.split(":");
+        if (serviceName && color) {
+          colorMap[serviceName] = color;
+        }
+      });
+    }
+    return colorMap;
   }
-
-  if (this.selectedColors[column].has(colorId)) {
-    this.selectedColors[column].delete(colorId);
-  } else {
-    this.selectedColors[column].add(colorId);
+  
+  extractUniqueColorsForColumns() {
+    this.colorFilters = {};
+  
+    // if (!this.MainGridDataSource || !this.MainGridDataSource.items) {
+    //   console.warn("extractUniqueColors: No data available to extract colors.");
+    //   return;
+    // }
+  
+    // const data = this.MainGridDataSource.items(); // Convert DataSource to Array
+  
+    // if (!Array.isArray(data) || data.length === 0) {
+    //   console.warn("extractUniqueColors: No valid data extracted.");
+    //   return;
+    // }
+  
+    // data.forEach((row: any) => {
+    //   Object.keys(row).forEach((columnName) => {
+    //     const value = row[columnName];
+  
+    //     if (typeof value === "string" && value.includes("#")) {
+    //       const parts = value.split(";");
+    //       const colorPart = parts[parts.length - 1];
+    //       const colorCode = colorPart.startsWith("#") ? colorPart : `#${colorPart}`;
+  
+    //       if (!this.colorFilters[columnName]) {
+    //         this.colorFilters[columnName] = new Set<string>(); // Ensure it's a Set
+    //       }
+    //       (this.colorFilters[columnName] as Set<string>).add(colorCode);
+    //     }
+    //   });
+    // });
+  
+    // // ✅ Convert Set<string> to string[] to avoid TypeScript error
+    // Object.keys(this.colorFilters).forEach((key) => {
+    //   this.colorFilters[key] = Array.from(this.colorFilters[key] as Set<string>); // ✅ FIXED
+    // });
+  
+    console.log("✅ Extracted Colors for Filtering:", this.colorFilters);
   }
+  
+  
+  
+  
 
-  console.log("Selected Colors:", this.selectedColors);
-}
 
   selectAll() {
     // this.MainGrid.instance.selectAll();

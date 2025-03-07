@@ -268,7 +268,7 @@
               >
                 <dxo-editing mode="row" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="true"></dxo-editing>
                 <dxi-column dataField="Site_Contact_id" [visible]="false" caption="ID"></dxi-column>
-                <dxi-column dataField="fullName" caption="Contact"></dxi-column>
+                <dxi-column dataField="fullName"   caption="Contact"></dxi-column>
                 <dxi-column dataField="position" caption="Position"></dxi-column>
                 <dxi-column dataField="telephone" caption="Phone"></dxi-column>
                 <dxi-column dataField="fax" caption="Fax"></dxi-column>
@@ -300,7 +300,7 @@
           id="MainGrid"
           #MainGrid
           [dataSource]="MainGridDataSource"
-
+          (onContentReady)="onContentReady($event)"
           [remoteOperations]="true"
           [showBorders]="true"
           [allowColumnReordering]="true"
@@ -317,23 +317,20 @@
           <dxi-column dataField="plot_Number" caption="Plot Number"></dxi-column>
           <dxi-column dataField="house_Type" caption="House Type"></dxi-column> -->
         
-          <!-- <ng-container *ngFor="let service of getServiceKeys()">
-            <dxi-column [dataField]="service" [caption]="service">
-              <ng-template #headerTemplate>
-                <div style="display: flex; flex-direction: column; align-items: center;">
-                  <span>{{ service }}</span>
-                  <div style="display: flex; gap: 2px; margin-top: 5px;">
-                    <ng-container *ngFor="let color of colorFilters[service]">
-                      <div
-                        [style.background]="color"
-                        style="width: 15px; height: 15px; border-radius: 3px; cursor: pointer; border: 1px solid #ccc;">
-                      </div>
-                    </ng-container>
-                  </div>
-                </div>
-              </ng-template>
-            </dxi-column>
-          </ng-container> -->
+          <!-- <dxi-column *ngFor="let service of myObject.keys(colorMapping)"
+          [dataField]="service"
+          [caption]="service"
+          [cellTemplate]="'colorHeaderTemplate'">
+</dxi-column> -->
+
+<ng-template #colorHeaderTemplate let-options>
+<div style="display: flex; align-items: center;">
+  <span>{{ options.column.caption }}</span>
+  <div [style.background]="colorMapping[options.column.dataField]"
+       style="width: 15px; height: 15px; margin-left: 5px; border-radius: 3px; border: 1px solid #ccc;">
+  </div>
+</div>
+</ng-template>
         
           <!-- Grid Settings -->
           <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
@@ -347,7 +344,6 @@
             [showNavigationButtons]="true"
           ></dxo-pager>
         
-          <!-- Toolbar -->
           <dxo-toolbar>
             <dxi-item location="before">
               <div *dxTemplate>
@@ -689,6 +685,6 @@ class="w-full max-w-md p-4"
 <app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
 
 <app-admin-calloff-notes *ngIf="isShowCalloffNotespopupVisible"  [callRef]="callRef" (onClose)="closeCalloffNotes()"></app-admin-calloff-notes>
-<app-color-service-popup *ngIf="isShowColorsServicepopupVisible" [plotData]="plotData" (onClose)="closeColorService()"></app-color-service-popup>
+<app-color-service-popup *ngIf="isShowColorsServicepopupVisible" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeColorService()"></app-color-service-popup>
 <app-add-service-multiPlots *ngIf="isShowAddServiceMultiplePlotPopupVisible" [copiedRows]="copiedRows" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeAddServiceMultiplePlot()"></app-add-service-multiPlots>
 
