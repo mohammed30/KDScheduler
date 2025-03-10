@@ -28,67 +28,63 @@
     <div class="grid grid-cols-1 gap-6 mb-8">
       <div class="grid grid-cols-2 gap-6">
         <div class="flex flex-col">
-          <label for="date" class="font-medium text-gray-700 mb-2">Date</label>
           <dx-date-box
             id="date"
             [(value)]="callOffData.datescheduled"
             [displayFormat]="'dd/MM/yyyy'"
             [disabled]="true"
             class="w-full"
+            label="Date"
           ></dx-date-box>
         </div>
         <div class="flex flex-col">
-          <label for="percentageOfDay" class="font-medium text-gray-700 mb-2">% of Day</label>
           <dx-number-box
-            id="percentageOfDay"
             (onValueChanged)="updateEndTime()"
             [(value)]="callOffData.duration"
             [showSpinButtons]="true"
             class="w-full"
+            label="Duration"
           ></dx-number-box>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-6">
         <div class="flex flex-col">
-          <label for="noOfStaff" class="font-medium text-gray-700 mb-2">No. of Staff</label>
           <dx-number-box
-            id="noOfStaff"
             [(value)]="callOffData.index_staff_qty"
             [showSpinButtons]="true"
             [disabled]="callOffData.isGhost"
             class="w-full"
+            label="No. of Staff"
           ></dx-number-box>
         </div>
         <div class="flex items-center">
           <dx-check-box
             [(value)]="callOffData.am"
             [disabled]="callOffData.isGhost"
-            text="AM"
             class="mt-8"
+            text="AM"
           ></dx-check-box>
         </div>
       </div>
 
       <div class="flex flex-col">
-        <label for="requestBy" class="font-medium text-gray-700 mb-2">Request By</label>
         <dx-text-box
-          id="requestBy"
           [(value)]="callOffData.requestedBy"
           [disabled]="callOffData.isGhost"
           class="w-full"
+          label="Request By"
         ></dx-text-box>
       </div>
 
       <div class="flex flex-col">
-        <label for="site" class="font-medium text-gray-700 mb-2">Site</label>
         <dx-text-area
-          id="site"
           [readOnly]="true"
           [(value)]="callOffData.sitetext"
           [height]="90"
           [disabled]="callOffData.isGhost"
           class="w-full"
+          label="Site"
         ></dx-text-area>
       </div>
     </div>
@@ -134,11 +130,27 @@
     </div>
 
     <!-- Snag Call-Offs Panel -->
-    <div class="mb-8" *ngIf="snagCallOffs.length > 0">
+    <div class="mb-8">
+      <!-- Conditionally render the grid outside the accordion -->
+      <div *ngIf="callOffData.typeId === CallOffType.SnagCallOff">
+        <dx-data-grid
+          [showBorders]="true"
+          [columns]="snagGridColumns"
+          [columnAutoWidth]="true"
+          [hoverStateEnabled]="false"
+          [allowColumnResizing]="true"
+          [dataSource]="snagCallOffs"
+          [columnResizingMode]="'widget'"
+          [disabled]="callOffData.isGhost"
+          (onRowPrepared)="onRowPrepared($event)"
+          (onRowClick)="onRowClick($event)"
+        ></dx-data-grid>
+      </div>
+
+      <!-- Accordion -->
       <dx-accordion
-        [dataSource]="[
-          { title: callOffData.typeId === CallOffType.SnagCallOff ? 'Original Call-Offs' : 'Snags', id: 'snags' },
-        ]"
+        *ngIf="callOffData.typeId !== CallOffType.SnagCallOff"
+        [dataSource]="[{ title: 'Snags', id: 'snags' }]"
         [multiple]="false"
         [collapsible]="true"
         [selectedItems]="['snags']"
@@ -146,34 +158,44 @@
       >
         <div *dxTemplate="let item of 'title'" class="p-4">
           <div class="flex items-center gap-2">
-            <i
-              class="dx-icon"
-              [ngClass]="{
-                'dx-icon-doc text-blue-500': callOffData.typeId === CallOffType.SnagCallOff,
-                'dx-icon-warning text-amber-500': callOffData.typeId !== CallOffType.SnagCallOff,
-              }"
-            ></i>
+            <dx-button
+              *ngIf="availableSnags.length > 0 && callOffData.typeId !== CallOffType.SnagCallOff"
+              icon="plus"
+              type="default"
+              stylingMode="outlined"
+              hint="Add Snag"
+              (onClick)="isAddSnagPopupVisible = true"
+            ></dx-button>
             <span class="font-medium">{{ item.title }}</span>
           </div>
         </div>
+
         <div *dxTemplate="let item of 'item'" class="p-4">
-          <dx-data-grid
-            [showBorders]="true"
-            [columns]="snagGridColumns"
-            [columnAutoWidth]="true"
-            [hoverStateEnabled]="false"
-            [allowColumnResizing]="true"
-            [dataSource]="snagCallOffs"
-            [columnResizingMode]="'widget'"
-            [disabled]="callOffData.isGhost"
-            (onRowPrepared)="onRowPrepared($event)"
-            (onRowClick)="onRowClick($event)"
-          >
-            <dxo-paging [pageSize]="5"></dxo-paging>
-            <dxo-load-panel [enabled]="true"></dxo-load-panel>
-            <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
-            <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
-          </dx-data-grid>
+          <div *ngIf="snagCallOffs.length > 0; else noSnags">
+            <dx-data-grid
+              [showBorders]="true"
+              [columnAutoWidth]="true"
+              [hoverStateEnabled]="false"
+              [allowColumnResizing]="true"
+              [dataSource]="snagCallOffs"
+              [columns]="snagGridColumns"
+              [columnResizingMode]="'widget'"
+              [disabled]="callOffData.isGhost"
+              (onRowClick)="onRowClick($event)"
+              (onRowPrepared)="onRowPrepared($event)"
+            >
+              <dxo-paging [pageSize]="5"></dxo-paging>
+              <dxo-load-panel [enabled]="true"></dxo-load-panel>
+              <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
+              <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]"></dxo-pager>
+            </dx-data-grid>
+          </div>
+          <ng-template #noSnags>
+            <div class="text-center py-4 text-gray-500">
+              <i class="dx-icon-warning text-amber-500 text-xl mb-2"></i>
+              <p>No snags available</p>
+            </div>
+          </ng-template>
         </div>
       </dx-accordion>
     </div>
@@ -183,24 +205,22 @@
       <!-- Left Column -->
       <div class="w-2/3 space-y-6">
         <div class="flex flex-col">
-          <label for="otherJobs" class="font-medium text-gray-700 mb-2">Other Jobs</label>
           <dx-text-area
-            id="otherJobs"
             [disabled]="callOffData.isGhost"
             [(value)]="callOffData.notes"
             [height]="90"
             class="w-full"
+            label="Other Jobs"
           ></dx-text-area>
         </div>
 
         <div class="flex flex-col">
-          <label for="jobNotes" class="font-medium text-gray-700 mb-2">Job Notes</label>
           <dx-text-area
-            id="jobNotes"
             [disabled]="callOffData.isGhost"
             [(value)]="callOffData.job_notes"
             [height]="90"
             class="w-full"
+            label="Job Notes"
           ></dx-text-area>
         </div>
 
@@ -221,16 +241,16 @@
           <dx-check-box
             [disabled]="callOffData.isGhost"
             [(value)]="callOffData.next_available"
-            text="Fit into a cancellation"
             class="mt-2"
+            label="Fit into a cancellation"
           ></dx-check-box>
           <div class="flex flex-col">
-            <label class="font-medium text-gray-700 mb-2">Reminder Date</label>
             <dx-date-box
               [disabled]="callOffData.isGhost"
               [(value)]="reminderDate"
               displayFormat="dd/MM/yyyy"
               class="w-full"
+              label="Reminder Date"
             ></dx-date-box>
           </div>
         </div>
@@ -243,12 +263,12 @@
           <div class="space-y-4">
             <div class="text-lg text-red-600 font-semibold">Plots: {{ totalPrice | currency }}</div>
             <div class="flex items-center gap-3">
-              <label for="otherPrice" class="font-medium min-w-[100px]">Other Price</label>
               <dx-number-box
                 [disabled]="callOffData.isGhost"
                 [(value)]="callOffData.notesprice"
                 [showSpinButtons]="true"
                 class="w-full"
+                label="Other Price"
               ></dx-number-box>
             </div>
             <hr class="my-4" />
@@ -258,7 +278,7 @@
       </div>
     </div>
 
-    <dx-load-panel [visible]="isSaving"></dx-load-panel>
+    <dx-load-panel [visible]="isSaving || !isAllDataLoaded"></dx-load-panel>
   </div>
 
   <dxi-toolbar-item
@@ -283,3 +303,51 @@
   (onClosePopup)="isColorPopupVisible = false"
   (onSelectedColor)="setCallOffColor($event)"
 ></app-call-off-color>
+
+<!-- Add Snag Call-Off Popup -->
+<dx-popup
+  [width]="800"
+  [height]="'auto'"
+  [showCloseButton]="true"
+  [hideOnOutsideClick]="false"
+  [title]="'Add Snag'"
+  (onHidden)="closePopupFunction()"
+  [(visible)]="isAddSnagPopupVisible"
+>
+  <div *dxTemplate="let data of 'content'" class="p-4">
+    <dx-data-grid
+      [dataSource]="availableSnags"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [hoverStateEnabled]="true"
+      (onRowPrepared)="onRowPrepared($event)"
+      (onSelectionChanged)="onPopupSelectionChanged($event)"
+    >
+      <dxi-column dataField="callref" caption="Call Ref"></dxi-column>
+      <dxi-column dataField="service_description" caption="Title"></dxi-column>
+      <dxi-column dataField="sitetext" caption="Site"></dxi-column>
+      <dxi-column dataField="duration" caption="Duration"></dxi-column>
+      <dxi-column dataField="startDate" caption="Start Date" dataType="date"></dxi-column>
+      <dxo-selection mode="multiple" [showCheckBoxesMode]="'always'"></dxo-selection>
+      <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
+      <dxo-paging [pageSize]="5"></dxo-paging>
+      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10]"></dxo-pager>
+    </dx-data-grid>
+  </div>
+
+  <!-- Toolbar with buttons -->
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonPopupOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [disabled]="isSaving"
+    [options]="addButtonPopupOptions"
+  ></dxi-toolbar-item>
+</dx-popup>

@@ -23,7 +23,7 @@ export interface CalloffModel {
   datescheduled: string;
   callref: number;
   siteName: string;
-  customerName:string;
+  customerName: string;
   staff: string;
   plot_description: string;
   requested_by: string;
@@ -96,28 +96,29 @@ export class plotserviceUpdateModel {
 }
 
 export class plotUpdateModel {
-id: number;
-siteid: number;
-plot_ref: string | undefined;
-houseid: number;
-plot_status: number;
-customerid: number;
-deleted: boolean;
-house_name: string | undefined;
-tmp: number;
+  id: number;
+  siteid: number;
+  plot_ref: string | undefined;
+  houseid: number;
+  plot_status: number;
+  customerid: number;
+  deleted: boolean;
+  house_name: string | undefined;
+  tmp: number;
 }
 export class plotModel {
   plotid: string;
-  plotref:string;
+  plotref: string;
   houseTypeid: number;
-  houseType:string;
+  houseType: string;
   siteId: string;
   site: string;
   IsEdit: boolean;
-  selectedPlot:number;
-  selectedHouse:number;
+  selectedPlot: number;
+  selectedHouse: number;
 }
 export class calloffUpdateModel {
+  originalCallOffId: number;
   date: Date;
   staffId: number;
   staffNumber: string;
@@ -146,18 +147,18 @@ export class calloffUpdateModel {
   notes: string;
   start_time: number;
   colors: string;
-  index_staff_qty:number;
+  index_staff_qty: number;
   requestedBy: string;
   sitetext: string;
-  job_notes:string;
-  next_available:string;
-  customerName:string;
-  address:string;
-  Reason:string;
-  plot_description:string;
-  service_description:string;
-  description:string;
-  notesprice:number;
+  job_notes: string;
+  next_available: string;
+  customerName: string;
+  address: string;
+  Reason: string;
+  plot_description: string;
+  service_description: string;
+  description: string;
+  notesprice: number;
   totalValue: number;
   targetCellData: string;
   targetCellsData: string[];
@@ -181,9 +182,9 @@ export class RemindersUpdateModel {
   notes: string;
   start_time: number;
   colors: string;
-  index_staff_qty:number;
+  index_staff_qty: number;
   requestedBy: string;
   sitetext: string;
-  reminderMessage:string;
-  next_available:string;
+  reminderMessage: string;
+  next_available: string;
 }
