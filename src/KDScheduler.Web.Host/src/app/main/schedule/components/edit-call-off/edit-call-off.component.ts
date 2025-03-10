@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { take } from 'rxjs';
@@ -12,57 +12,56 @@ import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.se
 import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
 import { CallOffStatus } from '../../Enums/call-off-status';
 import { CallOffType } from '../../Enums/call-off-type';
+import { DateTime } from 'luxon';
 
 @Component({
   selector: 'app-edit-call-off',
   templateUrl: './edit-call-off.component.html',
   styleUrls: ['./edit-call-off.component.css'],
 })
-export class EditCallOffComponent implements OnInit {
+export class EditCallOffComponent implements OnInit, OnDestroy {
   @Input() isPopupVisible: boolean;
   @Input() callOffData: Appointment;
 
   @Output() onCallOffSearch = new EventEmitter<number>();
   @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
 
+  //--- State Variables ---
   isSaving = false;
-  readonly CallOffType = CallOffType;
+  isAllDataLoaded = false;
+  isColorPopupVisible = false;
+  isAddSnagPopupVisible = false;
+
+  //--- Data Variables ---
   colors: ColorsDto[];
   originalDuration: number;
   reminderDate: Date | null;
-  isColorPopupVisible: boolean = false;
+  snagCallOffs: CalloffDto[] = [];
+  selectedSnags: CalloffDto[] = [];
+  availableSnags: CalloffDto[] = [];
   updatedService: VCalloffService[] = [];
   callOffServices: VCalloffService[] = [];
-  snagCallOffs: CalloffDto[] = [];
 
-  closeButtonOptions = {
-    text: 'Close',
-    stylingMode: 'outlined',
-    type: 'danger',
-    icon: 'close',
-    onClick: () => this.closePopup(true),
-  };
+  //--- Readonly Variables ---
+  readonly CallOffType = CallOffType;
 
-  saveButtonOptions = {
-    icon: 'check',
-    stylingMode: 'contained',
-    text: 'Save',
-    type: 'success',
-    onClick: () => {
-      this.saveCallOff();
-    },
-  };
+  //--- Button Options ---
+  closeButtonOptions = this.createButtonOptions('Close', 'outlined', 'danger', 'close', () => this.closePopup(true));
+  saveButtonOptions = this.createButtonOptions('Save', 'contained', 'success', 'check', () => this.saveCallOff());
 
-  gridColumns = [
-    { dataField: 'plotRef', caption: 'Plot', allowEditing: false },
-    { dataField: 'serviceName', caption: 'Service', allowEditing: false },
-    { dataField: 'qty', caption: 'Qty', dataType: 'number', allowEditing: true },
-    { dataField: 'unitCost', caption: 'Per/m', dataType: 'number', allowEditing: true },
-    { dataField: 'price', caption: 'Price', dataType: 'number', allowEditing: false },
-  ];
+  //--- Popup Button Options ---
+  closeButtonPopupOptions = this.createButtonOptions('Close', 'outlined', 'danger', 'close', () =>
+    this.closePopupFunction(),
+  );
+  addButtonPopupOptions = this.createButtonOptions('Add', 'contained', 'success', 'check', () =>
+    this.addSelectedSnags(),
+  );
 
+  //--- Grid Columns ---
+  gridColumns = [];
   snagGridColumns = [];
 
+  //--- Total Price ---
   private _totalPrice: number = 0;
 
   get totalPrice(): number {
@@ -81,10 +80,19 @@ export class EditCallOffComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.isAllDataLoaded = false;
     this.loadSnagCallOffs();
     this.loadCallOffServices();
     this.originalDuration = this.callOffData.duration;
     this.loadColors();
+    this.loadAvailableSnags();
+    this.gridColumns = [
+      { dataField: 'plotRef', caption: 'Plot', allowEditing: false },
+      { dataField: 'serviceName', caption: 'Service', allowEditing: false },
+      { dataField: 'qty', caption: 'Qty', dataType: 'number', allowEditing: true },
+      { dataField: 'price', caption: 'Price', dataType: 'number', allowEditing: false },
+      { dataField: 'unitCost', caption: 'Per/m', dataType: 'number', allowEditing: true },
+    ];
   }
 
   private loadColors(): void {
@@ -101,7 +109,22 @@ export class EditCallOffComponent implements OnInit {
       });
   }
 
-  loadCallOffServices() {
+  private loadAvailableSnags(): void {
+    this._schedulerQuery
+      .getAvailableSnags(this.callOffData.siteId)
+      .pipe(take(1))
+      .subscribe({
+        next: (res) => {
+          this.availableSnags = res;
+          this.isAllDataLoaded = true;
+        },
+        error: (err) => {
+          console.error('Error loading available snags:', err);
+        },
+      });
+  }
+
+  private loadCallOffServices() {
     this._schedulerQuery
       .getVCallOffServices(this.callOffData.callref)
       .pipe(take(1))
@@ -114,7 +137,7 @@ export class EditCallOffComponent implements OnInit {
       });
   }
 
-  loadSnagCallOffs() {
+  private loadSnagCallOffs() {
     this._schedulerQuery
       .getSnagCallOffs(this.callOffData.callref, this.callOffData.typeId)
       .pipe(take(1))
@@ -137,6 +160,24 @@ export class EditCallOffComponent implements OnInit {
       });
   }
 
+  private addSelectedSnags() {
+    // Filter out snags that already exist in snagCallOffs based on callref
+    const newSnags = this.selectedSnags.filter(
+      (selectedSnag) => !this.snagCallOffs.some((existingSnag) => existingSnag.callref === selectedSnag.callref),
+    );
+
+    this.snagCallOffs.push(...newSnags);
+    this.selectedSnags = [];
+    this.isAddSnagPopupVisible = false;
+  }
+
+  removeRow(e: any) {
+    const rowIndex = this.snagCallOffs.indexOf(e.data);
+    if (rowIndex !== -1) {
+      this.snagCallOffs.splice(rowIndex, 1);
+    }
+  }
+
   updateTotal() {
     return this.totalPrice + this.callOffData.notesprice;
   }
@@ -150,7 +191,7 @@ export class EditCallOffComponent implements OnInit {
     }
   }
 
-  saveCallOff() {
+  private saveCallOff() {
     const ownerId = this.callOffData.isGhost ? this.callOffData.ownerId[1] : this.callOffData.ownerId[0];
     if (
       this._schedulerUtilities.checkForOverlap(
@@ -173,6 +214,7 @@ export class EditCallOffComponent implements OnInit {
     model.updatedServices = this.updatedService;
     model.removedServices = this.callOffServices.filter((x) => x.removed).map((x) => x.id);
     model.input = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(this.callOffData);
+    model.snags = this.snagCallOffs;
 
     this._schedulerCommand
       .UpdateCallOff(model)
@@ -193,6 +235,11 @@ export class EditCallOffComponent implements OnInit {
   closePopup(cancel: boolean): void {
     this.isPopupVisible = false;
     this.onClose.emit({ appointment: this.callOffData, cancel: cancel });
+  }
+
+  closePopupFunction(): void {
+    this.isAddSnagPopupVisible = false;
+    this.selectedSnags = [];
   }
 
   onRowPrepared(e: any): void {
@@ -219,6 +266,22 @@ export class EditCallOffComponent implements OnInit {
     });
 
     this.callOffServices = [...this.callOffServices];
+  }
+
+  onPopupSelectionChanged(e: any): void {
+    if (!e.selectedRowsData.length && !e.currentDeselectedRowKeys.length) return;
+    // Remove deselected snags
+    e.currentDeselectedRowKeys.forEach((deselectedSnag: any) => {
+      this.selectedSnags = this.selectedSnags.filter((snag) => snag.id !== deselectedSnag.id);
+    });
+
+    // Add newly selected snags that aren't already in the selection
+    e.selectedRowsData.forEach((selectedSnag: any) => {
+      const isAlreadySelected = this.selectedSnags.some((snag) => snag.id === selectedSnag.id);
+      if (!isAlreadySelected) {
+        this.selectedSnags.push(selectedSnag);
+      }
+    });
   }
 
   private updateRowSelection(rowId: number, isRemoved: boolean, priceChange: number): void {
@@ -320,5 +383,25 @@ export class EditCallOffComponent implements OnInit {
     } else {
       this.callOffData.endDate = endDate;
     }
+  }
+
+  private createButtonOptions(
+    text: string,
+    stylingMode: 'outlined' | 'contained',
+    type: 'success' | 'danger',
+    icon: string,
+    onClick: () => void,
+  ) {
+    return { text, stylingMode, type, icon, onClick };
+  }
+
+  ngOnDestroy(): void {
+    this.isPopupVisible = false;
+    this.colors = [];
+    this.callOffServices = [];
+    this.snagCallOffs = [];
+    this.selectedSnags = [];
+    this.availableSnags = [];
+    this.callOffData = null;
   }
 }

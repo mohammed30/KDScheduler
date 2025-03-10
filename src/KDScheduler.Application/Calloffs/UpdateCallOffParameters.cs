@@ -11,4 +11,5 @@ public class UpdateCallOffParameters
     public DateTime? ReminderDate { set; get; }
     public List<int> RemovedServices { set; get; }
     public List<VCalloffService> UpdatedServices { get; set; }
+    public List<CalloffDto> Snags { get; set; }
 }

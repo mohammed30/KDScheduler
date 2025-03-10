@@ -1,13 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Injector,
-  OnDestroy,
-  Output,
-  Renderer2,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -28,6 +19,7 @@ import { VCalloffService } from './models/vcall-off-service-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { SchedulerMapperService } from './services/scheduler-mapper.service';
+import { DateTime } from 'luxon';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -53,7 +45,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   selectedAppointmentToInsert = new Appointment();
 
   // Popup Confirmation Complete Configurations
-  cellHeight = 36;
   completionDate: Date;
   isPartComplete = false;
   showPartComplete = false;
@@ -71,7 +62,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   constructor(
     injector: Injector,
-    private renderer: Renderer2,
     public cdr: ChangeDetectorRef,
     private _schedulerQuery: schedulerQueryService,
     private _schedulerMapper: SchedulerMapperService,

@@ -17,7 +17,8 @@ export interface CompleteParams {
 
 export class UpdateCallOffParameters {
   input: CalloffDto;
-  reminderDate: string | null;
+  snags: CalloffDto[];
   removedServices: number[];
+  reminderDate: string | null;
   updatedServices: VCalloffService[];
 }

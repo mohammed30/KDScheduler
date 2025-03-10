@@ -31,6 +31,8 @@ export interface CalloffModel {
   service_description: string;
   index_staff_qty: number;
   next_available: boolean;
+  address: string;
+  postalCode: string;
 
   isGhost: boolean;
   ftc_status: number;
@@ -70,6 +72,8 @@ export class Appointment {
   start_time: number;
   colors: string;
   siteId: number;
+  address: string;
+  postalCode: string;
 
   isGhost: boolean;
   ftc_status!: number;
