@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { take } from 'rxjs';
+import { catchError, forkJoin, of, take } from 'rxjs';
 import { CallOffType } from '../../Enums/call-off-type';
-import { Appointment, appointmentUpdateModel } from '../../models/calloff-model';
+import { Appointment } from '../../models/calloff-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { MessagesTypes } from '../../Enums/dev-extreeme-meesages';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
 import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
 
 @Component({
   selector: 'app-edit-or-add-snag-calloff',
@@ -16,27 +16,24 @@ import { SchedulerMapperService } from '../../services/scheduler-mapper.service'
 export class EditOrAddSnagCalloffComponent implements OnInit {
   @Input() isPopupVisible: boolean;
   @Input() addNewSnag: boolean;
-  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
   @Input() callOffData: Appointment;
+
+  @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
+
   isSaving: boolean = false;
+  isAllDataLoaded: boolean = false;
+
   originalDuration: number;
+  selectedPlots: string[] = [];
+  plotsList: string[] = [];
+  originalCallOffId: number;
+  originalCallOffs: CalloffDto[] = [];
 
   callOffTypes = [
     { id: CallOffType.Snag, text: 'Snag' },
     { id: CallOffType.Extra, text: 'Extras' },
     { id: CallOffType.SnagExtra, text: 'Snag + Extra' },
   ];
-  constructor(
-    private _schedulerQuery: schedulerQueryService,
-    private _schedulerMapper: SchedulerMapperService,
-    private _schedulerCommand: schedulerCommandService,
-    private _schedulerUtilities: SchedulerUtilitiesService,
-  ) {}
-
-  ngOnInit(): void {
-    this.originalDuration = this.callOffData.duration;
-  }
-
   closeButtonOptions = {
     text: 'Close',
     stylingMode: 'outlined',
@@ -52,6 +49,41 @@ export class EditOrAddSnagCalloffComponent implements OnInit {
     onClick: () => this.save(),
     icon: () => (this.isSaving ? 'spinner' : 'check'),
   };
+  constructor(
+    private _schedulerQuery: schedulerQueryService,
+    private _schedulerMapper: SchedulerMapperService,
+    private _schedulerCommand: schedulerCommandService,
+    private _schedulerUtilities: SchedulerUtilitiesService,
+  ) {}
+  ngOnInit(): void {
+    this.initializeData();
+  }
+
+  private initializeData(): void {
+    if (this.callOffData.plot_description.trim() !== '')
+      this.selectedPlots = this.callOffData.plot_description.trim().split(',');
+    this.originalDuration = this.callOffData.duration;
+
+    forkJoin({
+      plots: this._schedulerQuery.getPlots(this.callOffData.siteId).pipe(take(1)),
+      originalCallOffs: this._schedulerQuery.getOriginalCallOffs(this.callOffData.siteId).pipe(take(1)),
+      originalCallOffId: this._schedulerQuery.getOriginalCallOffId(this.callOffData.id).pipe(take(1)),
+    })
+      .pipe(
+        catchError((error) => {
+          console.error('Error loading data:', error);
+          return of({ plots: [], originalCallOffs: [], originalCallOffId: null });
+        }),
+      )
+      .subscribe(({ plots, originalCallOffs, originalCallOffId }) => {
+        this.plotsList = plots;
+        this.originalCallOffs = originalCallOffs;
+        this.originalCallOffId = originalCallOffId;
+        console.log(this.originalCallOffs.map((callOff) => callOff.id));
+        console.log(this.originalCallOffId);
+        this.isAllDataLoaded = true;
+      });
+  }
 
   closePopup(cancel: boolean): void {
     this.isPopupVisible = false;
@@ -59,44 +91,57 @@ export class EditOrAddSnagCalloffComponent implements OnInit {
   }
 
   save(): void {
+    if (this.isSaving) return;
+
     const ownerId = this.callOffData.isGhost ? this.callOffData.ownerId[1] : this.callOffData.ownerId[0];
-    if (
-      this._schedulerUtilities.checkForOverlap(
-        this.callOffData.startDate,
-        this.callOffData.endDate,
-        ownerId,
-        this.callOffData.id,
-      )
-    ) {
-      this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
-      this.callOffData.duration = this.originalDuration;
+
+    if (this.hasTimeSlotOverlap(ownerId)) {
+      this.handleOverlapError();
       return;
     }
-    if (this.isSaving) return;
 
     this.isSaving = true;
     const model = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 
     if (this.addNewSnag) {
+      // TODO: Implement add new snag logic
     } else {
-      this._schedulerCommand
-        .updateSnagCallOff(model)
-        .pipe(take(1))
-        .subscribe({
-          next: () => {
-            this._schedulerUtilities.showSuccessMessage(`Call Off ${this.callOffData.callref} Updated Successfully`);
-
-            this.closePopup(false);
-          },
-          error: (error) => {
-            console.error('Failed to update snag', error);
-            this._schedulerUtilities.showErrorMessage('Failed to update snag');
-          },
-          complete: () => {
-            this.isSaving = false;
-          },
-        });
+      this.updateExistingSnag(model);
     }
+  }
+
+  private hasTimeSlotOverlap(ownerId: number): boolean {
+    return this._schedulerUtilities.checkForOverlap(
+      this.callOffData.startDate,
+      this.callOffData.endDate,
+      ownerId,
+      this.callOffData.id,
+    );
+  }
+
+  private handleOverlapError(): void {
+    this._schedulerUtilities.showErrorMessage('This time slot is already occupied. Please choose another slot.');
+    this.callOffData.duration = this.originalDuration;
+  }
+
+  private updateExistingSnag(model: any): void {
+    model.plot_description = this.selectedPlots.join(', ');
+    this._schedulerCommand
+      .updateSnagCallOff(model, this.originalCallOffId)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerUtilities.showSuccessMessage(`Call Off ${this.callOffData.callref} Updated Successfully`);
+          this.closePopup(false);
+        },
+        error: (error) => {
+          console.error('Failed to update snag', error);
+          this._schedulerUtilities.showErrorMessage('Failed to update snag');
+        },
+        complete: () => {
+          this.isSaving = false;
+        },
+      });
   }
 
   getType(typeId: number) {
@@ -125,4 +170,8 @@ export class EditOrAddSnagCalloffComponent implements OnInit {
       this.callOffData.endDate = nextWorkingDay;
     } else this.callOffData.endDate = endDate;
   }
+
+  formatCallOffText = (callOff: CalloffDto) => {
+    return callOff ? `${callOff.callref} - ${callOff.service_description}` : '';
+  };
 }

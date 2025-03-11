@@ -98,16 +98,55 @@
               <!-- Resource Cell Template -->
               <div
                 *dxTemplate="let employee of 'resourceCellTemplate'"
-                [style.background]="employee.color"
+                [style.background]="_schedulerUtilities.originalTasksMap[employee.id] ? '#bafaa5' : employee.color"
                 class="w-full h-full flex items-center px-3 transition-all duration-200 hover:brightness-95"
               >
-                <div class="flex items-center gap-3 w-full">
+                <div class="flex items-center justify-between w-full">
+                  <!-- Left - Icon -->
                   <img
                     [src]="_schedulerUtilities.getApplicatorIcon(employee)"
                     [alt]="employee.text"
-                    class="h-10 w-10 rounded-full object-cover border-2 border-white shadow-sm transition-transform duration-200 hover:scale-105"
+                    class="h-10 w-10 cursor-pointer rounded-full object-cover border-2 border-white shadow-sm transition-transform duration-200 hover:scale-105"
                   />
-                  <h3 class="font-semibold text-base text-gray-800">{{ employee.text }}</h3>
+
+                  <!-- Middle - Name -->
+                  <h3 class="font-semibold text-base text-gray-800 flex-1 text-center">
+                    {{ employee.text }}
+                  </h3>
+
+                  <!-- Right - Buttons -->
+                  <div class="flex flex-col gap-2">
+                    <dx-button
+                      *ngIf="_schedulerUtilities.originalTasksMap[employee.id]"
+                      hint="Return to original sort"
+                      (click)="_schedulerUtilities.restoreOriginalSort(employee.id, scheduler)"
+                      class="flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/10 transition-colors duration-200"
+                    >
+                      <i class="dx-icon-revert text-orange-500 text-lg hover:text-orange-600 transition-colors"></i>
+                    </dx-button>
+
+                    <dx-button
+                      [hint]="
+                        _schedulerUtilities.originalTasksMap[employee.id]
+                          ? 'Save sorted call-offs'
+                          : 'Resort call-offs based on nearest location'
+                      "
+                      (click)="
+                        _schedulerUtilities.originalTasksMap[employee.id]
+                          ? _schedulerUtilities.saveSortedTasks(employee.id, scheduler, message)
+                          : _schedulerUtilities.sortTasksByProximity(employee.id, scheduler, message)
+                      "
+                      class="flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/10 transition-colors duration-200"
+                    >
+                      <i
+                        [class]="
+                          _schedulerUtilities.originalTasksMap[employee.id]
+                            ? 'dx-icon-save text-green-500 text-lg hover:text-green-600 transition-colors'
+                            : 'dx-icon-pinmap text-blue-500 text-lg hover:text-blue-600 transition-colors'
+                        "
+                      ></i>
+                    </dx-button>
+                  </div>
                 </div>
               </div>
 
@@ -154,6 +193,7 @@
   [callOffData]="selectedAppointmentToUpdate"
   [isPopupVisible]="isPopupEditCallOffVisible"
   (onClose)="onCloseEditCallOffPopup($event)"
+  (onCallOffSearch)="_schedulerUtilities.onCallOffSearch($event, scheduler, cdr)"
 ></app-edit-call-off>
 
 <app-edit-meeting-call-off

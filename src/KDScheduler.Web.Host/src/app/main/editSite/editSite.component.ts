@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
-import { finalize, map, Subject, take, takeUntil, tap } from 'rxjs';
+import { finalize, map, take, tap } from 'rxjs';
 import { CellInfo, Customer, EditSiteAppServiceProxy, PriorityEntity, SelectedRange } from './editSite.service';
 import { Paginator } from 'primeng/paginator';
 import DataSource from 'devextreme/data/data_source';
@@ -36,30 +36,22 @@ import { DxoDataSourceComponent } from '@node_modules/devextreme-angular/ui/nest
 import CustomStore from 'devextreme/data/custom_store';
 import {
   CellClickEvent,
-  CellDblClickEvent,
   CellPreparedEvent,
-  ContentReadyEvent,
   RowInsertedEvent,
   RowUpdatedEvent,
   RowRemovedEvent,
 } from 'devextreme/ui/data_grid';
-import { Appointment, appointmentUpdateModel } from '../schedule/models/calloff-model';
+import { appointmentUpdateModel } from '../schedule/models/calloff-model';
 import { DateTime } from 'luxon';
 
 import { LazyLoadEvent } from 'primeng/api';
-import { ICON_REGISTRY_PROVIDER } from '@node_modules/@angular/material/icon';
-import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { SelectedCellInfo } from './models/SelectedCellInfo';
 import dxButton from '@node_modules/devextreme/ui/button';
 import { SnagPramaters } from './models/snag-Pramaters';
-import { ThemeSelectionPanelComponent } from '@app/shared/layout/theme-selection/theme-selection-panel.component';
-import { calloffUpdateModel, plotUpdateModel, plotModel, RemindersUpdateModel } from './models/calloff-model';
+import { calloffUpdateModel, plotModel, RemindersUpdateModel } from './models/calloff-model';
 import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
 import { MessagesTypes } from '../schedule/Enums/dev-extreeme-meesages';
 import { Site_ContactDto, SiteDto } from '@shared/service-proxies/service-proxies';
-import { Theme10BrandComponent } from '@app/shared/layout/themes/theme10/theme10-brand.component';
-import { BlockScrollStrategy } from '@node_modules/@angular/cdk/overlay';
-import { SiteContactDto } from './models/SiteContactDto';
 import { VSiteNotesModel } from '../schedule/models/vsite-notes-model';
 import { DomSanitizer, SafeHtml } from '@node_modules/@angular/platform-browser';
 import { schedulerQueryService } from '../schedule/services/scheduler-query.service';
@@ -104,7 +96,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   rightClickedCell: { rowIndex: any; columnIndex: any; value: any; columnName: any };
   gridDataSourceCustomerName: any;
   colorFilters: { [key: string]: string[] } = {};
-  selectedPlots:  string[] = [];
+  selectedPlots: string[] = [];
   copiedRows: any[] = [];
   selectedColumns: string[] = [];
   ColordataSource: any[];
@@ -128,6 +120,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       },
     });
   }
+
   onRowUpdated(event: RowUpdatedEvent) {
     const updatedContact = new Site_ContactDto({
       id: event.data.Site_Contact_id, // Keep existing ID
@@ -141,32 +134,32 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       deleted: event.data.deleted ?? false, // Ensure 'deleted' is boolean
     });
 
+    this._EditSiteAppServiceProxy.UpdateSiteContact(updatedContact).subscribe({
+      next: (response) => {
+        // console.log("Contact updated successfully:", response);
+        this._schedulerCommandService.ShowMessage('Contact updated successfully', MessagesTypes.success);
+        // this.loadSiteContacts(); // Refresh grid
+        this.GetSiteContact(this.siteId);
+      },
+      error: (error) => {
+        // console.error("Error updating contact:", error);
+        this._schedulerCommandService.ShowMessage('Failed to updating contact. Please try again.', MessagesTypes.error);
+      },
+    });
+  }
 
-  this._EditSiteAppServiceProxy.UpdateSiteContact(updatedContact).subscribe({
-    next: (response) => {
-      // console.log("Contact updated successfully:", response);
-      this._schedulerCommandService.ShowMessage('Contact updated successfully', MessagesTypes.success);
-      // this.loadSiteContacts(); // Refresh grid
-      this.GetSiteContact(this.siteId);
-    },
-    error: (error) => {
-      // console.error("Error updating contact:", error);
-      this._schedulerCommandService.ShowMessage('Failed to updating contact. Please try again.', MessagesTypes.error);
-    }
-  });
-}
-onRowInserted(event: RowInsertedEvent) {
-  const newContact = new Site_ContactDto({
-    id: 0, // ID should be 0 for new contacts
-    siteID: Number(this.siteId),
-    fullName: event.data.fullName || '',
-    position: event.data.position || '',
-    fax: event.data.fax || '',
-    notes: event.data.notes || '',
-    telephone: event.data.telephone || '',
-    email: event.data.email || '',
-    deleted: false, // Always false when adding
-  });
+  onRowInserted(event: RowInsertedEvent) {
+    const newContact = new Site_ContactDto({
+      id: 0, // ID should be 0 for new contacts
+      siteID: Number(this.siteId),
+      fullName: event.data.fullName || '',
+      position: event.data.position || '',
+      fax: event.data.fax || '',
+      notes: event.data.notes || '',
+      telephone: event.data.telephone || '',
+      email: event.data.email || '',
+      deleted: false, // Always false when adding
+    });
 
     // console.log('Sending to API:', newContact);
 
@@ -464,20 +457,21 @@ onRowInserted(event: RowInsertedEvent) {
       this._schedulerCommand.ShowMessage('No rows selected to copy.', MessagesTypes.warning);
       return;
     }
-  
+
     // Store in an array and log for debugging
     // console.log('Copied Rows:', this.copiedRows);
     this._schedulerCommand.ShowMessage(`${this.copiedRows.length} rows copied.`, MessagesTypes.success);
   }
+
   getCopiedRows() {
     return this.copiedRows;
   }
+
   onSelectionChanged(e: any): void {
     // this.selectedRows = e.selectedRowsData;
     // this.updateContextMenu(e);
   }
 
-  
   closeCalloffpopup() {
     this.isDoubleClickPopupVisible = false;
   }
@@ -486,13 +480,13 @@ onRowInserted(event: RowInsertedEvent) {
     this.isDoubleClickPopupVisible = false;
   }
 
-private isSelectingZeros = false;
-public plotData: plotModel;
-public callOffData: calloffUpdateModel;
-public reminderData: RemindersUpdateModel;
-  plotServiceDataSource: any[] = []; 
-  plotDataSource: any[] = []; 
-  staticColumns: any[] = []; 
+  private isSelectingZeros = false;
+  public plotData: plotModel;
+  public callOffData: calloffUpdateModel;
+  public reminderData: RemindersUpdateModel;
+  plotServiceDataSource: any[] = [];
+  plotDataSource: any[] = [];
+  staticColumns: any[] = [];
 
     Cdata: GridData[] = [];
     @Input() IsEditMode: boolean = false;
@@ -641,10 +635,9 @@ loadOptions: any = {
   pageSize: number = 10;
   CalloffDataSource: any;
   disabled = true;
-    
 
-    existingPlotReferences: Set<string> = new Set(); 
-  
+  existingPlotReferences: Set<string> = new Set();
+
   // tooltipTarget: HTMLElement;
   tooltipContent: any;
   plotId: any;
@@ -929,9 +922,9 @@ loadOptions: any = {
       emailButtonOptions: Record<string, unknown>;
 
   // closeButtonOptions: Record<string, unknown>;
-   fillEmptyCell(columnName: string, rowData: any): string {
+  fillEmptyCell(columnName: string, rowData: any): string {
     if (columnName === 'house_Type' && !rowData[columnName]) {
-      return 'Unknown House'; 
+      return 'Unknown House';
     }
 
     if (columnName === 'External Frames' && !rowData[columnName]) {
@@ -1038,154 +1031,154 @@ loadOptions: any = {
     this.isMeatingPopupVisible = false;
   }
   sanitizeHtml(html: string): SafeHtml {
-      return this.sanitizer.bypassSecurityTrustHtml(html);
-    }
-    private createButtonOptions(
-      text: string,
-      type: string,
-      icon: string,
-      onClick: () => void,
-      stylingMode = 'contained',
-    ) {
-      return {
-        text,
-        type,
-        stylingMode: stylingMode,
-        icon,
-        onClick,
-      };
-    }
-    toggleDeleted(): void {
-      this.showDeleted = !this.showDeleted;
-    }
-  
-    private loadNotes(sietId: string) {
-      this.IsAdminSiteNote = true;
-      this.isDataLoaded = false;
-    
-      if (this.IsAdminSiteNote) {
-        this._schedulerQueryService
-          .getSiteNotes(sietId)
-          .pipe(
-            take(1),
-            finalize(() => (this.isDataLoaded = true))
-          )
-          .subscribe({
-            next: (notes) => {
-              if (notes && notes.length > 0) { // Check if notes exist
-                if( this.isFirstOpen=true)
-                {
+    return this.sanitizer.bypassSecurityTrustHtml(html);
+  }
+  private createButtonOptions(
+    text: string,
+    type: string,
+    icon: string,
+    onClick: () => void,
+    stylingMode = 'contained',
+  ) {
+    return {
+      text,
+      type,
+      stylingMode: stylingMode,
+      icon,
+      onClick,
+    };
+  }
+  toggleDeleted(): void {
+    this.showDeleted = !this.showDeleted;
+  }
+
+  private loadNotes(sietId: string) {
+    this.IsAdminSiteNote = true;
+    this.isDataLoaded = false;
+
+    if (this.IsAdminSiteNote) {
+      this._schedulerQueryService
+        .getSiteNotes(sietId)
+        .pipe(
+          take(1),
+          finalize(() => (this.isDataLoaded = true)),
+        )
+        .subscribe({
+          next: (notes) => {
+            if (notes && notes.length > 0) {
+              // Check if notes exist
+              if ((this.isFirstOpen = true)) {
                 // this.isAuditLogDrawerOpen = true;
-                this.isFirstOpen=false;
+                this.isFirstOpen = false;
               }
-              }
-              this.notes = notes;
-              this.filterNotes();
+            }
+            this.notes = notes;
+            this.filterNotes();
+          },
+          error: (error) => {
+            console.error('Failed to load notes', error);
+            this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
+          },
+        });
+    }
+  }
+
+  private filterNotes() {
+    this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);
+    this.cdr.detectChanges();
+  }
+
+  formatDate(date: string | null): string {
+    return date ? DateTime.fromISO(date).toFormat('dd/MM/yyyy') : 'No Date Provided';
+  }
+
+  onOptionChanged(event: any) {
+    if (event.value !== undefined) {
+      this.filterNotes();
+    }
+  }
+
+  toggleImportance(note: any): void {
+    note.important = !note.important;
+    this.updateNote(note, true);
+  }
+  handleSiteUpdated(): void {
+    this.loadCustemerVisible = false;
+    this.GetSiteDetails(this.siteId);
+  }
+  saveNewNote() {
+    if (!this.newNoteText.trim()) {
+      this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
+      return;
+    }
+
+    if (this.currentEditedNote) {
+      this.currentEditedNote.notes = this.newNoteText;
+      this.currentEditedNote.important = this.flagAsImportant;
+      this.updateNote(this.currentEditedNote);
+    } else this.addNewNote();
+  }
+  private addNewNote() {
+    this._schedulerCommandService
+      .addNewNoteToSite(Number(this.siteId), this.newNoteText, this.flagAsImportant)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommandService.ShowMessage('New note added successfully!', MessagesTypes.success);
+          this.reloadAppointments = true;
+          this.loadNotes(this.siteId);
+          this.isTextEditorPopupVisible = false;
+        },
+        error: (error) => {
+          console.error('Failed to save note', error);
+          this._schedulerCommandService.ShowMessage('Failed to save note', MessagesTypes.error);
+        },
+        complete: () => {
+          this.clearTextBox();
+          this.closeTextEditor();
+        },
+      });
+  }
+
+  private updateNote(note: VSiteNotesModel, isImportanceUpdate = false) {
+    this._schedulerCommandService
+      .updateSiteNote(note.id, note.notes, note.important)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          this._schedulerCommandService.ShowMessage('Note importance updated successfully!', MessagesTypes.success);
+          this.loadNotes(this.siteId);
+          this.isTextEditorPopupVisible = false;
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          if (isImportanceUpdate) note.important = !note.important;
+          console.error('Failed to update note importance', error);
+          this._schedulerCommandService.ShowMessage('Failed to update note importance', MessagesTypes.error);
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  deleteNote(note: VSiteNotesModel) {
+    dxConfirm('Are you sure you want to delete this note?', 'Delete Note').then((dialogResult) => {
+      if (dialogResult) {
+        this._schedulerCommandService
+          .deleteSiteNote(note.id, this.siteId)
+          .pipe(take(1))
+          .subscribe({
+            next: () => {
+              this._schedulerCommandService.ShowMessage('Note deleted successfully!', MessagesTypes.success);
+              this.reloadAppointments = true;
+              this.loadNotes(this.siteId);
             },
             error: (error) => {
-              console.error('Failed to load notes', error);
-              this._schedulerCommandService.ShowMessage('Failed to load notes', MessagesTypes.error);
+              console.error('Failed to delete note', error);
+              this._schedulerCommandService.ShowMessage('Failed to delete note', MessagesTypes.error);
             },
           });
       }
-    }
-    
-   private filterNotes() {
-       this.filteredNotes = this.showDeleted ? this.notes : this.notes.filter((note) => !note.deleted);
-       this.cdr.detectChanges();
-     }
-   
-     formatDate(date: string | null): string {
-       return date ? DateTime.fromISO(date).toFormat('dd/MM/yyyy') : 'No Date Provided';
-     }
-   
-     onOptionChanged(event: any) {
-       if (event.value !== undefined) {
-         this.filterNotes();
-       }
-     }
-   
-     toggleImportance(note: any): void {
-       note.important = !note.important;
-       this.updateNote(note, true);
-     }
-     handleSiteUpdated(): void {
-      this.loadCustemerVisible = false;
-      this.GetSiteDetails(this.siteId);
-    }
-     saveNewNote() {
-       if (!this.newNoteText.trim()) {
-         this._schedulerCommandService.ShowMessage('Note text cannot be empty!', MessagesTypes.error);
-         return;
-       }
-   
-       if (this.currentEditedNote) {
-         this.currentEditedNote.notes = this.newNoteText;
-         this.currentEditedNote.important = this.flagAsImportant;
-         this.updateNote(this.currentEditedNote);
-       } else this.addNewNote();
-     }
-      private addNewNote() {
-      this._schedulerCommandService
-        .addNewNoteToSite(Number(this.siteId), this.newNoteText, this.flagAsImportant)
-        .pipe(take(1))
-        .subscribe({
-          next: () => {
-            this._schedulerCommandService.ShowMessage('New note added successfully!', MessagesTypes.success);
-            this.reloadAppointments = true;
-            this.loadNotes(this.siteId);
-            this.isTextEditorPopupVisible = false;
-          },
-          error: (error) => {
-            console.error('Failed to save note', error);
-            this._schedulerCommandService.ShowMessage('Failed to save note', MessagesTypes.error);
-          },
-          complete: () => {
-            this.clearTextBox();
-            this.closeTextEditor();
-          },
-        });
-    }
-  
-    private updateNote(note: VSiteNotesModel, isImportanceUpdate = false) {
-      this._schedulerCommandService
-        .updateSiteNote(note.id, note.notes, note.important)
-        .pipe(take(1))
-        .subscribe({
-          next: () => {
-            this._schedulerCommandService.ShowMessage('Note importance updated successfully!', MessagesTypes.success);
-            this.loadNotes(this.siteId);
-            this.isTextEditorPopupVisible = false;
-            this.cdr.detectChanges();
-          },
-          error: (error) => {
-            if (isImportanceUpdate) note.important = !note.important;
-            console.error('Failed to update note importance', error);
-            this._schedulerCommandService.ShowMessage('Failed to update note importance', MessagesTypes.error);
-            this.cdr.detectChanges();
-          },
-        });
-    }
-  
-    deleteNote(note: VSiteNotesModel) {
-      dxConfirm('Are you sure you want to delete this note?', 'Delete Note').then((dialogResult) => {
-          if (dialogResult) {
-              this._schedulerCommandService
-                  .deleteSiteNote(note.id, this.siteId)
-                  .pipe(take(1))
-                  .subscribe({
-                      next: () => {
-                          this._schedulerCommandService.ShowMessage('Note deleted successfully!', MessagesTypes.success);
-                          this.reloadAppointments = true;
-                          this.loadNotes(this.siteId);
-                      },
-                      error: (error) => {
-                          console.error('Failed to delete note', error);
-                          this._schedulerCommandService.ShowMessage('Failed to delete note', MessagesTypes.error);
-                      },
-                  });
-          }
-      });
+    });
   }
 
   editNote(note: VSiteNotesModel) {
@@ -1231,10 +1224,9 @@ loadOptions: any = {
     this.MainGrid.instance.refresh();
   }
 
-    
-    showEditSnagPopup(): void {
-      this.isEditSnagPopupVisible = true;
-      this.Snags = { siteId:this.siteId , showSnags: false, editSnags: true, deleteSnags: false };
+  showEditSnagPopup(): void {
+    this.isEditSnagPopupVisible = true;
+    this.Snags = { siteId: this.siteId, showSnags: false, editSnags: true, deleteSnags: false };
   }
   showDeleteSnagPopup(): void {
     this.isDeleteSnagPopupVisible = true;
@@ -1530,138 +1522,128 @@ loadOptions: any = {
       this.reminderData.sitetext=this.gridDataSource[0]?.site_name?.trim();
       // const value = e.component.cellValue(rowIndex, columnIndex);
 
-      this.isShowCreateReminderpopupVisible= true;
-      //  console.log('Adding reminder for row:', selectedRow);
+    this.isShowCreateReminderpopupVisible = true;
+    //  console.log('Adding reminder for row:', selectedRow);
+  }
+  DeleteReminder(selectedRow: any): void {
+    var y = this.selectedCellValue;
+    this.callRef = Number(this.extractThierdValue(this.selectedCellValue));
+    this.deleteReminder(this.callRef);
+    this.MainGrid.instance.refresh();
+  }
+  ShowAddEditNote(selectedRow: any): void {
+    this.callRef = Number(this.extractThierdValue(this.selectedCellValue));
+    this.callOffData.callRef = this.callRef;
+    this.isShowCalloffNotespopupVisible = true;
+  }
+  onRowSelectionChanged(e: any) {
+    if (e.selectedRowsData.length > 0) {
+      this.selectedRowData = e.selectedRowsData[0];
+      this.copiedRows = e.selectedRowsData;
+      console.log('Selected Row:', this.selectedRowData);
+    } else {
+      this.selectedRowData = null;
     }
-    DeleteReminder(selectedRow: any): void {
-     var y = this.selectedCellValue
-      this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
-      this.deleteReminder(this.callRef);
-      this.MainGrid.instance.refresh();
-    }
-    ShowAddEditNote(selectedRow: any): void {
-      this.callRef=Number( this.extractThierdValue(this.selectedCellValue));
-      this.callOffData.callRef = this.callRef;
-      this.isShowCalloffNotespopupVisible= true;     
-    }
-    onRowSelectionChanged(e: any) {
-      if (e.selectedRowsData.length > 0) {
-        this.selectedRowData = e.selectedRowsData[0]; 
-        this.copiedRows = e.selectedRowsData;
-        console.log('Selected Row:', this.selectedRowData);
-      } else {
-        this.selectedRowData = null; 
-      }
-    }
-    ShowAddNewPlot(selectedRow: any): void {
-      this.plotData.plotid=selectedRow.plotid;
-      this.plotData.IsEdit =false;
-      this.plotData.siteId= this.siteId;
-      this.isShowAddNewPlotPopupVisible=true;
-    }
-    ShowAddServiceMultiplePlot(selectedRow: any): void {
-      this.plotData.plotid=selectedRow.plotid;
-      this.plotData.IsEdit =false;
-      this.plotData.siteId= this.siteId;
-      this.copiedRows = this.copiedRows.map(({ plotid, plot_Number, house_Type }) => ({
-        plotid,
-        plot_Number: plot_Number.trim(), // Trim extra spaces if needed
-        house_Type: house_Type.trim()
-      }));
-      this.isShowAddServiceMultiplePlotPopupVisible=true;
-    }
-    ShowEditPlot(selectedRowData: any): void {
-     var o = this.selectedRowData
-      // if (selectedRow && selectedRow.plotid) {
-        this.plotData.plotref = String(this.selectedRowData.plot_ref).replace(/\s/g, "");
-        this.plotData.plotid=this.selectedRowData.plotid;
-        this.plotData.plotref=this.selectedRowData.plot_Number.replace(/^\s+|\s+$/g, '');
-        this.plotData.houseType=this.selectedRowData.house_Type.replace(/^\s+|\s+$/g, '');
-        this.plotData.IsEdit =true;
-        this.plotData.siteId= this.siteId;
-      this.isShowAddNewPlotPopupVisible=true;
-      // }
-    }
-  
-    ShowDeletePlot(selectedRow: any, loadOptions: any): void {
-      this.message.confirm(
-        'Are you sure you want to delete this Plot?',
-        '',
-        (result: boolean) => {
-          if (result) {
-           this.selectedRowData
-            this.plotData.plotid = this.selectedRowData.plotid;
-            this.MainGrid.instance.refresh();
-            this.DeletePlot(this.plotData.plotid, loadOptions);
-          }
-        }
-      );
-    }
-  
+  }
+  ShowAddNewPlot(selectedRow: any): void {
+    this.plotData.plotid = selectedRow.plotid;
+    this.plotData.IsEdit = false;
+    this.plotData.siteId = this.siteId;
+    this.isShowAddNewPlotPopupVisible = true;
+  }
+  ShowAddServiceMultiplePlot(selectedRow: any): void {
+    this.plotData.plotid = selectedRow.plotid;
+    this.plotData.IsEdit = false;
+    this.plotData.siteId = this.siteId;
+    this.copiedRows = this.copiedRows.map(({ plotid, plot_Number, house_Type }) => ({
+      plotid,
+      plot_Number: plot_Number.trim(), // Trim extra spaces if needed
+      house_Type: house_Type.trim(),
+    }));
+    this.isShowAddServiceMultiplePlotPopupVisible = true;
+  }
+  ShowEditPlot(selectedRowData: any): void {
+    var o = this.selectedRowData;
+    // if (selectedRow && selectedRow.plotid) {
+    this.plotData.plotref = String(this.selectedRowData.plot_ref).replace(/\s/g, '');
+    this.plotData.plotid = this.selectedRowData.plotid;
+    this.plotData.plotref = this.selectedRowData.plot_Number.replace(/^\s+|\s+$/g, '');
+    this.plotData.houseType = this.selectedRowData.house_Type.replace(/^\s+|\s+$/g, '');
+    this.plotData.IsEdit = true;
+    this.plotData.siteId = this.siteId;
+    this.isShowAddNewPlotPopupVisible = true;
+    // }
+  }
 
+  ShowDeletePlot(selectedRow: any, loadOptions: any): void {
+    this.message.confirm('Are you sure you want to delete this Plot?', '', (result: boolean) => {
+      if (result) {
+        this.selectedRowData;
+        this.plotData.plotid = this.selectedRowData.plotid;
+        this.MainGrid.instance.refresh();
+        this.DeletePlot(this.plotData.plotid, loadOptions);
+      }
+    });
+  }
 
-  
-    onCellContextMenu(e: any): void {
-     
-      if (e.rowType !== 'data') {
-        return;
-      }
-    
-      const allowedColumns = ['house_Type', 'plot_Number']; 
-    
-      if (allowedColumns.includes(e.column.dataField)) {
-        e.event.preventDefault(); 
-    
-        // const cellData = e.data;  // Access the entire row data
-        this.selectedCellValue = e.component.cellValue(e.rowIndex, e.columnIndex);
-        this.selectedRowData = e.data;
-       
-        this.contextMenuTarget = e.event.target;
-        this.isContextMenuVisible = true;
-      } else {
-        this.isContextMenuVisible = false;
-      }
+  onCellContextMenu(e: any): void {
+    if (e.rowType !== 'data') {
+      return;
     }
-    
-    
-    
-    selectTab(tab: { label: string; content: string }) {
-      this.activeTab = tab;
+
+    const allowedColumns = ['house_Type', 'plot_Number'];
+
+    if (allowedColumns.includes(e.column.dataField)) {
+      e.event.preventDefault();
+
+      // const cellData = e.data;  // Access the entire row data
+      this.selectedCellValue = e.component.cellValue(e.rowIndex, e.columnIndex);
+      this.selectedRowData = e.data;
+
+      this.contextMenuTarget = e.event.target;
+      this.isContextMenuVisible = true;
+    } else {
+      this.isContextMenuVisible = false;
     }
-    getCellClass(value: string | number): string {
-      if (typeof value === 'string' && value.includes('/')) {
-        return 'blue-cell';
-      }
-      
-      if (typeof value === 'string' && value.startsWith('£')) {
-        const numericValue = parseFloat(value.replace('£', ''));
-        if (numericValue > 50) return 'red-cell';
-        if (numericValue > 20) return 'green-cell';
-      }
-    
-      return 'default-cell';
+  }
+
+  selectTab(tab: { label: string; content: string }) {
+    this.activeTab = tab;
+  }
+  getCellClass(value: string | number): string {
+    if (typeof value === 'string' && value.includes('/')) {
+      return 'blue-cell';
     }
-    listSelectionChanged = (e) => {
-        this.currentCustomer = e.addedItems[0];
-        // console.log(this.currentCustomer, "this.currentCustomer");
-        this.GetSiteDetails(this.currentCustomer.customer_id.toString());
-    };
-    extractThierdValue(displayValue: string | null | undefined): string | null {
-      if (typeof displayValue === 'undefined' || displayValue === null || displayValue.startsWith('0;')) {
-        return null;
-      }
-      const parts = displayValue.split(';');
-      return parts.length > 2 ? parts[2] : null;
+
+    if (typeof value === 'string' && value.startsWith('£')) {
+      const numericValue = parseFloat(value.replace('£', ''));
+      if (numericValue > 50) return 'red-cell';
+      if (numericValue > 20) return 'green-cell';
     }
-    getStatus(displayValue: string | null | undefined): string | null {
-      if (typeof displayValue === 'undefined' || displayValue === null || displayValue.trim() === '') {
-        return null;
-      }
-      const parts = displayValue.split(';');
-      return parts.length > 0 ? parts[0] : null;
+
+    return 'default-cell';
+  }
+  listSelectionChanged = (e) => {
+    this.currentCustomer = e.addedItems[0];
+    // console.log(this.currentCustomer, "this.currentCustomer");
+    this.GetSiteDetails(this.currentCustomer.customer_id.toString());
+  };
+  extractThierdValue(displayValue: string | null | undefined): string | null {
+    if (typeof displayValue === 'undefined' || displayValue === null || displayValue.startsWith('0;')) {
+      return null;
     }
-    ngAfterViewInit(){
-      // this.dataGrid.instance.columnOption('plotid', 'visible', false);
+    const parts = displayValue.split(';');
+    return parts.length > 2 ? parts[2] : null;
+  }
+  getStatus(displayValue: string | null | undefined): string | null {
+    if (typeof displayValue === 'undefined' || displayValue === null || displayValue.trim() === '') {
+      return null;
+    }
+    const parts = displayValue.split(';');
+    return parts.length > 0 ? parts[0] : null;
+  }
+  ngAfterViewInit() {
+    // this.dataGrid.instance.columnOption('plotid', 'visible', false);
 
     const dataGridElement = this.dataGrid.instance.element();
     // this.hidePlotIdColumn();
@@ -1756,48 +1738,51 @@ loadOptions: any = {
       rowIndex: e.rowIndex,
       columnIndex: e.columnIndex,
     };
-  
+
     this.leftClickedCell = {
       rowIndex: e.rowIndex,
       columnIndex: e.columnIndex,
       value: e.value,
       columnName: e.column.dataField,
     };
-  
+
     this.selectedCellValue = e.value;
-  
+
     // Only handle left mouse clicks
     if (e.event && e.event.button !== 0) return;
-  
+
     const column = e.column as any;
     if (!column.dataField || column.command) return;
-  
+
     // Ignore certain columns
     if (['plot_Number', 'house_Type', 'plot_id'].includes(column.dataField)) {
       return;
     }
-  
+
     // Store selected column headers
     if (!this.selectedColumns.includes(column.dataField)) {
       this.selectedColumns.push(column.dataField);
     }
-  
+
     // Get the cell value
     const cellValue = e.value;
     if (cellValue === undefined || cellValue === null) return;
-  
+
     const cellStr = cellValue.toString().trim();
     if (!cellStr) return;
-  
+
     // Multi-select logic when cell content starts with "0"
     if (cellStr.startsWith('0')) {
       const plotRef = e.component.cellValue(e.rowIndex, 'plot_ref'); // Get plot reference as a string
-  
+
       // if (plotRef) {
       //   this.selectedPlots.push(plotRef.toString()); // Store as string
       // }
       if (plotRef) {
-        const cleanedPlotRef = plotRef.toString().replace(/\s{2,}/g, ' ').trim();
+        const cleanedPlotRef = plotRef
+          .toString()
+          .replace(/\s{2,}/g, ' ')
+          .trim();
         if (!this.selectedPlots.includes(cleanedPlotRef)) {
           this.selectedPlots.push(cleanedPlotRef); // Store cleaned string
         }
@@ -1805,20 +1790,20 @@ loadOptions: any = {
       this.handleToggleZeroCell(e);
       return;
     }
-  
+
     // Clear selections if not in zero mode
     if (this.isSelectingZeros) {
       this.clearAllSelections(e.component);
       this.isSelectingZeros = false;
     }
-  
+
     // Highlight cells with the same key (if applicable)
     const parts = cellStr.split(';');
     if (parts.length < 2) return;
     const matchKey = parts[2].trim();
-  
+
     this.clearAllSelections(e.component);
-  
+
     const rows = e.component.getVisibleRows();
     const columns = e.component.getVisibleColumns().filter((col) => !(col as any).command);
 
@@ -1843,24 +1828,22 @@ loadOptions: any = {
         }
       });
     });
-  
+
     // Show popup if needed
     this.status = this.getStatus(e.displayValue);
     if (this.status !== '0') {
       this.popupData = e.displayValue;
       // this.isDoubleClickPopupVisible = true;
     }
-  
+
     // Convert selectedPlots to a comma-separated string when needed
     console.log('Selected Plots:', Array.from(this.selectedPlots).join(', '));
-  
+
     // Extract and use the cell value
     console.log('Cell Content:', cellValue);
     this.useCellContent(cellValue);
   }
-  
-  
-  
+
   private handleToggleZeroCell(e: CellClickEvent): void {
     // If we were highlighting non-zero cells, clear them now and switch to zero mode
     if (!this.isSelectingZeros) {
@@ -2493,68 +2476,69 @@ loadOptions: any = {
         this.siteData.purchase_order = e.value;
       }
 
-      onsite_StartDateValueChanged(e: any) {
-        if (e.value) {
-          this.siteData.date_start = DateTime.fromJSDate(new Date(e.value)); // Ensure proper conversion
-        } else {
-          this.siteData.date_start = null; // Handle null case properly
-        }
-      }
-      onSiteNotesValueChanged(e: any){
-        this.siteData.notes_site = e.value;
-      }
-      oncalloff_noticeValueChanged(e: any){
-        this.siteData.calloff_notice = e.value;
-      }
-      onsiteCompleteByValueChanged(e: any) {
-        if (e.value) {
-          this.siteData.date_complete = DateTime.fromJSDate(new Date(e.value));
-        } else {
-          // Default to a valid fallback date (instead of null)
-          this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00');
-        }
-      }
-    //   onsiteCompleteByValueChanged(e: any) {
-    //     if (e.value) {
-    //         this.siteData.date_complete = DateTime.fromJSDate(e.value); // Store as DateTime
-    //     } else {
-    //         // Set to a minimum date instead of null
-    //         this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00'); 
-    //     }
-    // }
-      formatDateCustom(date: Date): string {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
-        const day = String(date.getDate()).padStart(2, '0');
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const seconds = String(date.getSeconds()).padStart(2, '0');
-      
-        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-      }
-      saveOrUpdateSite()
-      {
-        if (this.IsEditSite) {
-          this.updateSite(); // Call update function when editing
-      } else {
-          this.saveNewSite(); // Call save function when adding a new site
-      }
-      }
-      saveNewSite(): void {
-        if (!this.siteData.site_name ) {
-            // this.notify.warn('Site name cannot be empty.');
-            this._schedulerCommandService.ShowMessage('Site name cannot be empty.', MessagesTypes.warning);
-            return;
-        }
-        if (!this.siteData.site_address_1 || 
-          !this.siteData.site_address_2 || 
-          !this.siteData.site_address_3 || 
-          !this.siteData.site_address_4 || 
-          !this.siteData.site_address_5) {
-          // this.notify.warn('All address fields are required.');
-          this._schedulerCommandService.ShowMessage('All address fields are required.', MessagesTypes.warning);
-          return;
-      }
+  onsite_StartDateValueChanged(e: any) {
+    if (e.value) {
+      this.siteData.date_start = DateTime.fromJSDate(new Date(e.value)); // Ensure proper conversion
+    } else {
+      this.siteData.date_start = null; // Handle null case properly
+    }
+  }
+  onSiteNotesValueChanged(e: any) {
+    this.siteData.notes_site = e.value;
+  }
+  oncalloff_noticeValueChanged(e: any) {
+    this.siteData.calloff_notice = e.value;
+  }
+  onsiteCompleteByValueChanged(e: any) {
+    if (e.value) {
+      this.siteData.date_complete = DateTime.fromJSDate(new Date(e.value));
+    } else {
+      // Default to a valid fallback date (instead of null)
+      this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00');
+    }
+  }
+  //   onsiteCompleteByValueChanged(e: any) {
+  //     if (e.value) {
+  //         this.siteData.date_complete = DateTime.fromJSDate(e.value); // Store as DateTime
+  //     } else {
+  //         // Set to a minimum date instead of null
+  //         this.siteData.date_complete = DateTime.fromISO('1900-01-01T00:00:00');
+  //     }
+  // }
+  formatDateCustom(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
+  saveOrUpdateSite() {
+    if (this.IsEditSite) {
+      this.updateSite(); // Call update function when editing
+    } else {
+      this.saveNewSite(); // Call save function when adding a new site
+    }
+  }
+  saveNewSite(): void {
+    if (!this.siteData.site_name) {
+      // this.notify.warn('Site name cannot be empty.');
+      this._schedulerCommandService.ShowMessage('Site name cannot be empty.', MessagesTypes.warning);
+      return;
+    }
+    if (
+      !this.siteData.site_address_1 ||
+      !this.siteData.site_address_2 ||
+      !this.siteData.site_address_3 ||
+      !this.siteData.site_address_4 ||
+      !this.siteData.site_address_5
+    ) {
+      // this.notify.warn('All address fields are required.');
+      this._schedulerCommandService.ShowMessage('All address fields are required.', MessagesTypes.warning);
+      return;
+    }
 
     this.siteData.customerid = this.customerId;
     this._EditSiteAppServiceProxy.SaveNewSite(this.siteData).subscribe({
@@ -2884,19 +2868,19 @@ loadOptions: any = {
           const itemsArray = response.body.result.items;
         },
       });
-}
-    GetSiteContact(siteid: string) {
-      this._EditSiteAppServiceProxy
-          .GetSiteContact(siteid)
-          .pipe()
-          .subscribe({
-              next: (response) => {
-                  const itemsArray = response.body.result.items;
-                  // console.log(itemsArray, "itemsArrayGetSiteContact");
-                  this.SiteContactDataSource = itemsArray.map((item) => item.site_Contact);
-                  // console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
-              },
-          });
+  }
+  GetSiteContact(siteid: string) {
+    this._EditSiteAppServiceProxy
+      .GetSiteContact(siteid)
+      .pipe()
+      .subscribe({
+        next: (response) => {
+          const itemsArray = response.body.result.items;
+          // console.log(itemsArray, "itemsArrayGetSiteContact");
+          this.SiteContactDataSource = itemsArray.map((item) => item.site_Contact);
+          // console.log(this.SiteContactDataSource, "this.SiteContactDataSource");
+        },
+      });
   }
   fullDescription: string = '';
 
@@ -3038,7 +3022,7 @@ loadOptions: any = {
           this.GdataSource = new DataSource({
             store: new ArrayStore({
               data: response.body.result,
-              key: "plot_Number",
+              key: 'plot_Number',
             }),
             paginate: true,
             pageSize: 10,
@@ -3128,19 +3112,19 @@ loadOptions: any = {
       .GetPloteDetails(siteid)
       .pipe()
       .subscribe({
-          next: (response) => {
-              const itemsArray = response.body.result.items;
-              this.plotDataSource = itemsArray.map((item) => ({
-                  plot_Number: item.plot.plot_Number.trim(),
-                  house_Type: item.plot.house_Type.trim(),
-                  ...item.plot 
-              }));
+        next: (response) => {
+          const itemsArray = response.body.result.items;
+          this.plotDataSource = itemsArray.map((item) => ({
+            plot_Number: item.plot.plot_Number.trim(),
+            house_Type: item.plot.house_Type.trim(),
+            ...item.plot,
+          }));
 
-              // this.combineColumns(); 
-          },
-          error: (err) => {
-              console.error("Error loading plot details", err);
-          }
+          // this.combineColumns();
+        },
+        error: (err) => {
+          console.error('Error loading plot details', err);
+        },
       });
   }
 

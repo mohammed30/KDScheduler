@@ -119,8 +119,8 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(freeEdition);
-                context.SubscribableEditions.Add(standard);
+                context.SubscribeEditions.Add(freeEdition);
+                context.SubscribeEditions.Add(standard);
                 await context.SaveChangesAsync();
             });
 
@@ -164,11 +164,11 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(freeEdition);
+                context.SubscribeEditions.Add(freeEdition);
                 await context.SaveChangesAsync();
 
                 standard.ExpiringEditionId = freeEdition.Id;
-                context.SubscribableEditions.Add(standard);
+                context.SubscribeEditions.Add(standard);
                 await context.SaveChangesAsync();
             });
 
@@ -214,10 +214,10 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(freeEdition);
+                context.SubscribeEditions.Add(freeEdition);
                 await context.SaveChangesAsync();
 
-                context.SubscribableEditions.Add(standard);
+                context.SubscribeEditions.Add(standard);
                 await context.SaveChangesAsync();
             });
 
@@ -263,10 +263,10 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(freeEdition);
+                context.SubscribeEditions.Add(freeEdition);
                 await context.SaveChangesAsync();
 
-                context.SubscribableEditions.Add(standard);
+                context.SubscribeEditions.Add(standard);
                 await context.SaveChangesAsync();
             });
 
@@ -312,10 +312,10 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(freeEdition);
+                context.SubscribeEditions.Add(freeEdition);
                 await context.SaveChangesAsync();
 
-                context.SubscribableEditions.Add(standard);
+                context.SubscribeEditions.Add(standard);
                 await context.SaveChangesAsync();
             });
 
@@ -363,10 +363,10 @@ namespace KDScheduler.Tests.MultiTenancy
 
             await UsingDbContextAsync(async context =>
             {
-                context.SubscribableEditions.Add(freeEdition);
+                context.SubscribeEditions.Add(freeEdition);
                 await context.SaveChangesAsync();
 
-                context.SubscribableEditions.Add(standard);
+                context.SubscribeEditions.Add(standard);
                 await context.SaveChangesAsync();
             });
 

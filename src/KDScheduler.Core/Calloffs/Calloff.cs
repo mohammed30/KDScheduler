@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities;
+using KDScheduler.CallOffSnags;
 
 namespace KDScheduler.CallOffs;
 
@@ -125,4 +127,6 @@ public class CallOff : Entity, IMustHaveTenant
 
     public virtual int ftc_status { get; set; }
     public int TenantId { get; set; }
+
+    public virtual ICollection<CallOffPlot> CallOffPlots { get; set; } = [];
 }

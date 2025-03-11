@@ -128,8 +128,8 @@ export class schedulerCommandService {
     );
   }
 
-  updateSnagCallOff(payload: CalloffDto): Observable<any> {
-    const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff`;
+  updateSnagCallOff(payload: CalloffDto, originalCallOffId: number = 0): Observable<any> {
+    const url = `${this.apiUrl}Calloff/UpdateSnagAndMeetingCallOff?originalCallOffId=${originalCallOffId}`;
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',

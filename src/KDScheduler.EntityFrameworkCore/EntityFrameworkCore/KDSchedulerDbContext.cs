@@ -48,13 +48,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KDScheduler.EntityFrameworkCore;
 
-public class KDSchedulerDbContext
-    : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>,
+public class KDSchedulerDbContext(DbContextOptions<KDSchedulerDbContext> options)
+    : AbpZeroDbContext<Tenant, Role, User, KDSchedulerDbContext>(options),
         IOpenIddictDbContext
 {
     public virtual DbSet<Staff_holiday> Staff_holiday { get; set; }
 
-    public virtual DbSet<Staff_bankholiday> Staff_bankholiday { get; set; }
+    public virtual DbSet<Staff_bankholiday> Staff_bankHoliday { get; set; }
 
     public virtual DbSet<Staff> Staff { get; set; }
 
@@ -72,7 +72,7 @@ public class KDSchedulerDbContext
 
     public virtual DbSet<Plot_service> Plot_service { get; set; }
 
-    public virtual DbSet<Plot_colours> Plot_colours { get; set; }
+    public virtual DbSet<Plot_colours> Plot_colors { get; set; }
 
     public virtual DbSet<Plot> Plot { get; set; }
 
@@ -88,7 +88,7 @@ public class KDSchedulerDbContext
 
     public virtual DbSet<Customer> Customer { get; set; }
 
-    public virtual DbSet<Colours> Colours { get; set; }
+    public virtual DbSet<Colours> Colors { get; set; }
 
     public virtual DbSet<Audit> Audit { get; set; }
 
@@ -110,7 +110,7 @@ public class KDSchedulerDbContext
 
     public virtual DbSet<ChatMessage> ChatMessages { get; set; }
 
-    public virtual DbSet<SubscribableEdition> SubscribableEditions { get; set; }
+    public virtual DbSet<SubscribableEdition> SubscribeEditions { get; set; }
 
     public virtual DbSet<SubscriptionPayment> SubscriptionPayments { get; set; }
 
@@ -131,10 +131,8 @@ public class KDSchedulerDbContext
     public DbSet<VCalloffService> VCallOffServices { get; set; }
     public DbSet<VscheduleCustomer> VScheduleCustomer { get; set; }
     public DbSet<VCalloffServiceDeleted> VCallOffServiceDeleted { get; set; }
-    public DbSet<CallOffReport> callOffReports { get; set; }
-
-    public KDSchedulerDbContext(DbContextOptions<KDSchedulerDbContext> options)
-        : base(options) { }
+    public DbSet<CallOffReport> CallOffReports { get; set; }
+    public DbSet<CallOffPlot> callOffPlots { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -196,18 +194,10 @@ public class KDSchedulerDbContext
             s.HasOne(x => x.Users).WithOne(x => x.Staff).HasForeignKey<Staff>(x => x.UserId);
         });
 
-        modelBuilder
-            .Entity<CallOffAndSnags>()
-            .HasMany(c => c.PlotIds)
-            .WithOne(p => p.CallOffAndSnags)
-            .HasForeignKey(p => p.CallOffAndSnagsId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder
-            .Entity<CallOffAndSnags>()
-            .HasIndex(c => c.TenantId)
-            .HasDatabaseName("IX_CallOffAndSnags_TenantId");
-
+        modelBuilder.Entity<CallOffPlot>(s =>
+        {
+            s.HasKey(x => x.Id);
+        });
         modelBuilder.Entity<Site_notes>(s =>
         {
             s.HasIndex(e => new { e.TenantId });

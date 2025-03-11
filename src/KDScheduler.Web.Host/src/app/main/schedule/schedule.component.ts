@@ -1,13 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  EventEmitter,
-  Injector,
-  OnDestroy,
-  Output,
-  Renderer2,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -28,6 +19,7 @@ import { VCalloffService } from './models/vcall-off-service-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { SchedulerMapperService } from './services/scheduler-mapper.service';
+import { DateTime } from 'luxon';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -53,7 +45,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   selectedAppointmentToInsert = new Appointment();
 
   // Popup Confirmation Complete Configurations
-  cellHeight = 36;
   completionDate: Date;
   isPartComplete = false;
   showPartComplete = false;
@@ -71,7 +62,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
 
   constructor(
     injector: Injector,
-    private renderer: Renderer2,
     public cdr: ChangeDetectorRef,
     private _schedulerQuery: schedulerQueryService,
     private _schedulerMapper: SchedulerMapperService,
@@ -437,8 +427,12 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     const taskStartDate = this._schedulerUtilities.parseDate(task.dateScheduled);
     const taskEndDate = this._schedulerUtilities.parseDate(task.endDate);
     const slotStartDate = this._schedulerUtilities.parseDate(slotDetails.startDate);
-    if (taskStartDate) slotStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), 0, 0);
     const slotEndDate = this._schedulerUtilities.parseDate(slotDetails.endDate);
+
+    if (taskStartDate) {
+      slotStartDate.setHours(taskStartDate.getHours(), taskStartDate.getMinutes(), 0, 0);
+    }
+
     if (!taskStartDate) {
       this._schedulerUtilities.updateTaskDates(
         task,
@@ -448,21 +442,10 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         slotEndDate,
         slotDetails,
       );
-    } else if (taskStartDate.getTime() !== slotStartDate.getTime()) {
-      this._schedulerUtilities.isAppointmentFetched = true;
-      const confirmationMessage = this._schedulerUtilities.getDateMismatchMessage(taskStartDate, slotStartDate);
-      this.message.confirm(confirmationMessage, 'Dates do not match!!', (result: boolean) => {
-        if (result)
-          this._schedulerUtilities.updateTaskDates(
-            task,
-            taskStartDate,
-            taskEndDate,
-            slotStartDate,
-            slotEndDate,
-            slotDetails,
-          );
-      });
-    } else
+      return;
+    }
+
+    if (taskStartDate.getTime() === slotStartDate.getTime()) {
       this._schedulerUtilities.updateTaskDates(
         task,
         taskStartDate,
@@ -471,6 +454,18 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
         slotEndDate,
         slotDetails,
       );
+      return;
+    }
+
+    this._schedulerUtilities.handleDateMismatch(
+      task,
+      taskStartDate,
+      taskEndDate,
+      slotStartDate,
+      slotEndDate,
+      slotDetails,
+      this.message,
+    );
   }
 
   onCurrentViewChange($event: any) {
@@ -941,7 +936,6 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     this._schedulerUtilities.customerList = [];
     this.popupInOfficeData = null;
     this._schedulerUtilities.appointmentsData = [];
-    this._schedulerUtilities.accordionData = [];
     this.isPopupInOfficeVisible = false;
     this._schedulerUtilities.outStandingTasksForPopup = [];
     this._schedulerUtilities.highlightedCallOff = null;

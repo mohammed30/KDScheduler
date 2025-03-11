@@ -15,7 +15,6 @@ import { CallOffType } from '../Enums/call-off-type';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { AppointmentCondition } from '../Enums/appointment-condition';
 import { VCalloffServiceDeleted } from '../models/vCall-off-plot-services-deleted';
-import { DateTime } from 'luxon';
 import { SchedulerMapperService } from './scheduler-mapper.service';
 
 @Injectable()
@@ -272,8 +271,18 @@ export class schedulerQueryService {
     );
   }
 
-  getSnagCallOffs(callRef: number): Observable<CalloffDto[]> {
-    return this.http.get<CalloffDto[]>(`${this.apiUrl}Calloff/GetSnagCallOffs?callRef=${callRef}`).pipe(
+  getSnagCallOffs(callRef: number, typeId: number): Observable<CalloffDto[]> {
+    return this.http
+      .get<CalloffDto[]>(`${this.apiUrl}Calloff/GetSnagCallOffs?callRef=${callRef}&typeId=${typeId}`)
+      .pipe(
+        map((res: any) => {
+          return res.result;
+        }),
+      );
+  }
+
+  getMaxDateForCallRef(callRef: number): Observable<Date> {
+    return this.http.get<Date>(`${this.apiUrl}Calloff/GetMaxDateForCallRef?CallRef=${callRef}`).pipe(
       map((res: any) => {
         return res.result;
       }),
@@ -365,6 +374,30 @@ export class schedulerQueryService {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
     return this.http
       .post(`${this.apiUrl}Calloff/ExportCallOffToPdf?callOffId=${callOffId}`, { headers })
+      .pipe(map((res: any) => res.result));
+  }
+
+  getAvailableSnags(siteId: number): Observable<CalloffDto[]> {
+    return this.http
+      .get<CalloffDto[]>(`${this.apiUrl}Calloff/GetAvailableSnags?siteId=${siteId}`)
+      .pipe(map((res: any) => res.result));
+  }
+
+  getPlots(siteId: number): Observable<string[]> {
+    return this.http
+      .get<string[]>(`${this.apiUrl}Calloff/GetPlotForSite?siteId=${siteId}`)
+      .pipe(map((res: any) => res.result));
+  }
+
+  getOriginalCallOffId(callOffId: number): Observable<number> {
+    return this.http
+      .get<number>(`${this.apiUrl}Calloff/GetOriginalCallOffId?snagId=${callOffId}`)
+      .pipe(map((res: any) => res.result));
+  }
+
+  getOriginalCallOffs(siteId: number): Observable<CalloffDto[]> {
+    return this.http
+      .get<CalloffDto[]>(`${this.apiUrl}Calloff/GetOriginalCallOffs?siteId=${siteId}`)
       .pipe(map((res: any) => res.result));
   }
 }

@@ -93,5 +93,7 @@ namespace KDScheduler.Calloffs.Dtos
         public string siteName { get; set; }
 
         public bool IsGhost { get; set; }
+        public string Address { get; set; }
+        public string PostalCode { get; set; }
     }
 }

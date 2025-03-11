@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Injectable, NgZone } from '@angular/core';
 import { CallOffStatus } from '../Enums/call-off-status';
 import { CallOffType } from '../Enums/call-off-type';
-import { StatusClassesSite, StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
+import { StatusClassesWithGradient, StatusClassesWithoutGradient } from '../Enums/status-classes';
 import { customerListModel, Resource } from '../models/applicator-model';
 import { tasksModel, Task, AccordionDataUpdate } from '../models/tasks-model';
 import { DateTime } from 'luxon';
@@ -15,7 +15,6 @@ import { DxSchedulerComponent } from 'devextreme-angular';
 import { SchedulerMapperService } from './scheduler-mapper.service';
 import { AppointmentCondition } from '../Enums/appointment-condition';
 import { moreDetailCallOffPopupParamters } from '../models/callOff-models-for-detail';
-import { scheduler } from 'timers/promises';
 
 const defaultDate = '2021-11-15T00:00:00.000Z';
 @Injectable()
@@ -31,7 +30,16 @@ export class SchedulerUtilitiesService {
   cancellationTasks: Task[] = [];
   cancellTasks: tasksModel[] = [];
   currentTasks: tasksModel[] = [];
-  accordionData: accordionModel[] = [];
+  private accordionDataSubject = new BehaviorSubject<accordionModel[]>([]);
+  accordionData$ = this.accordionDataSubject.asObservable();
+
+  get accordionData(): accordionModel[] {
+    return this.accordionDataSubject.getValue();
+  }
+  setAccordionData(data: accordionModel[]) {
+    this.accordionDataSubject.next(data);
+  }
+
   appointmentsData: Appointment[] = [];
   customerList: customerListModel[] = [];
   readonly draggingGroupName = 'tasksGroup';
@@ -617,23 +625,7 @@ export class SchedulerUtilitiesService {
   //---------------------------------------------------------------------------------------------------------------------------
   onCallOffSearch(callRef: number, scheduler: DxSchedulerComponent, cdr: ChangeDetectorRef): void {
     this.isAppointmentFetched = false;
-
-    const appointment = this.appointmentsData.find((x) => x.callref === callRef);
-    if (appointment) {
-      this.handleExistingAppointment(callRef, cdr, appointment, scheduler);
-      return;
-    }
-
     this.fetchCallOffByReference(callRef, cdr, scheduler);
-  }
-
-  private handleExistingAppointment(
-    callRef: number,
-    cdr: ChangeDetectorRef,
-    appointment: Appointment,
-    scheduler: DxSchedulerComponent,
-  ): void {
-    this.onCurrentDateChange(appointment.startDate, cdr, scheduler, callRef);
   }
 
   private fetchCallOffByReference(callRef: number, cdr: ChangeDetectorRef, scheduler: DxSchedulerComponent): void {
@@ -687,11 +679,13 @@ export class SchedulerUtilitiesService {
           this.outStandingTasks = outstandingTasks.map((task: tasksModel) => ({
             id: task.id,
             text: task.callDesc,
+            callRef: task.callRef,
           }));
 
           this.cancellationTasks = cancellationTasks.map((task: tasksModel) => ({
             id: task.id,
             text: task.callDesc,
+            callRef: task.callRef,
           }));
 
           this.currentTasks = outstandingTasks;
@@ -709,7 +703,7 @@ export class SchedulerUtilitiesService {
   }
 
   updateAccordionData(accordionDataUpdate: AccordionDataUpdate) {
-    this.accordionData = [
+    this.setAccordionData([
       {
         title: 'Outstanding Call-Offs',
         tasks: accordionDataUpdate.filterOutStandingTasks,
@@ -718,7 +712,7 @@ export class SchedulerUtilitiesService {
         title: 'Cancellation Call-Offs',
         tasks: accordionDataUpdate.filterCancellationTasks,
       },
-    ];
+    ]);
   }
 
   getApplicators() {
@@ -1347,5 +1341,197 @@ export class SchedulerUtilitiesService {
           e.cancel = true;
         },
       });
+  }
+
+  //----------------------------------- Date Mismatch ----------------------------------------------------
+
+  handleDateMismatch(
+    task: tasksModel,
+    taskStartDate: Date,
+    taskEndDate: Date | null,
+    slotStartDate: Date,
+    slotEndDate: Date,
+    slotDetails: any,
+    message: any,
+  ) {
+    this.isAppointmentFetched = true;
+
+    this._schedulerQuery
+      .getMaxDateForCallRef(task.callRef)
+      .pipe(take(1))
+      .subscribe({
+        next: (maxDate) => {
+          if (maxDate) {
+            message.error(
+              `This callOff has already been part scheduled for ${new Date(maxDate).toLocaleDateString('en-GB')}.\nPlease add this callOff to the same date.`,
+            );
+            return;
+          } else {
+            const confirmationMessage = this.getDateMismatchMessage(taskStartDate, slotStartDate);
+            message.confirm(confirmationMessage, 'Dates do not match!!', (result: boolean) => {
+              if (result) {
+                this.updateTaskDates(task, taskStartDate, taskEndDate, slotStartDate, slotEndDate, slotDetails);
+              }
+            });
+          }
+        },
+        error: (err) => {
+          console.error(err);
+        },
+      });
+  }
+
+  //----------------------------------- Sort Tasks by Proximity ----------------------------------------------------
+  originalTasksMap: { [applicatorId: number]: Appointment[] } = {};
+
+  sortTasksByProximity(applicatorId: number, scheduler: DxSchedulerComponent, message: any) {
+    message.confirm('Are you sure you want to resort the call-offs?', 'Confirmation', (result: boolean) => {
+      if (result) {
+        this.isAppointmentFetched = false;
+
+        setTimeout(() => {
+          try {
+            const tasks = this.getTasksForApplicator(applicatorId);
+            this.originalTasksMap[applicatorId] = tasks.map((task) => ({ ...task }));
+
+            const groupedTasks = this.groupTasksByDate([...tasks]);
+            const sortedTasks = this.sortAndScheduleTasks(groupedTasks);
+            this.updateAppointmentsData(sortedTasks, applicatorId);
+            scheduler.instance.updateAppointment(this.originalTasksMap[applicatorId], sortedTasks);
+          } catch (error) {
+            console.error('Error sorting tasks:', error);
+          } finally {
+            this.isAppointmentFetched = true;
+          }
+        });
+      }
+    });
+  }
+
+  restoreOriginalSort(applicatorId: number, scheduler: DxSchedulerComponent) {
+    this.isAppointmentFetched = false;
+    setTimeout(() => {
+      try {
+        if (this.originalTasksMap[applicatorId]) {
+          this.updateAppointmentsData(this.originalTasksMap[applicatorId], applicatorId);
+
+          delete this.originalTasksMap[applicatorId];
+          scheduler.instance.updateAppointment(this.originalTasksMap[applicatorId], this.appointmentsData);
+        }
+      } catch (error) {
+        console.error('Error restoring original sort:', error);
+      } finally {
+        this.isAppointmentFetched = true;
+      }
+    }, 0);
+  }
+
+  saveSortedTasks(applicatorId: number, scheduler: DxSchedulerComponent, message: any) {
+    message.confirm('Are you sure you want to save the sorted call-offs?', 'Confirmation', (result: boolean) => {
+      if (result) {
+        this.isAppointmentFetched = false;
+        delete this.originalTasksMap[applicatorId];
+        scheduler.instance.repaint();
+      }
+    });
+  }
+
+  private getTasksForApplicator(applicatorId: number) {
+    return this.appointmentsData.filter((task) =>
+      task.isGhost ? task.ownerId[1] === applicatorId : task.ownerId[0] === applicatorId,
+    );
+  }
+
+  private groupTasksByDate(tasks: Appointment[]) {
+    const groupedTasks: { [date: string]: Appointment[] } = {};
+    tasks.forEach((task) => {
+      const taskDate = DateTime.fromJSDate(task.startDate).toFormat('yyyy-MM-dd');
+      if (!groupedTasks[taskDate]) groupedTasks[taskDate] = [];
+      groupedTasks[taskDate].push(task);
+    });
+    return groupedTasks;
+  }
+
+  private sortAndScheduleTasks(groupedTasks: { [date: string]: Appointment[] }) {
+    Object.keys(groupedTasks).forEach((dateKey) => {
+      const dailyTasks = groupedTasks[dateKey];
+      const { tasksWithAddress, tasksWithoutAddress } = this.separateTasksByAddress(dailyTasks);
+      const sortedAddressTasks = this.sortTasksByAddress(tasksWithAddress);
+
+      groupedTasks[dateKey] = this.scheduleDailyTasks([...sortedAddressTasks, ...tasksWithoutAddress]);
+    });
+
+    return Object.values(groupedTasks).flat();
+  }
+
+  private separateTasksByAddress(tasks: Appointment[]) {
+    return {
+      tasksWithAddress: tasks.filter((task) => task.postalCode),
+      tasksWithoutAddress: tasks.filter((task) => !task.postalCode),
+    };
+  }
+
+  private sortTasksByAddress(tasks: Appointment[]) {
+    if (tasks.length === 0) return tasks;
+
+    const referenceAddress = 'CV13 0QB'; // kirby postal code
+
+    return tasks.sort(
+      (a, b) =>
+        this.calculateDistance(a.postalCode, referenceAddress) - this.calculateDistance(b.postalCode, referenceAddress),
+    );
+  }
+
+  private calculateDistance(address1: string, address2: string): number {
+    const code1 = this.getPostalCodeNumber(address1);
+    const code2 = this.getPostalCodeNumber(address2);
+    return Math.abs(code1 - code2);
+  }
+
+  private getPostalCodeNumber(address: string): number {
+    const match = address?.match(/^[A-Z]{1,2}\d+/i);
+    if (!match) return 0;
+    const numeric = match[0].match(/\d+/);
+    return numeric ? parseInt(numeric[0]) : 0;
+  }
+
+  private scheduleDailyTasks(tasks: any[]) {
+    const endHour = 18;
+    let currentHour = 8;
+    let currentMinute = 0;
+    let lastTaskOfDay = null;
+
+    tasks.forEach((task) => {
+      if (currentHour >= endHour) {
+        lastTaskOfDay = task;
+        return;
+      }
+
+      const baseDate = DateTime.fromJSDate(task.startDate);
+      task.startDate = baseDate.set({ hour: currentHour, minute: currentMinute }).toJSDate();
+      task.start_time = (currentHour - 8) * 6 + Math.floor(currentMinute / 10);
+
+      const taskDurationMinutes = this.cellDuration * (task.duration / 100.0);
+      task.endDate = this.calculateUpdatedDate(task.startDate, taskDurationMinutes);
+
+      currentMinute += taskDurationMinutes;
+      while (currentMinute >= 60) {
+        currentMinute -= 60;
+        currentHour += 1;
+      }
+    });
+
+    if (lastTaskOfDay) {
+      const lastTaskDate = DateTime.fromJSDate(lastTaskOfDay.startDate);
+      lastTaskOfDay.startDate = lastTaskDate.set({ hour: 17, minute: 30 }).toJSDate();
+      lastTaskOfDay.start_time = (17 - 8) * 6 + Math.floor(30 / 10);
+    }
+
+    return tasks;
+  }
+
+  private updateAppointmentsData(sortedTasks: Appointment[], applicatorId: number) {
+    const otherTasks = this.appointmentsData.filter((task) => task.ownerId[0] !== applicatorId);
+    this.appointmentsData = [...sortedTasks, ...otherTasks];
   }
 }
