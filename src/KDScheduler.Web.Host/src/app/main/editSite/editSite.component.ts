@@ -118,18 +118,10 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   readonly allowedPageSizes = [5, 10,50,100, 'all'];
   public myObject: any = {}; 
   onRowRemoved(event: RowRemovedEvent) {
-    const contactId = event.data.Site_Contact_id; // Get the ID of the contact
-    // this.message.confirm(
-    //   'Are you sure you want to delete this Plot?',
-    //   '',
-    //   (result: boolean) => {
-    //     if (result) {}
-    // console.log("Soft Deleting Contact ID:", contactId);
-
+    const contactId = event.data.Site_Contact_id; 
     this._EditSiteAppServiceProxy.DeleteSiteContact(contactId).subscribe({
       next: () => {
         console.log('Contact soft-deleted successfully.');
-        // this.loadSiteContacts(); // Refresh grid to reflect changes
       },
       error: (error) => {
         console.error('Error soft deleting contact:', error);
@@ -385,45 +377,83 @@ onRowInserted(event: RowInsertedEvent) {
   }
   
   toggleColorFilter(color: string, column: string) {
+    debugger; // Breakpoint for debugging
+    
+    // Initialize selectedColors for this column if it doesn't exist
     if (!this.selectedColors[column]) {
-      this.selectedColors[column] = new Set();
+        this.selectedColors[column] = new Set<string>();
     }
 
+    // Toggle color selection
     if (this.selectedColors[column].has(color)) {
-      this.selectedColors[column].delete(color);
+        this.selectedColors[column].delete(color);
     } else {
-      this.selectedColors[column].clear(); // Clear other colors first to only filter by one color
-      this.selectedColors[column].add(color);
+        this.selectedColors[column].clear(); // Only allow one color at a time
+        this.selectedColors[column].add(color);
     }
 
-    if (this.MainGrid) {
-      const dataGrid = this.MainGrid.instance;
-      
-      if (this.selectedColors[column].size === 0) {
-        // If no colors selected, clear the filter
-        dataGrid.clearFilter();
-      } else {
-        // Apply filter for the selected color
-        dataGrid.filter([column, 'contains', color]);
-      }
-      
-      dataGrid.refresh();
-    }
-  }
+    // Get fresh data and apply filter
+    this._EditSiteAppServiceProxy
+        .GetGridDetails(this.siteId)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                if (response && response.body && response.body.result) {
+                    let filteredItems = response.body.result.items;
+                    
+                    // Apply color filter if colors are selected
+                    if (this.selectedColors[column].size > 0) {
+                        const selectedColor = Array.from(this.selectedColors[column])[0];
+                        
+                        // Filter the data
+                        filteredItems = filteredItems.filter((item: any) => {
+                            const cellValue = item[column];
+                            if (!cellValue) return false;
+                            
+                            // Split the cell value by semicolons and get the color part
+                            const parts = cellValue.toString().split(';');
+                            const colorPart = parts[parts.length - 1]; // Get the last part which contains the color
+                            
+                            return colorPart && colorPart.toLowerCase() === selectedColor.toLowerCase();
+                        });
+                    }
+
+                    // Update MainGridDataSource while preserving its structure
+                    this.MainGridDataSource = {
+                        ...response.body.result,
+                        items: filteredItems,
+                        totalCount: filteredItems.length
+                    };
+
+                    // Refresh the MainGrid specifically
+                    if (this.MainGrid && this.MainGrid.instance) {
+                        this.MainGrid.instance.refresh();
+                    }
+                }
+            }
+        });
+}
 
   applyColorFilter(column: string) {
-    if (this.MainGrid) {
-      const dataGrid = this.MainGrid.instance;
-      
-      // Clear the selected colors for this column
-      if (this.selectedColors[column]) {
-        this.selectedColors[column].clear();
-      }
-      
-      // Clear the filter for this column
-      dataGrid.clearFilter();
-      dataGrid.refresh();
+    // Clear the selected colors for this column
+    if (this.selectedColors[column]) {
+      this.selectedColors[column].clear();
     }
+    
+    // Get the original unfiltered data
+    this._EditSiteAppServiceProxy
+      .GetGridDetails(this.siteId)
+      .pipe()
+      .subscribe({
+        next: (response) => {
+          // Restore all data
+          this.MainGridDataSource = response.body.result.items;
+          // Refresh the grid
+          if (this.MainGrid) {
+            this.MainGrid.instance.refresh();
+          }
+        }
+      });
   }
   
 
@@ -860,55 +890,12 @@ loadOptions: any = {
       this.siteData.notes_part_skiting = '';
       this.siteData.qslimit = 0;
       this.siteData.complete_Overide = false;
-      // this.route.queryParams.subscribe(params => {
-      //   this.IsEditSite = params['IsEditSite'];
-      
-        
-        
-       
-     
-      // });
-      
-
-    
-
-      // this.route.queryParams.subscribe((params) => {
-      //  
-      //   this.IsEditSite= params['IsEditSite']
-      //   if(this.IsEditSite == true) {
-      //    
-      //   const siteId = params['siteId'];
-      //   this.siteId = siteId; 
-       
-      // }
-      // });
- 
-        // this.loadPlotServiceData();
-        
-        // this.combineColumns();
+   
         this._gridDataService.getGridData().subscribe((data) => {
             this.Cdata = data;
         });
     }
-    // fetchData(loadOptions: any): Promise<any> {
-    //   const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
-    //   const pageSize = loadOptions.take || this.pageSize; // Use default if not provided
-    
-    //   return this._EditSiteAppServiceProxy
-    //     .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
-    //     .pipe(tap(response => console.log('Response test:', response)),
-    //       map((response) => ({
-    //         data: response.data || [],  // Ensure data is an array
-    //         totalCount: response.totalCount || 0, // Ensure total count is valid
-    //       })),
-          
-    //     )
-    //     .toPromise()
-    //     .catch((error) => {
-    //       console.error('Error fetching data:', error);
-    //       return { data: [], totalCount: 0 }; // Return empty array in case of failure
-    //     });
-    // }
+
     fetchData(loadOptions: any): Promise<any> {
       const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
       const pageSize = loadOptions.take || this.pageSize;
@@ -963,7 +950,6 @@ loadOptions: any = {
     this.ColordataSource = data;
   }
   parseExtraInfo(extraInfo: any): Record<string, string> {
-    debugger;
     const colorMapping: Record<string, string> = {};
     this.colorFilters = {}; // Reset color filters
 
@@ -1518,7 +1504,6 @@ loadOptions: any = {
       this.isShowCreateCreatCallOffpopupVisible= true;
     }
     EditCalloff(selectedRow: any): void {
-debugger
   this.callOffData.callRef = Number(this.extractThierdValue(this.selectedCellValue));
  
   if (this.callOffData.callRef !== 0) {
@@ -1761,106 +1746,7 @@ debugger
   onShowingToolTip(){
 
   }
-  // onCellClick(e: CellClickEvent): void {
-  //   // 1) If user clicked outside data rows (header, group footer, etc.), do nothing special.
-  //   if (!e || e.rowType !== 'data') {
-  //     return;
-  //   }
-  
-  //   this.selectedCell = {
-  //     rowIndex: e.rowIndex,
-  //     columnIndex: e.columnIndex,
-  //   };
-  //   this.leftClickedCell = {
-  //     rowIndex: e.rowIndex,
-  //     columnIndex: e.columnIndex,
-  //     value: e.value,
-  //     columnName: e.column.dataField,
-  //   };
-  //   this.selectedCellValue = e.value; // Store the clicked cell's value
-  
-  //   // 2) Only handle left mouse clicks:
-  //   if (e.event && e.event.button !== 0) return;
-  
-  //   // 3) Skip if it's a command column or has no dataField:
-  //   const column = e.column as any;
-  //   if (!column.dataField || column.command) return;
-  
-  //   // 4) Skip certain columns:
-  //   if (['plot_ref', 'house_name', 'plot_id'].includes(column.dataField)) {
-  //     return;
-  //   }
-  
-  //   // 5) Get the cell value as string:
-  //   const cellValue = e.value;
-  //   if (cellValue === undefined || cellValue === null) return;
-  //   const cellStr = cellValue.toString().trim();
-  //   if (!cellStr) return; // empty cell
-  
-  //   // A) If the cell starts with '0', handle zero-cell toggling:
-  //   if (cellStr.startsWith('0')) {
-  //     this.handleToggleZeroCell(e);
-  //     return;
-  //   }
-  
-  //   // B) If the cell does NOT start with '0', clear any zero highlights if we were in zero mode:
-  //   if (this.isSelectingZeros) {
-  //     this.clearAllSelections(e.component);
-  //     this.isSelectingZeros = false;
-  //   }
-  
-  //   // --- Below is your existing logic to highlight all cells sharing the same second piece. ---
-  //   const parts = cellStr.split(';');
-  //   if (parts.length < 2) {
-  //     // No second piece found
-  //     return;
-  //   }
-  //   const matchKey = parts[2].trim();
-  
-  //   // Clear existing highlights (if any leftover)
-  //   this.clearAllSelections(e.component);
-  
-  //   // Highlight all cells in the grid that share the same second piece:
-  //   const rows = e.component.getVisibleRows();
-  //   const columns = e.component
-  //     .getVisibleColumns()
-  //     .filter((col) => !(col as any).command);
-  
-  //   rows.forEach((row, rowIndex) => {
-  //     columns.forEach((col, colIndex) => {
-  //       const val = e.component.cellValue(rowIndex, colIndex);
-  //       if (val) {
-  //         const valStr = val.toString().trim();
-  //         const valParts = valStr.split(';');
-  //         const valSecond = valParts[2]?.trim() || '';
-  //         if (valSecond === matchKey) {
-  //           const cellElem = e.component.getCellElement(rowIndex, colIndex);
-  //           if (cellElem) {
-  //             cellElem.classList.add('cell-selected');
-  //             this.data.push({
-  //               rowIndex,
-  //               columnIndex: colIndex,
-  //               cellValue: valStr,
-  //             });
-  //           }
-  //         }
-  //       }
-  //     });
-  //   });
-  
-  //   // Show your popup if status != '0'
-  //   this.status = this.getStatus(e.displayValue);
-  //   if (this.status !== '0') {
-  //     this.popupData = e.displayValue;
-  //     this.isDoubleClickPopupVisible = true;
-  //   }
-  
-  //   // Extract and use the cell value
-  //   const cellContent = e.value; // This is the cell value
-  //   console.log('Cell Content:', cellContent);
-  //   this.useCellContent(cellContent);
-  // }
-  
+
   onCellClick(e: CellClickEvent): void {
     if (!e || e.rowType !== 'data') {
       return;
@@ -1962,7 +1848,7 @@ debugger
     this.status = this.getStatus(e.displayValue);
     if (this.status !== '0') {
       this.popupData = e.displayValue;
-      this.isDoubleClickPopupVisible = true;
+      // this.isDoubleClickPopupVisible = true;
     }
   
     // Convert selectedPlots to a comma-separated string when needed
