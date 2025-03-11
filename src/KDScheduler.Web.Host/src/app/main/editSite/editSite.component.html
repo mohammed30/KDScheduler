@@ -318,18 +318,37 @@
 
           <!-- Header template for service columns -->
           <div *dxTemplate="let data of 'colorHeaderTemplate'">
-            <div style="display: flex; align-items: center;">
-              <span>{{ data.column.caption }}</span>
-              <div style="display: flex; margin-left: 5px;">
-                <div 
-                  [style.background]="getColorFromExtraInfo(data.column.dataField).primary"
-                  style="width: 15px; height: 15px; border-radius: 3px 0 0 3px; border: 1px solid #ccc;">
-                </div>
-                <div 
-                  [style.background]="getColorFromExtraInfo(data.column.dataField).secondary"
-                  style="width: 15px; height: 15px; border-radius: 0 3px 3px 0; border: 1px solid #ccc; border-left: none;">
+            <div style="display: flex; flex-direction: column; align-items: center;">
+              <div style="display: flex; align-items: center; margin-bottom: 4px;">
+                <span>{{ data.column.caption }}</span>
+                <div style="display: flex; margin-left: 5px;">
+                  <ng-container *ngFor="let color of getColorFromExtraInfo(data.column.dataField); let i = index">
+                    <div 
+                      [style.background]="color"
+                      [style.borderRadius]="i === 0 ? '3px 0 0 3px' : i === getColorFromExtraInfo(data.column.dataField).length - 1 ? '0 3px 3px 0' : '0'"
+                      [style.borderLeft]="i === 0 ? '1px solid #ccc' : 'none'"
+                      style="width: 15px; height: 15px; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; border-right: 1px solid #ccc; cursor: pointer;"
+                      (click)="toggleColorFilter(color, data.column.dataField); $event.stopPropagation();">
+                    </div>
+                  </ng-container>
                 </div>
               </div>
+              <button 
+                (click)="applyColorFilter(data.column.dataField)"
+                style="border: 1px solid #ddd; 
+                       background: transparent;
+                       cursor: pointer;
+                       padding: 2px 8px;
+                       font-size: 12px;
+                       border-radius: 4px;
+                       display: flex;
+                       align-items: center;
+                       justify-content: center;
+                       transition: all 0.2s ease-in-out;"
+                [style.background]="selectedColors[data.column.dataField]?.size ? 'rgba(255, 0, 0, 0.1)' : 'transparent'"
+                title="Clear filters">
+                ❌ Clear
+              </button>
             </div>
           </div>
 

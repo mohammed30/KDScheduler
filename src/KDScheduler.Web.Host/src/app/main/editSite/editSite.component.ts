@@ -221,139 +221,212 @@ onRowInserted(event: RowInsertedEvent) {
     });
   }
   
-  addColorFilterToHeader(columnName: string, dataGrid: any): string | HTMLElement {
-    // Get colors for this column from colorFilters
+  addColorFilterToHeader(columnName: string, dataGrid: any): any {
     const colors = this.colorFilters[columnName] || [];
-    if (!colors.length) return columnName;
-
-    const headerContent = document.createElement('div');
-    headerContent.style.display = 'flex';
-    headerContent.style.flexDirection = 'column';
-    headerContent.style.alignItems = 'center';
-    headerContent.style.gap = '6px';
-
-    // Add column name
-    const titleDiv = document.createElement('div');
-    titleDiv.textContent = columnName;
-    titleDiv.style.fontWeight = 'bold';
-    titleDiv.style.marginBottom = '2px';
-    headerContent.appendChild(titleDiv);
-
-    // Add color boxes container
-    const colorContainer = document.createElement('div');
-    colorContainer.style.display = 'flex';
-    colorContainer.style.gap = '4px';
-    colorContainer.style.justifyContent = 'center';
-    colorContainer.style.padding = '2px';
-
-    // Add color boxes for each color
-    colors.forEach(color => {
-        const colorBox = document.createElement('div');
-        colorBox.style.width = '20px';
-        colorBox.style.height = '20px';
-        colorBox.style.backgroundColor = color;
-        colorBox.style.border = '1px solid #ddd';
-        colorBox.style.borderRadius = '4px';
-        colorBox.style.cursor = 'pointer'; // Set cursor to pointer (hand)
-        colorBox.style.transition = 'all 0.2s ease-in-out'; // Smooth transition for all changes
-        colorBox.style.position = 'relative';
-        colorBox.style.userSelect = 'none';
-
-        // Initialize selectedColors for this column if it doesn't exist
+    if (!colors.length) {
+      return columnName;
+    }
+  
+    return {
+      template: (container: HTMLElement) => {
+        // 1) Create a wrapper for the entire custom header
+        const headerDiv = document.createElement('div');
+        headerDiv.style.display = 'flex';
+        headerDiv.style.flexDirection = 'column';
+        headerDiv.style.alignItems = 'center';
+        headerDiv.style.padding = '4px';
+  
+        // 2) Title container + text
+        const titleContainer = document.createElement('div');
+        titleContainer.style.display = 'flex';
+        titleContainer.style.alignItems = 'center';
+        titleContainer.style.justifyContent = 'center';
+        titleContainer.style.marginBottom = '4px';
+  
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = columnName;
+        titleSpan.style.fontWeight = 'bold';
+  
+        titleContainer.appendChild(titleSpan);
+        headerDiv.appendChild(titleContainer);
+  
+        // 3) Container for color boxes
+        const buttonContainer = document.createElement('div');
+        buttonContainer.style.display = 'flex';
+        buttonContainer.style.gap = '4px';
+        buttonContainer.style.justifyContent = 'center';
+        buttonContainer.style.flexWrap = 'wrap';
+        buttonContainer.style.marginBottom = '4px';
+  
+        // Make sure we have a Set for selected colors
         if (!this.selectedColors[columnName]) {
-            this.selectedColors[columnName] = new Set();
+          this.selectedColors[columnName] = new Set<string>();
         }
-
-        // Check if color is selected
-        const isSelected = this.selectedColors[columnName].has(color);
-        if (isSelected) {
-            colorBox.style.boxShadow = '0 0 0 2px #1890ff';
-            colorBox.style.transform = 'scale(1.1)';
-        }
-
-        // Add hover effect
-        colorBox.addEventListener('mouseenter', () => {
-            if (!isSelected) {
-                colorBox.style.transform = 'scale(1.1)';
-                colorBox.style.boxShadow = '0 0 5px rgba(24, 144, 255, 0.5)';
-                colorBox.style.cursor = 'pointer'; // Ensure cursor is pointer on hover
-            }
-        });
-
-        colorBox.addEventListener('mouseleave', () => {
-            if (!isSelected) {
-                colorBox.style.transform = 'scale(1)';
-                colorBox.style.boxShadow = 'none';
-            }
-        });
-
-        // Add click handler with improved touch area
-        const clickHandler = (e: Event) => {
+  
+        // 4) Create a colored button for each color
+        colors.forEach(color => {
+          const colorButton = document.createElement('button');
+          colorButton.type = 'button';
+          colorButton.style.width = '24px';
+          colorButton.style.height = '24px';
+          colorButton.style.padding = '0';
+          colorButton.style.border = '1px solid #ddd';
+          colorButton.style.borderRadius = '4px';
+          colorButton.style.backgroundColor = color;
+          colorButton.style.cursor = 'pointer';
+          colorButton.style.transition = 'all 0.2s ease-in-out';
+          colorButton.title = `Filter by ${color}`;
+  
+          // If color is selected, style it differently
+          const isSelected = this.selectedColors[columnName].has(color);
+          if (isSelected) {
+            colorButton.style.boxShadow = '0 0 0 2px #1890ff';
+            colorButton.style.transform = 'scale(1.1)';
+          }
+  
+          // Handle click: toggle color selection
+          colorButton.onclick = (e: MouseEvent) => {
             e.stopPropagation();
             e.preventDefault();
-            
-            this.toggleColorFilter(color, columnName);
-            
-            // Update visual state
-            const isNowSelected = this.selectedColors[columnName].has(color);
-            if (isNowSelected) {
-                colorBox.style.boxShadow = '0 0 0 2px #1890ff';
-                colorBox.style.transform = 'scale(1.1)';
+  
+            if (this.selectedColors[columnName].has(color)) {
+              this.selectedColors[columnName].delete(color);
+              colorButton.style.boxShadow = 'none';
+              colorButton.style.transform = 'scale(1)';
             } else {
-                colorBox.style.boxShadow = 'none';
-                colorBox.style.transform = 'scale(1)';
+              this.selectedColors[columnName].add(color);
+              colorButton.style.boxShadow = '0 0 0 2px #1890ff';
+              colorButton.style.transform = 'scale(1.1)';
             }
-            
+  
+            // Apply the filter with the updated set of colors
+            this.applyColorFilter(columnName);
+  
             // Refresh the grid
             if (dataGrid && dataGrid.instance) {
-                dataGrid.instance.refresh();
+              dataGrid.instance.refresh();
             }
+          };
+  
+          buttonContainer.appendChild(colorButton);
+        });
+  
+        // 5) Append the color buttons container
+        headerDiv.appendChild(buttonContainer);
+  
+        // 6) Create and append the clear filter button
+        const clearButtonContainer = document.createElement('div');
+        clearButtonContainer.style.display = 'flex';
+        clearButtonContainer.style.justifyContent = 'center';
+        clearButtonContainer.style.width = '100%';
+        clearButtonContainer.style.marginTop = '4px';
+
+        const clearButton = document.createElement('button');
+        clearButton.innerHTML = '❌';
+        clearButton.type = 'button';
+        clearButton.style.border = '1px solid #ddd';
+        clearButton.style.background = 'transparent';
+        clearButton.style.cursor = 'pointer';
+        clearButton.style.padding = '4px 8px';
+        clearButton.style.fontSize = '12px';
+        clearButton.style.display = 'flex';
+        clearButton.style.alignItems = 'center';
+        clearButton.style.justifyContent = 'center';
+        clearButton.style.borderRadius = '4px';
+        clearButton.style.transition = 'all 0.2s ease-in-out';
+        clearButton.title = 'Clear filters';
+  
+        // Add hover effect
+        clearButton.onmouseenter = () => {
+          clearButton.style.background = 'rgba(255, 0, 0, 0.1)';
+          clearButton.style.transform = 'scale(1.1)';
         };
-
-        // Add both click and touch events
-        colorBox.addEventListener('click', clickHandler);
-        colorBox.addEventListener('touchend', clickHandler);
-
-        colorContainer.appendChild(colorBox);
-    });
-
-    headerContent.appendChild(colorContainer);
-    return headerContent;
+        clearButton.onmouseleave = () => {
+          clearButton.style.background = 'transparent';
+          clearButton.style.transform = 'scale(1)';
+        };
+  
+        // Handle clear button click
+        clearButton.onclick = (e: MouseEvent) => {
+          e.stopPropagation();
+          e.preventDefault();
+  
+          // Reset selectedColors for this column
+          if (this.selectedColors[columnName]) {
+            this.selectedColors[columnName].clear();
+          }
+  
+          // Apply empty filter
+          this.applyColorFilter(columnName);
+  
+          // Refresh the grid
+          if (dataGrid && dataGrid.instance) {
+            dataGrid.instance.refresh();
+          }
+  
+          // Reset visual state of color buttons
+          const colorButtons = buttonContainer.getElementsByTagName('button');
+          for (const btn of Array.from(colorButtons)) {
+            (btn as HTMLButtonElement).style.boxShadow = 'none';
+            (btn as HTMLButtonElement).style.transform = 'scale(1)';
+          }
+  
+          clearButton.style.background = 'transparent';
+          clearButton.style.transform = 'scale(1)';
+        };
+  
+        clearButtonContainer.appendChild(clearButton);
+        headerDiv.appendChild(clearButtonContainer);
+  
+        // 7) Finally, attach everything to the grid's header cell container
+        container.appendChild(headerDiv);
+      },
+    };
   }
   
   toggleColorFilter(color: string, column: string) {
-    // Initialize the Set if it doesn't exist
     if (!this.selectedColors[column]) {
-        this.selectedColors[column] = new Set();
+      this.selectedColors[column] = new Set();
     }
 
-    // Toggle the color
     if (this.selectedColors[column].has(color)) {
-        this.selectedColors[column].delete(color);
+      this.selectedColors[column].delete(color);
     } else {
-        this.selectedColors[column].add(color);
+      this.selectedColors[column].clear(); // Clear other colors first to only filter by one color
+      this.selectedColors[column].add(color);
     }
 
-    // Apply the filter
-    this.applyColorFilter(column);
+    if (this.MainGrid) {
+      const dataGrid = this.MainGrid.instance;
+      
+      if (this.selectedColors[column].size === 0) {
+        // If no colors selected, clear the filter
+        dataGrid.clearFilter();
+      } else {
+        // Apply filter for the selected color
+        dataGrid.filter([column, 'contains', color]);
+      }
+      
+      dataGrid.refresh();
+    }
   }
-  
+
   applyColorFilter(column: string) {
-    if (!this.MainGrid || !this.MainGrid.instance) return;
-
-    const selectedColorsForColumn = this.selectedColors[column];
-    
-    // If no colors are selected, clear the filter
-    if (!selectedColorsForColumn || selectedColorsForColumn.size === 0) {
-        this.MainGrid.instance.clearFilter();
-        return;
+    if (this.MainGrid) {
+      const dataGrid = this.MainGrid.instance;
+      
+      // Clear the selected colors for this column
+      if (this.selectedColors[column]) {
+        this.selectedColors[column].clear();
+      }
+      
+      // Clear the filter for this column
+      dataGrid.clearFilter();
+      dataGrid.refresh();
     }
-
-    // Apply filter
-    this.MainGrid.instance.filter([column, 'contains', Array.from(selectedColorsForColumn)]);
   }
   
- 
+
    
   
   copySelectedRows() {
@@ -910,7 +983,7 @@ loadOptions: any = {
                     // Update colorFilters with the array of colors, excluding white
                     this.colorFilters[serviceName] = colors.split(',')
                         .map(c => c.trim())
-                        .filter(c => c.toUpperCase() !== '#FFFFFF');
+                        // .filter(c => c.toUpperCase() !== '#FFFFFF');
                 }
             });
         } catch (error) {
@@ -2181,12 +2254,26 @@ debugger
 
 
   detectServiceColumns() {
-    // if (this.MainGridDataSource.length > 0) {
-      const allColumns = Object.keys(this.MainGridDataSource[0]); // Get all keys
-      this.serviceColumns = allColumns.filter(
-        (col) => !["plotid", "plot_Number", "house_Type"].includes(col) // Exclude main columns
-      );
-    // }
+    const serviceColumns = this.extractServiceColumns(this.gridDataSource);
+    
+    // Create columns configuration
+    const columns = serviceColumns.map(columnName => ({
+        dataField: columnName,
+        caption: columnName,
+        headerCellTemplate: (container: any) => {
+            const template = this.addColorFilterToHeader(columnName, this.dataGrid);
+            if (typeof template === 'string') {
+                container.text(template);
+            } else if (template.template) {
+                template.template(container);
+            }
+        }
+    }));
+
+    // Update the grid with new columns
+    if (this.dataGrid && this.dataGrid.instance) {
+        this.dataGrid.instance.option('columns', columns);
+    }
   }
   objectKeys(obj: any): string[] {
     return Object.keys(obj);
@@ -3195,15 +3282,12 @@ debugger
     }
   }
 
-  getColorFromExtraInfo(fieldName: string): { primary: string; secondary: string } {
+  getColorFromExtraInfo(fieldName: string): string[] {
     if (!this.colorMapping || !this.colorMapping[fieldName]) {
-      return { primary: '#CCCCCC', secondary: '#FFFFFF' };
+      return ['#CCCCCC'];
     }
 
-    const colors = this.colorMapping[fieldName].split(',');
-    return {
-      primary: colors[0] || '#CCCCCC',
-      secondary: colors[1] || '#FFFFFF'
-    };
+    const colors = this.colorMapping[fieldName].split(',').map(color => color.trim());
+    return colors.length > 0 ? colors : ['#CCCCCC'];
   }
 }
