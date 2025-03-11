@@ -2664,6 +2664,7 @@ loadOptions: any = {
                       duration: 85,
                       colors: '',
                       title: '',
+                      originalCallOffId: 0, // Add the missing required property
                       hideSiteNotes: false,
                       plots: '',
                       hideSpecificationNotes: false,
@@ -2796,6 +2797,7 @@ loadOptions: any = {
                     duration: 85,
                     colors: '',
                     title: '',
+                    originalCallOffId: 0, // Add the missing required property
                     hideSiteNotes: false,
                     plots: '',
                     hideSpecificationNotes: false,
