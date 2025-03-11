@@ -1610,7 +1610,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     //    }
     //}
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(
-     string siteId, string strpageNumber, string strpageSize)
+      string siteId, string strpageNumber, string strpageSize)
     {
         int inSiteId = Convert.ToInt32(siteId);
         int pageNumber = int.Parse(strpageNumber);
@@ -1646,7 +1646,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                                                   where plotColor.plotid == ps.plotid && plotColor.Service_name == ps.service_name
                                                   select new
                                                   {
-                                                      color.rgb // Only return RGB values
+                                                      color.rgb
                                                   }).Distinct().ToList()
                                 })
                         };
@@ -1659,53 +1659,83 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 .ToListAsync();
 
             var results = new List<Dictionary<string, object>>();
-            var serviceHeaders = new Dictionary<string, string>(); // Store service names and colors
+            var serviceHeaders = new List<string>();
+
+            // Get unique service names and their associated colors
+            var serviceColorMap = await (from plotService in _plotServiceRepository.GetAll()
+                                       join plotColor in _plot_coloursRepository.GetAll()
+                                       on new { plotService.plotid, ServiceName = plotService.service_name } 
+                                       equals new { plotColor.plotid, ServiceName = plotColor.Service_name }
+                                       join color in _coloursRepository.GetAll()
+                                       on plotColor.Colour_ID equals color.Id
+                                       where plotService.siteid == inSiteId && !plotService.deleted
+                                       group color.rgb by plotService.service_name into g
+                                       select new
+                                       {
+                                           ServiceName = g.Key,
+                                           Colors = g.Distinct().ToList()
+                                       }).ToListAsync();
+
+            foreach (var serviceColor in serviceColorMap)
+            {
+                var serviceName = serviceColor.ServiceName.Replace(" ", string.Empty).Replace("-", string.Empty);
+                // Get unique colors for the header
+                var uniqueColors = serviceColor.Colors
+                    .Select(rgb => $"#{rgb.ToString("X6")}")
+                    .Distinct()
+                    .ToList();
+
+                serviceHeaders.Add($"{serviceName}:{string.Join(",", uniqueColors)}");
+            }
 
             foreach (var item in paginatedData)
             {
                 var plotDict = new Dictionary<string, object>
-            {
-                { "plotid", item.Plot.Id },
-                { "plot_Number", item.Plot.plot_ref },
-                { "house_Type", item.Plot.house_name }
-            };
+                {
+                    { "plotid", item.Plot.Id },
+                    { "plot_Number", item.Plot.plot_ref?.PadRight(10) ?? "".PadRight(10) },
+                    { "house_Type", item.Plot.house_name?.PadRight(30) ?? "".PadRight(30) }
+                };
 
                 foreach (var service in item.Services)
                 {
                     var serviceName = service.service_name.Replace(" ", string.Empty).Replace("-", string.Empty);
-                    string formattedServiceData = await FormatServiceData(service);
+                    string formattedValue;
 
-                    // Extract RGB values and convert them to Hex format
+                    if (service.scheduled != DateTime.MinValue && service.scheduled != default(DateTime))
+                    {
+                        // Extended format for scheduled services
+                        formattedValue = $"{service.status};{service.callref};{service.price:F2};{service.scheduled:dd/MM};{(service.status > 5 ? 1 : 0)};{(service.status > 0 ? 1 : 0)}";
+                    }
+                    else
+                    {
+                        // Basic format for unscheduled services
+                        formattedValue = $"{service.status};{service.callref};{service.price:F2}";
+                    }
+
+                    // Add color information from ColourData
                     var hexColors = service.ColourData
-                        .Select(c => $"#{c.rgb.ToString("X6")}") // Convert to hex format (#RRGGBB)
+                        .Select(c => $"#{c.rgb.ToString("X6")}")
                         .Distinct()
                         .ToList();
 
-                    string rgbInfo = hexColors.Any() ? string.Join(",", hexColors) : "";
+                    string colorInfo = string.Join(",", hexColors);
+                    formattedValue = !string.IsNullOrEmpty(colorInfo) ? $"{formattedValue}:{colorInfo}" : formattedValue;
 
-                    // Store service header with color info if not already stored
-                    if (!serviceHeaders.ContainsKey(serviceName))
-                    {
-                        serviceHeaders[serviceName] = $"{serviceName}:{rgbInfo}";
-                    }
-
-                    // Assign formatted service data with colors (if available)
-                    plotDict[serviceName] = !string.IsNullOrEmpty(rgbInfo)
-                        ? $"{formattedServiceData}:{rgbInfo}"
-                        : formattedServiceData;
+                    plotDict[serviceName] = formattedValue;
                 }
 
                 results.Add(plotDict);
             }
 
-            // Convert service headers to a delimited string
-            string headerInfo = string.Join(";", serviceHeaders.Values);
+            // Convert service headers to a delimited string with a pipe
+            string headerInfo = string.Join("|", serviceHeaders);
 
             return new PlotPagedResult<Dictionary<string, object>>
             {
                 TotalCount = totalCount,
                 Data = results,
-                ExtraInfo = headerInfo // Include service names and colors in the response
+                ExtraInfo = headerInfo
             };
         }
         catch (Exception ex)
@@ -1713,9 +1743,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"An error occurred while fetching grid details: {ex.Message}", ex);
         }
     }
-
-
-
 
 
     //private async Task<string> FormatServiceData(dynamic service)

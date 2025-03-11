@@ -93,12 +93,16 @@ export class EditCallOffSiteComponent  implements OnInit {
     this.employees = TabService.getEmployees();
   }
   ngOnInit(): void {
+    debugger;
     // this.callOffData.siteId ="544";
     this.GetSitePartCompleteById(this.callOffData.siteId);
     // this.GetSiteExestingCalloffById(this.callOffData.siteId);
     this.loadCallOffServices();
+    if (this.callOffData.callRef && this.callOffData.callRef !== 0) {
     this.GetCalloffDetails(this.callOffData.callRef.toString());
     this.loadColors();
+    }
+    
   }
 
   ngOnChanges(): void {

@@ -22,6 +22,7 @@
       [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: true , newRowPosition: 'bottom'}"
       [showBorders]="true"
       [height]="400"
+      [width]="'100%'"
       keyExpr="id"
       (onRowInserted)="onRowInserted($event)"
     >
@@ -36,6 +37,7 @@
   dataField="service_name"
   caption="Service"
   alignment="Center"
+  [width]="200"
 >
 <dxo-lookup [dataSource]="AllServiceDataSources"
 displayExpr="service_name"
@@ -46,6 +48,7 @@ valueExpr="service_name">
 dataField="sub_Service_Name"
 caption="Sub Service"
 alignment="Center"
+[width]="200"
 ></dxi-column>
 <dxi-column
 caption="Colour"
@@ -57,7 +60,7 @@ caption="Colour"
     <dxo-lookup [dataSource]="AllColoursDataSource" displayExpr="colour" valueExpr="id">
     </dxo-lookup>
    </dxi-column>
-   <dxi-column caption="Color2" [cellTemplate]="'colorCellBackgroundTemplate'"></dxi-column>
+   <dxi-column  [width]="150" [cellTemplate]="'colorCellBackgroundTemplate'"></dxi-column>
 <div *dxTemplate="let cellInfo of 'singleDropDownBoxEditor'">
   <dx-drop-down-box
     [dropDownOptions]="dropDownOptions"
@@ -95,7 +98,7 @@ caption="Colour"
         </div>
         <dxo-search-panel
         [visible]="true"
-        [width]="150"
+        [width]="10"
         placeholder="Search..."
       ></dxo-search-panel>
         <dxo-paging [enabled]="true"></dxo-paging>
@@ -107,14 +110,16 @@ caption="Colour"
 </div>
 <!-- ------------- -->
 <div *dxTemplate="let data of 'colorCellBackgroundTemplate'">
-  <div class="flex items-center gap-2">
-    <span
-      class="w-6 h-6 rounded border"
-      [ngStyle]="{ 'background-color': getColorById(data.data.colour_ID) }"
-    ></span>
-    <span>{{ getColorNameById(data.data.colour_ID) }}</span>
+  <div 
+    [ngStyle]="{ 
+      'background-color': getColor(data.data.hexColor), 
+      'width': '100%', 
+      'height': '20px', 
+      'border': '1px solid black' 
+    }">
   </div>
 </div>
+
 
 <div *dxTemplate="let data of 'colorEditTemplate'">
   <dxo-lookup [dataSource]="AllColoursDataSource"

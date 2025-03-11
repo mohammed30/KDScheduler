@@ -233,11 +233,7 @@ extractSecondValue(displayValue: any): string | null {
   return parts.length > 1 ? parts[1] : null;
 }
 
-// extractSecondValuesArray(displayValues: (string | null | undefined)[]): string[] {
-//   return (displayValues || [])
-//     .map(value => (typeof value === 'string' ? value.split(';')[1] : null)) // Ensures value is a string
-//     .filter((value): value is string => value !== null);
-// }
+
 extractSecondValuesArray(cellsData: { cellValue: string }[]): string[] {
   return (cellsData || [])
     .map(cell => cell.cellValue) // Extract the `cellValue` property
