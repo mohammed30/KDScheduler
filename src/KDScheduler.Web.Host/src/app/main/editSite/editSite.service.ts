@@ -314,12 +314,30 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.post(url, null, options);
   }
-  GetGridDetailsPaging(siteid: string, strpageNumber: string, strpageSize: string): Observable<any> {
-    const url = `${this.baseUrl}/api/services/app/Customer/GetGridDetailsPaged`;
+  GetGridDetailsPaging(
+    siteid: string, 
+    strpageNumber: string, 
+    strpageSize: string,
+    filterService?: string | null,
+    filterColor?: string | null
+  ): Observable<any> {
+    let url = this.baseUrl + '/api/services/app/Customer/GetGridDetailsPaged';
+    
+    // Initialize params with required parameters
     let params = new HttpParams()
-      .set('siteid', siteid)
-      .set('strpageNumber', strpageNumber)
-      .set('strpageSize', strpageSize);
+        .set('siteId', siteid)
+        .set('strpageNumber', strpageNumber)
+        .set('strpageSize', strpageSize);
+    
+    // Only add filter parameters if they have actual values
+    if (filterService && filterService.trim() !== '') {
+        params = params.set('filterService', filterService.trim());
+    }
+    
+    if (filterColor && filterColor.trim() !== '') {
+        params = params.set('filterColor', filterColor.trim());
+    }
+
     const options = {
       observe: 'response' as const,
       responseType: 'json' as const,
@@ -328,12 +346,8 @@ export class EditSiteAppServiceProxy {
       }),
       params: params,
     };
-    return this.http.get(url, options).pipe(
-      map((res: any) => {
-        // console.log(res);
-        return res.body.result;
-      }),
-    );
+
+    return this.http.get(url, options);
   }
   GetSiteExestingCalloffById(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetSiteExestingCalloffById`;
