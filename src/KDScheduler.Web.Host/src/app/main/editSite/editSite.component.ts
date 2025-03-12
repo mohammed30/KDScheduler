@@ -236,7 +236,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         titleContainer.style.display = 'flex';
         titleContainer.style.alignItems = 'center';
         titleContainer.style.justifyContent = 'center';
-        titleContainer.style.marginBottom = '4px';
+        titleContainer.style.marginBottom = '8px';
   
         const titleSpan = document.createElement('span');
         titleSpan.textContent = columnName;
@@ -245,21 +245,29 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         titleContainer.appendChild(titleSpan);
         headerDiv.appendChild(titleContainer);
   
-        // 3) Container for color boxes
-        const buttonContainer = document.createElement('div');
-        buttonContainer.style.display = 'flex';
-        buttonContainer.style.gap = '4px';
-        buttonContainer.style.justifyContent = 'center';
-        buttonContainer.style.flexWrap = 'wrap';
-        buttonContainer.style.marginBottom = '4px';
+        // 3) Container for color boxes and clear buttons
+        const colorContainer = document.createElement('div');
+        colorContainer.style.display = 'flex';
+        colorContainer.style.flexWrap = 'wrap';
+        colorContainer.style.gap = '4px';
+        colorContainer.style.justifyContent = 'center';
+        colorContainer.style.alignItems = 'center';
   
         // Make sure we have a Set for selected colors
         if (!this.selectedColors[columnName]) {
           this.selectedColors[columnName] = new Set<string>();
         }
   
-        // 4) Create a colored button for each color
+        // 4) Create color boxes with their clear buttons
         colors.forEach(color => {
+          // Create wrapper for color box and its clear button
+          const colorWrapper = document.createElement('div');
+          colorWrapper.style.display = 'flex';
+          colorWrapper.style.flexDirection = 'row';
+          colorWrapper.style.alignItems = 'center';
+          colorWrapper.style.gap = '2px';
+          
+          // Create color button
           const colorButton = document.createElement('button');
           colorButton.type = 'button';
           colorButton.style.width = '24px';
@@ -272,10 +280,10 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
           colorButton.style.transition = 'all 0.2s ease-in-out';
           colorButton.title = `Filter by ${color}`;
   
-          // If color is selected, style it differently
+          // If color is selected, style it with black border
           const isSelected = this.selectedColors[columnName].has(color);
           if (isSelected) {
-            colorButton.style.boxShadow = '0 0 0 2px #1890ff';
+            colorButton.style.border = '2px solid black';
             colorButton.style.transform = 'scale(1.1)';
           }
   
@@ -286,94 +294,76 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   
             if (this.selectedColors[columnName].has(color)) {
               this.selectedColors[columnName].delete(color);
-              colorButton.style.boxShadow = 'none';
+              colorButton.style.border = '1px solid #ddd';
               colorButton.style.transform = 'scale(1)';
             } else {
               this.selectedColors[columnName].add(color);
-              colorButton.style.boxShadow = '0 0 0 2px #1890ff';
+              colorButton.style.border = '2px solid black';
               colorButton.style.transform = 'scale(1.1)';
             }
   
-            // Apply the filter with the updated set of colors
             this.applyColorFilter(columnName);
   
-            // Refresh the grid
             if (dataGrid && dataGrid.instance) {
               dataGrid.instance.refresh();
             }
           };
-  
-          buttonContainer.appendChild(colorButton);
+          
+          // Create clear button next to color box
+          const clearButton = document.createElement('button');
+          clearButton.innerHTML = '×';
+          clearButton.type = 'button';
+          clearButton.style.width = '16px';
+          clearButton.style.height = '16px';
+          clearButton.style.padding = '0';
+          clearButton.style.border = '1px solid #ddd';
+          clearButton.style.borderRadius = '50%';
+          clearButton.style.background = 'white';
+          clearButton.style.cursor = 'pointer';
+          clearButton.style.display = 'flex';
+          clearButton.style.alignItems = 'center';
+          clearButton.style.justifyContent = 'center';
+          clearButton.style.fontSize = '14px';
+          clearButton.style.lineHeight = '1';
+          clearButton.style.color = '#666';
+          clearButton.title = 'Clear filter';
+          
+          clearButton.onclick = (e: MouseEvent) => {
+            e.stopPropagation();
+            e.preventDefault();
+            
+            if (this.selectedColors[columnName]) {
+              this.selectedColors[columnName].delete(color);
+            }
+            
+            this.applyColorFilter(columnName);
+            
+            if (dataGrid && dataGrid.instance) {
+              dataGrid.instance.refresh();
+            }
+            
+            colorButton.style.border = '1px solid #ddd';
+            colorButton.style.transform = 'scale(1)';
+          };
+          
+          // Add hover effects
+          clearButton.onmouseenter = () => {
+            clearButton.style.background = '#ff4d4f';
+            clearButton.style.color = 'white';
+            clearButton.style.borderColor = '#ff4d4f';
+          };
+          clearButton.onmouseleave = () => {
+            clearButton.style.background = 'white';
+            clearButton.style.color = '#666';
+            clearButton.style.borderColor = '#ddd';
+          };
+          
+          colorWrapper.appendChild(colorButton);
+          colorWrapper.appendChild(clearButton);
+          colorContainer.appendChild(colorWrapper);
         });
   
-        // 5) Append the color buttons container
-        headerDiv.appendChild(buttonContainer);
-  
-        // 6) Create and append the clear filter button
-        const clearButtonContainer = document.createElement('div');
-        clearButtonContainer.style.display = 'flex';
-        clearButtonContainer.style.justifyContent = 'center';
-        clearButtonContainer.style.width = '100%';
-        clearButtonContainer.style.marginTop = '4px';
-
-        const clearButton = document.createElement('button');
-        clearButton.innerHTML = '❌';
-        clearButton.type = 'button';
-        clearButton.style.border = '1px solid #ddd';
-        clearButton.style.background = 'transparent';
-        clearButton.style.cursor = 'pointer';
-        clearButton.style.padding = '4px 8px';
-        clearButton.style.fontSize = '12px';
-        clearButton.style.display = 'flex';
-        clearButton.style.alignItems = 'center';
-        clearButton.style.justifyContent = 'center';
-        clearButton.style.borderRadius = '4px';
-        clearButton.style.transition = 'all 0.2s ease-in-out';
-        clearButton.title = 'Clear filters';
-  
-        // Add hover effect
-        clearButton.onmouseenter = () => {
-          clearButton.style.background = 'rgba(255, 0, 0, 0.1)';
-          clearButton.style.transform = 'scale(1.1)';
-        };
-        clearButton.onmouseleave = () => {
-          clearButton.style.background = 'transparent';
-          clearButton.style.transform = 'scale(1)';
-        };
-  
-        // Handle clear button click
-        clearButton.onclick = (e: MouseEvent) => {
-          e.stopPropagation();
-          e.preventDefault();
-  
-          // Reset selectedColors for this column
-          if (this.selectedColors[columnName]) {
-            this.selectedColors[columnName].clear();
-          }
-  
-          // Apply empty filter
-          this.applyColorFilter(columnName);
-  
-          // Refresh the grid
-          if (dataGrid && dataGrid.instance) {
-            dataGrid.instance.refresh();
-          }
-  
-          // Reset visual state of color buttons
-          const colorButtons = buttonContainer.getElementsByTagName('button');
-          for (const btn of Array.from(colorButtons)) {
-            (btn as HTMLButtonElement).style.boxShadow = 'none';
-            (btn as HTMLButtonElement).style.transform = 'scale(1)';
-          }
-  
-          clearButton.style.background = 'transparent';
-          clearButton.style.transform = 'scale(1)';
-        };
-  
-        clearButtonContainer.appendChild(clearButton);
-        headerDiv.appendChild(clearButtonContainer);
-  
-        // 7) Finally, attach everything to the grid's header cell container
+        headerDiv.appendChild(colorContainer);
         container.appendChild(headerDiv);
       },
     };
@@ -415,7 +405,6 @@ GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string)
     const activeColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : null;
     const serviceName = activeColumn ? activeColumn.replace(/[^a-zA-Z0-9]/g, '') : '';
     
-    // Convert hex color to RGB integer
     let filterColor = null;
     if (activeColor) {
         const hex = activeColor.replace('#', '');
@@ -425,14 +414,11 @@ GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string)
         filterColor = ((r << 16) | (g << 8) | b).toString();
     }
 
-    console.log('Sending filter params:', { siteId, strpageNumber, strpageSize, serviceName, filterColor });
-
     this._EditSiteAppServiceProxy
         .GetGridDetailsPaging(siteId, strpageNumber, strpageSize, serviceName, filterColor)
         .pipe()
         .subscribe({
             next: (response: any) => {
-                console.log('Grid response:', response);
                 if (response?.body?.result) {
                     const result = response.body.result;
                     this.MainGridDataSource = {
@@ -445,6 +431,7 @@ GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string)
                         this.processColorData(result.extraInfo);
                     }
 
+                    // Force grid refresh after data is loaded
                     if (this.MainGrid?.instance) {
                         this.MainGrid.instance.refresh();
                     }
@@ -578,7 +565,7 @@ private processColorData(extraInfo: string): void {
     isShowAuditLogCalloffpopupVisible: boolean = false;
     isShowEditCalloffpopupVisible: boolean = false;
     // isShowCalloffColorsSitepopupVisible :boolean= false;
-    isShowColorsServicepopupVisible:boolean= false;
+    isShowColorsServicepopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     siteName:string = '';
@@ -774,10 +761,46 @@ loadOptions: any = {
     
       this.isShowColorsServicepopupVisible= true;
     }
-    showColorService(event){
-      this.plotData.plotid=this.selectedRowData.plotid;
-      this.plotData.siteId= this.siteId;
+    showColorService(event) {
+      if (event && event.row && event.row.data) {
+          this.plotId = event.row.data.plotid;
+      } else if (this.selectedRowData && this.selectedRowData.plotid) {
+          this.plotId = this.selectedRowData.plotid;
+      } else {
+          console.warn('No plot ID available');
+          return;
+      }
+      
+      this.plotData = {
+          plotid: this.plotId,
+          plotref: event?.row?.data?.plot_Number || '',
+          houseTypeid: 0,
+          houseType: event?.row?.data?.house_Type || '',
+          siteId: this.siteId,
+          site: '',
+          IsEdit: false,
+          selectedPlot: 0,
+          selectedHouse: 0
+      };
       this.isShowColorsServicepopupVisible = true;
+    }
+    closeColorService() {
+        this.isShowColorsServicepopupVisible = false;
+    }
+    onColorsSaved() {
+        this.isShowColorsServicepopupVisible = false;
+        // Show loading indicator
+        this.loadIndicatorVisible = true;
+        
+        // Refresh the grid data with current page settings
+        const pageIndex = this.MainGrid?.instance?.pageIndex() || 0;
+        const pageSize = this.MainGrid?.instance?.pageSize() || this.pageSize;
+        
+        this.GetGridDetailsPaging(
+            this.siteId, 
+            (pageIndex + 1).toString(), 
+            pageSize.toString()
+        );
     }
     // closeCalloffColors()
     // {
@@ -786,9 +809,6 @@ loadOptions: any = {
     
     closeEditCalloff(){
       this.isShowEditCalloffpopupVisible = false;
-    }
-    closeColorService(){
-      this.isShowColorsServicepopupVisible= false;
     }
     ShowAddSnagCalloff(event) {
       this.showAddSnagPopup();
@@ -1257,6 +1277,7 @@ loadOptions: any = {
     // this.getApplicators();
   }
   MainGridUpdated(): void {
+    debugger; 
     this.MainGrid.instance.refresh();
   }
 

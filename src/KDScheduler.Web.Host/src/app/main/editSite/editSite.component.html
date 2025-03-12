@@ -329,37 +329,42 @@
           <!-- Header template for service columns -->
           <div *dxTemplate="let data of 'colorHeaderTemplate'">
             <div style="display: flex; flex-direction: column; align-items: center;">
-              <div style="display: flex; align-items: center; margin-bottom: 4px;">
-                <span>{{ data.column.caption }}</span>
-                <div style="display: flex; margin-left: 5px;">
+              <span style="font-weight: bold; margin-bottom: 8px;">{{ data.column.caption }}</span>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <div style="display: flex;">
                   <ng-container *ngFor="let color of getColorFromExtraInfo(data.column.dataField); let i = index">
                     <div 
                       [style.background]="color"
                       [style.borderRadius]="i === 0 ? '3px 0 0 3px' : i === getColorFromExtraInfo(data.column.dataField).length - 1 ? '0 3px 3px 0' : '0'"
                       [style.borderLeft]="i === 0 ? '1px solid #ccc' : 'none'"
-                      style="width: 15px; height: 15px; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; border-right: 1px solid #ccc; cursor: pointer;"
+                      style="width: 20px; height: 20px; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; border-right: 1px solid #ccc; cursor: pointer;"
+                      [style.border]="selectedColors[data.column.dataField]?.has(color) ? '2px solid black' : '1px solid #ccc'"
                       (click)="toggleColorFilter(color, data.column.dataField); $event.stopPropagation();">
                     </div>
                   </ng-container>
                 </div>
+                <button 
+                  (click)="applyColorFilter(data.column.dataField)"
+                  style="border: 1px solid #ddd; 
+                         background: transparent;
+                         cursor: pointer;
+                         width: 20px;
+                         height: 20px;
+                         padding: 0;
+                         font-size: 14px;
+                         border-radius: 0px;
+                         display: flex;
+                         align-items: center;
+                         justify-content: center;
+                         transition: all 0.2s ease-in-out;
+                         color: #666;"
+                  [style.background]="selectedColors[data.column.dataField]?.size ? '#ff4d4f' : 'white'"
+                  [style.color]="selectedColors[data.column.dataField]?.size ? 'white' : '#666'"
+                  [style.borderColor]="selectedColors[data.column.dataField]?.size ? '#ff4d4f' : '#ddd'"
+                  title="Clear filters">
+                  ❌
+                </button>
               </div>
-              <button 
-                (click)="applyColorFilter(data.column.dataField)"
-                style="border: 1px solid #ddd; 
-                       background: transparent;
-                       cursor: pointer;
-                       padding: 2px 8px;
-                       font-size: 12px;
-                       border-radius: 4px;
-                       display: flex;
-                       align-items: center;
-                       justify-content: center;
-                       transition: all 0.2s ease-in-out;
-                       cursor: pointer;"
-                [style.background]="selectedColors[data.column.dataField]?.size ? 'rgba(255, 0, 0, 0.1)' : 'transparent'"
-                title="Clear filters">
-                ❌ Clear
-              </button>
             </div>
           </div>
 
@@ -779,7 +784,13 @@
 <app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
 
 <app-admin-calloff-notes *ngIf="isShowCalloffNotespopupVisible"  [callRef]="callRef" (onClose)="closeCalloffNotes()"></app-admin-calloff-notes>
-<app-color-service-popup *ngIf="isShowColorsServicepopupVisible" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeColorService()"></app-color-service-popup>
+<app-color-service-popup
+  *ngIf="isShowColorsServicepopupVisible"
+  [plotId]="plotId"
+  (MainGridUpdated)="MainGridUpdated()"
+  (onClose)="closeColorService()"
+  (onColorsSaved)="onColorsSaved()">
+</app-color-service-popup>
 <app-add-service-multiPlots *ngIf="isShowAddServiceMultiplePlotPopupVisible" [copiedRows]="copiedRows" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeAddServiceMultiplePlot()"></app-add-service-multiPlots>
 
 <app-admin-calloff-notes

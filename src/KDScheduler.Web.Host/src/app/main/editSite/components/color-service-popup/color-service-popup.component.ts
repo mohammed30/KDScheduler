@@ -23,9 +23,11 @@ export class colorServiceComponent implements OnChanges, OnInit {
   @Input() isPopupVisible: boolean;
   // @Input() isColorPopupVisible = false;
   @Input() currentColor = '';
+  @Input() plotId: string;
   @Input() plotData:  plotModel;
   @Output() onSelectedColor = new EventEmitter<number[]>();
   @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
+  @Output() onColorsSaved = new EventEmitter<void>();
 
   isShowColorsServicepopupVisible: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
@@ -118,6 +120,7 @@ saveColors() {
       this.MainGridUpdated.emit();
       this.isPopupVisible = false;
       this.onClose.emit(true);
+      this.onColorsSaved.emit();
     })
     .catch(() => {
       this._schedulerCommand.ShowMessage('Failed to save Plot colors.', MessagesTypes.error);
