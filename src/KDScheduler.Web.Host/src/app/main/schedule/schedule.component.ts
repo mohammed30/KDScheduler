@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Injector, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -19,7 +19,6 @@ import { VCalloffService } from './models/vcall-off-service-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { SchedulerMapperService } from './services/scheduler-mapper.service';
-import { DateTime } from 'luxon';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -29,8 +28,7 @@ const appointmentClassName = '.dx-scheduler-appointment';
   styleUrls: ['./schedule.component.css'],
   animations: [appModuleAnimation()],
 })
-export class ScheduleComponent extends AppComponentBase implements OnDestroy {
-  @Output() onTaskSelected = new EventEmitter<number>();
+export class ScheduleComponent extends AppComponentBase implements OnInit, OnDestroy {
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
   disabled = true;
@@ -69,8 +67,11 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     public _schedulerUtilities: SchedulerUtilitiesService,
   ) {
     super(injector);
+  }
+
+  ngOnInit(): void {
     this.fullScreenMode();
-    _schedulerUtilities.onRefreshEvent(cdr, this.scheduler);
+    this._schedulerUtilities.onRefreshEvent(this.cdr, this.scheduler);
     this.onAppointmentDragEnd = this.onAppointmentDragEnd.bind(this);
     this.onAppointmentDragMove = this.onAppointmentDragMove.bind(this);
     this.onAppointmentDragStart = this.onAppointmentDragStart.bind(this);
@@ -926,23 +927,19 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   //---------------------------------------------------------------------------------------------------------------
-  ngOnDestroy(): void {
-    this.scheduler.instance.dispose();
-    this._schedulerUtilities.applicators = [];
-    this._schedulerUtilities.outStandingTasks = [];
-    this._schedulerUtilities.cancellationTasks = [];
-    this._schedulerUtilities.currentTasks = [];
-    this._schedulerUtilities.cancellTasks = [];
-    this._schedulerUtilities.customerList = [];
-    this.popupInOfficeData = null;
-    this._schedulerUtilities.appointmentsData = [];
+  ngOnDestroy() {
     this.isPopupInOfficeVisible = false;
-    this._schedulerUtilities.outStandingTasksForPopup = [];
-    this._schedulerUtilities.highlightedCallOff = null;
-    this._schedulerUtilities.isPopupDetailforSelectedTaskVisible = false;
-    this._schedulerUtilities.selectedAppointment = null;
     this.isPopupEditCallOffVisible = false;
     this.isPopupEditMeetingVisible = false;
     this.selectedAppointmentToUpdate = new Appointment();
+
+    // Consider commenting these out to check if it fixes the issue
+    // this._schedulerUtilities.applicators = [];
+    // this._schedulerUtilities.outStandingTasks = [];
+    // this._schedulerUtilities.cancellationTasks = [];
+    // this._schedulerUtilities.currentTasks = [];
+    // this._schedulerUtilities.appointmentsData = [];
+    // this._schedulerUtilities.outStandingTasksForPopup = [];
+    // this._schedulerUtilities.selectedAppointment = null;
   }
 }

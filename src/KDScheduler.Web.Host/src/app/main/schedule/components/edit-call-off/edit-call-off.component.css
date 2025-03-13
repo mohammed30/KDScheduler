@@ -1,0 +1,25 @@
+:host ::ng-deep .edit-calloff-popup {
+  .dx-popup-content {
+    background-color: #f8fafc;
+  }
+
+  .dx-texteditor {
+    border-radius: 0.375rem;
+  }
+
+  .dx-texteditor-input {
+    padding: 8px 12px;
+  }
+
+  .dx-button {
+    border-radius: 0.375rem;
+  }
+
+  .dx-accordion-item-title {
+    transition: all 0.2s;
+  }
+
+  .dx-accordion-item-title:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+}
