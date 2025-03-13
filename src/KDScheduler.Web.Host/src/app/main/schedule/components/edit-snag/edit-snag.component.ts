@@ -1,21 +1,20 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { catchError, forkJoin, of, take } from 'rxjs';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { forkJoin, catchError, of, take } from 'rxjs';
+import { CalloffDto } from '@shared/service-proxies/service-proxies';
 import { CallOffType } from '../../Enums/call-off-type';
-import { Appointment } from '../../models/calloff-model';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
+import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.service';
-import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
-import { CalloffDto } from '@shared/service-proxies/service-proxies';
+import { Appointment } from '../../models/calloff-model';
 
 @Component({
-  selector: 'app-edit-or-add-snag-calloff',
-  templateUrl: './edit-or-add-snag-calloff.component.html',
-  styleUrls: ['./edit-or-add-snag-calloff.component.css'],
+  selector: 'app-edit-snag',
+  templateUrl: './edit-snag.component.html',
+  styleUrls: ['./edit-snag.component.css'],
 })
-export class EditOrAddSnagCalloffComponent implements OnInit {
+export class EditSnagComponent implements OnInit {
   @Input() isPopupVisible: boolean;
-  @Input() addNewSnag: boolean;
   @Input() callOffData: Appointment;
 
   @Output() onClose = new EventEmitter<{ appointment: Appointment; cancel: boolean }>();
@@ -41,7 +40,6 @@ export class EditOrAddSnagCalloffComponent implements OnInit {
     icon: 'close',
     onClick: () => this.closePopup(true),
   };
-
   saveButtonOptions = {
     stylingMode: 'contained',
     text: 'Save',
@@ -49,6 +47,7 @@ export class EditOrAddSnagCalloffComponent implements OnInit {
     onClick: () => this.save(),
     icon: () => (this.isSaving ? 'spinner' : 'check'),
   };
+
   constructor(
     private _schedulerQuery: schedulerQueryService,
     private _schedulerMapper: SchedulerMapperService,
@@ -79,8 +78,6 @@ export class EditOrAddSnagCalloffComponent implements OnInit {
         this.plotsList = plots;
         this.originalCallOffs = originalCallOffs;
         this.originalCallOffId = originalCallOffId;
-        console.log(this.originalCallOffs.map((callOff) => callOff.id));
-        console.log(this.originalCallOffId);
         this.isAllDataLoaded = true;
       });
   }
@@ -101,13 +98,10 @@ export class EditOrAddSnagCalloffComponent implements OnInit {
     }
 
     this.isSaving = true;
+    this.callOffData.plot_description = this.selectedPlots.join(', ');
     const model = this._schedulerMapper.mapAppointmentModelToCallOffDtoModel(this.callOffData);
 
-    if (this.addNewSnag) {
-      // TODO: Implement add new snag logic
-    } else {
-      this.updateExistingSnag(model);
-    }
+    this.updateExistingSnag(model);
   }
 
   private hasTimeSlotOverlap(ownerId: number): boolean {

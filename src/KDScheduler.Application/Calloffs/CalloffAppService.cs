@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
@@ -1347,16 +1348,42 @@ public class CallOffAppService(
             await CurrentUnitOfWork.SaveChangesAsync();
         }
 
-        try
+        var callOffO = ObjectMapper.Map<CallOff>(model);
+        await ProcessPlotAssignments(model.plot_description, model.siteid, callOffO.Id);
+        var exists = await CallOffSnagsRepository.FirstOrDefaultAsync(s =>
+            s.SnagCallOffId == callOffO.Id
+        );
+        if (exists is not null && exists.OriginalCallOffId != originalCallOffId)
         {
-            var callOffO = ObjectMapper.Map<CallOff>(model);
-            await ProcessPlotAssignments(model.plot_description, model.siteid, callOffO.Id);
-            await ProcessSnags(originalCallOffId, callOffO);
-            await CurrentUnitOfWork.SaveChangesAsync();
+            var originalCallOff = await callOffRepository.FirstOrDefaultAsync(c =>
+                c.Id == originalCallOffId
+            );
+
+            await CallOffSnagsRepository.DeleteAsync(exists);
+
+            var logMessage =
+                $"Original CallOff updated: Previous Ref [{exists.OriginalCallRef}], New Ref [{originalCallOff?.callref}]";
+            await LogAudit(callOffO, logMessage);
         }
-        catch (Exception ex)
+
+        await ProcessSnags(originalCallOffId, callOffO);
+        await CurrentUnitOfWork.SaveChangesAsync();
+    }
+
+    public async Task RemoveSnagsFromCallOffSnags(int snagId, int originalId)
+    {
+        var originalCallOff = await callOffRepository.FirstOrDefaultAsync(c => c.Id == originalId);
+        var exists = await CallOffSnagsRepository.FirstOrDefaultAsync(s =>
+            s.OriginalCallOffId == originalId && s.SnagCallOffId == snagId
+        );
+
+        if (exists is not null)
         {
-            throw;
+            await CallOffSnagsRepository.DeleteAsync(exists);
+
+            var logMessage = $"Snag CallOff deleted: Snag Ref [{exists.SnagCallRef}]";
+            await LogAudit(originalCallOff, logMessage);
+            await CurrentUnitOfWork.SaveChangesAsync();
         }
     }
 
@@ -1756,6 +1783,10 @@ public class CallOffAppService(
                 };
 
                 await CallOffSnagsRepository.InsertAsync(newSnag);
+
+                var logMessage =
+                    $"Snag CallOff added: Original Ref [{originalCallOff.callref}], Snag Ref [{callOff.callref}]";
+                await LogAudit(originalCallOff, logMessage);
             }
         }
     }
@@ -2924,6 +2955,10 @@ public class CallOffAppService(
                 };
 
                 await CallOffSnagsRepository.InsertAsync(newSnag);
+                var logMessage =
+                    $"Snag CallOff added: Original Ref [{originalCallOff.callref}], Snag Ref [{snag.callref}]";
+
+                await LogAudit(ObjectMapper.Map<CallOff>(originalCallOff), logMessage);
             }
         }
 

@@ -15,18 +15,18 @@ import { EditCallOffComponent } from '../components/edit-call-off/edit-call-off.
 import { EditMeetingCallOffComponent } from '../components/edit-meeting-call-off/edit-meeting-call-off.component';
 import { AdminCalloffNotesComponent } from '../components/admin-calloff-notes/admin-calloff-notes.component';
 import { MoreDetailForCallOffComponent } from '../components/more-detail-for-callOff/more-detail-for-callOff.component';
-import { EditOrAddSnagCalloffComponent } from '../components/edit-or-add-snag-calloff/edit-or-add-snag-calloff.component';
 import { ConfirmationPopupComponent } from '../components/confirmation-popup/confirmation-popup.component';
 import { CallOffColorComponent } from '../components/call-off-color/call-off-color.component';
 import { SchedulerUtilitiesService } from '../services/scheduler-utilities.service';
 import { SchedulerMapperService } from '../services/scheduler-mapper.service';
 import { SchedulerAccordionComponent } from '../components/scheduler-accordion/scheduler-accordion.component';
-import { BrowserModule } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
+import { EditSnagComponent } from '../components/edit-snag/edit-snag.component';
 
 @NgModule({
   providers: [schedulerQueryService, SchedulerMapperService, schedulerCommandService, SchedulerUtilitiesService],
   declarations: [
+    EditSnagComponent,
     ScheduleComponent,
     EditCallOffComponent,
     CallOffColorComponent,
@@ -41,9 +41,8 @@ import { CommonModule } from '@angular/common';
     MoreDetailForCallOffComponent,
     CustomerSummaryPopupComponent,
     OutstandingTaskPopupComponent,
-    EditOrAddSnagCalloffComponent,
   ],
   imports: [AppSharedModule, ScheduleRoutingModule, DevExtreemModule, CommonModule],
-  exports: [EditOrAddSnagCalloffComponent, DeletedCalloffsComponent],
+  exports: [DeletedCalloffsComponent],
 })
 export class ScheduleModule {}

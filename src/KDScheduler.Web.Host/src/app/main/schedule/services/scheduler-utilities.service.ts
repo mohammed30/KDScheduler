@@ -43,7 +43,7 @@ export class SchedulerUtilitiesService {
   appointmentsData: Appointment[] = [];
   customerList: customerListModel[] = [];
   readonly draggingGroupName = 'tasksGroup';
-  currentDate: Date = new Date(defaultDate);
+  currentDate: Date = new Date();
   outStandingTasksForPopup: tasksModel[] = [];
   highlightedCallOff: Appointment | null = null;
   readonly DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
