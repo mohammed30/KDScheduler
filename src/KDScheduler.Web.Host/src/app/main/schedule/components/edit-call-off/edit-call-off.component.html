@@ -158,11 +158,13 @@
             *ngIf="availableSnags.length > 0 && callOffData.typeId !== CallOffType.SnagCallOff"
             icon="plus"
             type="default"
-            [stylingMode]="'contained'"
+            stylingMode="text"
             (onClick)="isAddSnagPopupVisible = true"
-            class="bg-amber-100 hover:bg-amber-200"
           ></dx-button>
-          <i class="dx-icon dx-icon-warning text-amber-500"></i>
+          <i
+            *ngIf="availableSnags.length === 0 && callOffData.typeId === CallOffType.SnagCallOff"
+            class="dx-icon dx-icon-warning text-amber-500"
+          ></i>
           <span class="font-medium text-amber-900">{{ item.title }}</span>
         </div>
       </div>
@@ -187,7 +189,12 @@
 
             <!-- Delete Button Template -->
             <div *dxTemplate="let data of 'deleteTemplate'">
-              <dx-button (onClick)="removeSnag($event, data.data)" type="danger" icon="trash"></dx-button>
+              <dx-button
+                (onClick)="removeSnag($event, data.data)"
+                type="default"
+                stylingMode="text"
+                icon="trash"
+              ></dx-button>
             </div>
           </dx-data-grid>
         </div>

@@ -16,7 +16,7 @@ import { SchedulerMapperService } from './scheduler-mapper.service';
 import { AppointmentCondition } from '../Enums/appointment-condition';
 import { moreDetailCallOffPopupParamters } from '../models/callOff-models-for-detail';
 
-const defaultDate = ''; //'2021-11-15T00:00:00.000Z';
+const defaultDate = '2021-11-15T00:00:00.000Z';
 @Injectable()
 export class SchedulerUtilitiesService {
   endDate!: Date;

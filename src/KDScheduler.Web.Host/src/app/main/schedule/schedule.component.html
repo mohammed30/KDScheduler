@@ -3,8 +3,8 @@
     <div class="kt-subheader kt-grid__item">
       <div [class]="containerClass">
         <div class="kt-subheader__main">
-          <h3 class="kt-subheader__title" [class.hidden]="isFullScreenMode">
-            <span>{{ 'Schedule' | localize }}</span>
+          <h3 class="kt-subheader__title my-4" [class.hidden]="isFullScreenMode">
+            {{ 'Schedule' | localize }}
           </h3>
         </div>
       </div>
@@ -34,7 +34,7 @@
             [ngClass]="{
               'w-full': isFullScreenMode,
               'w-4/5': !isFullScreenMode,
-              'h-[calc(100vh-245px)]': !isFullScreenMode,
+              'h-[calc(100vh-262px)]': !isFullScreenMode,
               'h-[calc(100vh-63px)]': isFullScreenMode,
             }"
             class="bg-white rounded-lg border border-slate-200"

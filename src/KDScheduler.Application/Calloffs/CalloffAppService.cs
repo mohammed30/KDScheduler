@@ -2955,6 +2955,10 @@ public class CallOffAppService(
                 };
 
                 await CallOffSnagsRepository.InsertAsync(newSnag);
+                var logMessage =
+                    $"Snag CallOff added: Original Ref [{originalCallOff.callref}], Snag Ref [{snag.callref}]";
+
+                await LogAudit(ObjectMapper.Map<CallOff>(originalCallOff), logMessage);
             }
         }
 
