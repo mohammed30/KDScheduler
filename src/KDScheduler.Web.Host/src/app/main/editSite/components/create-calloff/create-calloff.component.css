@@ -1,4 +1,4 @@
-/* create-reminder.component.css */
+create-reminder.component.css
 .popup-content {
     display: flex;
     justify-content: space-between;
@@ -25,4 +25,9 @@
   .drawer-content {
     padding: 20px;
     width: 100%;
+  }
+  .grid-container {
+    height: 100vh; /* Full viewport height */
+    display: flex;
+    flex-direction: column;
   }

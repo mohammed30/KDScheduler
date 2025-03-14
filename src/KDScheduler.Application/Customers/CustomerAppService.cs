@@ -1233,7 +1233,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         {
             var query = _calloffRepository.GetAll()
                                    .Where(ps => ps.siteid == insiteid &&
-                 (ps.status == 4 || ps.status == 6) && (ps.typeid == 0 || ps.typeid == 9) &&
+                 (ps.status == 9) && (ps.typeid == 0 || ps.typeid == 9) &&
                  ps.deleted == 0);
             var totalCount = await query.CountAsync();
             var dbList = await query.ToListAsync();
@@ -1346,7 +1346,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             var query = _calloffRepository.GetAll()
                                    .Where(ps => ps.siteid == insiteid && ps.deleted == 0
           && (ps.typeid == 0 || ps.typeid == 9)
-          && (ps.status == 4 || ps.status == 6));
+          && (ps.status == 4 || ps.status == 6)).OrderByDescending(ps => ps.Id); ;
             var totalCount = await query.CountAsync();
             var dbList = await query.ToListAsync();
 
@@ -1841,6 +1841,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new UserFriendlyException("An error occurred while fetching filtered grid data.");
         }
     }
+
+
 
     // Main method that decides which function to call
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetGridDetailsPaged(

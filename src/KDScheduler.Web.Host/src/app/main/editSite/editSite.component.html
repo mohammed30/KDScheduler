@@ -330,7 +330,7 @@
           <div *dxTemplate="let data of 'colorHeaderTemplate'">
             <div style="display: flex; flex-direction: column; align-items: center;">
               <span style="font-weight: bold; margin-bottom: 8px;">{{ data.column.caption }}</span>
-              <div style="display: flex; align-items: center; gap: 4px;">
+              <div style="display: flex; align-items: center; gap: 4px;" *ngIf="hasValidColors(data.column.dataField)">
                 <div style="display: flex;">
                   <ng-container *ngFor="let color of getColorFromExtraInfo(data.column.dataField); let i = index">
                     <div 
@@ -344,9 +344,10 @@
                   </ng-container>
                 </div>
                 <button 
+                  *ngIf="selectedColors[data.column.dataField]?.size > 0"
                   (click)="applyColorFilter(data.column.dataField)"
                   style="border: 1px solid #ddd; 
-                         background: transparent;
+                         background: #ff4d4f;
                          cursor: pointer;
                          width: 20px;
                          height: 20px;
@@ -357,10 +358,8 @@
                          align-items: center;
                          justify-content: center;
                          transition: all 0.2s ease-in-out;
-                         color: #666;"
-                  [style.background]="selectedColors[data.column.dataField]?.size ? '#ff4d4f' : 'white'"
-                  [style.color]="selectedColors[data.column.dataField]?.size ? 'white' : '#666'"
-                  [style.borderColor]="selectedColors[data.column.dataField]?.size ? '#ff4d4f' : '#ddd'"
+                         color: white;
+                         border-color: #ff4d4f;"
                   title="Clear filters">
                   ❌
                 </button>
@@ -371,29 +370,30 @@
           <!-- Grid Settings -->
           <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
           <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
-          <dxo-paging [pageSize]="10"></dxo-paging>
+          <dxo-paging [enabled]="true" [pageSize]="pageSize"></dxo-paging>
           <dxo-pager
             [visible]="true"
-            displayMode="full"
             [allowedPageSizes]="allowedPageSizes"
             [showPageSizeSelector]="true"
-            [showInfo]="true"
             [showNavigationButtons]="true"
+            [showInfo]="true"
+            displayMode="full"
+            [infoText]="'Page {0} of {1} ({2} items)'"
           ></dxo-pager>
-        
           <dxo-toolbar>
             <dxi-item location="before">
               <div *dxTemplate>
                 <dx-button
-                  text="Select All"
+                  text="Select All Page"
                   width="130"
                   [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
                   type="default"
-                  (onClick)="selectAll()"
+                  (onClick)="selectAllPage()"
                   stylingMode="contained"
                 ></dx-button>
               </div>
             </dxi-item>
+            
             <dxi-item location="before">
               <div *dxTemplate>
                 <dx-button
@@ -465,18 +465,7 @@
                     {{ tab.label }}
                   </button>
                 </div>
-                <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'"> -->
-                <!-- <p>{{ tab.content }}</p> -->
-                <!-- Tab Content with Edit Option -->
-                <!-- <div *ngFor="let tab of tabs" class="tab-content" [style.display]="tab === activeTab ? 'block' : 'none'">
-                
           
-                <dx-text-area
-                  [(value)]="activeTab.content"
-
-                  autoResizeEnabled="true"
-                  [inputAttr]="{ 'aria-label': 'Tab Content' }"
-                ></dx-text-area> -->
                 <div
                   *ngFor="let tab of tabs"
                   class="tab-container"
@@ -781,7 +770,7 @@
 ></app-edit-call-off-site>
 <!-- <app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site> -->
 <app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
-<app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
+<app-create-caloff *ngIf="isShowCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
 
 <app-admin-calloff-notes *ngIf="isShowCalloffNotespopupVisible"  [callRef]="callRef" (onClose)="closeCalloffNotes()"></app-admin-calloff-notes>
 <app-color-service-popup
