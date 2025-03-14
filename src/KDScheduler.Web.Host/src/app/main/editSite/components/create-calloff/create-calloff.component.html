@@ -227,6 +227,18 @@
   </div>
 </dx-drawer>
  
+<!-- <div class="flex gap-4 items-center">
+  <div class="flex gap-2 items-center w-full overflow-x-auto whitespace-nowrap border rounded-lg p-3">
+    <ng-container *ngFor="let color of colors">
+      <dx-button
+        class="w-8 h-8 shadow-sm rounded-full border"
+        [stylingMode]="'text'"
+        [elementAttr]="{ style: 'background: ' + getGradientColor(color.rgb) }"
+        [hint]="color.colour"
+      ></dx-button>
+    </ng-container>
+  </div>
+</div> -->
 
   <dxi-toolbar-item
     widget="dxButton"

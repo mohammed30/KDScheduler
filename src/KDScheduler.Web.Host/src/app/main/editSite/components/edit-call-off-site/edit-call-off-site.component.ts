@@ -32,6 +32,7 @@ export class EditCallOffSiteComponent  implements OnInit {
   @Input() callOffData: calloffUpdateModel;
   @Input() plotId :string;
   employees: Tab[];
+  colors: ColoursDto[];
   callOffServices: any;
   updatedService: VCalloffService[] = [];
   isColorPopupVisible: boolean = false;
@@ -87,23 +88,40 @@ export class EditCallOffSiteComponent  implements OnInit {
   }
 
   constructor(
-    private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private TabService: TabService,private _schedulerMapper: SchedulerMapperService, private _scedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
+    private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,private TabService: TabService,private _schedulerMapper: SchedulerMapperService, private _schedulerQuery: schedulerQueryService,private _schedulerCommand: schedulerCommandService,public _schedulerUtilities: SchedulerUtilitiesService,
   ) {
     this.employees = TabService.getEmployees();
   }
   ngOnInit(): void {
+    debugger;
     // this.callOffData.siteId ="544";
     this.GetSitePartCompleteById(this.callOffData.siteId);
     // this.GetSiteExestingCalloffById(this.callOffData.siteId);
     this.loadCallOffServices();
+    if (this.callOffData.callRef && this.callOffData.callRef !== 0) {
     this.GetCalloffDetails(this.callOffData.callRef.toString());
+    this.loadColors();
+    }
+    
   }
 
   ngOnChanges(): void {
     this.loadCallOffServices();
-    // if (this.callOffData.colors.trim()) this.loadColors();
+    if (this.callOffData.colors.trim()) this.loadColors();
   }
-      
+  private loadColors(): void {
+    this._schedulerQuery
+      .GetColorsCallOffFromPlotServices(this.callOffData.callRef)
+      .pipe(take(1))
+      .subscribe({
+        next: (res) => {
+          this.colors = res;
+        },
+        error: (err) => {
+          console.error('Error loading colors:', err);
+        },
+      });
+  } 
   GetSitePartCompleteById(siteId: string) {
     this._EditSiteAppServiceProxy.GetSitePartCompleteById(siteId).subscribe({
      next: (response) => {
@@ -182,7 +200,7 @@ export class EditCallOffSiteComponent  implements OnInit {
         });
   }
   loadCallOffServices() {
-    this._scedulerQuery
+    this._schedulerQuery
       .getVCallOffServices(this.callOffData.callRef)
       .pipe(take(1))
       .subscribe((services) => {

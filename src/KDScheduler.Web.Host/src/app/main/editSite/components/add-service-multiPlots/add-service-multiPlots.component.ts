@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { EditSiteAppServiceProxy, TaskStatus } from '../../editSite.service';
@@ -12,6 +12,7 @@ import { DateTime } from 'luxon';
 import { MessagesTypes } from '@app/main/schedule/Enums/dev-extreeme-meesages';
 import { PlotServiceData } from '../../models/PlotServiceData';
 import { DxDataGridComponent } from '@node_modules/devextreme-angular';
+import { VCalloffService } from '@app/main/schedule/models/vcall-off-service-model';
 @Component({
   selector: 'app-add-service-multiPlots',
   templateUrl: './add-service-multiPlots.component.html',
@@ -39,7 +40,18 @@ export class AddServiceMultiPlotsComponent implements OnInit ,OnChanges {
 pl :  Plot_serviceDto;
   AllServiceDataSources: any;
   dynamicColumns: any[]  = []; 
-  constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,
+  callOffServices: any;
+  // totalPrice: any;
+  private _totalPrice: number = 0;
+  get totalPrice(): number {
+    return this._totalPrice;
+  }
+
+  set totalPrice(value: number) {
+    this._totalPrice = value;
+  }
+
+  constructor(private _schedulerCommand: schedulerCommandService,private _schedulerQuery: schedulerQueryService,private cdr: ChangeDetectorRef,
     private _EditSiteAppServiceProxy: EditSiteAppServiceProxy,public _schedulerUtilities: SchedulerUtilitiesService
      ) {}
   ngOnChanges(changes: SimpleChanges): void {
@@ -234,7 +246,7 @@ debugger
               container.appendChild(headerDiv);
           }
       });
-
+      this.cdr.detectChanges(); // **Ensure UI Updates**
       // console.log('Added Service Column Group:', serviceName);
   }
 
@@ -266,6 +278,52 @@ debugger
       );
   });
 }
+// onRowUpdating(e: any): void {
+//   debugger
+//     const updatedData = e.newData as VCalloffService;
+//     const existingData = e.oldData as VCalloffService;
+
+//     const newQty = updatedData.qty ?? existingData.qty;
+//     const newUnitCost = updatedData.unitCost ?? existingData.unitCost;
+
+//     if (this.validateRowUpdate(newQty, newUnitCost)) {
+//       const newPrice = (newQty || 0) * (newUnitCost || 0);
+//       existingData.price = newPrice;
+
+//       // const existingServiceIndex = this.updatedService.findIndex((x) => x.id === existingData.id);
+//       // if (existingServiceIndex === -1) {
+//       //   this.updatedService.push(existingData);
+//       // } else {
+//       //   this.updatedService[existingServiceIndex] = existingData;
+//       // }
+
+//       this.updateRowData(existingData, updatedData, newPrice);
+//     }
+//   }
+
+  private validateRowUpdate(newQty: number, newUnitCost: number): boolean {
+    if (newUnitCost < 0) {
+      this._schedulerCommand.ShowMessage('Invalid value: Unit cost cannot be negative.', MessagesTypes.error);
+      return false;
+    }
+
+    if (newQty < 0) {
+      this._schedulerCommand.ShowMessage('Invalid value: Quantity cannot be negative.', MessagesTypes.error);
+      return false;
+    }
+
+    return true;
+  }
+
+  private updateRowData(existingData: VCalloffService, updatedData: VCalloffService, newPrice: number): void {
+    const rowIndex = this.callOffServices.findIndex((row) => row.id === existingData.id);
+    if (rowIndex !== -1) {
+      this.callOffServices[rowIndex] = { ...existingData, ...updatedData, price: newPrice };
+    }
+
+    this.callOffServices = [...this.callOffServices];
+    this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
+  }
 
 deleteColumn(serviceName: string): void {
   console.log('Deleting service:', serviceName);
@@ -301,28 +359,58 @@ debugger
   // ✅ Refresh grid to apply changes
   this.refreshGrid();
 }
+onRowUpdating(e: any): void {
+  // console.log('📢 Row Updating:', e);
+  if (!e.oldData || !e.newData) return;
+
+  // const changedField = Object.keys(e.newData)[0]?.replace(/\s+/g, '_'); 
+  const changedField = Object.keys(e.newData)[0]; 
+
+  if (!changedField) return;
+
+  // console.log(`🛠️ Changed Field: ${changedField}`);
+
+  const baseField = changedField.replace('_unit_cost', '').replace('_qty', '');
+  const unitCostKey = `${baseField}_unit_cost`;
+  const qtyKey = `${baseField}_qty`;
+  const totalPriceKey = `${baseField}_totalPrice`;
+
+  const unitCost = e.oldData[unitCostKey] ?? 0;
+  const qty = e.newData[qtyKey] !== undefined ? e.newData[qtyKey] : e.oldData[qtyKey] ?? 0;
+
+  // console.log(`✅ unitCostKey: ${unitCostKey}, qtyKey: ${qtyKey}, totalPriceKey: ${totalPriceKey}`);
+  // console.log(`🎯 unitCost: ${unitCost}, qty: ${qty}`);
+  // debugger;
+
+  e.newData[totalPriceKey] = (unitCost * qty).toFixed(2);
+
+  // console.log(`💰 Updated Price for ${totalPriceKey}: ${e.newData[totalPriceKey]}`);
+}
+
 
 onCellValueChanged(e: any): void {
   console.log('📢 Cell Value Changed:', e);
+  debugger;
+  // if (!e.data || !e.column) return;
 
-  if (!e.data || !e.column) return;
-
-  // ✅ Trim extra spaces and normalize the column name
-  const cleanField = e.column.dataField.replace(/\s+/g, ''); // Remove all spaces
+  const cleanField = e.column.dataField.replace(/\s+/g, '');
   const baseField = cleanField.replace('_unit_cost', '').replace('_qty', '');
 
-  // ✅ Get updated values
-  const unitCost = e.data[`${baseField}_unit_cost`] ?? 0;
-  const qty = e.data[`${baseField}_qty`] ?? 0;
+  const unitCostKey = `${baseField}_unit_cost`;
+  const qtyKey = `${baseField}_qty`;
+  const totalPriceKey = `${baseField}_totalPrice`;
 
-  // ✅ Update price dynamically
-  e.data[`${baseField}_totalPrice`] = (unitCost * qty).toFixed(2);
+  console.log(`🛠️ unitCostKey: ${unitCostKey}, qtyKey: ${qtyKey}, totalPriceKey: ${totalPriceKey}`);
 
-  console.log(`💰 Updated Price: ${e.data[`${baseField}_totalPrice`]}`);
+  const unitCost = e.data[unitCostKey] ?? 0;
+  const qty = e.data[qtyKey] ?? 0;
+  e.data[totalPriceKey] = (unitCost * qty).toFixed(2);
 
-  // ✅ Refresh the grid
+  console.log(`💰 Updated Price for ${totalPriceKey}: ${e.data[totalPriceKey]}`);
+
   this.refreshGrid();
 }
+
 
 
 

@@ -8,5 +8,6 @@ namespace KDScheduler.Customers
     {
         public int TotalCount { get; set; }
         public List<T> Data { get; set; }
+        public string ExtraInfo { get; set; } 
     }
 }

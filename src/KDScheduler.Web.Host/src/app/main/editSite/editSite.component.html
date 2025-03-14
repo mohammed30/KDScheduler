@@ -262,176 +262,178 @@
                 </div>
               </div>
 
-              <div name="grid">
-                <dx-data-grid
-                  [height]="200"
-                  [dataSource]="SiteContactDataSource"
-                  [showBorders]="true"
-                  [columnAutoWidth]="true"
-                  [columnHidingEnabled]="true"
-                  [allowColumnResizing]="true"
-                  (onRowInserted)="onRowInserted($event)"
-                  (onRowUpdated)="onRowUpdated($event)"
-                  (onRowRemoved)="onRowRemoved($event)"
-                  keyExpr="Site_Contact_id"
-                >
-                  <dxo-editing
-                    mode="row"
-                    [allowUpdating]="true"
-                    [allowDeleting]="true"
-                    [allowAdding]="true"
-                  ></dxo-editing>
-                  <dxi-column dataField="Site_Contact_id" [visible]="false" caption="ID"></dxi-column>
-                  <dxi-column dataField="fullName" caption="Contact"></dxi-column>
-                  <dxi-column dataField="position" caption="Position"></dxi-column>
-                  <dxi-column dataField="telephone" caption="Phone"></dxi-column>
-                  <dxi-column dataField="fax" caption="Fax"></dxi-column>
-                  <dxi-column dataField="email" caption="Email"></dxi-column>
-                  <dxi-column dataField="notes"></dxi-column>
-                </dx-data-grid>
-              </div>
+
+            <div name="grid">
+              <dx-data-grid
+                [height]="200"
+                [dataSource]="SiteContactDataSource"
+                [showBorders]="true"
+                [columnAutoWidth]="true"
+                [columnHidingEnabled]="true"
+                [allowColumnResizing]="true"
+                (onRowInserted)="onRowInserted($event)"
+                (onRowUpdated)="onRowUpdated($event)"
+                (onRowRemoved)="onRowRemoved($event)"
+                keyExpr="Site_Contact_id"
+              >
+                <dxo-editing mode="row" [allowUpdating]="true" [allowDeleting]="true" [allowAdding]="true"></dxo-editing>
+                <dxi-column dataField="Site_Contact_id" [visible]="false" caption="ID"></dxi-column>
+                <dxi-column dataField="fullName"   caption="Contact"></dxi-column>
+                <dxi-column dataField="position" caption="Position"></dxi-column>
+                <dxi-column dataField="telephone" caption="Phone"></dxi-column>
+                <dxi-column dataField="fax" caption="Fax"></dxi-column>
+                <dxi-column dataField="email" caption="Email"></dxi-column>
+                <dxi-column dataField="notes"></dxi-column>
+              </dx-data-grid>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="contacts-section">
-          <!-- <div class="color-filters-container">
-          <div *ngFor="let key of getServiceColumns()" class="color-filter">
-            <span class="column-title">{{ key }}</span>
-            <div class="color-buttons">
+      <div class="contacts-section">
+        
+        <div>
+          <dx-data-grid
+          id="MainGrid"
+          #MainGrid
+          [dataSource]="MainGridDataSource"
+          (onContentReady)="onContentReady($event)"
+          [remoteOperations]="true"
+          [showBorders]="true"
+          [allowColumnReordering]="true"
+          [columnAutoWidth]="true"
+          [columnHidingEnabled]="true"
+          (onCellClick)="onCellClick($event)"
+          (onCellContextMenu)="onCellContextMenu($event)"
+          (onRowPrepared)="onRowPrepared($event)"
+          (onContextMenuPreparing)="onContextMenuPreparing($event)"
+          (onSelectionChanged)="onRowSelectionChanged($event)"
+          [allowColumnResizing]="true"
+        >
+          <!-- Fixed columns without color headers -->
+          <dxi-column dataField="plotid" caption="Plot ID" [visible]="false"></dxi-column>
+          <dxi-column dataField="plot_Number" caption="Plot Number" [allowFiltering]="true"></dxi-column>
+          <dxi-column dataField="house_Type" caption="House Type" [allowFiltering]="true"></dxi-column>
+
+          <!-- Service columns with color headers -->
+          <dxi-column 
+            *ngFor="let service of serviceColumns"
+            [dataField]="service"
+            [caption]="service"
+            [headerCellTemplate]="'colorHeaderTemplate'"
+            [allowFiltering]="true"
+            [allowSorting]="false">
+            <dxo-header-filter [allowSearch]="true"></dxo-header-filter>
+          </dxi-column>
+
+          <!-- Header template for service columns -->
+          <div *dxTemplate="let data of 'colorHeaderTemplate'">
+            <div style="display: flex; flex-direction: column; align-items: center;">
+              <div style="display: flex; align-items: center; margin-bottom: 4px;">
+                <span>{{ data.column.caption }}</span>
+                <div style="display: flex; margin-left: 5px;">
+                  <ng-container *ngFor="let color of getColorFromExtraInfo(data.column.dataField); let i = index">
+                    <div 
+                      [style.background]="color"
+                      [style.borderRadius]="i === 0 ? '3px 0 0 3px' : i === getColorFromExtraInfo(data.column.dataField).length - 1 ? '0 3px 3px 0' : '0'"
+                      [style.borderLeft]="i === 0 ? '1px solid #ccc' : 'none'"
+                      style="width: 15px; height: 15px; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; border-right: 1px solid #ccc; cursor: pointer;"
+                      (click)="toggleColorFilter(color, data.column.dataField); $event.stopPropagation();">
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
               <button 
-                *ngFor="let colorId of colorFilters[key]"
-                class="color-toggle"
-                (click)="toggleColorFilter(colorId, key)">
-                {{ colorId }}
+                (click)="applyColorFilter(data.column.dataField)"
+                style="border: 1px solid #ddd; 
+                       background: transparent;
+                       cursor: pointer;
+                       padding: 2px 8px;
+                       font-size: 12px;
+                       border-radius: 4px;
+                       display: flex;
+                       align-items: center;
+                       justify-content: center;
+                       transition: all 0.2s ease-in-out;
+                       cursor: pointer;"
+                [style.background]="selectedColors[data.column.dataField]?.size ? 'rgba(255, 0, 0, 0.1)' : 'transparent'"
+                title="Clear filters">
+                ❌ Clear
               </button>
             </div>
           </div>
-        </div> -->
-          <div>
-            <dx-data-grid
-              id="MainGrid"
-              #MainGrid
-              [dataSource]="MainGridDataSource"
-              [remoteOperations]="true"
-              [showBorders]="true"
-              [columnAutoWidth]="true"
-              [columnHidingEnabled]="true"
-              (onCellClick)="onCellClick($event)"
-              (onCellContextMenu)="onCellContextMenu($event)"
-              (onRowPrepared)="onRowPrepared($event)"
-              (onContextMenuPreparing)="onContextMenuPreparing($event)"
-              (onSelectionChanged)="onRowSelectionChanged($event)"
-              (onContentReady)="onContentReady($event)"
-              [allowColumnResizing]="true"
-              (onSelectionChanged)="onSelectionChanged($event)"
-            >
-              <!-- <dxi-column dataField="plot_id" caption="Plot ID" [visible]="false"></dxi-column> -->
-              <!-- <dxi-column dataField="service_name" caption="Service" alignment="Center"></dxi-column> -->
 
-              <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
-              <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
-              <dxo-paging [pageSize]="10"></dxo-paging>
-              <dxo-pager
-                [visible]="true"
-                displayMode="full"
-                [showPageSizeSelector]="true"
-                [showInfo]="true"
-                [showNavigationButtons]="true"
-              ></dxo-pager>
-              <dxo-toolbar>
-                <dxi-item location="before">
-                  <div *dxTemplate>
-                    <dx-button
-                      text="Select All"
-                      width="130"
-                      [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
-                      type="default"
-                      (onClick)="selectAll()"
-                      stylingMode="contained"
-                    ></dx-button>
-                  </div>
-                </dxi-item>
-                <dxi-item location="before">
-                  <div *dxTemplate>
-                    <dx-button
-                      text="Deselect"
-                      type="default"
-                      [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
-                      stylingMode="contained"
-                      (onClick)="deselectAll()"
-                      width="130"
-                    ></dx-button>
-                  </div>
-                </dxi-item>
-                <!-- <dxi-item location="before">
-                <div *dxTemplate>
-                  <dx-button
-                    text="Show Legend"
-                    type="default"
-                    [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
-                    stylingMode="contained"
-                  ></dx-button>
-                </div>
-              </dxi-item> -->
-                <dxi-item location="after">
-                  <div class="legend-container">
-                    <div class="legend-item">
-                      <span class="legend-box Unscheduled"></span>
-                      Unscheduled
-                    </div>
-                    <div class="legend-item">
-                      <span class="legend-box Unassigned"></span>
-                      Unassigned
-                    </div>
-                    <div class="legend-item">
-                      <span class="legend-box Assigned"></span>
-                      Assigned
-                    </div>
-                    <div class="legend-item">
-                      <span class="legend-box PartAssigned"></span>
-                      Part Assigned
-                    </div>
-                    <div class="legend-item">
-                      <span class="legend-box Confirmed"></span>
-                      Confirmed
-                    </div>
-                    <div class="legend-item">
-                      <span class="legend-box PartComplete"></span>
-                      Part Complete
-                    </div>
-                    <div class="legend-item">
-                      <span class="legend-box Complete"></span>
-                      Complete
-                    </div>
-                    <!-- <div class="legend-item"><span class="legend-box CompleteSplit"></span> Complete Split</div> -->
-                    <div class="legend-item">
-                      <span class="legend-box Reminder"></span>
-                      Reminder
-                    </div>
-                  </div>
-                </dxi-item>
-              </dxo-toolbar>
-              <!-- <dxi-column dataField="plotid" caption="Plot ID" [visible]="false"></dxi-column> -->
-            </dx-data-grid>
-            <dx-load-panel
-              [visible]="loadIndicatorVisible"
-              [shading]="true"
-              [shadingColor]="'rgba(0, 0, 0, 0.4)'"
-              [position]="{ of: '#MainGrid' }"
-              [message]="'Loading...'"
-              [showPane]="true"
-              [showIndicator]="true"
-            ></dx-load-panel>
-            <dx-context-menu
-              [(visible)]="isContextMenuVisible"
-              [items]="contextMenuItems"
-              [disabled]="isDisabledMenu"
-              [target]="contextMenuTarget"
-              (onItemClick)="onContextMenuItemClick($event)"
-            ></dx-context-menu>
-          </div>
+          <!-- Grid Settings -->
+          <dxo-selection selectAllMode="allPages" showCheckBoxesMode="none" mode="multiple"></dxo-selection>
+          <dxo-scrolling rowRenderingMode="virtual"></dxo-scrolling>
+          <dxo-paging [pageSize]="10"></dxo-paging>
+          <dxo-pager
+            [visible]="true"
+            displayMode="full"
+            [allowedPageSizes]="allowedPageSizes"
+            [showPageSizeSelector]="true"
+            [showInfo]="true"
+            [showNavigationButtons]="true"
+          ></dxo-pager>
+        
+          <dxo-toolbar>
+            <dxi-item location="before">
+              <div *dxTemplate>
+                <dx-button
+                  text="Select All"
+                  width="130"
+                  [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
+                  type="default"
+                  (onClick)="selectAll()"
+                  stylingMode="contained"
+                ></dx-button>
+              </div>
+            </dxi-item>
+            <dxi-item location="before">
+              <div *dxTemplate>
+                <dx-button
+                  text="Deselect"
+                  type="default"
+                  [elementAttr]="{ class: '!bg-blue-500 !shadow-md hover:!bg-blue-600 !text-white !rounded' }"
+                  stylingMode="contained"
+                  (onClick)="deselectAll()"
+                  width="130"
+                ></dx-button>
+              </div>
+            </dxi-item>
+            <dxi-item location="after">
+              <div class="legend-container">
+                <div class="legend-item"><span class="legend-box Unscheduled"></span> Unscheduled</div>
+                <div class="legend-item"><span class="legend-box Unassigned"></span> Unassigned</div>
+                <div class="legend-item"><span class="legend-box Assigned"></span> Assigned</div>
+                <div class="legend-item"><span class="legend-box PartAssigned"></span> Part Assigned</div>
+                <div class="legend-item"><span class="legend-box Confirmed"></span> Confirmed</div>
+                <div class="legend-item"><span class="legend-box PartComplete"></span> Part Complete</div>
+                <div class="legend-item"><span class="legend-box Complete"></span> Complete</div>
+                <div class="legend-item"><span class="legend-box Reminder"></span> Reminder</div>
+              </div>
+            </dxi-item>
+          </dxo-toolbar>
+        </dx-data-grid>
+        
+          <dx-load-panel
+            [visible]="loadIndicatorVisible"
+            [shading]="true"
+            [shadingColor]="'rgba(0, 0, 0, 0.4)'"
+            [position]="{ of: '#MainGrid' }"
+            [message]="'Loading...'"
+            [showPane]="true"
+            [showIndicator]="true"
+          ></dx-load-panel>
+          <dx-context-menu
+            [(visible)]="isContextMenuVisible"
+            [items]="contextMenuItems"
+            [disabled]="isDisabledMenu"
+            [target]="contextMenuTarget"
+            (onItemClick)="onContextMenuItemClick($event)"
+          ></dx-context-menu>
         </div>
+      </div>
 
         <div class="contacts-section">
           <div class="notecontainer" style="display: flex; gap: 10px">
@@ -477,13 +479,17 @@
                 >
                   <!-- <h3>{{ tab.label }}</h3> -->
                   <dx-text-area
-                    [(value)]="tab.content"
-                    [autoResizeEnabled]="true"
-                    [inputAttr]="{ 'aria-label': tab.label }"
-                    class="full-size-textarea"
-                  ></dx-text-area>
-                  <!-- </div> -->
-                </div>
+                  #textArea
+                  [(value)]="tab.content"
+                  [inputAttr]="{ 'aria-label': tab.label }"
+                  class="full-size-textarea"
+                  [autoResizeEnabled]="true"
+                 
+                >
+                </dx-text-area>
+                
+                <!-- </div> -->
+ 
               </div>
             </div>
           </div>
@@ -491,6 +497,7 @@
       </div>
     </div>
   </div>
+ </div>
 
   <!-- The side drawer content -->
   <!-- style="width: 400px"  -->
@@ -768,17 +775,12 @@
   (onClose)="closeEditCalloff()"
 ></app-edit-call-off-site>
 <!-- <app-call-off-color-site *ngIf="isShowCalloffColorsSitepopupVisible" (onClose)="closeCalloffColors()"></app-call-off-color-site> -->
-<app-mainGrid-popup
-  *ngIf="isDoubleClickPopupVisible"
-  (onClose)="closeCalloffpopup()"
-  [popupData]="popupData"
-></app-mainGrid-popup>
-<app-create-caloff
-  *ngIf="isShowCreateCreatCallOffpopupVisible"
-  [callOffData]="callOffData"
-  (MainGridUpdated)="MainGridUpdated()"
-  (onClose)="closeAddCallOff()"
-></app-create-caloff>
+<app-mainGrid-popup *ngIf="isDoubleClickPopupVisible" (onClose)="closeCalloffpopup()" [popupData]="popupData"></app-mainGrid-popup>
+<app-create-caloff *ngIf="isShowCreateCreatCallOffpopupVisible" [callOffData]="callOffData" (MainGridUpdated)="MainGridUpdated()" (onClose)="closeAddCallOff()"></app-create-caloff>
+
+<app-admin-calloff-notes *ngIf="isShowCalloffNotespopupVisible"  [callRef]="callRef" (onClose)="closeCalloffNotes()"></app-admin-calloff-notes>
+<app-color-service-popup *ngIf="isShowColorsServicepopupVisible" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeColorService()"></app-color-service-popup>
+<app-add-service-multiPlots *ngIf="isShowAddServiceMultiplePlotPopupVisible" [copiedRows]="copiedRows" [plotData]="plotData" (MainGridUpdated)="MainGridUpdated()"  (onClose)="closeAddServiceMultiplePlot()"></app-add-service-multiPlots>
 
 <app-admin-calloff-notes
   *ngIf="isShowCalloffNotespopupVisible"

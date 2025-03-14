@@ -20,6 +20,14 @@ export interface PagedResult<T> {
 }
 
 export class DataSourceforGrid {
-  key: string;
-  load: (loadOptions: getDeletedTasksModel) => Promise<getDeletedTasksModel>;
+  key?: string;
+  load?: (loadOptions: any) => Promise<any>;
+  data: any[];
+  totalCount: number;
+  extraInfo?: string;
+
+  constructor() {
+    this.data = [];
+    this.totalCount = 0;
+  }
 }

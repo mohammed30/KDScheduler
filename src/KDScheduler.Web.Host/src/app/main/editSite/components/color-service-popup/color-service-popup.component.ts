@@ -25,6 +25,8 @@ export class colorServiceComponent implements OnChanges, OnInit {
   @Input() currentColor = '';
   @Input() plotData:  plotModel;
   @Output() onSelectedColor = new EventEmitter<number[]>();
+  @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
+
   isShowColorsServicepopupVisible: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
 
@@ -82,11 +84,13 @@ this.isShowCalloffColorsSitepopupVisible=false
     this.GetPlotColors(this.plotData.plotid);
   }
   getColorById(colorId: number): string {
-    debugger
     const color = this.colorLookupData.find(c => c.id === colorId);
     return color ? color.hexColor : '#CCCCCC'; // Default if not found
 }
-
+getColor(hexColor: string | undefined): string {
+  if (!hexColor) return '#CCCCCC'; // Default color if missing
+  return hexColor;
+}
 saveColors() {
   if (!this.plotServiceColorsDataSources || this.plotServiceColorsDataSources.length === 0) {
     this._schedulerCommand.ShowMessage('No colors selected to save.', MessagesTypes.warning);
@@ -111,6 +115,7 @@ saveColors() {
     .then(() => {
       this._schedulerCommand.ShowMessage('Plot colors saved successfully.', MessagesTypes.success);
       this.refreshGrid();
+      this.MainGridUpdated.emit();
       this.isPopupVisible = false;
       this.onClose.emit(true);
     })
@@ -129,7 +134,7 @@ GetMaintServiceDetails(){
       const itemsArray = data.body.result.items;
       // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
       this.AllServiceDataSources = itemsArray.map((item) => item.maint_service);
-     console.log('this.AllServiceDataSources', this.AllServiceDataSources);
+    //  console.log('this.AllServiceDataSources', this.AllServiceDataSources);
     });
   }
 }
@@ -165,7 +170,6 @@ isGuid(value: any): boolean {
   return guidRegex.test(value);
 }
 getColorNameById(colorId: number): string {
-  debugger
   // console.log(colorId,'colorId');
     const color = this.colorLookupData.find(c => c.id === colorId);
     return color ? color.colour_Name : 'Unknown'; // Default if not found
@@ -175,6 +179,7 @@ onColorChanged(event: any, data: any) {
   const selectedColor = this.AllColoursDataSource.find(c => c.id === event.value);
   if (selectedColor) {
     data.data.colour_ID = selectedColor.id;
+    // console.log('selectedColor:', selectedColor);
   }
 }
 convertRGBToHex(rgb: number): string {
@@ -189,11 +194,23 @@ convertRGBToHex(rgb: number): string {
 }
 
 onSelectionChanged(selectedRowKeys, cellInfo, dropDownBoxComponent) {
-  cellInfo.setValue(selectedRowKeys[0]);
   if (selectedRowKeys.length > 0) {
+    const selectedColorId = selectedRowKeys[0];
+
+    // Find the row in `plotServiceColorsDataSources` and update it
+    const rowIndex = this.plotServiceColorsDataSources.findIndex(item => item.id === cellInfo.data.id);
+    if (rowIndex !== -1) {
+      this.plotServiceColorsDataSources[rowIndex].colour_ID = selectedColorId;
+    }
+
+    cellInfo.setValue(selectedColorId); // Update the cell value
     dropDownBoxComponent.close();
+
+    // console.log('Updated plotServiceColorsDataSources:', this.plotServiceColorsDataSources);
   }
 }
+
+
  
 
 getSelectedRowKeys<T>(value: T): T[] {
@@ -205,8 +222,8 @@ dropDownOptions = { width: 350 };
         const itemsArray = data.body.result;
         this.plotServiceColorsDataSources = itemsArray.map((item) => item.plotColours);
         // this.colorLookupData = this.extractUniqueColors(this.plotServiceColorsDataSources);
-        console.log('plotServiceColorsDataSources:', this.plotServiceColorsDataSources);
-        console.log('colorLookupData:', this.colorLookupData);
+        // console.log('plotServiceColorsDataSources:', this.plotServiceColorsDataSources);
+        // console.log('colorLookupData:', this.colorLookupData);
     });
 }
   extractUniqueColors(colorsList: any[]): any[] {
@@ -236,7 +253,7 @@ GetAllColours(){
                     const itemsArray = response.body.result.items;
                     // console.log(response, "this.responsee");
                     this.AllColoursDataSource= itemsArray.map((item) => item.colours);
-                    console.log(this.AllColoursDataSource, "this.AllColoursDataSource5555");
+                    // console.log(this.AllColoursDataSource, "this.AllColoursDataSource5555");
                     const allColors = itemsArray.reduce((acc, x) => acc.concat(x.colours), []);
                     this.AllColoursDataSource = allColors;
                     this.colorLookupData = allColors;
@@ -244,10 +261,6 @@ GetAllColours(){
                 },
             });
     }
-  getColor(hexColor: string | undefined): string {
-    if (!hexColor) return '#CCCCCC';
-    return hexColor;
-  }
 
   private mapColors(colorDtos: ColoursDto[]): Color[] {
     return colorDtos.map((col) => {
