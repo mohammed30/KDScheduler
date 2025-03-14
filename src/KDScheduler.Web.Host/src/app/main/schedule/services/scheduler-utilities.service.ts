@@ -1361,7 +1361,7 @@ export class SchedulerUtilitiesService {
       .pipe(take(1))
       .subscribe({
         next: (maxDate) => {
-          if (maxDate) {
+          if (maxDate && new Date(maxDate).getDate() != slotStartDate.getDate()) {
             message.error(
               `This callOff has already been part scheduled for ${new Date(maxDate).toLocaleDateString('en-GB')}.\nPlease add this callOff to the same date.`,
             );
