@@ -339,15 +339,15 @@
                       [style.borderLeft]="i === 0 ? '1px solid #ccc' : 'none'"
                       style="width: 20px; height: 20px; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; border-right: 1px solid #ccc; cursor: pointer;"
                       [style.border]="selectedColors[data.column.dataField]?.has(color) ? '2px solid black' : '1px solid #ccc'"
-                      (click)="toggleColorFilter(color, data.column.dataField); $event.stopPropagation();">
+                      (click)="toggleColorFilter( data.column.dataField,color); $event.stopPropagation();">
                     </div>
                   </ng-container>
                 </div>
                 <button 
                   *ngIf="selectedColors[data.column.dataField]?.size > 0"
                   (click)="applyColorFilter(data.column.dataField)"
-                  style="border: 1px solid #ddd; 
-                         background: #ff4d4f;
+                  style="border: 1px solid black; 
+                         background: transparent;
                          cursor: pointer;
                          width: 20px;
                          height: 20px;
@@ -359,7 +359,7 @@
                          justify-content: center;
                          transition: all 0.2s ease-in-out;
                          color: white;
-                         border-color: #ff4d4f;"
+                         border-color: transparent;"
                   title="Clear filters">
                   ❌
                 </button>

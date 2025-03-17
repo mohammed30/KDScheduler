@@ -1224,6 +1224,33 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
+
+  GetGridDetailsPaged(
+    siteId: string,
+    strpageNumber: string,
+    strpageSize: string,
+    filterService: string = null,
+    filterColor: string = null
+  ): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetGridDetailsPaged`;
+    let params = new HttpParams()
+      .set('siteId', siteId)
+      .set('strpageNumber', strpageNumber)
+      .set('strpageSize', strpageSize);
+    
+    if (filterService) params = params.set('filterService', filterService);
+    if (filterColor) params = params.set('filterColor', filterColor);
+
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
 }
 const priorityEntities: PriorityEntity[] = [
   { id: 0, text: 'All' },

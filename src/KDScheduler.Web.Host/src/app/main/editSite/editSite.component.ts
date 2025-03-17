@@ -46,7 +46,6 @@ import { DateTime } from 'luxon';
 
 import { LazyLoadEvent } from 'primeng/api';
 import { SelectedCellInfo } from './models/SelectedCellInfo';
-import dxButton from '@node_modules/devextreme/ui/button';
 import { SnagPramaters } from './models/snag-Pramaters';
 import { calloffUpdateModel, plotModel, RemindersUpdateModel } from './models/calloff-model';
 import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
@@ -385,18 +384,27 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     };
   }
   
-  toggleColorFilter(color: string, column: string) {
-    // Initialize selectedColors for this column if it doesn't exist
-    if (!this.selectedColors[column]) {
-        this.selectedColors[column] = new Set<string>();
+  toggleColorFilter(service: string, color: string): void {
+    // Validate parameters
+    if (!service || !color) {
+      console.error('Invalid service or color:', service, color);
+      return;
+    }
+
+    // Log the parameters
+    console.log('toggleColorFilter:', service, color);
+
+    // Initialize selectedColors for this service if it doesn't exist
+    if (!this.selectedColors[service]) {
+      this.selectedColors[service] = new Set<string>();
     }
 
     // Toggle color selection
-    if (this.selectedColors[column].has(color)) {
-        this.selectedColors[column].delete(color);
+    if (this.selectedColors[service].has(color)) {
+      this.selectedColors[service].delete(color);
     } else {
-        this.selectedColors[column].clear(); // Only allow one color at a time
-        this.selectedColors[column].add(color);
+      this.selectedColors[service].clear(); // Only allow one color at a time
+      this.selectedColors[service].add(color);
     }
 
     // Show loading indicator
@@ -408,16 +416,39 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
 
     // Call GetGridDetailsPaging with current page and filter
     this.GetGridDetailsPaging(
-        this.siteId,
-        (pageNumber + 1).toString(),
-        pageSize.toString()
+      this.siteId,
+      (pageNumber + 1).toString(),
+      pageSize.toString(),
+      service,
+      color
     );
-}
+  }
 
   private resetPagination(): void {
     this.pageNumber = 1;
-    this.loadIndicatorVisible = true;
-    console.log('Resetting pagination - Page:', this.pageNumber, 'Size:', this.pageSize);
+    // Get current filter state
+    const activeColumn = Object.keys(this.selectedColors).find(key => 
+      this.selectedColors[key] && this.selectedColors[key].size > 0
+    );
+    const filterService = activeColumn || '';
+    const filterColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : '';
+
+    // Log the parameters being sent to GetGridDetailsPaging
+    console.log('Resetting pagination with:', {
+      siteId: this.siteId,
+      pageNumber: this.pageNumber.toString(),
+      pageSize: this.pageSize.toString(),
+      filterService,
+      filterColor
+    });
+
+    this.GetGridDetailsPaging(
+      this.siteId, 
+      this.pageNumber.toString(), 
+      this.pageSize.toString(),
+      filterService,
+      filterColor
+    );
   }
 
   onPageSizeChanged(e: any) {
@@ -467,75 +498,100 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   }
 
   // Update GetGridDetailsPaging method
-  GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string): void {
+  GetGridDetailsPaging(
+    siteId: string, 
+    strpageNumber: string, 
+    strpageSize: string, 
+    filterService?: string, 
+    filterColor?: string
+  ): void {
+    debugger; // Debug point for grid loading
     this.loadIndicatorVisible = true;
-    console.log('Fetching grid details - Page:', strpageNumber, 'Size:', strpageSize);
     
-    const serviceName = this.filteredService?.replace(/[^a-zA-Z0-9]/g, '') || '';
-    let filterColor = null;
+    // Ensure page number and size are not null
+    const pageNumber = strpageNumber || '1';
+    const pageSize = strpageSize || '10';
     
-    if (this.filteredColor) {
-      const hex = this.filteredColor.replace('#', '');
-      const r = parseInt(hex.substring(0, 2), 16);
-      const g = parseInt(hex.substring(2, 4), 16);
-      const b = parseInt(hex.substring(4, 6), 16);
-      filterColor = ((r << 16) | (g << 8) | b).toString();
+    // Check if any filters are applied
+    const hasFilters = Object.keys(this.selectedColors).some(key => 
+      this.selectedColors[key] && this.selectedColors[key].size > 0
+    );
+
+    // Get filter service and color if not provided
+    let service = filterService;
+    let color = filterColor;
+
+    // If filters are not provided but we have active filters, get them from selectedColors
+    if (hasFilters && (!service || !color)) {
+      const activeColumn = Object.keys(this.selectedColors).find(key => 
+        this.selectedColors[key] && this.selectedColors[key].size > 0
+      );
+      
+      if (activeColumn) {
+        service = activeColumn;
+        color = Array.from(this.selectedColors[activeColumn])[0];
+      }
     }
 
-    this._EditSiteAppServiceProxy
-      .GetGridDetailsPaging(siteId, strpageNumber, strpageSize, serviceName, filterColor)
-      .pipe()
-      .subscribe({
-        next: (response: any) => {
-          if (response?.body?.result) {
-            const result = response.body.result;
-            console.log('API Response:', {
-              totalCount: result.totalCount,
-              dataLength: result.data?.length,
-              hasExtraInfo: !!result.extraInfo
-            });
-            
-            // Update the grid data source
-            this.MainGridDataSource = {
-              store: result.data || [],
-              totalCount: result.totalCount || 0,
-              extraInfo: result.extraInfo || ''
-            };
+    // Ensure we have valid filter values
+    service = service || '';
+    color = color || '';
 
-            // Update pagination state
-            this.totalRecords = result.totalCount;
+    console.log('Filter params:', {
+      siteId,
+      pageNumber,
+      pageSize,
+      service,
+      color,
+      hasFilters,
+      selectedColors: this.selectedColors
+    });
+
+    // Call GetGridDetailsPaged with all parameters
+    this._EditSiteAppServiceProxy
+      .GetGridDetailsPaged(
+        siteId,
+        pageNumber,
+        pageSize,
+        service,
+        color
+      )
+      .subscribe(
+        (result: any) => {
+          debugger; // Debug point for response handling
+          console.log('API Response:', result);
+          
+          if (result && result.data) {
+            this.MainGridDataSource = {
+              store: result.data,
+              totalCount: result.totalCount,
+              extraInfo: result.extraInfo
+            };
             
             // Process color data if available
             if (result.extraInfo) {
               this.processColorData(result.extraInfo);
             }
 
-            // Update grid instance if it exists
-            if (this.MainGrid && this.MainGrid.instance) {
-              this.MainGrid.instance.option({
-                dataSource: this.MainGridDataSource,
-                paging: {
-                  pageSize: parseInt(strpageSize),
-                  pageIndex: parseInt(strpageNumber) - 1,
-                  enabled: true
-                }
-              });
-              
-              // Force grid to refresh
+            // Update total records
+            this.totalRecords = result.totalCount;
+
+            // Mark data as loaded
+            this.isDataLoaded = true;
+
+            // Refresh the grid
+            if (this.MainGrid?.instance) {
               this.MainGrid.instance.refresh();
             }
-          } else {
-            console.warn('Invalid response structure:', response);
-            this.resetGridData();
           }
           this.loadIndicatorVisible = false;
         },
-        error: (err) => {
-          console.error('Error fetching grid details:', err);
-          this.resetGridData();
+        error => {
+          debugger; // Debug point for error handling
+          console.error('Error fetching grid data:', error);
           this.loadIndicatorVisible = false;
         }
-      });
+      );
   }
 
   // Update resetGridData method
@@ -599,7 +655,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
 
-    @ViewChild('DisableOnOff') DisableOnOff: dxButton;
+    // @ViewChild('DisableOnOff') DisableOnOff: dxButton;
     @Output() onClose = new EventEmitter<boolean>();
     isMeatingPopupVisible: boolean = false;
     isAddSnagPopupVisible: boolean = false;
@@ -3142,14 +3198,17 @@ loadOptions: any = {
     this.loadIndicatorVisible = true;
     
     // Get current filter state
-    const activeColumn = Object.keys(this.selectedColors).find(column => this.selectedColors[column]?.size > 0);
-    const activeColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : null;
+    const activeColumn = Object.keys(this.selectedColors).find(key => 
+      this.selectedColors[key] && this.selectedColors[key].size > 0
+    );
+    const filterService = activeColumn || '';
+    const filterColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : '';
 
     // Create query parameters
     const params = new URLSearchParams();
     params.append('siteId', siteId);
     if (activeColumn) params.append('filterColumn', activeColumn);
-    if (activeColor) params.append('filterColor', activeColor);
+    if (filterColor) params.append('filterColor', filterColor);
 
     // Call the service with filter parameters
     this._EditSiteAppServiceProxy
@@ -3160,7 +3219,7 @@ loadOptions: any = {
                 if (response?.body?.result) {
                     // Apply client-side filtering if server-side filtering is not available
                     let filteredData = response.body.result;
-                    if (activeColumn && activeColor && filteredData.data) {
+                    if (activeColumn && filterColor && filteredData.data) {
                         filteredData = {
                             ...filteredData,
                             data: filteredData.data.filter(item => {
@@ -3168,7 +3227,7 @@ loadOptions: any = {
                                 if (!cellValue) return false;
                                 const parts = cellValue.toString().split(';');
                                 const colorPart = parts[parts.length - 1];
-                                return colorPart && colorPart.toLowerCase() === activeColor.toLowerCase();
+                                return colorPart && colorPart.toLowerCase() === filterColor.toLowerCase();
                             }),
                         };
                         filteredData.totalCount = filteredData.data.length;
