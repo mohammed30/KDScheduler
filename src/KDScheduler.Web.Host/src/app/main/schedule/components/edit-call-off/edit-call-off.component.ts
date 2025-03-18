@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { VCalloffService } from '../../models/vcall-off-service-model';
 import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
 import { Appointment } from '../../models/calloff-model';
 import { StatusClassesWithGradient } from '../../Enums/status-classes';
 import { schedulerCommandService } from '../../services/scheduler-command.service';
@@ -12,7 +12,7 @@ import { SchedulerUtilitiesService } from '../../services/scheduler-utilities.se
 import { SchedulerMapperService } from '../../services/scheduler-mapper.service';
 import { CallOffStatus } from '../../Enums/call-off-status';
 import { CallOffType } from '../../Enums/call-off-type';
-import { DateTime } from 'luxon';
+import { confirm } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'app-edit-call-off',
@@ -44,6 +44,7 @@ export class EditCallOffComponent implements OnInit, OnDestroy {
 
   //--- Readonly Variables ---
   readonly CallOffType = CallOffType;
+  readonly CallOffStatus = CallOffStatus;
 
   //--- Button Options ---
   closeButtonOptions = this.createButtonOptions('Close', 'outlined', 'danger', 'close', () => this.closePopup(true));
@@ -144,6 +145,10 @@ export class EditCallOffComponent implements OnInit, OnDestroy {
       .subscribe((services) => {
         this.snagCallOffs = services;
         this.snagGridColumns = [
+          {
+            caption: 'Actions',
+            cellTemplate: 'deleteTemplate',
+          },
           { dataField: 'callref', caption: 'Call Ref', allowEditing: false },
           { dataField: 'sitetext', caption: 'Site Text', allowEditing: false },
           {
@@ -161,7 +166,6 @@ export class EditCallOffComponent implements OnInit, OnDestroy {
   }
 
   private addSelectedSnags() {
-    // Filter out snags that already exist in snagCallOffs based on callref
     const newSnags = this.selectedSnags.filter(
       (selectedSnag) => !this.snagCallOffs.some((existingSnag) => existingSnag.callref === selectedSnag.callref),
     );
@@ -169,13 +173,6 @@ export class EditCallOffComponent implements OnInit, OnDestroy {
     this.snagCallOffs.push(...newSnags);
     this.selectedSnags = [];
     this.isAddSnagPopupVisible = false;
-  }
-
-  removeRow(e: any) {
-    const rowIndex = this.snagCallOffs.indexOf(e.data);
-    if (rowIndex !== -1) {
-      this.snagCallOffs.splice(rowIndex, 1);
-    }
   }
 
   updateTotal() {
@@ -393,6 +390,39 @@ export class EditCallOffComponent implements OnInit, OnDestroy {
     onClick: () => void,
   ) {
     return { text, stylingMode, type, icon, onClick };
+  }
+
+  removeSnag(event: any, snag: CalloffDto) {
+    event.event.stopPropagation();
+
+    const confirmDialog = confirm('Are you sure you want to remove this snag?', 'Remove Snag');
+
+    confirmDialog.then((dialogResult) => {
+      if (dialogResult) {
+        this.isSaving = true;
+        this._schedulerCommand
+          .removeSnag(snag.id, this.callOffData.id)
+          .pipe(
+            take(1),
+            finalize(() => (this.isSaving = false)),
+          )
+          .subscribe({
+            next: () => {
+              const index = this.snagCallOffs.findIndex((s) => s.id === snag.id);
+              if (index !== -1) {
+                this.snagCallOffs.splice(index, 1);
+                this.snagCallOffs = [...this.snagCallOffs];
+                this._schedulerUtilities.showSuccessMessage('Snag removed successfully');
+              }
+            },
+            error: (err) => {
+              console.error(err);
+            },
+          });
+      } else {
+        this.isSaving = false;
+      }
+    });
   }
 
   ngOnDestroy(): void {

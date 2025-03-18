@@ -3,8 +3,8 @@
     <div class="kt-subheader kt-grid__item">
       <div [class]="containerClass">
         <div class="kt-subheader__main">
-          <h3 class="kt-subheader__title" [class.hidden]="isFullScreenMode">
-            <span>{{ 'Schedule' | localize }}</span>
+          <h3 class="kt-subheader__title my-4" [class.hidden]="isFullScreenMode">
+            {{ 'Schedule' | localize }}
           </h3>
         </div>
       </div>
@@ -34,8 +34,8 @@
             [ngClass]="{
               'w-full': isFullScreenMode,
               'w-4/5': !isFullScreenMode,
-              '!h-[calc(100vh-245px)]': !isFullScreenMode,
-              '!h-[calc(100vh-63px)]': isFullScreenMode,
+              'h-[calc(100vh-262px)]': !isFullScreenMode,
+              'h-[calc(100vh-63px)]': isFullScreenMode,
             }"
             class="bg-white rounded-lg border border-slate-200"
           >
@@ -203,13 +203,12 @@
   (onClose)="onCloseEditCallOffPopup($event)"
 ></app-edit-meeting-call-off>
 
-<app-edit-or-add-snag-calloff
-  [addNewSnag]="false"
+<app-edit-snag
   *ngIf="isPopForEditSnag"
   [isPopupVisible]="isPopForEditSnag"
   [callOffData]="selectedAppointmentToUpdate"
   (onClose)="onCloseEditCallOffPopup($event)"
-></app-edit-or-add-snag-calloff>
+></app-edit-snag>
 
 <app-more-detail-for-callOff
   (onClosePopup)="onCloseDetailPopup()"
@@ -250,8 +249,8 @@
 <app-confirmation-popup
   [callRef]="selectedCallRef"
   [showPartComplete]="showPartComplete"
+  (confirm)="handleConfirmation($event)"
   *ngIf="isPopupForConfirmCompleteVisible"
   [isVisible]="isPopupForConfirmCompleteVisible"
   (cancel)="isPopupForConfirmCompleteVisible = false"
-  (confirm)="handleConfirmation($event)"
 ></app-confirmation-popup>

@@ -1,17 +1,10 @@
 import { NgModule } from '@angular/core';
-import { AdminSharedModule } from '@app/admin/shared/admin-shared.module';
 import { AppSharedModule } from '@app/shared/app-shared.module';
 import { EditSiteRoutingModule } from './editSite-routing.module';
 import { EditSiteComponent } from './editSite.component';
 import { DevExtreemModule } from '@app/shared/modules/dev-extreem.module';
 import { MaterialModule } from '@app/shared/modules/material.module';
-import { MeetingPageComponent } from '../meeting/meeting.component';
-import { CustomerComponent  } from    '../customers/customer/customer.component';
-import { CreateOrEditCustomerModalComponent } from '../customers/customer/create-or-edit-customer-modal.component';
-import { ServicesModalComponent } from '../customers/customer/services-modal.component';
-import { HouseModalComponent } from '../customers/customer/house-modal.component';
 import { ScheduleModule } from '../schedule/modules/schedule.module';
-import { custom } from '@node_modules/devextreme/ui/dialog';
 import { CustomerRoutingModule } from '../customers/customer/customer-routing.module';
 import { CustomerModule } from '../customers/customer/customer.module';
 import { MeetingPageModule } from '../meeting/meeting.module';
@@ -36,11 +29,39 @@ import { CreateCalloffComponent } from './components/create-calloff/create-callo
 import { colorServiceComponent } from './components/color-service-popup/color-service-popup.component';
 import { AddServiceMultiPlotsComponent } from './components/add-service-multiPlots/add-service-multiPlots.component';
 
-
-
 @NgModule({
-  declarations: [EditSiteComponent,EditOrAddVisitComponent,EditSnagComponent,AuditLogPopupComponent,AddEditPlotComponent,AddSnagComponent,AuditLogSitePopupComponent
-    ,AddServiceMultiPlotsComponent,colorServiceComponent,CreateCalloffComponent,AdminCalloffNotesComponent,MainGridComponent,EditSnagPopupComponent,EditMeetingCallOffSiteComponent,DeletedCalloffsComponent,VariationRulesComponent,AdminSiteNotesComponent,AuditLogCalloffPopupComponent,CreateReminderComponent,EditCallOffSiteComponent,CallOffColorSiteComponent],
-  imports: [AppSharedModule, EditSiteRoutingModule, DevExtreemModule, MaterialModule,CustomerRoutingModule,CustomerModule,MeetingPageModule,ScheduleModule],
+  declarations: [
+    EditSiteComponent,
+    EditOrAddVisitComponent,
+    EditSnagComponent,
+    AuditLogPopupComponent,
+    AddEditPlotComponent,
+    AddSnagComponent,
+    AuditLogSitePopupComponent,
+    AddServiceMultiPlotsComponent,
+    colorServiceComponent,
+    CreateCalloffComponent,
+    AdminCalloffNotesComponent,
+    MainGridComponent,
+    EditSnagPopupComponent,
+    EditMeetingCallOffSiteComponent,
+    DeletedCalloffsComponent,
+    VariationRulesComponent,
+    AdminSiteNotesComponent,
+    AuditLogCalloffPopupComponent,
+    CreateReminderComponent,
+    EditCallOffSiteComponent,
+    CallOffColorSiteComponent,
+  ],
+  imports: [
+    AppSharedModule,
+    EditSiteRoutingModule,
+    DevExtreemModule,
+    MaterialModule,
+    CustomerRoutingModule,
+    CustomerModule,
+    MeetingPageModule,
+    ScheduleModule,
+  ],
 })
 export class EditSiteModule {}

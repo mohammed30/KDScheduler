@@ -46,9 +46,11 @@ import {
   DxBoxModule,
   DxFormModule,
   DxTabPanelModule,
+  DxDropDownButtonModule,
 } from 'devextreme-angular';
 
 const modules = [
+  DxDropDownButtonModule,
   DxiPaneModule,
   DxValidatorModule,
   DxDrawerModule,

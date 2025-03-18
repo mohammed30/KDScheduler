@@ -237,6 +237,12 @@ export class schedulerCommandService {
     return this.http.delete(`${this.apiUrl}Calloff/RemoveGhostFromCalendar?callRef=${callRef}`);
   }
 
+  removeSnag(snagId: number, originalCallOffId: number): Observable<any> {
+    return this.http.delete(
+      `${this.apiUrl}Calloff/RemoveSnagsFromCallOffSnags?snagId=${snagId}&originalId=${originalCallOffId}`,
+    );
+  }
+
   //------------------------------------------------------------------------------------------------
   ShowMessage(message: string, messageType: MessageType): void {
     notify({

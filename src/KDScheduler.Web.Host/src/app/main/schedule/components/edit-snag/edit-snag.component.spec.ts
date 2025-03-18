@@ -3,21 +3,21 @@ import { async, ComponentFixture, TestBed } from '@node_modules/@angular/core/te
 import { By } from '@node_modules/@angular/platform-browser';
 import { DebugElement } from '@node_modules/@angular/core';
 
-import { EditOrAddSnagCalloffComponent } from './edit-or-add-snag-calloff.component';
+import { EditSnagComponent } from './edit-snag.component';
 
-describe('EditOrAddSnagCalloffComponent', () => {
-  let component: EditOrAddSnagCalloffComponent;
-  let fixture: ComponentFixture<EditOrAddSnagCalloffComponent>;
+describe('EditSnagComponent', () => {
+  let component: EditSnagComponent;
+  let fixture: ComponentFixture<EditSnagComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ EditOrAddSnagCalloffComponent ]
+      declarations: [ EditSnagComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(EditOrAddSnagCalloffComponent);
+    fixture = TestBed.createComponent(EditSnagComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

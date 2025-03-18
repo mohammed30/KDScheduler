@@ -1,0 +1,183 @@
+<dx-popup
+  [width]="'50%'"
+  [height]="'80%'"
+  [showTitle]="true"
+  [dragEnabled]="true"
+  [showCloseButton]="true"
+  (onHidden)="closePopup(true)"
+  [(visible)]="isPopupVisible"
+  titleTemplate="titleTemplate"
+  class="edit-snag-popup"
+>
+  <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center justify-between w-full px-6 py-4 bg-gray-50">
+    <div class="flex items-center gap-3">
+      <div class="bg-amber-100 p-2 rounded-full">
+        <img src="../../../../../assets/icons/screwdriver-svgrepo-com.svg" alt="Edit Snag Icon" class="h-6 w-6" />
+      </div>
+      <h1 class="text-xl font-semibold text-gray-800">Edit New Snag</h1>
+    </div>
+    <dx-button
+      icon="close"
+      [stylingMode]="'text'"
+      (onClick)="closePopup(true)"
+      class="hover:bg-gray-200 rounded-full w-8 h-8 flex items-center justify-center"
+    ></dx-button>
+  </div>
+
+  <div *dxTemplate="let data of 'content'" class="p-8 bg-white rounded-lg space-y-6">
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Basic Information</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div class="space-y-4">
+          <dx-number-box
+            [disabled]="callOffData.isGhost"
+            [(value)]="callOffData.index_staff_qty"
+            [showSpinButtons]="true"
+            label="No. of Staff"
+          ></dx-number-box>
+          <dx-check-box [disabled]="callOffData.isGhost" [(value)]="callOffData.am" text="AM"></dx-check-box>
+        </div>
+        <dx-radio-group
+          [items]="callOffTypes"
+          [(value)]="callOffData.typeId"
+          [disabled]="callOffData.isGhost"
+          valueExpr="id"
+          displayExpr="text"
+          class="bg-gray-50 p-4 rounded-lg"
+        ></dx-radio-group>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Original Call-off</h2>
+      <dx-select-box
+        [items]="originalCallOffs"
+        [(value)]="originalCallOffId"
+        valueExpr="id"
+        [displayExpr]="formatCallOffText"
+        label="Original Call-offs"
+        class="w-full"
+      ></dx-select-box>
+    </div>
+
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Details</h2>
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <dx-text-box
+            label="Request By"
+            [disabled]="callOffData.isGhost"
+            [(value)]="callOffData.requestedBy"
+          ></dx-text-box>
+          <dx-text-box [disabled]="callOffData.isGhost" [(value)]="callOffData.description" label="Title"></dx-text-box>
+        </div>
+        <dx-text-area
+          [disabled]="callOffData.isGhost"
+          [(value)]="callOffData.sitetext"
+          [height]="60"
+          [readOnly]="true"
+          label="Site"
+        ></dx-text-area>
+        <dx-tag-box
+          label="Plots"
+          [items]="plotsList"
+          [searchEnabled]="true"
+          [disabled]="callOffData.isGhost"
+          [inputAttr]="{ 'aria-label': 'Plots' }"
+          [(value)]="selectedPlots"
+        ></dx-tag-box>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Schedule</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <dx-number-box
+          [showSpinButtons]="true"
+          (onValueChanged)="updateEndTime()"
+          [(value)]="callOffData.duration"
+          label="Duration (% of day)"
+        ></dx-number-box>
+        <dx-date-box
+          [disabled]="callOffData.isGhost"
+          [(value)]="callOffData.datescheduled"
+          displayFormat="dd/MM/yyyy"
+          label="Target Date"
+        ></dx-date-box>
+      </div>
+    </div>
+
+    <div class="flex gap-6">
+      <div class="w-2/3 space-y-6">
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+          <h2 class="text-lg font-semibold text-gray-800 mb-4">Notes</h2>
+          <div class="space-y-4">
+            <dx-text-area
+              [disabled]="callOffData.isGhost"
+              [(value)]="callOffData.notes"
+              [height]="90"
+              label="Other Jobs"
+            ></dx-text-area>
+            <dx-text-area
+              [disabled]="callOffData.isGhost"
+              [(value)]="callOffData.job_notes"
+              [height]="90"
+              label="Job Notes"
+            ></dx-text-area>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+          <h2 class="text-lg font-semibold text-gray-800 mb-4">Options</h2>
+          <div class="space-y-4">
+            <dx-check-box
+              [disabled]="callOffData.isGhost"
+              [(value)]="callOffData.next_available"
+              text="Fit into a cancellation"
+            ></dx-check-box>
+            <div class="flex items-center gap-6">
+              <dx-check-box
+                [disabled]="callOffData.isGhost"
+                [(value)]="callOffData.hide_site_notes"
+                text="Hide Site Notes"
+              ></dx-check-box>
+              <dx-check-box
+                [disabled]="callOffData.isGhost"
+                [(value)]="callOffData.hide_spec_notes"
+                text="Hide Specification Notes"
+              ></dx-check-box>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-1/3">
+        <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
+          <h2 class="text-lg font-semibold text-gray-800 mb-4">Pricing</h2>
+          <dx-number-box
+            [disabled]="callOffData.isGhost"
+            [(value)]="callOffData.totalprice"
+            [showSpinButtons]="true"
+            label="Applicator Price - Other"
+          ></dx-number-box>
+        </div>
+      </div>
+    </div>
+
+    <dx-load-panel [visible]="!isAllDataLoaded || isSaving"></dx-load-panel>
+  </div>
+
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [options]="closeButtonOptions"
+  ></dxi-toolbar-item>
+  <dxi-toolbar-item
+    widget="dxButton"
+    toolbar="bottom"
+    location="after"
+    [disabled]="isSaving"
+    [options]="saveButtonOptions"
+  ></dxi-toolbar-item>
+</dx-popup>

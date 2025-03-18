@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Injector, OnDestroy, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Injector, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { schedulerQueryService } from './services/scheduler-query.service';
@@ -13,13 +13,12 @@ import Resizable from 'devextreme/ui/resizable';
 import { ContextMenuItemKey, ContextMenuItemsConfig } from './Enums/ContextMenuItemKey';
 import { CallOffType } from './Enums/call-off-type';
 import { CallOffStatus } from './Enums/call-off-status';
-import { finalize, take } from 'rxjs';
+import { finalize, Subscription, take } from 'rxjs';
 import { CompleteParams, SelectedServiceDto } from './models/selected-service-dto';
 import { VCalloffService } from './models/vcall-off-service-model';
 import { PopupInOffecDataModel } from './models/popup-inOffec-data-model';
 import { schedulerCommandService } from './services/scheduler-command.service';
 import { SchedulerMapperService } from './services/scheduler-mapper.service';
-import { DateTime } from 'luxon';
 
 const cellClassName = '.dx-scheduler-date-table-cell';
 const appointmentClassName = '.dx-scheduler-appointment';
@@ -29,8 +28,7 @@ const appointmentClassName = '.dx-scheduler-appointment';
   styleUrls: ['./schedule.component.css'],
   animations: [appModuleAnimation()],
 })
-export class ScheduleComponent extends AppComponentBase implements OnDestroy {
-  @Output() onTaskSelected = new EventEmitter<number>();
+export class ScheduleComponent extends AppComponentBase implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild(DxSchedulerComponent, { static: false }) scheduler!: DxSchedulerComponent;
 
   disabled = true;
@@ -60,6 +58,7 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   isPopupEditMeetingVisible = false;
   isPopupEditCallOffVisible = false;
 
+  private subscriptions: Subscription[] = [];
   constructor(
     injector: Injector,
     public cdr: ChangeDetectorRef,
@@ -69,35 +68,48 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
     public _schedulerUtilities: SchedulerUtilitiesService,
   ) {
     super(injector);
+  }
+
+  ngOnInit(): void {
     this.fullScreenMode();
-    _schedulerUtilities.onRefreshEvent(cdr, this.scheduler);
+    this._schedulerUtilities.onRefreshEvent(this.cdr, this.scheduler);
     this.onAppointmentDragEnd = this.onAppointmentDragEnd.bind(this);
     this.onAppointmentDragMove = this.onAppointmentDragMove.bind(this);
     this.onAppointmentDragStart = this.onAppointmentDragStart.bind(this);
   }
 
   private fullScreenMode() {
-    this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
-      if (this.isFullScreenMode !== isFullScreen) {
-        this.isFullScreenMode = isFullScreen;
+    this.subscriptions.push(
+      this._schedulerUtilities.isFullScreen$.subscribe((isFullScreen) => {
+        if (this.isFullScreenMode !== isFullScreen) {
+          this.isFullScreenMode = isFullScreen;
+          this._schedulerUtilities.isAppointmentFetched = false;
+          setTimeout(() => {
+            this.scheduler.instance.repaint();
+            this._schedulerUtilities.isAppointmentFetched = true;
+          }, 1000);
+        }
+      }),
+    );
+
+    this.subscriptions.push(
+      this._schedulerUtilities.cellHeight$.subscribe((height) => {
         this._schedulerUtilities.isAppointmentFetched = false;
+        document.documentElement.style.setProperty('--cell-height', `${height}px`);
         setTimeout(() => {
           this.scheduler.instance.repaint();
           this._schedulerUtilities.isAppointmentFetched = true;
-        }, 1000);
-      }
-    });
+        }, 10);
+      }),
+    );
+  }
 
-    this._schedulerUtilities.cellHeight$.subscribe((height) => {
-      this._schedulerUtilities.isAppointmentFetched = false;
-
-      document.documentElement.style.setProperty('--cell-height', `${height}px`);
-
-      setTimeout(() => {
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      if (this.scheduler?.instance) {
         this.scheduler.instance.repaint();
-        this._schedulerUtilities.isAppointmentFetched = true;
-      }, 10);
-    });
+      }
+    }, 50);
   }
 
   onNotePopupClose(event: { isCancel: boolean; isAddNote: boolean; isRemoveNote: boolean }): void {
@@ -926,23 +938,23 @@ export class ScheduleComponent extends AppComponentBase implements OnDestroy {
   }
 
   //---------------------------------------------------------------------------------------------------------------
-  ngOnDestroy(): void {
-    this.scheduler.instance.dispose();
+  ngOnDestroy() {
+    this.isPopupInOfficeVisible = false;
+    this.isPopupEditCallOffVisible = false;
+    this.isPopupEditMeetingVisible = false;
+    this.selectedAppointmentToUpdate = new Appointment();
+
+    if (this.scheduler?.instance) {
+      this.scheduler.instance.dispose();
+      this.scheduler = null as any;
+    }
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
     this._schedulerUtilities.applicators = [];
     this._schedulerUtilities.outStandingTasks = [];
     this._schedulerUtilities.cancellationTasks = [];
     this._schedulerUtilities.currentTasks = [];
-    this._schedulerUtilities.cancellTasks = [];
-    this._schedulerUtilities.customerList = [];
-    this.popupInOfficeData = null;
     this._schedulerUtilities.appointmentsData = [];
-    this.isPopupInOfficeVisible = false;
     this._schedulerUtilities.outStandingTasksForPopup = [];
-    this._schedulerUtilities.highlightedCallOff = null;
-    this._schedulerUtilities.isPopupDetailforSelectedTaskVisible = false;
     this._schedulerUtilities.selectedAppointment = null;
-    this.isPopupEditCallOffVisible = false;
-    this.isPopupEditMeetingVisible = false;
-    this.selectedAppointmentToUpdate = new Appointment();
   }
 }
