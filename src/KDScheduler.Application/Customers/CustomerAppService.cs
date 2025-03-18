@@ -1672,13 +1672,24 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
     }
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetFilteredGridData(
-        string siteId, string strpageNumber, string strpageSize, string filterService, string filterColor)
+      string siteId, string strpageNumber, string strpageSize, string filterService, string filterColor)
     {
         try
         {
+            // Default values for pagination
+            int pageNumber = string.IsNullOrEmpty(strpageNumber) ? 1 : int.Parse(strpageNumber);
+            int pageSize = string.IsNullOrEmpty(strpageSize) ? 10 : int.Parse(strpageSize);
             int inSiteId = Convert.ToInt32(siteId);
-            int pageNumber = int.Parse(strpageNumber);
-            int pageSize = int.Parse(strpageSize);
+
+            // Normalize filter values
+            string normalizedService = filterService?.Replace(" ", string.Empty).Replace("-", string.Empty);
+
+            // Convert filterColor from Hex to Integer (for comparison with 'rgb' column)
+            int? filterColorInt = null;
+            if (!string.IsNullOrEmpty(filterColor) && filterColor.StartsWith("#"))
+            {
+                filterColorInt = Convert.ToInt32(filterColor.TrimStart('#'), 16);
+            }
 
             // Start with the base query
             var query = from plot in _plotRepository.GetAll()
@@ -1705,9 +1716,9 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                                     ps.Id,
                                     ColourData = (from plotColor in _plot_coloursRepository.GetAll()
                                                   join color in _coloursRepository.GetAll()
-                                             on plotColor.Colour_ID equals color.Id
+                                                      on plotColor.Colour_ID equals color.Id
                                                   where plotColor.plotid == ps.plotid &&
-                                                   plotColor.Service_name == ps.service_name
+                                                        plotColor.Service_name == ps.service_name
                                                   select new
                                                   {
                                                       color.rgb
@@ -1716,15 +1727,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                         };
 
             // Apply filtering
-            string normalizedService = filterService?.Replace(" ", string.Empty).Replace("-", string.Empty);
-
-            // Parse the filterColor string to integer for RGB comparison
-            int? filterColorInt = null;
-            if (!string.IsNullOrEmpty(filterColor))
-            {
-                filterColorInt = int.Parse(filterColor);
-            }
-
             if (!string.IsNullOrEmpty(normalizedService) && filterColorInt.HasValue)
             {
                 query = query.Where(x =>
@@ -1762,13 +1764,13 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 .Take(pageSize)
                 .ToListAsync();
 
-            // Get service headers with colors (same as initial load)
+            // Get service headers with colors
             var serviceColorMap = await (from plotService in _plotServiceRepository.GetAll()
                                          join plotColor in _plot_coloursRepository.GetAll()
-                                         on new { plotService.plotid, ServiceName = plotService.service_name }
-                                         equals new { plotColor.plotid, ServiceName = plotColor.Service_name }
+                                             on new { plotService.plotid, ServiceName = plotService.service_name }
+                                             equals new { plotColor.plotid, ServiceName = plotColor.Service_name }
                                          join color in _coloursRepository.GetAll()
-                                         on plotColor.Colour_ID equals color.Id
+                                             on plotColor.Colour_ID equals color.Id
                                          where plotService.siteid == inSiteId && !plotService.deleted
                                          group color.rgb by plotService.service_name into g
                                          select new
@@ -1781,13 +1783,13 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             {
                 var serviceName = sc.ServiceName.Replace(" ", string.Empty).Replace("-", string.Empty);
                 var uniqueColors = sc.Colors
-                    .Select(rgb => $"#{rgb.ToString("X6")}")
+                    .Select(rgb => $"#{rgb:X6}") // Ensure it formats correctly as a hex string
                     .Distinct()
                     .ToList();
                 return $"{serviceName}:{string.Join(",", uniqueColors)}";
             }).ToList();
 
-            // Transform the data (same as initial load)
+            // Transform the data
             var results = new List<Dictionary<string, object>>();
             foreach (var item in paginatedData)
             {
@@ -1813,7 +1815,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     }
 
                     var hexColors = service.ColourData
-                        .Select(c => $"#{c.rgb.ToString("X6")}")
+                        .Select(c => $"#{c.rgb:X6}") // Properly formatted hex color
                         .Distinct()
                         .ToList();
 
@@ -1835,12 +1837,17 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                 ExtraInfo = string.Join("|", serviceHeaders)
             };
         }
+        catch (FormatException ex)
+        {
+            throw new UserFriendlyException($"Invalid color format: {ex.Message}");
+        }
         catch (Exception ex)
         {
             //_logger.Error($"Error in GetFilteredGridData: {ex.Message}", ex);
             throw new UserFriendlyException("An error occurred while fetching filtered grid data.");
         }
     }
+
 
 
 
