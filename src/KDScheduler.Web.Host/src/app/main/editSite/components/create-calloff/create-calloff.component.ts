@@ -31,7 +31,7 @@ throw new Error('Method not implemented.');
   @Input() callOffData:calloffUpdateModel;
   employees: Tab[];
   newCallOffData: any;
-  isShowCreateCreatCallOffpopupVisible : boolean = true;
+  isShowCreatCallOffpopupVisible : boolean = true;
   dataSourceExestingCalloff: any;
   dataSourcePartComplete: any;
   constructor(   private _schedulerCommand: schedulerCommandService,

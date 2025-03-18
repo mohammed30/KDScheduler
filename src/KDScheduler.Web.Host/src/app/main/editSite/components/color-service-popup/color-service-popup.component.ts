@@ -23,9 +23,11 @@ export class colorServiceComponent implements OnChanges, OnInit {
   @Input() isPopupVisible: boolean;
   // @Input() isColorPopupVisible = false;
   @Input() currentColor = '';
+  @Input() plotId: string;
   @Input() plotData:  plotModel;
   @Output() onSelectedColor = new EventEmitter<number[]>();
   @Output() MainGridUpdated: EventEmitter<void> = new EventEmitter<void>();
+  @Output() onColorsSaved = new EventEmitter<void>();
 
   isShowColorsServicepopupVisible: boolean = true;
   @Output() onClose = new EventEmitter<boolean>();
@@ -89,6 +91,10 @@ this.isShowCalloffColorsSitepopupVisible=false
 }
 getColor(hexColor: string | undefined): string {
   if (!hexColor) return '#CCCCCC'; // Default color if missing
+  // If hexColor is actually an RGB number, convert it
+  if (typeof hexColor === 'number') {
+    return this.convertRGBToHex(hexColor);
+  }
   return hexColor;
 }
 saveColors() {
@@ -118,6 +124,7 @@ saveColors() {
       this.MainGridUpdated.emit();
       this.isPopupVisible = false;
       this.onClose.emit(true);
+      this.onColorsSaved.emit();
     })
     .catch(() => {
       this._schedulerCommand.ShowMessage('Failed to save Plot colors.', MessagesTypes.error);
@@ -196,17 +203,23 @@ convertRGBToHex(rgb: number): string {
 onSelectionChanged(selectedRowKeys, cellInfo, dropDownBoxComponent) {
   if (selectedRowKeys.length > 0) {
     const selectedColorId = selectedRowKeys[0];
+    // Find the selected color from AllColoursDataSource
+    const selectedColor = this.AllColoursDataSource.find(color => color.id === selectedColorId);
 
-    // Find the row in `plotServiceColorsDataSources` and update it
+    // Find the row in plotServiceColorsDataSources and update it
     const rowIndex = this.plotServiceColorsDataSources.findIndex(item => item.id === cellInfo.data.id);
-    if (rowIndex !== -1) {
+    if (rowIndex !== -1 && selectedColor) {
       this.plotServiceColorsDataSources[rowIndex].colour_ID = selectedColorId;
+      this.plotServiceColorsDataSources[rowIndex].hexColor = selectedColor.rgb; // Update the hex color
+      // Force grid refresh for this row
+      const gridInstance = cellInfo.component.getDataGrid();
+      if (gridInstance) {
+        gridInstance.repaintRows([rowIndex]);
+      }
     }
 
-    cellInfo.setValue(selectedColorId); // Update the cell value
+    cellInfo.setValue(selectedColorId);
     dropDownBoxComponent.close();
-
-    // console.log('Updated plotServiceColorsDataSources:', this.plotServiceColorsDataSources);
   }
 }
 
@@ -318,5 +331,17 @@ GetAllColours(){
     const G = Math.floor((decimal - B * 256 * 256) / 256);
     const R = decimal - B * 256 * 256 - G * 256;
     return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
+  }
+
+  updateParentGridColor(event: any, cellInfo: any) {
+    const selectedColor = this.AllColoursDataSource.find(color => color.id === event.value);
+    if (selectedColor) {
+      // Update the color in the parent grid's data source
+      const rowIndex = this.plotServiceColorsDataSources.findIndex(row => row.id === cellInfo.key);
+      if (rowIndex > -1) {
+        this.plotServiceColorsDataSources[rowIndex].colour_ID = selectedColor.id;
+        this.plotServiceColorsDataSources[rowIndex].hexColor = selectedColor.rgb; // Assuming rgb contains the hex color
+      }
+    }
   }
 }

@@ -46,7 +46,6 @@ import { DateTime } from 'luxon';
 
 import { LazyLoadEvent } from 'primeng/api';
 import { SelectedCellInfo } from './models/SelectedCellInfo';
-import dxButton from '@node_modules/devextreme/ui/button';
 import { SnagPramaters } from './models/snag-Pramaters';
 import { calloffUpdateModel, plotModel, RemindersUpdateModel } from './models/calloff-model';
 import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
@@ -55,6 +54,7 @@ import { Site_ContactDto, SiteDto } from '@shared/service-proxies/service-proxie
 import { VSiteNotesModel } from '../schedule/models/vsite-notes-model';
 import { DomSanitizer, SafeHtml } from '@node_modules/@angular/platform-browser';
 import { schedulerQueryService } from '../schedule/services/scheduler-query.service';
+import { HttpParams } from '@angular/common/http';
 
 // Add this before the component class
 interface DataSourceforGrid {
@@ -81,6 +81,16 @@ interface ServiceColor {
   id: number;
 }
 
+// Update the color mapping type
+interface ColorMapping {
+  [key: string]: string[];
+}
+
+interface ServiceColorInfo {
+  service: string;
+  colors: string[];
+}
+
 @Component({
   templateUrl: './editSite.component.html',
   styleUrls: ['./editSite.component.css'],
@@ -89,7 +99,24 @@ interface ServiceColor {
 })
 export class EditSiteComponent extends AppComponentBase implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild(DxDrawerComponent, { static: false }) drawer: DxDrawerComponent;
-  // @ViewChild(DxTextAreaComponent) textArea!: DxTextAreaComponent;
+  @ViewChild('MainGrid') MainGrid !: DxDataGridComponent;
+
+  // Pagination and filtering state
+  protected pageNumber: number = 1;
+  protected pageSize: number = 10;
+  protected totalRecords: number = 0;
+  protected filteredService: string | null = null;
+  protected filteredColor: string | null = null;
+  readonly allowedPageSizes = [5, 10, 50, 100, 'all'];
+
+  // Grid data source
+  MainGridDataSource: any = {
+    store: [],
+    totalCount: 0,
+    extraInfo: ''
+  };
+
+  // Existing properties
   dataSourceAuditLog: any;
   isMainPopupVisible: boolean;
   leftClickedCell: { rowIndex: number; columnIndex: number; value: any; columnName: string };
@@ -106,8 +133,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   customerName: any;
   newSiteId: any;
   IsEditSite: boolean = false;
-  colorMapping: Record<string, string>;
-  readonly allowedPageSizes = [5, 10,50,100, 'all'];
+  colorMapping: ColorMapping = {};
   public myObject: any = {}; 
   onRowRemoved(event: RowRemovedEvent) {
     const contactId = event.data.Site_Contact_id; 
@@ -207,250 +233,277 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   }
   
   addColorFilterToHeader(columnName: string, dataGrid: any): any {
-    const colors = this.colorFilters[columnName] || [];
-    if (!colors.length) {
-      return columnName;
-    }
-  
-    return {
-      template: (container: HTMLElement) => {
-        // 1) Create a wrapper for the entire custom header
-        const headerDiv = document.createElement('div');
-        headerDiv.style.display = 'flex';
-        headerDiv.style.flexDirection = 'column';
-        headerDiv.style.alignItems = 'center';
-        headerDiv.style.padding = '4px';
-  
-        // 2) Title container + text
-        const titleContainer = document.createElement('div');
-        titleContainer.style.display = 'flex';
-        titleContainer.style.alignItems = 'center';
-        titleContainer.style.justifyContent = 'center';
-        titleContainer.style.marginBottom = '4px';
-  
-        const titleSpan = document.createElement('span');
-        titleSpan.textContent = columnName;
-        titleSpan.style.fontWeight = 'bold';
-  
-        titleContainer.appendChild(titleSpan);
-        headerDiv.appendChild(titleContainer);
-  
-        // 3) Container for color boxes
-        const buttonContainer = document.createElement('div');
-        buttonContainer.style.display = 'flex';
-        buttonContainer.style.gap = '4px';
-        buttonContainer.style.justifyContent = 'center';
-        buttonContainer.style.flexWrap = 'wrap';
-        buttonContainer.style.marginBottom = '4px';
-  
-        // Make sure we have a Set for selected colors
-        if (!this.selectedColors[columnName]) {
-          this.selectedColors[columnName] = new Set<string>();
-        }
-  
-        // 4) Create a colored button for each color
-        colors.forEach(color => {
-          const colorButton = document.createElement('button');
-          colorButton.type = 'button';
-          colorButton.style.width = '24px';
-          colorButton.style.height = '24px';
-          colorButton.style.padding = '0';
-          colorButton.style.border = '1px solid #ddd';
-          colorButton.style.borderRadius = '4px';
-          colorButton.style.backgroundColor = color;
-          colorButton.style.cursor = 'pointer';
-          colorButton.style.transition = 'all 0.2s ease-in-out';
-          colorButton.title = `Filter by ${color}`;
-  
-          // If color is selected, style it differently
-          const isSelected = this.selectedColors[columnName].has(color);
-          if (isSelected) {
-            colorButton.style.boxShadow = '0 0 0 2px #1890ff';
-            colorButton.style.transform = 'scale(1.1)';
-          }
-  
-          // Handle click: toggle color selection
-          colorButton.onclick = (e: MouseEvent) => {
-            e.stopPropagation();
-            e.preventDefault();
-  
-            if (this.selectedColors[columnName].has(color)) {
-              this.selectedColors[columnName].delete(color);
-              colorButton.style.boxShadow = 'none';
-              colorButton.style.transform = 'scale(1)';
-            } else {
-              this.selectedColors[columnName].add(color);
-              colorButton.style.boxShadow = '0 0 0 2px #1890ff';
-              colorButton.style.transform = 'scale(1.1)';
-            }
-  
-            // Apply the filter with the updated set of colors
-            this.applyColorFilter(columnName);
-  
-            // Refresh the grid
-            if (dataGrid && dataGrid.instance) {
-              dataGrid.instance.refresh();
-            }
-          };
-  
-          buttonContainer.appendChild(colorButton);
-        });
-  
-        // 5) Append the color buttons container
-        headerDiv.appendChild(buttonContainer);
-  
-        // 6) Create and append the clear filter button
-        const clearButtonContainer = document.createElement('div');
-        clearButtonContainer.style.display = 'flex';
-        clearButtonContainer.style.justifyContent = 'center';
-        clearButtonContainer.style.width = '100%';
-        clearButtonContainer.style.marginTop = '4px';
+    const headerContainer = document.createElement('div');
+    headerContainer.style.position = 'relative';
+    headerContainer.style.display = 'flex';
+    headerContainer.style.alignItems = 'center';
+    headerContainer.style.justifyContent = 'space-between';
+    headerContainer.style.width = '100%';
 
-        const clearButton = document.createElement('button');
-        clearButton.innerHTML = '❌';
-        clearButton.type = 'button';
-        clearButton.style.border = '1px solid #ddd';
-        clearButton.style.background = 'transparent';
-        clearButton.style.cursor = 'pointer';
-        clearButton.style.padding = '4px 8px';
-        clearButton.style.fontSize = '12px';
-        clearButton.style.display = 'flex';
-        clearButton.style.alignItems = 'center';
-        clearButton.style.justifyContent = 'center';
-        clearButton.style.borderRadius = '4px';
-        clearButton.style.transition = 'all 0.2s ease-in-out';
-        clearButton.title = 'Clear filters';
-  
-        // Add hover effect
-        clearButton.onmouseenter = () => {
-          clearButton.style.background = 'rgba(255, 0, 0, 0.1)';
-          clearButton.style.transform = 'scale(1.1)';
-        };
-        clearButton.onmouseleave = () => {
-          clearButton.style.background = 'transparent';
-          clearButton.style.transform = 'scale(1)';
-        };
-  
-        // Handle clear button click
-        clearButton.onclick = (e: MouseEvent) => {
-          e.stopPropagation();
-          e.preventDefault();
-  
-          // Reset selectedColors for this column
-          if (this.selectedColors[columnName]) {
-            this.selectedColors[columnName].clear();
-          }
-  
-          // Apply empty filter
-          this.applyColorFilter(columnName);
-  
-          // Refresh the grid
-          if (dataGrid && dataGrid.instance) {
-            dataGrid.instance.refresh();
-          }
-  
-          // Reset visual state of color buttons
-          const colorButtons = buttonContainer.getElementsByTagName('button');
-          for (const btn of Array.from(colorButtons)) {
-            (btn as HTMLButtonElement).style.boxShadow = 'none';
-            (btn as HTMLButtonElement).style.transform = 'scale(1)';
-          }
-  
-          clearButton.style.background = 'transparent';
-          clearButton.style.transform = 'scale(1)';
-        };
-  
-        clearButtonContainer.appendChild(clearButton);
-        headerDiv.appendChild(clearButtonContainer);
-  
-        // 7) Finally, attach everything to the grid's header cell container
-        container.appendChild(headerDiv);
-      },
+    const columnNameSpan = document.createElement('span');
+    columnNameSpan.textContent = columnName;
+    headerContainer.appendChild(columnNameSpan);
+
+        const colorContainer = document.createElement('div');
+        colorContainer.style.display = 'flex';
+        colorContainer.style.gap = '4px';
+    colorContainer.style.marginRight = '20px'; // Add space for clear button
+
+    // Create clear button
+    const clearButton = document.createElement('button');
+    clearButton.textContent = '×';
+    clearButton.className = 'header-clear-button';
+    clearButton.style.display = 'none';
+    clearButton.style.position = 'absolute';
+    clearButton.style.right = '5px';
+    clearButton.style.border = 'none';
+    clearButton.style.background = 'transparent';
+    clearButton.style.cursor = 'pointer';
+    clearButton.style.fontSize = '16px';
+    clearButton.onclick = (e) => {
+      e.stopPropagation();
+      if (this.selectedColors[columnName]) {
+        this.selectedColors[columnName].clear();
+      }
+      clearButton.style.display = 'none';
+      clearButton.style.visibility = 'hidden';
+      this.GetGridDetailsPaging(this.siteId, '1', this.pageSize.toString());
     };
+
+    headerContainer.appendChild(clearButton);
+    return headerContainer;
   }
   
-  toggleColorFilter(color: string, column: string) {
-    debugger; // Breakpoint for debugging
-    
-    // Initialize selectedColors for this column if it doesn't exist
-    if (!this.selectedColors[column]) {
-        this.selectedColors[column] = new Set<string>();
+  private hideAllClearButtons(): void {
+    // Get all clear buttons and hide them
+    const clearButtons = document.querySelectorAll('.header-clear-button');
+    clearButtons.forEach(button => {
+      const buttonElement = button as HTMLElement;
+      buttonElement.style.display = 'none';
+      buttonElement.style.visibility = 'hidden'; // Add visibility hidden for extra measure
+    });
+
+    // Force grid refresh
+    if (this.MainGrid && this.MainGrid.instance) {
+      this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
+      this.MainGrid.instance.refresh();
+    }
+
+    // Trigger change detection
+    this.cdr.detectChanges();
+  }
+
+  toggleColorFilter(service: string, color: string): void {
+    // Hide all clear buttons before applying new filter
+    this.hideAllClearButtons();
+
+    // Validate parameters
+    if (!service || !color) {
+      console.error('Invalid service or color:', service, color);
+      return;
+    }
+
+    // Log the parameters
+    console.log('toggleColorFilter:', service, color);
+
+    // Initialize selectedColors for this service if it doesn't exist
+    if (!this.selectedColors[service]) {
+      this.selectedColors[service] = new Set<string>();
     }
 
     // Toggle color selection
-    if (this.selectedColors[column].has(color)) {
-        this.selectedColors[column].delete(color);
+    if (this.selectedColors[service].has(color)) {
+      this.selectedColors[service].delete(color);
     } else {
-        this.selectedColors[column].clear(); // Only allow one color at a time
-        this.selectedColors[column].add(color);
+      this.selectedColors[service].clear(); // Only allow one color at a time
+      this.selectedColors[service].add(color);
     }
 
-    // Get fresh data and apply filter
-    this._EditSiteAppServiceProxy
-        .GetGridDetails(this.siteId)
-        .pipe()
-        .subscribe({
-            next: (response) => {
-                if (response && response.body && response.body.result) {
-                    let filteredItems = response.body.result.items;
-                    
-                    // Apply color filter if colors are selected
-                    if (this.selectedColors[column].size > 0) {
-                        const selectedColor = Array.from(this.selectedColors[column])[0];
-                        
-                        // Filter the data
-                        filteredItems = filteredItems.filter((item: any) => {
-                            const cellValue = item[column];
-                            if (!cellValue) return false;
-                            
-                            // Split the cell value by semicolons and get the color part
-                            const parts = cellValue.toString().split(';');
-                            const colorPart = parts[parts.length - 1]; // Get the last part which contains the color
-                            
-                            return colorPart && colorPart.toLowerCase() === selectedColor.toLowerCase();
-                        });
-                    }
+    // Show loading indicator
+    this.loadIndicatorVisible = true;
 
-                    // Update MainGridDataSource while preserving its structure
-                    this.MainGridDataSource = {
-                        ...response.body.result,
-                        items: filteredItems,
-                        totalCount: filteredItems.length
-                    };
+    // Get current page size from grid or use default
+    const pageSize = this.MainGrid?.instance?.pageSize() || 10;
+    const pageNumber = this.MainGrid?.instance?.pageIndex() || 0;
 
-                    // Refresh the MainGrid specifically
-                    if (this.MainGrid && this.MainGrid.instance) {
-                        this.MainGrid.instance.refresh();
-                    }
-                }
-            }
-        });
-}
+    // Call GetGridDetailsPaging with current page and filter
+    this.GetGridDetailsPaging(
+        this.siteId,
+        (pageNumber + 1).toString(),
+      pageSize.toString(),
+      service,
+      color
+    );
+  }
 
+  private resetPagination(): void {
+    this.pageNumber = 1;
+    // Get current filter state
+    const activeColumn = Object.keys(this.selectedColors).find(key => 
+      this.selectedColors[key] && this.selectedColors[key].size > 0
+    );
+    const filterService = activeColumn || '';
+    const filterColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : '';
+
+    // Log the parameters being sent to GetGridDetailsPaging
+    console.log('Resetting pagination with:', {
+      siteId: this.siteId,
+      pageNumber: this.pageNumber.toString(),
+      pageSize: this.pageSize.toString(),
+      filterService,
+      filterColor
+    });
+
+    this.GetGridDetailsPaging(
+      this.siteId, 
+      this.pageNumber.toString(), 
+      this.pageSize.toString(),
+      filterService,
+      filterColor
+    );
+  }
+
+  onPageSizeChanged(e: any) {
+    console.log('Page size changed:', e.value);
+    this.pageSize = e.value;
+    this.resetPagination();
+    this.loadGridData();
+  }
+
+  // Update the applyColorFilter method
   applyColorFilter(column: string) {
-    // Clear the selected colors for this column
+    console.log('Applying color filter for column:', column);
+    
+    // Clear the color filters for this column
     if (this.selectedColors[column]) {
       this.selectedColors[column].clear();
     }
     
-    // Get the original unfiltered data
-    this._EditSiteAppServiceProxy
-      .GetGridDetails(this.siteId)
-      .pipe()
-      .subscribe({
-        next: (response) => {
-          // Restore all data
-          this.MainGridDataSource = response.body.result.items;
-          // Refresh the grid
-          if (this.MainGrid) {
-            this.MainGrid.instance.refresh();
-          }
-        }
-      });
+    this.resetPagination();
+    this.loadGridData();
   }
-  
 
-   
+  // Add new method to handle grid data loading
+  private loadGridData(): void {
+    console.log('Loading grid data - Page:', this.pageNumber, 'Size:', this.pageSize);
+    
+    // Get active filter information
+    const activeColumn = Object.keys(this.selectedColors).find(column => this.selectedColors[column]?.size > 0);
+    const activeColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : null;
+    
+    if (activeColor) {
+      this.filteredService = activeColumn;
+      this.filteredColor = activeColor;
+      console.log('Active filter:', this.filteredService, this.filteredColor);
+    } else {
+      this.filteredService = null;
+      this.filteredColor = null;
+      console.log('No active filters');
+    }
+
+    // Call the API with current state
+    this.GetGridDetailsPaging(
+      this.siteId,
+      this.pageNumber.toString(),
+      this.pageSize.toString()
+    );
+  }
+
+  // Update GetGridDetailsPaging method
+  GetGridDetailsPaging(
+    siteId: string, 
+    strpageNumber: string, 
+    strpageSize: string, 
+    filterService?: string, 
+    filterColor?: string
+  ): void {
+    // Hide all clear buttons before applying new filter
+    this.hideAllClearButtons();
+    
+    // Show loading indicator
+    this.loadIndicatorVisible = true;
+
+    const pageNumber = strpageNumber || '1';
+    const pageSize = strpageSize || '10';
+
+    let params = new HttpParams()
+      .set('siteId', siteId)
+      .set('strpageNumber', pageNumber)
+      .set('strpageSize', pageSize);
+
+    if (filterService) {
+      params = params.set('filterService', filterService);
+    }
+    if (filterColor) {
+      params = params.set('filterColor', filterColor);
+    }
+
+    this._EditSiteAppServiceProxy.GetGridDetailsPaged(siteId, pageNumber, pageSize, filterService, filterColor)
+      .subscribe(
+        (response: any) => {
+          if (response && response.body && response.body.result) {
+                    const result = response.body.result;
+            
+            // Update total records count from the filtered response
+            this.totalRecords = result.totalCount || 0;
+            
+            // Update grid data source
+            this.MainGridDataSource = new ArrayStore({
+              data: result.data || [],
+              key: 'plotid'
+            });
+
+            // Process color data if available
+                    if (result.extraInfo) {
+                        this.processColorData(result.extraInfo);
+                    }
+
+            // Refresh the grid to show new data
+            if (this.MainGrid && this.MainGrid.instance) {
+              this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
+                        this.MainGrid.instance.refresh();
+                    }
+
+            // Update paginator if it exists
+            if (this.paginator) {
+              this.paginator.totalRecords = this.totalRecords;
+              this.paginator.first = (parseInt(pageNumber) - 1) * parseInt(pageSize);
+              this.paginator.rows = parseInt(pageSize);
+            }
+          }
+          // Hide loading indicator on success
+                this.loadIndicatorVisible = false;
+            },
+        error => {
+          console.error('Error fetching grid data:', error);
+          // Hide loading indicator on error
+          this.loadIndicatorVisible = false;
+        },
+        () => {
+          // Hide loading indicator when complete (in case of other scenarios)
+                this.loadIndicatorVisible = false;
+            }
+      );
+}
+
+  // Update resetGridData method
+private resetGridData(): void {
+    console.log('Resetting grid data');
+    this.filteredService = null;
+    this.filteredColor = null;
+    this.selectedColors = {};
+    this.resetPagination();
+    
+    this.MainGridDataSource = {
+        store: [],
+        totalCount: 0,
+        extraInfo: ''
+    };
+    
+    if (this.MainGrid?.instance) {
+      this.MainGrid.instance.option('dataSource', this.MainGridDataSource);
+    }
+  }
   
   copySelectedRows() {
     if (this.copiedRows.length === 0) {
@@ -493,8 +546,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     @ViewChild('paginator', { static: true }) paginator: Paginator;
     @ViewChild('SearchBoxCompany', { static: false }) txtSearchBoxCompany: DxTextBoxComponent;
     @ViewChild(DxDataGridComponent) dataGrid !: DxDataGridComponent;
-    @ViewChild('MainGrid') MainGrid !: DxDataGridComponent;
-    @ViewChild('DisableOnOff') DisableOnOff: dxButton;
+
+    // @ViewChild('DisableOnOff') DisableOnOff: dxButton;
     @Output() onClose = new EventEmitter<boolean>();
     isMeatingPopupVisible: boolean = false;
     isAddSnagPopupVisible: boolean = false;
@@ -516,12 +569,12 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     IsEdit: boolean = false;
     isEditCalloff:boolean=false;
     isShowCreateReminderpopupVisible : boolean = false;
-    isShowCreateCreatCallOffpopupVisible: boolean = false;
+    isShowCreatCallOffpopupVisible: boolean = false;
     isShowCalloffNotespopupVisible: boolean = false;
     isShowAuditLogCalloffpopupVisible: boolean = false;
     isShowEditCalloffpopupVisible: boolean = false;
     // isShowCalloffColorsSitepopupVisible :boolean= false;
-    isShowColorsServicepopupVisible:boolean= false;
+    isShowColorsServicepopupVisible: boolean = false;
     selectedCell: { rowIndex: number; columnIndex: number } | null = null;
     status:string ;
     siteName:string = '';
@@ -538,7 +591,11 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     gridDataSource: any[] = [];
     contextMenuItems: any[] = [];
     contextMenuVisible: boolean = false;
-    MainGridDataSource: any;
+    private gridData: GridDataSource = {
+        data: [],
+        totalCount: 0,
+        extraInfo: ''
+    };
     CalloffEditDataSource: any;
     siteDataSource: any;
     data: SelectedCellInfo[] = [];
@@ -631,8 +688,6 @@ loadOptions: any = {
   tabs: { label: string; content: string }[];
   activeTab: { label: string; content: string };
   loadingVisible: boolean;
-  totalRecords: any;
-  pageSize: number = 10;
   CalloffDataSource: any;
   disabled = true;
 
@@ -708,10 +763,46 @@ loadOptions: any = {
     
       this.isShowColorsServicepopupVisible= true;
     }
-    showColorService(event){
-      this.plotData.plotid=this.selectedRowData.plotid;
-      this.plotData.siteId= this.siteId;
+    showColorService(event) {
+      if (event && event.row && event.row.data) {
+          this.plotId = event.row.data.plotid;
+      } else if (this.selectedRowData && this.selectedRowData.plotid) {
+          this.plotId = this.selectedRowData.plotid;
+      } else {
+          console.warn('No plot ID available');
+          return;
+      }
+      
+      this.plotData = {
+          plotid: this.plotId,
+          plotref: event?.row?.data?.plot_Number || '',
+          houseTypeid: 0,
+          houseType: event?.row?.data?.house_Type || '',
+          siteId: this.siteId,
+          site: '',
+          IsEdit: false,
+          selectedPlot: 0,
+          selectedHouse: 0
+      };
       this.isShowColorsServicepopupVisible = true;
+    }
+    closeColorService() {
+        this.isShowColorsServicepopupVisible = false;
+    }
+    onColorsSaved() {
+        this.isShowColorsServicepopupVisible = false;
+        // Show loading indicator
+        this.loadIndicatorVisible = true;
+        
+        // Refresh the grid data with current page settings
+        const pageIndex = this.MainGrid?.instance?.pageIndex() || 0;
+        const pageSize = this.MainGrid?.instance?.pageSize() || this.pageSize;
+        
+        this.GetGridDetailsPaging(
+            this.siteId, 
+            (pageIndex + 1).toString(), 
+            pageSize.toString()
+        );
     }
     // closeCalloffColors()
     // {
@@ -720,9 +811,6 @@ loadOptions: any = {
     
     closeEditCalloff(){
       this.isShowEditCalloffpopupVisible = false;
-    }
-    closeColorService(){
-      this.isShowColorsServicepopupVisible= false;
     }
     ShowAddSnagCalloff(event) {
       this.showAddSnagPopup();
@@ -764,6 +852,7 @@ loadOptions: any = {
       this.isAdminSiteNotesPopupVisible = false;
     }
     ngOnInit(): void {
+
       this.IsAdminSiteNote==true;
       this.route.queryParams.subscribe((params) => {
        this.isFirstOpen=true;
@@ -799,7 +888,10 @@ loadOptions: any = {
   
       // this.processColorData(jsonData.data);
     
-    
+    const savedPageSize = localStorage.getItem('editSiteGridPageSize');
+    if (savedPageSize) {
+      this.pageSize = parseInt(savedPageSize, 10);
+    }
    
       // --------
     
@@ -808,21 +900,10 @@ loadOptions: any = {
             this.MainGridDataSource = new DataSource({
               store: new CustomStore({
                 key: 'plot_Number',
-                load: (loadOptions: any) => {
-                  return this.fetchData(loadOptions).then(result => {
-                    // Store extraInfo in a separate property
-                    if (result.extraInfo) {
-                      this.colorMapping = this.parseExtraInfo(result.extraInfo);
-                    }
-                    return {
-                      data: result.data,
-                      totalCount: result.totalCount
-                    };
-                  });
-                }
+                load: (loadOptions: any) => this.fetchData(loadOptions)
               }),
               paginate: true,
-              pageSize: 10
+              pageSize: this.pageSize
             });
 
             this.GetSiteDetails(this.siteId);
@@ -890,33 +971,39 @@ loadOptions: any = {
     }
 
     fetchData(loadOptions: any): Promise<any> {
-      const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
-      const pageSize = loadOptions.take || this.pageSize;
-    
-      return this._EditSiteAppServiceProxy
-        .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
-        .pipe(
-          tap(response => {
-            console.log('Response test:', response);
-            // Extract service columns and colors from the data
-            this.serviceColumns = this.extractServiceColumns(response.data);
-            this.colorMapping = this.parseExtraInfo(response.data);
-          }),
-          map((response) => ({
-            data: response.data || [],
-            totalCount: response.totalCount || 0,
-            extraInfo: response.extraInfo
-          }))
-        )
-        .toPromise()
-        .then((result) => {
-          setTimeout(() => {
-            if (this.MainGrid) {
-              this.MainGrid.instance.columnOption("plotid", "visible", false);
-            }
-          }, 0);
-          return result;
-        });
+        const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
+        const pageSize = loadOptions.take || this.pageSize;
+      
+        return this._EditSiteAppServiceProxy
+            .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
+            .pipe(
+                map((response: any) => {
+                    console.log('Response from API:', response);
+                    const result = response?.body?.result;
+                    
+                    if (result?.extraInfo) {
+                        this.colorMapping = this.parseExtraInfo(result.extraInfo);
+                    }
+                    
+                    if (result?.data) {
+                        this.serviceColumns = this.extractServiceColumns(result.data);
+                    }
+
+                    return {
+                        data: result?.data || [],
+                        totalCount: result?.totalCount || 0
+                    };
+                })
+            )
+            .toPromise()
+            .then((result) => {
+                setTimeout(() => {
+                    if (this.MainGrid) {
+                        this.MainGrid.instance.columnOption("plotid", "visible", false);
+                    }
+                }, 0);
+                return result;
+            });
     }
     
       emailButtonOptions: Record<string, unknown>;
@@ -938,12 +1025,12 @@ loadOptions: any = {
     // Return the original value if not empty
     return rowData[columnName];
   }
-  processColorData(data: any[]) {
-    // The colors are now handled by parseExtraInfo
-    this.ColordataSource = data;
-  }
-  parseExtraInfo(extraInfo: any): Record<string, string> {
-    const colorMapping: Record<string, string> = {};
+  // processColorData(data: any[]) {
+  //   // The colors are now handled by parseExtraInfo
+  //   this.ColordataSource = data;
+  // }
+  parseExtraInfo(extraInfo: any): ColorMapping {
+    const colorMapping: ColorMapping = {};
     this.colorFilters = {}; // Reset color filters
 
     // Handle string format (pipe-separated service entries)
@@ -955,53 +1042,28 @@ loadOptions: any = {
             serviceEntries.forEach(entry => {
                 if (!entry) return;
                 
-                const [serviceName, colors] = entry.split(':');
-                if (serviceName && colors) {
-                    // Store colors as comma-separated string
-                    colorMapping[serviceName] = colors;
-                    // Update colorFilters with the array of colors, excluding white
-                    this.colorFilters[serviceName] = colors.split(',')
-                        .map(c => c.trim())
-                        // .filter(c => c.toUpperCase() !== '#FFFFFF');
+                const [service, colorsStr] = entry.split(':');
+                if (service && colorsStr) {
+                    // Split colors by comma and store as array
+                    colorMapping[service] = colorsStr.split(',').map(color => color.trim());
+                    // Also update colorFilters
+                    this.colorFilters[service] = colorsStr.split(',').map(color => color.trim());
                 }
             });
         } catch (error) {
-            console.error('Error parsing string extraInfo:', error);
+            console.error('Error parsing extraInfo string:', error);
         }
-    }
-    // Handle array format (array of row data)
-    else if (Array.isArray(extraInfo)) {
-        extraInfo.forEach(row => {
-            // Iterate through each property in the row
-            Object.entries(row).forEach(([key, value]) => {
-                // Skip non-service columns
-                if (['plotid', 'plot_Number', 'house_Type'].includes(key)) {
-                    return;
+    } else if (Array.isArray(extraInfo)) {
+        // Handle array format
+        extraInfo.forEach(item => {
+            if (item.service_name && item.hexColor) {
+                const service = item.service_name;
+                if (!colorMapping[service]) {
+                    colorMapping[service] = [];
                 }
-
-                // Extract color from the value string
-                if (typeof value === 'string' && value.includes('#')) {
-                    const color = value.split('#')[1];
-                    if (!color || color.toUpperCase() === 'FFFFFF') return;
-
-                    // Initialize arrays if they don't exist
-                    if (!this.colorFilters[key]) {
-                        this.colorFilters[key] = [];
-                    }
-                    if (!colorMapping[key]) {
-                        colorMapping[key] = '';
-                    }
-
-                    // Add color if it's not already in the array
-                    if (!this.colorFilters[key].includes('#' + color)) {
-                        this.colorFilters[key].push('#' + color);
-                        colorMapping[key] = colorMapping[key] ? colorMapping[key] + ',' + '#' + color : '#' + color;
-                    }
-                }
-            });
+                colorMapping[service].push(item.hexColor);
+            }
         });
-    } else {
-        console.warn('extraInfo is neither a string nor an array:', extraInfo);
     }
 
     return colorMapping;
@@ -1013,13 +1075,59 @@ loadOptions: any = {
   
 
 
-  selectAll() {
-    // this.MainGrid.instance.selectAll();
-    // this.pageSize=1;
+  selectAllPage() {
+    // Get the current page's data
+    const visibleRows = this.MainGrid.instance.getVisibleRows();
+    
+    // Select all visible rows
+    visibleRows.forEach(row => {
+      this.MainGrid.instance.selectRows([row.key], true);
+    });
+    
+    // Update selected rows arrays
+    this.selectedRows = visibleRows.map(row => row.data);
+    this.copiedRows = [...this.selectedRows];
+    
+    // If there are selected rows, set the first one as selectedRowData
+    if (this.selectedRows.length > 0) {
+      this.selectedRowData = this.selectedRows[0];
+    }
+    
+    // Refresh the grid to reflect changes
+    this.MainGrid.instance.refresh();
   }
 
   deselectAll() {
-    // this.MainGrid.instance.deselectAll();
+    // Clear grid selection
+    this.MainGrid.instance.deselectAll();
+    
+    // Clear selected rows array
+    this.selectedRows = [];
+    this.copiedRows = [];
+    this.selectedRowData = null;
+    
+    // Clear color filters
+    Object.keys(this.selectedColors).forEach(column => {
+      this.selectedColors[column]?.clear();
+    });
+    
+    // Clear cell selections
+    this.clearAllSelections(this.MainGrid.instance);
+    
+    // Clear other selection states
+    this.isSelectingZeros = false;
+    this.selectedPlots = [];
+    this.selectedColumns = [];
+    this.data = [];
+    
+    // Refresh the grid to reflect changes
+    this.MainGrid.instance.refresh();
+    
+    // Reset page size to stored value
+    const savedPageSize = localStorage.getItem('editSiteGridPageSize');
+    if (savedPageSize) {
+      this.pageSize = parseInt(savedPageSize, 10);
+    }
   }
   ShowVisit() {
     this.isSyteVisitsPopupVisible = true;
@@ -1221,6 +1329,7 @@ loadOptions: any = {
     // this.getApplicators();
   }
   MainGridUpdated(): void {
+    debugger; 
     this.MainGrid.instance.refresh();
   }
 
@@ -1311,12 +1420,21 @@ loadOptions: any = {
 
               // Avoid adding £ for "Plot Number" and "House Type" columns
               if (columnField !== "plot_Number" && columnField !== "house_Type") {
-                  if (price.startsWith("0;")) {
-                      let priceParts = price.split(";");
-                      price = `${priceParts[2] || "0.00"}`; // Extract price
-                  }
+                console.log(parts, "parts");
+                console.log(parts[0].split(";")[1], "parts[0].split(';')[0]");
+                if ( parts[0].split(";")[0] !== "0") {
+                  price = parts[0].split(";")[1];
+                }
+                else {
+                  // if (price.startsWith("0;")) {
+                      // let priceParts = price.split(";");
+                      // price = `${priceParts[2] || "0.00"}`; // Extract price
+                      price = parts[0].split(";")[1]
+                      price = `£${price}`; // Format with £ symbol
+                  // }
+                }
   
-                  price = `£${price}`; // Format with £ symbol
+                 
               }
   
               cellElement.innerHTML = price; // Set formatted price or text
@@ -1324,7 +1442,7 @@ loadOptions: any = {
               // Apply background color logic for statuses
               if (cellValue.includes(";")) {
                   const [status, id, callRef, date, notecount, reminderFlag] = cellValue.split(";");
-  
+  console.log(status, "status");  
                   const statusStyles: Record<string, string> = {
                       '0': '#FECACA', '2': '#c8c8ff', '4': '#FFFFC8',
                       '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
@@ -1467,7 +1585,7 @@ loadOptions: any = {
       this.isShowCreateReminderpopupVisible = false;
     }
     closeAddCallOff(){
-      this.isShowCreateCreatCallOffpopupVisible = false;
+      this.isShowCreatCallOffpopupVisible = false;
     }
     closeCalloffNotes(){
       this.isShowCalloffNotespopupVisible = false;
@@ -1493,7 +1611,7 @@ loadOptions: any = {
       this.callOffData.service_description=  this.selectedColumns.join(', ');
       this.callOffData.plot_description=  this.selectedPlots.join(', ');
       this.callOffData.targetCellsData = selectedcells;
-      this.isShowCreateCreatCallOffpopupVisible= true;
+      this.isShowCreatCallOffpopupVisible= true;
     }
     EditCalloff(selectedRow: any): void {
   this.callOffData.callRef = Number(this.extractThierdValue(this.selectedCellValue));
@@ -2173,7 +2291,8 @@ loadOptions: any = {
             this._schedulerCommandService.ShowMessage('Call Off updated successfully!', MessagesTypes.success);
     
             // Refresh Grid after successful update
-            if (this.MainGrid?.instance) {
+            if (this.MainGrid && this.MainGrid.instance) {
+              this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
               this.MainGrid.instance.refresh();
             }
           },
@@ -2327,45 +2446,17 @@ loadOptions: any = {
         });
       }
       extractUniqueColors() {
-        // Check if data exists and has at least one entry
-        if (!this.data || this.data.length === 0) {
-          console.warn("extractUniqueColors: No data available to extract colors.");
-          return;
-        }
-      
-        // Get the first row to check available columns
-        const firstRow = this.data[0];
-        if (!firstRow) return;
-      
-        // Process each column that isn't a fixed column
-        Object.keys(firstRow).forEach((key) => {
-          if (!["plotid", "plot_Number", "house_Type"].includes(key)) {
-            const uniqueColors = new Set<string>();
-      
-            // Process each row
-            this.data.forEach(row => {
-              const value = row[key];
-              if (typeof value === 'string') {
-                // Format is now: status;callref;price;date;complete;assigned
-                // We don't extract colors from the cell values anymore
-                // Colors come from extraInfo in the header
-                if (this.colorMapping && this.colorMapping[key]) {
-                  const colors = this.colorMapping[key].split(',');
-                  colors.forEach(color => {
-                    if (color) uniqueColors.add(color.trim());
-                  });
-                }
-              }
+        const uniqueColors = new Set<string>();
+        
+        // Iterate through colorMapping
+        Object.entries(this.colorMapping).forEach(([key, colors]) => {
+            // Colors are already arrays in colorMapping
+            colors.forEach(color => {
+                if (color) uniqueColors.add(color.trim());
             });
-      
-            // Only set the colors if we found any
-            if (uniqueColors.size > 0) {
-              this.colorFilters[key] = Array.from(uniqueColors);
-            }
-          }
         });
-      
-        console.log("Extracted Colors:", this.colorFilters);
+
+        return Array.from(uniqueColors);
       }
       
       showTooltip(event: any) {
@@ -2645,6 +2736,7 @@ loadOptions: any = {
                       this.buttonText = 'Disable NO OFF';
                     }
                     this.callOffData  = {
+                      originalCallOffId: 0,
                       date: new Date(),
                       staffId: 1,
                       staffNumber:'',
@@ -2664,7 +2756,6 @@ loadOptions: any = {
                       duration: 85,
                       colors: '',
                       title: '',
-                      originalCallOffId: 0, // Add the missing required property
                       hideSiteNotes: false,
                       plots: '',
                       hideSpecificationNotes: false,
@@ -2778,6 +2869,7 @@ loadOptions: any = {
                     this.buttonText = 'Disable NO OFF';
                   }
                   this.callOffData  = {
+                    originalCallOffId: 0,
                     date: new Date(),
                     staffId: 1,
                     staffNumber:'',
@@ -2797,7 +2889,6 @@ loadOptions: any = {
                     duration: 85,
                     colors: '',
                     title: '',
-                    originalCallOffId: 0, // Add the missing required property
                     hideSiteNotes: false,
                     plots: '',
                     hideSpecificationNotes: false,
@@ -2888,7 +2979,6 @@ loadOptions: any = {
 
   showFullDescription(description: string): void {
     this.fullDescription = description;
-    // this.isPopupVisible = true;
   }
   GetAuditLogForSite(siteid: string) {
     this._EditSiteAppServiceProxy
@@ -2897,7 +2987,6 @@ loadOptions: any = {
       .subscribe({
         next: (response) => {
           const itemsArray = response.body.result.items;
-          // console.log(itemsArray, "itemsArrayGetSiteContact");
           this.dataSourceAuditLog = itemsArray.map((item) => item.calloff);
           console.log(this.SiteContactDataSource, 'this.SiteContactDataSource');
         },
@@ -2912,7 +3001,6 @@ loadOptions: any = {
           if (response?.success) {
             console.log(response, 'response');
             this._schedulerCommandService.ShowMessage('Plot deleted successfully.', MessagesTypes.success);
-            // Reload the data grid after successful deletion
           } else {
             console.log(response, 'response');
             console.error('Failed to delete plot:', response?.error);
@@ -2924,10 +3012,6 @@ loadOptions: any = {
                 console.error('Failed to refresh data grid:', error);
                 this._schedulerCommandService.ShowMessage('Failed to refresh data grid.', MessagesTypes.error);
               });
-            // this._schedulerCommand.ShowMessage('Failed to delete plot.', MessagesTypes.error);
-            // this.MainGridDataSource = this.MainGridDataSource.filter((item: any) => item.plotid !== plotId);
-            // this.MainGridDataSource..items  = this.MainGridDataSource.data.filter((item: any) => item.plotid !== plotId);
-
             this.fetchData(loadOptions)
               .then(() => {
                 console.log('Data grid refreshed successfully after deletion.');
@@ -3014,61 +3098,90 @@ loadOptions: any = {
 
   GetGridDetails(siteId: string): void {
     this.loadIndicatorVisible = true;
+    
+    // Get current filter state
+    const activeColumn = Object.keys(this.selectedColors).find(key => 
+      this.selectedColors[key] && this.selectedColors[key].size > 0
+    );
+    const filterService = activeColumn || '';
+    const filterColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : '';
 
+    // Create query parameters
+    const params = new URLSearchParams();
+    params.append('siteId', siteId);
+    if (activeColumn) params.append('filterColumn', activeColumn);
+    if (filterColor) params.append('filterColor', filterColor);
+
+    // Call the service with filter parameters
     this._EditSiteAppServiceProxy
-      .GetGridDetails(siteId)
-      .pipe()
-      .subscribe({
-        next: (response) => {
-          // const itemsArray = response.body.result;
-          this.GdataSource = new DataSource({
-            store: new ArrayStore({
-              data: response.body.result,
-              key: 'plot_Number',
-            }),
-            paginate: true,
-            pageSize: 10,
-          });
-        },
-        error: (err) => {
-          console.error('Error loading grid data:', err);
-        },
-        complete: () => {
-          this.loadIndicatorVisible = false;
-        },
-      });
-  }
-  GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string): void {
-    this.loadIndicatorVisible = true;
+        .GetGridDetails(siteId)
+        .pipe()
+        .subscribe({
+            next: (response) => {
+                if (response?.body?.result) {
+                    // Apply client-side filtering if server-side filtering is not available
+                    let filteredData = response.body.result;
+                    if (activeColumn && filterColor && filteredData.data) {
+                        filteredData = {
+                            ...filteredData,
+                            data: filteredData.data.filter(item => {
+                                const cellValue = item[activeColumn];
+                                if (!cellValue) return false;
+                                const parts = cellValue.toString().split(';');
+                                const colorPart = parts[parts.length - 1];
+                                return colorPart && colorPart.toLowerCase() === filterColor.toLowerCase();
+                            }),
+                        };
+                        filteredData.totalCount = filteredData.data.length;
+                    }
+                    
+                    this.MainGridDataSource = filteredData;
+                    if (this.MainGrid?.instance) {
+                        this.MainGrid.instance.refresh();
+                    }
+                }
+                this.loadIndicatorVisible = false;
+            },
+            error: (error) => {
+                console.error('Error loading grid details:', error);
+                this.loadIndicatorVisible = false;
+            }
+        });
+}
+  // GetGridDetailsPaging(siteId: string, strpageNumber: string, strpageSize: string): void {
+  //   this.loadIndicatorVisible = true;
 
-    this._EditSiteAppServiceProxy
-      .GetGridDetailsPaging(siteId, strpageNumber, strpageSize)
-      .pipe()
-      .subscribe({
-        next: (response: any) => {
-          console.log(response, 'Full Response');
+  //   // Get current filter state
+  //   const activeColumn = Object.keys(this.selectedColors).find(column => this.selectedColors[column]?.size > 0);
+  //   const activeColor = activeColumn ? Array.from(this.selectedColors[activeColumn])[0] : null;
+    
+  //   // Create filter string
+  //   const filterInfo = activeColumn && activeColor 
+  //       ? JSON.stringify({ column: activeColumn, color: activeColor })
+  //       : '';
 
-          // Access the nested data properly
-          const itemsArray = response?.body?.result?.data;
-          console.log(itemsArray, 'itemsArray Data Source');
-
-          if (Array.isArray(itemsArray)) {
-            // Map the data dynamically
-            // this.MainGridDataSource = itemsArray.map((item) => this.mapItem(item));
-            console.log(this.MainGridDataSource, 'Mapped Data Source');
-          } else {
-            console.error('Invalid data structure:', response);
-            // this.MainGridDataSource = []; // Fallback to an empty data source
-          }
-        },
-        error: (err) => {
-          console.error('Error fetching grid details:', err);
-        },
-        complete: () => {
-          this.loadIndicatorVisible = false;
-        },
-      });
-  }
+  //   this._EditSiteAppServiceProxy
+  //       .GetGridDetailsPaging(siteId, strpageNumber, strpageSize)
+  //       .pipe()
+  //       .subscribe({
+  //           next: (response: any) => {
+  //               if (response?.body?.result) {
+  //                   this.MainGridDataSource = response.body.result;
+  //                   if (this.MainGrid?.instance) {
+  //                       this.MainGrid.instance.refresh();
+  //                   }
+  //               } else {
+  //                   console.error('Invalid data structure:', response);
+  //               }
+  //           },
+  //           error: (err) => {
+  //               console.error('Error fetching grid details:', err);
+  //           },
+  //           complete: () => {
+  //               this.loadIndicatorVisible = false;
+  //           }
+  //       });
+  // }
 
   // Helper method to map individual items dynamically
   private mapItem(item: any): any {
@@ -3155,11 +3268,50 @@ loadOptions: any = {
   }
 
   getColorFromExtraInfo(fieldName: string): string[] {
-    if (!this.colorMapping || !this.colorMapping[fieldName]) {
-      return ['#CCCCCC'];
-    }
-
-    const colors = this.colorMapping[fieldName].split(',').map(color => color.trim());
-    return colors.length > 0 ? colors : ['#CCCCCC'];
+    // Get colors for the service from colorMapping
+    const colors = this.colorMapping[fieldName] || [];
+    
+    // Filter out empty or invalid colors
+    return colors.filter(color => {
+        // Check if color is a valid hex color or a valid color name
+        return color && (
+            /^#[0-9A-Fa-f]{6}$/.test(color) || // Valid hex color
+            /^rgb\(\d{1,3},\s*\d{1,3},\s*\d{1,3}\)$/.test(color) || // Valid RGB
+            color.toLowerCase() !== 'undefined' // Not undefined
+        );
+    });
   }
+
+  // Add helper method to check if a service has valid colors
+  hasValidColors(fieldName: string): boolean {
+    const colors = this.getColorFromExtraInfo(fieldName);
+    return colors.length > 0;
+  }
+
+  private processColorData(extraInfo: string): void {
+    try {
+        if (!extraInfo) {
+            this.colorMapping = {};
+            return;
+        }
+        
+        const newColorMapping: { [key: string]: string[] } = {};
+        const servicePairs = extraInfo.split('|');
+        
+        servicePairs.forEach(pair => {
+            if (!pair) return;
+            const [service, colorsStr] = pair.split(':');
+            if (service && colorsStr) {
+                newColorMapping[service] = colorsStr.split(',');
+            }
+        });
+        
+        this.colorMapping = newColorMapping;
+        console.log('Processed color mapping:', this.colorMapping);
+    } catch (error) {
+        console.error('Error processing color data:', error);
+        this.colorMapping = {};
+    }
+  }
+
 }
