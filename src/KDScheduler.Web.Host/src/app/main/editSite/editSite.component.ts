@@ -1403,125 +1403,234 @@ loadOptions: any = {
     onCloseDeleteSnagePopup(event: boolean) {
     }
     
-    onRowPrepared(e: any): void {
-      if (e.rowType !== 'data') return; // Only process data rows
+  //   onRowPrepared(e: any): void {
+  //     if (e.rowType !== 'data') return; // Only process data rows
   
-      const visibleColumns = e.component.getVisibleColumns();
+  //     const visibleColumns = e.component.getVisibleColumns();
   
-      visibleColumns.forEach((column, colIndex) => {
-          const columnField = column.dataField; // Column field name
-          const cellValue = e.data[columnField]; // Get cell value
-          const cellElement = e.rowElement.cells[colIndex];
+  //     visibleColumns.forEach((column, colIndex) => {
+  //         const columnField = column.dataField; // Column field name
+  //         const cellValue = e.data[columnField]; // Get cell value
+  //         const cellElement = e.rowElement.cells[colIndex];
   
-          if (cellElement && typeof cellValue === "string") {
-              let parts = cellValue.split(":"); // Extract parts before and after `:`
-              let price = parts[0].trim(); // First part (before `:`) is the price
-              let colorCodes = parts.length > 1 ? parts[1].split(",").map(c => c.trim()) : [];
+  //         if (cellElement && typeof cellValue === "string") {
+  //             let parts = cellValue.split(":"); // Extract parts before and after `:`
+  //             let price = parts[0].trim(); // First part (before `:`) is the price
+  //             let colorCodes = parts.length > 1 ? parts[1].split(",").map(c => c.trim()) : [];
 
-              // Avoid adding £ for "Plot Number" and "House Type" columns
-              if (columnField !== "plot_Number" && columnField !== "house_Type") {
-                console.log(parts, "parts");
-                console.log(parts[0].split(";")[1], "parts[0].split(';')[0]");
-                if ( parts[0].split(";")[0] !== "0") {
-                  price = parts[0].split(";")[1];
-                }
-                else {
-                  // if (price.startsWith("0;")) {
-                      // let priceParts = price.split(";");
-                      // price = `${priceParts[2] || "0.00"}`; // Extract price
-                      price = parts[0].split(";")[1]
-                  price = `£${price}`; // Format with £ symbol
-                  // }
-                }
+  //             // Avoid adding £ for "Plot Number" and "House Type" columns
+  //             if (columnField !== "plot_Number" && columnField !== "house_Type") {
+  //               console.log(parts, "parts");
+  //               console.log(parts[0].split(";")[1], "parts[0].split(';')[0]");
+  //               if ( parts[0].split(";")[0] !== "0") {
+  //                 price = parts[0].split(";")[1];
+  //               }
+  //               else {
+  //                 // if (price.startsWith("0;")) {
+  //                     // let priceParts = price.split(";");
+  //                     // price = `${priceParts[2] || "0.00"}`; // Extract price
+  //                     price = parts[0].split(";")[1]
+  //                 price = `£${price}`; // Format with £ symbol
+  //                 // }
+  //               }
   
                  
-              }
+  //             }
   
-              cellElement.innerHTML = price; // Set formatted price or text
+  //             cellElement.innerHTML = price; // Set formatted price or text
   
-              // Apply background color logic for statuses
-              if (cellValue.includes(";")) {
-                  const [status, id, callRef, date, notecount, reminderFlag] = cellValue.split(";");
-  console.log(status, "status");  
-                  const statusStyles: Record<string, string> = {
-                      '0': '#FECACA', '2': '#c8c8ff', '4': '#FFFFC8',
-                      '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
-                      '10': '#c8c8ff', '11': '#85B7F2', '7': '#c8c8ff',
-                      '5': '#FDC48A'
-                  };
+  //             // Apply background color logic for statuses
+  //             if (cellValue.includes(";")) {
+  //                 const [status, id, callRef, date, notecount, reminderFlag] = cellValue.split(";");
+  // console.log(status, "status");  
+  //                 const statusStyles: Record<string, string> = {
+  //                     '0': '#FECACA', '2': '#c8c8ff', '4': '#FFFFC8',
+  //                     '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
+  //                     '10': '#c8c8ff', '11': '#85B7F2', '7': '#c8c8ff',
+  //                     '5': '#FDC48A'
+  //                 };
   
-                  cellElement.style.backgroundColor = statusStyles[status] || '';
+  //                 cellElement.style.backgroundColor = statusStyles[status] || '';
   
-                  if (status !== '0') {
-                      cellElement.innerHTML = callRef;
+  //                 if (status !== '0') {
+  //                     cellElement.innerHTML = callRef;
   
-                      const datePriorityContainer = document.createElement('span');
-                      datePriorityContainer.style.cssText = `display: inline-flex; align-items: center; margin-left: 8px;`;
+  //                     const datePriorityContainer = document.createElement('span');
+  //                     datePriorityContainer.style.cssText = `display: inline-flex; align-items: center; margin-left: 8px;`;
   
-                      // Add the date
-                      const dateSpan = document.createElement('span');
-                      dateSpan.textContent = date;
-                      dateSpan.style.cssText = `color: #808080; font-weight: bold; margin-right: 4px;`;
-                      datePriorityContainer.appendChild(dateSpan);
+  //                     // Add the date
+  //                     const dateSpan = document.createElement('span');
+  //                     dateSpan.textContent = date;
+  //                     dateSpan.style.cssText = `color: #808080; font-weight: bold; margin-right: 4px;`;
+  //                     datePriorityContainer.appendChild(dateSpan);
   
-                      // Add priority count bubble if notecount exists
-                      if (notecount && notecount !== '0') {
-                          const prioritySpan = document.createElement('span');
-                          prioritySpan.textContent = notecount;
-                          prioritySpan.style.cssText = `
-                              color: white;
-                              background-color: red;
-                              padding: 0;
-                              border-radius: 50%;
-                              width: 14px;
-                              height: 14px;
-                              display: flex;
-                              align-items: center;
-                              justify-content: center;
-                              font-size: 10px;
-                              font-weight: bold;
-                              margin-left: 4px;
-                          `;
-                          datePriorityContainer.appendChild(prioritySpan);
-                      }
+  //                     // Add priority count bubble if notecount exists
+  //                     if (notecount && notecount !== '0') {
+  //                         const prioritySpan = document.createElement('span');
+  //                         prioritySpan.textContent = notecount;
+  //                         prioritySpan.style.cssText = `
+  //                             color: white;
+  //                             background-color: red;
+  //                             padding: 0;
+  //                             border-radius: 50%;
+  //                             width: 14px;
+  //                             height: 14px;
+  //                             display: flex;
+  //                             align-items: center;
+  //                             justify-content: center;
+  //                             font-size: 10px;
+  //                             font-weight: bold;
+  //                             margin-left: 4px;
+  //                         `;
+  //                         datePriorityContainer.appendChild(prioritySpan);
+  //                     }
   
-                      // Add bell icon if reminder exists
-                      if (reminderFlag === '1') {
-                          const bellIcon = document.createElement('span');
-                          bellIcon.innerHTML = '🔔';
-                          bellIcon.style.cssText = `margin-left: 6px; color: #FFA500; font-size: 14px;`;
-                          datePriorityContainer.appendChild(bellIcon);
-                      }
+  //                     // Add bell icon if reminder exists
+  //                     if (reminderFlag === '1') {
+  //                         const bellIcon = document.createElement('span');
+  //                         bellIcon.innerHTML = '🔔';
+  //                         bellIcon.style.cssText = `margin-left: 6px; color: #FFA500; font-size: 14px;`;
+  //                         datePriorityContainer.appendChild(bellIcon);
+  //                     }
   
-                      cellElement.appendChild(datePriorityContainer);
-                  }
-              }
+  //                     cellElement.appendChild(datePriorityContainer);
+  //                 }
+  //             }
   
-              // Move color boxes to the end of processing
-              if (colorCodes.length > 0) {
-                  const colorBoxContainer = document.createElement("div");
-                  colorBoxContainer.style.display = "inline-flex";
-                  colorBoxContainer.style.marginLeft = "5px";
+  //             // Move color boxes to the end of processing
+  //             if (colorCodes.length > 0) {
+  //                 const colorBoxContainer = document.createElement("div");
+  //                 colorBoxContainer.style.display = "inline-flex";
+  //                 colorBoxContainer.style.marginLeft = "5px";
   
-                  colorCodes.forEach(color => {
-                      const colorBox = document.createElement("div");
-                      colorBox.style.width = "12px";
-                      colorBox.style.height = "12px";
-                      colorBox.style.borderRadius = "3px";
-                      colorBox.style.backgroundColor = color;
-                      colorBox.style.marginRight = "3px";
-                      colorBox.style.border = "1px solid #000";
-                      colorBoxContainer.appendChild(colorBox);
-                  });
+  //                 colorCodes.forEach(color => {
+  //                     const colorBox = document.createElement("div");
+  //                     colorBox.style.width = "12px";
+  //                     colorBox.style.height = "12px";
+  //                     colorBox.style.borderRadius = "3px";
+  //                     colorBox.style.backgroundColor = color;
+  //                     colorBox.style.marginRight = "3px";
+  //                     colorBox.style.border = "1px solid #000";
+  //                     colorBoxContainer.appendChild(colorBox);
+  //                 });
   
-                  // Append color boxes at the end
-                  cellElement.appendChild(colorBoxContainer);
-              }
-          }
-      });
-  }
+  //                 // Append color boxes at the end
+  //                 cellElement.appendChild(colorBoxContainer);
+  //             }
+  //         }
+  //     });
+  // }
   
-  
+  onRowPrepared(e: any): void {
+    if (e.rowType !== 'data') return; // Only process data rows
+
+    const visibleColumns = e.component.getVisibleColumns();
+
+    visibleColumns.forEach((column, colIndex) => {
+        const columnField = column.dataField; // Column field name
+        const cellValue = e.data[columnField]; // Get cell value
+        const cellElement = e.rowElement.cells[colIndex];
+
+        if (cellElement && typeof cellValue === "string") {
+            let parts = cellValue.split(":"); // Extract parts before and after `:`
+            let price = parts[0].trim(); // First part (before `:`) is the price
+            let colorCodes = parts.length > 1 ? parts[1].split(",").map(c => c.trim()) : [];
+
+            // Avoid adding £ for "Plot Number" and "House Type" columns
+            if (columnField !== "plot_Number" && columnField !== "house_Type") {
+                if (price.startsWith("0;")) {
+                    let priceParts = price.split(";");
+                    price = `${priceParts[3] || "0.00"}`; // Extract price
+                }
+
+                price = `£${price}`; // Format with £ symbol
+            }
+
+            cellElement.innerHTML = price; // Set formatted price or text
+
+            // Apply background color logic for statuses
+            if (cellValue.includes(";")) {
+              console.log(cellValue, "cellValue");
+                const [status, callRef,id,price, date, notecount, reminderFlag] = cellValue.split(";");
+                // 8;64447;448794;10.40;16/11;1;1:#FFFFFF cellValue
+
+                const statusStyles: Record<string, string> = {
+                    '0': '#FECACA', '2': '#c8c8ff', '4': '#FFFFC8',
+                    '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
+                    '10': '#c8c8ff', '11': '#85B7F2', '7': '#c8c8ff',
+                    '5': '#FDC48A'
+                };
+
+                cellElement.style.backgroundColor = statusStyles[status] || '';
+
+                if (status !== '0') {
+                    cellElement.innerHTML = callRef;
+
+                    const datePriorityContainer = document.createElement('span');
+                    datePriorityContainer.style.cssText = `display: inline-flex; align-items: center; margin-left: 8px;`;
+
+                    // Add the date
+                    const dateSpan = document.createElement('span');
+                    dateSpan.textContent = date;
+                    dateSpan.style.cssText = `color: #808080; font-weight: bold; margin-right: 4px;`;
+                    datePriorityContainer.appendChild(dateSpan);
+
+                    // Add priority count bubble if notecount exists
+                    if (notecount && notecount !== '0') {
+                        const prioritySpan = document.createElement('span');
+                        prioritySpan.textContent = notecount;
+                        prioritySpan.style.cssText = `
+                            color: white;
+                            background-color: red;
+                            padding: 0;
+                            border-radius: 50%;
+                            width: 14px;
+                            height: 14px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 10px;
+                            font-weight: bold;
+                            margin-left: 4px;
+                        `;
+                        datePriorityContainer.appendChild(prioritySpan);
+                    }
+
+                    // Add bell icon if reminder exists
+                    if (reminderFlag === '1') {
+                        const bellIcon = document.createElement('span');
+                        bellIcon.innerHTML = '🔔';
+                        bellIcon.style.cssText = `margin-left: 6px; color: #FFA500; font-size: 14px;`;
+                        datePriorityContainer.appendChild(bellIcon);
+                    }
+
+                    cellElement.appendChild(datePriorityContainer);
+                }
+            }
+
+            // Move color boxes to the end of processing
+            if (colorCodes.length > 0) {
+                const colorBoxContainer = document.createElement("div");
+                colorBoxContainer.style.display = "inline-flex";
+                colorBoxContainer.style.marginLeft = "5px";
+
+                colorCodes.forEach(color => {
+                    const colorBox = document.createElement("div");
+                    colorBox.style.width = "12px";
+                    colorBox.style.height = "12px";
+                    colorBox.style.borderRadius = "3px";
+                    colorBox.style.backgroundColor = color;
+                    colorBox.style.marginRight = "3px";
+                    colorBox.style.border = "1px solid #000";
+                    colorBoxContainer.appendChild(colorBox);
+                });
+
+                // Append color boxes at the end
+                cellElement.appendChild(colorBoxContainer);
+            }
+        }
+    });
+}
   
     
     
@@ -1918,7 +2027,7 @@ loadOptions: any = {
     // Highlight cells with the same key (if applicable)
     const parts = cellStr.split(';');
     if (parts.length < 2) return;
-    const matchKey = parts[2].trim();
+    const matchKey = parts[1].trim();
 
     this.clearAllSelections(e.component);
 
@@ -1931,7 +2040,7 @@ loadOptions: any = {
         if (val) {
           const valStr = val.toString().trim();
           const valParts = valStr.split(';');
-          const valSecond = valParts[2]?.trim() || '';
+          const valSecond = valParts[1]?.trim() || '';
           if (valSecond === matchKey) {
             const cellElem = e.component.getCellElement(rowIndex, colIndex);
             if (cellElem) {
@@ -1951,7 +2060,7 @@ loadOptions: any = {
     this.status = this.getStatus(e.displayValue);
     if (this.status !== '0') {
       this.popupData = e.displayValue;
-      // this.isDoubleClickPopupVisible = true;
+      this.isDoubleClickPopupVisible = true;
     }
 
     // Convert selectedPlots to a comma-separated string when needed
@@ -2150,66 +2259,7 @@ loadOptions: any = {
       ].filter(Boolean); // Removes 'false' entries if 'containsOne' is true
     
     }
-  // onContextMenuPreparing(e: any): void {
-  //   // 1) If no cell is highlighted, cancel the context menu
-  //   // if (!this.selectedCell) {
-  //   //   e.cancel = true;
-  //   //   return;
-  //   // }
 
-  //   // Ensure it's a valid data row
-  //   if (!e.row || e.row.rowType !== 'data') {
-  //     e.cancel = true;
-  //     return;
-  //   }
-
-  //   const rowData = e.row.data;
-  //   const dataField = e.column?.dataField;
-  //   if (!dataField) {
-  //     e.cancel = true;
-  //     return;
-  //   }
-
-  //   const cellVal = rowData[dataField];
-  //   if (!cellVal) {
-  //     e.cancel = true;
-  //     return;
-  //   }
-
-  //   // Extract cell value parts
-  //   const parts = cellVal.split(';');
-  //   const firstPart = parts[0]?.trim(); // First part of the value
-  //   const lastPart = parts[parts.length - 1]?.trim(); // Last part of the value
-
-  //   const showDeleteReminder = lastPart === '1';
-  //   const showAddReminder = lastPart === '0';
-  //   const showDeleteCallOff = firstPart === '4';
-
-  //   const cellStr = cellVal.toString().trim();
-
-  //   // 2) Reset selectedZeroCells and collect selected cells that start with '0'
-  //   this.selectedZeroCells = [];
-  //   if (this.data && this.data.length > 0) {
-  //     this.selectedZeroCells = this.data.filter(selected =>
-  //       selected.cellValue.split(';')[0]?.trim().startsWith('0')
-  //     );
-  //   }
-
-  //   // 3) If no selected zero cells and clicked cell does not start with '0', cancel menu
-  //   if (this.selectedZeroCells.length === 0 && !cellStr.startsWith('0')) {
-  //     e.cancel = true;
-  //     return;
-  //   }
-
-  //   // 4) Default context menu
-  //   e.items = [
-  //     { text: 'Edit Call off', icon: 'edit', onItemClick: () => this.EditCalloff(e.row.data) },
-  //     showAddReminder && { text: 'Add Reminder', icon: 'bell', onItemClick: () => this.AddReminder(e.row.data) },
-  //     showDeleteReminder && { text: 'Delete Reminder', icon: 'trash', onItemClick: () => this.DeleteReminder(e.row.data) },
-  //     showDeleteCallOff && { text: 'Delete Call off', icon: 'trash', onItemClick: () => this.DeleteCalloff(e.row.data) },
-  //     { text: 'Add/Edit Note', icon: 'plus', onItemClick: () => this.ShowAddEditNote(e.row.data) },
-  //   ].filter(Boolean); // Removes 'false' entries when conditions are not met
-  // }
   serviceColumns: string[] = [];
 
   private extractServiceColumns(data: any[]): string[] {

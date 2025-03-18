@@ -85,7 +85,7 @@ export class MainGridComponent implements OnInit, OnChanges {
       targetCellData: '',
       targetCellsData: [],
     };
-    const cellValue = this.extractThirdValue(displayValue);
+    const cellValue = this.extractSecondValue(displayValue);
     this.callRef = Number(cellValue);
     this.GetCalloffDetails(cellValue);
     //  this.calloffId =Number(this.GetCalloffId(this.callRef.toString()));
@@ -138,7 +138,7 @@ export class MainGridComponent implements OnInit, OnChanges {
       targetCellData: '',
       targetCellsData: [],
     };
-    const cellValue = this.extractThirdValue(displayValue);
+    const cellValue = this.extractSecondValue(displayValue);
     this.GetCalloffDetails(cellValue);
   }
   GetCalloffDetails(calloffid: string) {
