@@ -320,7 +320,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     }
 
     // Show loading indicator
-    this.loadIndicatorVisible = true;
+    // this.loadIndicatorVisible = true;
 
     // Get current page size from grid or use default
     const pageSize = this.MainGrid?.instance?.pageSize() || 10;
@@ -421,7 +421,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     this.hideAllClearButtons();
     
     // Show loading indicator
-    this.loadIndicatorVisible = true;
+    // this.loadIndicatorVisible = true;
 
     const pageNumber = strpageNumber || '1';
     const pageSize = strpageSize || '10';
@@ -1430,7 +1430,7 @@ loadOptions: any = {
                       // let priceParts = price.split(";");
                       // price = `${priceParts[2] || "0.00"}`; // Extract price
                       price = parts[0].split(";")[1]
-                      price = `£${price}`; // Format with £ symbol
+                  price = `£${price}`; // Format with £ symbol
                   // }
                 }
   
