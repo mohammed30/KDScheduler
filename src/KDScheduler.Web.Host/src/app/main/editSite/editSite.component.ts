@@ -234,40 +234,20 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   
   addColorFilterToHeader(columnName: string, dataGrid: any): any {
     const headerContainer = document.createElement('div');
+    headerContainer.style.position = 'relative';
     headerContainer.style.display = 'flex';
     headerContainer.style.alignItems = 'center';
-    headerContainer.style.position = 'relative';
+    headerContainer.style.justifyContent = 'space-between';
+    headerContainer.style.width = '100%';
 
     const columnNameSpan = document.createElement('span');
     columnNameSpan.textContent = columnName;
     headerContainer.appendChild(columnNameSpan);
 
-    const colorContainer = document.createElement('div');
-    colorContainer.style.display = 'flex';
-    colorContainer.style.marginLeft = '10px';
-    colorContainer.style.gap = '5px';
-
-    const colors = this.getColorFromExtraInfo(columnName);
-    colors.forEach(color => {
-      const colorButton = document.createElement('button');
-      colorButton.style.width = '20px';
-      colorButton.style.height = '20px';
-      colorButton.style.backgroundColor = color;
-      colorButton.style.border = 'none';
-      colorButton.style.cursor = 'pointer';
-      colorButton.style.borderRadius = '4px';
-
-      colorButton.onclick = (e) => {
-        e.stopPropagation();
-        // Hide all clear buttons before applying new filter
-        this.hideAllClearButtons();
-        this.toggleColorFilter(columnName, color);
-      };
-
-      colorContainer.appendChild(colorButton);
-    });
-
-    headerContainer.appendChild(colorContainer);
+        const colorContainer = document.createElement('div');
+        colorContainer.style.display = 'flex';
+        colorContainer.style.gap = '4px';
+    colorContainer.style.marginRight = '20px'; // Add space for clear button
 
     // Create clear button
     const clearButton = document.createElement('button');
@@ -282,8 +262,11 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     clearButton.style.fontSize = '16px';
     clearButton.onclick = (e) => {
       e.stopPropagation();
-      this.selectedColors[columnName]?.clear();
+      if (this.selectedColors[columnName]) {
+        this.selectedColors[columnName].clear();
+      }
       clearButton.style.display = 'none';
+      clearButton.style.visibility = 'hidden';
       this.GetGridDetailsPaging(this.siteId, '1', this.pageSize.toString());
     };
 
@@ -292,10 +275,22 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   }
   
   private hideAllClearButtons(): void {
+    // Get all clear buttons and hide them
     const clearButtons = document.querySelectorAll('.header-clear-button');
     clearButtons.forEach(button => {
-      (button as HTMLElement).style.display = 'none';
+      const buttonElement = button as HTMLElement;
+      buttonElement.style.display = 'none';
+      buttonElement.style.visibility = 'hidden'; // Add visibility hidden for extra measure
     });
+
+    // Force grid refresh
+    if (this.MainGrid && this.MainGrid.instance) {
+      this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
+      this.MainGrid.instance.refresh();
+    }
+
+    // Trigger change detection
+    this.cdr.detectChanges();
   }
 
   toggleColorFilter(service: string, color: string): void {
@@ -447,7 +442,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
       .subscribe(
         (response: any) => {
           if (response && response.body && response.body.result) {
-            const result = response.body.result;
+                    const result = response.body.result;
             
             // Update total records count from the filtered response
             this.totalRecords = result.totalCount || 0;
@@ -459,14 +454,15 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
             });
 
             // Process color data if available
-            if (result.extraInfo) {
-              this.processColorData(result.extraInfo);
-            }
+                    if (result.extraInfo) {
+                        this.processColorData(result.extraInfo);
+                    }
 
             // Refresh the grid to show new data
             if (this.MainGrid && this.MainGrid.instance) {
-              this.MainGrid.instance.refresh();
-            }
+              this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
+                        this.MainGrid.instance.refresh();
+                    }
 
             // Update paginator if it exists
             if (this.paginator) {
@@ -476,8 +472,8 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
             }
           }
           // Hide loading indicator on success
-          this.loadIndicatorVisible = false;
-        },
+                this.loadIndicatorVisible = false;
+            },
         error => {
           console.error('Error fetching grid data:', error);
           // Hide loading indicator on error
@@ -485,10 +481,10 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
         },
         () => {
           // Hide loading indicator when complete (in case of other scenarios)
-          this.loadIndicatorVisible = false;
-        }
+                this.loadIndicatorVisible = false;
+            }
       );
-  }
+}
 
   // Update resetGridData method
 private resetGridData(): void {
@@ -1424,12 +1420,21 @@ loadOptions: any = {
 
               // Avoid adding £ for "Plot Number" and "House Type" columns
               if (columnField !== "plot_Number" && columnField !== "house_Type") {
-                  if (price.startsWith("0;")) {
-                      let priceParts = price.split(";");
-                      price = `${priceParts[2] || "0.00"}`; // Extract price
-                  }
+                console.log(parts, "parts");
+                console.log(parts[0].split(";")[1], "parts[0].split(';')[0]");
+                if ( parts[0].split(";")[0] !== "0") {
+                  price = parts[0].split(";")[1];
+                }
+                else {
+                  // if (price.startsWith("0;")) {
+                      // let priceParts = price.split(";");
+                      // price = `${priceParts[2] || "0.00"}`; // Extract price
+                      price = parts[0].split(";")[1]
+                      price = `£${price}`; // Format with £ symbol
+                  // }
+                }
   
-                  price = `£${price}`; // Format with £ symbol
+                 
               }
   
               cellElement.innerHTML = price; // Set formatted price or text
@@ -1437,7 +1442,7 @@ loadOptions: any = {
               // Apply background color logic for statuses
               if (cellValue.includes(";")) {
                   const [status, id, callRef, date, notecount, reminderFlag] = cellValue.split(";");
-  
+  console.log(status, "status");  
                   const statusStyles: Record<string, string> = {
                       '0': '#FECACA', '2': '#c8c8ff', '4': '#FFFFC8',
                       '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
@@ -2286,7 +2291,8 @@ loadOptions: any = {
             this._schedulerCommandService.ShowMessage('Call Off updated successfully!', MessagesTypes.success);
     
             // Refresh Grid after successful update
-            if (this.MainGrid?.instance) {
+            if (this.MainGrid && this.MainGrid.instance) {
+              this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
               this.MainGrid.instance.refresh();
             }
           },
