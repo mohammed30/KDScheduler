@@ -104,6 +104,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   // Pagination and filtering state
   protected pageNumber: number = 1;
   protected pageSize: number = 10;
+  protected pageIndex: number = 0;
   protected totalRecords: number = 0;
   protected filteredService: string | null = null;
   protected filteredColor: string | null = null;
@@ -221,7 +222,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   }
   
   onContentReady(e: any) {
-    console.log("onContentReady triggered");
+    // console.log("onContentReady triggered");
     setTimeout(() => {
       e.component.getVisibleColumns().forEach((column: any) => {
         // console.log("Processing column:", column.dataField);
@@ -260,14 +261,39 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     clearButton.style.background = 'transparent';
     clearButton.style.cursor = 'pointer';
     clearButton.style.fontSize = '16px';
-    clearButton.onclick = (e) => {
-      e.stopPropagation();
-      if (this.selectedColors[columnName]) {
-        this.selectedColors[columnName].clear();
-      }
+    clearButton.onclick = () => {
+      // Hide the clear button
       clearButton.style.display = 'none';
       clearButton.style.visibility = 'hidden';
-      this.GetGridDetailsPaging(this.siteId, '1', this.pageSize.toString());
+      
+      // Reset filters
+      this.filteredService = null;
+      this.filteredColor = null;
+      
+      // Reset page size to default
+      this.pageSize = 10;
+      
+      // Clear local storage
+      localStorage.removeItem('pageSize');
+      
+      // Reset pagination and fetch data
+      this.pageNumber = 1;
+      
+      // Create loadOptions for fetchData
+      const loadOptions = {
+        skip: 0,
+        take: this.pageSize
+      };
+      
+      // Call fetchData with the loadOptions
+      this.fetchData(loadOptions).then(() => {
+        // Update grid configuration
+        if (this.MainGrid && this.MainGrid.instance) {
+          this.MainGrid.instance.pageSize(this.pageSize);
+          this.MainGrid.instance.pageIndex(0);
+          this.MainGrid.instance.refresh();
+        }
+      });
     };
 
     headerContainer.appendChild(clearButton);
@@ -372,15 +398,27 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
 
   // Update the applyColorFilter method
   applyColorFilter(column: string) {
+    debugger;
     console.log('Applying color filter for column:', column);
-    
+    this.hideAllClearButtons();
     // Clear the color filters for this column
     if (this.selectedColors[column]) {
       this.selectedColors[column].clear();
     }
     
-    this.resetPagination();
-    this.loadGridData();
+    // this.resetPagination();
+    // this.loadGridData();
+    if (this.IsEditSite == true ) {
+      if (this.siteId) {
+        this.MainGridDataSource = new DataSource({
+          store: new CustomStore({
+            key: 'plot_Number',
+            load: (loadOptions: any) => this.fetchData(loadOptions)
+          }),
+          paginate: true,
+          pageSize: this.pageSize
+        });
+      }}
   }
 
   // Add new method to handle grid data loading
@@ -419,55 +457,60 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   ): void {
     // Hide all clear buttons before applying new filter
     this.hideAllClearButtons();
-    
+  
     // Show loading indicator
     // this.loadIndicatorVisible = true;
-
-    const pageNumber = strpageNumber || '1';
+  
+    // Reset pagination if no filter is applied
+    const isFiltering = filterService || filterColor;
+    const pageNumber = isFiltering ? strpageNumber || '1' : '1'; // Reset page to 1 when clearing filters
     const pageSize = strpageSize || '10';
-
+  
+    // Update component's page size
+    this.pageSize = parseInt(pageSize);
+  
     let params = new HttpParams()
       .set('siteId', siteId)
       .set('strpageNumber', pageNumber)
       .set('strpageSize', pageSize);
-
+  
     if (filterService) {
       params = params.set('filterService', filterService);
     }
     if (filterColor) {
       params = params.set('filterColor', filterColor);
     }
-
+  
     this._EditSiteAppServiceProxy.GetGridDetailsPaged(siteId, pageNumber, pageSize, filterService, filterColor)
       .subscribe(
         (response: any) => {
           if (response && response.body && response.body.result) {
                     const result = response.body.result;
-            
-            // Update total records count from the filtered response
+  
+            // Update total records count
             this.totalRecords = result.totalCount || 0;
-            
+  
             // Update grid data source
             this.MainGridDataSource = new ArrayStore({
               data: result.data || [],
               key: 'plotid'
             });
-
+  
             // Process color data if available
                     if (result.extraInfo) {
                         this.processColorData(result.extraInfo);
                     }
 
-            // Refresh the grid to show new data
+            // Refresh the grid
             if (this.MainGrid && this.MainGrid.instance) {
-              this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
+              this.MainGrid.instance.repaintRows([]); // Refresh all rows
                         this.MainGrid.instance.refresh();
                     }
-
-            // Update paginator if it exists
+  
+            // ✅ Fix: Reset paginator when clearing filters
             if (this.paginator) {
               this.paginator.totalRecords = this.totalRecords;
-              this.paginator.first = (parseInt(pageNumber) - 1) * parseInt(pageSize);
+              this.paginator.first = 0;  // Always reset to first page when clearing filters
               this.paginator.rows = parseInt(pageSize);
             }
           }
@@ -476,15 +519,14 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
             },
         error => {
           console.error('Error fetching grid data:', error);
-          // Hide loading indicator on error
           this.loadIndicatorVisible = false;
         },
         () => {
-          // Hide loading indicator when complete (in case of other scenarios)
                 this.loadIndicatorVisible = false;
             }
       );
 }
+
 
   // Update resetGridData method
 private resetGridData(): void {
@@ -792,12 +834,12 @@ loadOptions: any = {
     onColorsSaved() {
         this.isShowColorsServicepopupVisible = false;
         // Show loading indicator
-        this.loadIndicatorVisible = true;
+        // this.loadIndicatorVisible = true;
         
         // Refresh the grid data with current page settings
         const pageIndex = this.MainGrid?.instance?.pageIndex() || 0;
         const pageSize = this.MainGrid?.instance?.pageSize() || this.pageSize;
-        
+        debugger;
         this.GetGridDetailsPaging(
             this.siteId, 
             (pageIndex + 1).toString(), 
@@ -852,48 +894,11 @@ loadOptions: any = {
       this.isAdminSiteNotesPopupVisible = false;
     }
     ngOnInit(): void {
-
       this.IsAdminSiteNote==true;
       this.route.queryParams.subscribe((params) => {
        this.isFirstOpen=true;
         this.IsEditSite = params['IsEditSite'] === "true";
         this.siteId = params['siteId'];
-      // -----testing colors
-
-      // const jsonData = {
-      //   totalCount: 30,
-      //   data: [
-      //     {
-      //       plotid: 48498,
-      //       plot_Number: '1         ',
-      //       house_Type: 'A                             ',
-      //       ExternalFrames: '0;353427;9.99:22,16,28,34',
-      //       InternalFrames: '0;353428;4.32:22,16,28,34',
-      //       Sanitary: '0;353429;11.55:22,16,28,34',
-      //       PartLSkirtings: '0;353430;5.55:22,16,28,34',
-      //       TiledVinylFloors: '10;338019;44268;24/02;2;0:22,16,28,34',
-      //     },
-      //     {
-      //       plotid: 48499,
-      //       plot_Number: '2         ',
-      //       house_Type: 'A                             ',
-      //       ExternalFrames: '0;353431;9.99:16,34,28,22',
-      //       InternalFrames: '10;338021;40823;11/11;3;0:16,34,28,22',
-      //       Sanitary: '0;353432;11.55:16,34,28,22',
-      //       PartLSkirtings: '0;353433;5.55:16,34,28,22',
-      //       TiledVinylFloors: '10;338024;44268;24/02;2;0:16,34,28,22',
-      //     },
-      //   ],
-      // };
-  
-      // this.processColorData(jsonData.data);
-    
-    const savedPageSize = localStorage.getItem('editSiteGridPageSize');
-    if (savedPageSize) {
-      this.pageSize = parseInt(savedPageSize, 10);
-    }
-   
-      // --------
     
         if (this.IsEditSite == true ) {
           if (this.siteId) {
@@ -973,7 +978,7 @@ loadOptions: any = {
     fetchData(loadOptions: any): Promise<any> {
         const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
         const pageSize = loadOptions.take || this.pageSize;
-      
+        debugger;
         return this._EditSiteAppServiceProxy
             .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
             .pipe(
@@ -1329,7 +1334,6 @@ loadOptions: any = {
     // this.getApplicators();
   }
   MainGridUpdated(): void {
-    debugger; 
     this.MainGrid.instance.refresh();
   }
 
@@ -1520,117 +1524,117 @@ loadOptions: any = {
   //         }
   //     });
   // }
+    
+    onRowPrepared(e: any): void {
+      if (e.rowType !== 'data') return; // Only process data rows
   
-  onRowPrepared(e: any): void {
-    if (e.rowType !== 'data') return; // Only process data rows
+      const visibleColumns = e.component.getVisibleColumns();
+  
+      visibleColumns.forEach((column, colIndex) => {
+          const columnField = column.dataField; // Column field name
+          const cellValue = e.data[columnField]; // Get cell value
+          const cellElement = e.rowElement.cells[colIndex];
+  
+          if (cellElement && typeof cellValue === "string") {
+              let parts = cellValue.split(":"); // Extract parts before and after `:`
+              let price = parts[0].trim(); // First part (before `:`) is the price
+              let colorCodes = parts.length > 1 ? parts[1].split(",").map(c => c.trim()) : [];
 
-    const visibleColumns = e.component.getVisibleColumns();
-
-    visibleColumns.forEach((column, colIndex) => {
-        const columnField = column.dataField; // Column field name
-        const cellValue = e.data[columnField]; // Get cell value
-        const cellElement = e.rowElement.cells[colIndex];
-
-        if (cellElement && typeof cellValue === "string") {
-            let parts = cellValue.split(":"); // Extract parts before and after `:`
-            let price = parts[0].trim(); // First part (before `:`) is the price
-            let colorCodes = parts.length > 1 ? parts[1].split(",").map(c => c.trim()) : [];
-
-            // Avoid adding £ for "Plot Number" and "House Type" columns
-            if (columnField !== "plot_Number" && columnField !== "house_Type") {
-                if (price.startsWith("0;")) {
-                    let priceParts = price.split(";");
+              // Avoid adding £ for "Plot Number" and "House Type" columns
+              if (columnField !== "plot_Number" && columnField !== "house_Type") {
+                  if (price.startsWith("0;")) {
+                      let priceParts = price.split(";");
                     price = `${priceParts[3] || "0.00"}`; // Extract price
-                }
-
-                price = `£${price}`; // Format with £ symbol
-            }
-
-            cellElement.innerHTML = price; // Set formatted price or text
-
-            // Apply background color logic for statuses
-            if (cellValue.includes(";")) {
-              console.log(cellValue, "cellValue");
+                  }
+  
+                  price = `£${price}`; // Format with £ symbol
+              }
+  
+              cellElement.innerHTML = price; // Set formatted price or text
+  
+              // Apply background color logic for statuses
+              if (cellValue.includes(";")) {
+              // console.log(cellValue, "cellValue");
                 const [status, callRef,id,price, date, notecount, reminderFlag] = cellValue.split(";");
                 // 8;64447;448794;10.40;16/11;1;1:#FFFFFF cellValue
-
-                const statusStyles: Record<string, string> = {
-                    '0': '#FECACA', '2': '#c8c8ff', '4': '#FFFFC8',
-                    '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
-                    '10': '#c8c8ff', '11': '#85B7F2', '7': '#c8c8ff',
-                    '5': '#FDC48A'
-                };
-
-                cellElement.style.backgroundColor = statusStyles[status] || '';
-
-                if (status !== '0') {
-                    cellElement.innerHTML = callRef;
-
-                    const datePriorityContainer = document.createElement('span');
-                    datePriorityContainer.style.cssText = `display: inline-flex; align-items: center; margin-left: 8px;`;
-
-                    // Add the date
-                    const dateSpan = document.createElement('span');
-                    dateSpan.textContent = date;
-                    dateSpan.style.cssText = `color: #808080; font-weight: bold; margin-right: 4px;`;
-                    datePriorityContainer.appendChild(dateSpan);
-
-                    // Add priority count bubble if notecount exists
-                    if (notecount && notecount !== '0') {
-                        const prioritySpan = document.createElement('span');
-                        prioritySpan.textContent = notecount;
-                        prioritySpan.style.cssText = `
-                            color: white;
-                            background-color: red;
-                            padding: 0;
-                            border-radius: 50%;
-                            width: 14px;
-                            height: 14px;
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                            font-size: 10px;
-                            font-weight: bold;
-                            margin-left: 4px;
-                        `;
-                        datePriorityContainer.appendChild(prioritySpan);
-                    }
-
-                    // Add bell icon if reminder exists
-                    if (reminderFlag === '1') {
-                        const bellIcon = document.createElement('span');
-                        bellIcon.innerHTML = '🔔';
-                        bellIcon.style.cssText = `margin-left: 6px; color: #FFA500; font-size: 14px;`;
-                        datePriorityContainer.appendChild(bellIcon);
-                    }
-
-                    cellElement.appendChild(datePriorityContainer);
-                }
-            }
-
-            // Move color boxes to the end of processing
-            if (colorCodes.length > 0) {
-                const colorBoxContainer = document.createElement("div");
-                colorBoxContainer.style.display = "inline-flex";
-                colorBoxContainer.style.marginLeft = "5px";
-
-                colorCodes.forEach(color => {
-                    const colorBox = document.createElement("div");
-                    colorBox.style.width = "12px";
-                    colorBox.style.height = "12px";
-                    colorBox.style.borderRadius = "3px";
-                    colorBox.style.backgroundColor = color;
-                    colorBox.style.marginRight = "3px";
-                    colorBox.style.border = "1px solid #000";
-                    colorBoxContainer.appendChild(colorBox);
-                });
-
-                // Append color boxes at the end
-                cellElement.appendChild(colorBoxContainer);
-            }
-        }
-    });
-}
+  
+                  const statusStyles: Record<string, string> = {
+                      '0': '#FECACA', '2': '#c8c8ff', '4': '#FFFFC8',
+                      '6': '#C8FFC8', '8': '#64C864', '9': '#FFC8FF',
+                      '10': '#c8c8ff', '11': '#85B7F2', '7': '#c8c8ff',
+                      '5': '#FDC48A'
+                  };
+  
+                  cellElement.style.backgroundColor = statusStyles[status] || '';
+  
+                  if (status !== '0') {
+                      cellElement.innerHTML = callRef;
+  
+                      const datePriorityContainer = document.createElement('span');
+                      datePriorityContainer.style.cssText = `display: inline-flex; align-items: center; margin-left: 8px;`;
+  
+                      // Add the date
+                      const dateSpan = document.createElement('span');
+                      dateSpan.textContent = date;
+                      dateSpan.style.cssText = `color: #808080; font-weight: bold; margin-right: 4px;`;
+                      datePriorityContainer.appendChild(dateSpan);
+  
+                      // Add priority count bubble if notecount exists
+                      if (notecount && notecount !== '0') {
+                          const prioritySpan = document.createElement('span');
+                          prioritySpan.textContent = notecount;
+                          prioritySpan.style.cssText = `
+                              color: white;
+                              background-color: red;
+                              padding: 0;
+                              border-radius: 50%;
+                              width: 14px;
+                              height: 14px;
+                              display: flex;
+                              align-items: center;
+                              justify-content: center;
+                              font-size: 10px;
+                              font-weight: bold;
+                              margin-left: 4px;
+                          `;
+                          datePriorityContainer.appendChild(prioritySpan);
+                      }
+  
+                      // Add bell icon if reminder exists
+                      if (reminderFlag === '1') {
+                          const bellIcon = document.createElement('span');
+                          bellIcon.innerHTML = '🔔';
+                          bellIcon.style.cssText = `margin-left: 6px; color: #FFA500; font-size: 14px;`;
+                          datePriorityContainer.appendChild(bellIcon);
+                      }
+  
+                      cellElement.appendChild(datePriorityContainer);
+                  }
+              }
+  
+              // Move color boxes to the end of processing
+              if (colorCodes.length > 0) {
+                  const colorBoxContainer = document.createElement("div");
+                  colorBoxContainer.style.display = "inline-flex";
+                  colorBoxContainer.style.marginLeft = "5px";
+  
+                  colorCodes.forEach(color => {
+                      const colorBox = document.createElement("div");
+                      colorBox.style.width = "12px";
+                      colorBox.style.height = "12px";
+                      colorBox.style.borderRadius = "3px";
+                      colorBox.style.backgroundColor = color;
+                      colorBox.style.marginRight = "3px";
+                      colorBox.style.border = "1px solid #000";
+                      colorBoxContainer.appendChild(colorBox);
+                  });
+  
+                  // Append color boxes at the end
+                  cellElement.appendChild(colorBoxContainer);
+              }
+          }
+      });
+  }
   
     
     
@@ -1638,7 +1642,7 @@ loadOptions: any = {
     onContextMenuItemClick(event: any): void {
    
       const action = event.itemData.text;
-      console.log(event, "action");
+      // console.log(event, "action");
       if (action === 'Add New Plot') {
         this.ShowAddNewPlot(event)
         this.IsEdit = false;
@@ -1767,7 +1771,7 @@ loadOptions: any = {
     if (e.selectedRowsData.length > 0) {
       this.selectedRowData = e.selectedRowsData[0];
       this.copiedRows = e.selectedRowsData;
-      console.log('Selected Row:', this.selectedRowData);
+      // console.log('Selected Row:', this.selectedRowData);
     } else {
       this.selectedRowData = null;
     }
@@ -2064,10 +2068,10 @@ loadOptions: any = {
     }
 
     // Convert selectedPlots to a comma-separated string when needed
-    console.log('Selected Plots:', Array.from(this.selectedPlots).join(', '));
+    // console.log('Selected Plots:', Array.from(this.selectedPlots).join(', '));
 
     // Extract and use the cell value
-    console.log('Cell Content:', cellValue);
+    // console.log('Cell Content:', cellValue);
     this.useCellContent(cellValue);
   }
 
@@ -3147,7 +3151,7 @@ loadOptions: any = {
   }
 
   GetGridDetails(siteId: string): void {
-    this.loadIndicatorVisible = true;
+    // this.loadIndicatorVisible = true;
     
     // Get current filter state
     const activeColumn = Object.keys(this.selectedColors).find(key => 
@@ -3245,9 +3249,27 @@ loadOptions: any = {
     return mappedItem;
   }
   onPageChange(event: { pageIndex: number; pageSize: number }): void {
-    const pageNumber = event.pageIndex + 1;
-    const pageSize = event.pageSize;
-    this.GetGridDetailsPaging(this.siteId, pageNumber.toString(), pageSize.toString());
+    const pageNumber = (event.pageIndex + 1).toString();
+    const pageSize = event.pageSize.toString();
+    debugger;
+    // Update the grid data with new page
+    this.GetGridDetailsPaging(
+      this.siteId,
+      pageNumber,
+      pageSize,
+      this.filteredService,
+      this.filteredColor
+    );
+  }
+
+  // Add this method to handle grid page changes
+  onGridPageChanged(e: any): void {
+    const pageNumber = (e.component.pageIndex() + 1).toString();
+    const pageSize = e.component.pageSize().toString();
+    this.pageNumber = e.component.pageIndex() + 1;
+    this.pageSize = parseInt(pageSize);
+    debugger;
+    this.GetGridDetailsPaging(this.siteId, pageNumber, pageSize, this.filteredService, this.filteredColor);
   }
   GetHouseDetails(siteid: string) {
     this._EditSiteAppServiceProxy
@@ -3363,5 +3385,13 @@ loadOptions: any = {
         this.colorMapping = {};
     }
   }
+
+  pagerConfig = {
+    showPageSizeSelector: true,
+    allowedPageSizes: [5, 10, 20, 50],
+    showNavigationButtons: true,
+    showInfo: true,
+    infoText: 'Page {0} of {1} ({2} items)'
+  };
 
 }
