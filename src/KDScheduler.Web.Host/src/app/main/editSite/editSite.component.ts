@@ -306,17 +306,48 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
     clearButtons.forEach(button => {
       const buttonElement = button as HTMLElement;
       buttonElement.style.display = 'none';
-      buttonElement.style.visibility = 'hidden'; // Add visibility hidden for extra measure
+      buttonElement.style.visibility = 'hidden';
     });
 
     // Force grid refresh
     if (this.MainGrid && this.MainGrid.instance) {
-      this.MainGrid.instance.repaintRows([]);  // Pass empty array to repaint all rows
+      this.MainGrid.instance.repaintRows([]);
       this.MainGrid.instance.refresh();
     }
 
     // Trigger change detection
     this.cdr.detectChanges();
+  }
+
+  clearAllFilters(): void {
+    // Reset filters
+    this.filteredService = null;
+    this.filteredColor = null;
+    this.selectedColors = {};
+    
+    // Reset pagination
+    // this.pageSize = 10;
+    // this.pageNumber = 1;
+    
+    // Clear local storage
+    //localStorage.removeItem('pageSize');
+    
+    // Refresh grid data
+    // this.GetGridDetailsPaging(this.siteId, '1', '10');
+    
+    // Hide clear buttons
+    this.hideAllClearButtons();
+    if (this.IsEditSite == true ) {
+      if (this.siteId) {
+        this.MainGridDataSource = new DataSource({
+          store: new CustomStore({
+            key: 'plot_Number',
+            load: (loadOptions: any) => this.fetchData(loadOptions)
+          }),
+          paginate: true,
+          pageSize: this.pageSize
+        });
+      }}
   }
 
   toggleColorFilter(service: string, color: string): void {
@@ -1727,7 +1758,7 @@ loadOptions: any = {
       this.isShowCreatCallOffpopupVisible= true;
     }
     EditCalloff(selectedRow: any): void {
-  this.callOffData.callRef = Number(this.extractThierdValue(this.selectedCellValue));
+  this.callOffData.callRef = Number(this.extractCalloffrRefValue(this.selectedCellValue));
  
   if (this.callOffData.callRef !== 0) {
     this.GetCalloffDetails(this.callOffData.callRef.toString());
@@ -1865,6 +1896,13 @@ loadOptions: any = {
     }
     const parts = displayValue.split(';');
     return parts.length > 2 ? parts[2] : null;
+  }
+  extractCalloffrRefValue(displayValue: string | null | undefined): string | null {
+    if (typeof displayValue === 'undefined' || displayValue === null || displayValue.startsWith('0;')) {
+      return null;
+    }
+    const parts = displayValue.split(';');
+    return parts.length > 2 ? parts[1] : null;
   }
   getStatus(displayValue: string | null | undefined): string | null {
     if (typeof displayValue === 'undefined' || displayValue === null || displayValue.trim() === '') {
