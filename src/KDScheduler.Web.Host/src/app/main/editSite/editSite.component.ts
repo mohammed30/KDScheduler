@@ -136,6 +136,7 @@ export class EditSiteComponent extends AppComponentBase implements OnInit, OnDes
   IsEditSite: boolean = false;
   colorMapping: ColorMapping = {};
   public myObject: any = {}; 
+  plotNamestemp: any;
   onRowRemoved(event: RowRemovedEvent) {
     const contactId = event.data.Site_Contact_id; 
     this._EditSiteAppServiceProxy.DeleteSiteContact(contactId).subscribe({
@@ -765,6 +766,7 @@ loadOptions: any = {
   disabled = true;
 
   existingPlotReferences: Set<string> = new Set();
+  plotNames: string[] = [];  // Add this property
 
   // tooltipTarget: HTMLElement;
   tooltipContent: any;
@@ -947,7 +949,7 @@ loadOptions: any = {
             const defaultPageSize = '10';
             this.GetHouseDetails(this.siteId);
             this.GetSiteContact(this.siteId);          
-
+            this.GetfullPlotnames();
           this.loadNotes(this.siteId);
           var t = this.IsAdminSiteNote;
         } else {
@@ -1009,7 +1011,7 @@ loadOptions: any = {
     fetchData(loadOptions: any): Promise<any> {
         const pageIndex = Math.floor((loadOptions.skip || 0) / this.pageSize) + 1;
         const pageSize = loadOptions.take || this.pageSize;
-        debugger;
+      
         return this._EditSiteAppServiceProxy
             .GetGridDetailsPaging(this.siteId, pageIndex.toString(), pageSize.toString())
             .pipe(
@@ -1807,10 +1809,45 @@ loadOptions: any = {
       this.selectedRowData = null;
     }
   }
+  GetfullPlotnames(){
+    this._EditSiteAppServiceProxy.GetPlotNamesBySiteId(this.siteId)
+    .pipe(take(1))
+    .subscribe({
+      next: (response) => {
+        this.plotNames= response.body.result;
+        // this.plotNames= this.plotNamestemp.map(x => x.trim());
+
+        console.log('this.plotNamesss', this.plotNames);
+      }
+    });
+  }
   ShowAddNewPlot(selectedRow: any): void {
-    this.plotData.plotid = selectedRow.plotid;
-    this.plotData.IsEdit = false;
-    this.plotData.siteId = this.siteId;
+    // Extract plot names from MainGrid's data source
+    // this.plotNames = [];
+    // if (this.MainGrid && this.MainGrid.instance) {
+    //   const gridData = this.MainGrid.instance.getDataSource().items();
+    //   if (Array.isArray(gridData)) {
+    //     // this.plotNames = gridData.map(item => item.plot_Number).filter(name => name);
+    //     this.GetfullPlotnames();
+    //   }
+    // }
+    // if (!this.plotNames || this.plotNames.length === 0) {
+      this.GetfullPlotnames();
+      console.log('this.plotNames01', this.plotNames);
+    // }
+    debugger
+    this.plotData = {
+      plotid: '0',
+      plotref: '',
+      houseTypeid: 0,
+      houseType: '',
+      siteId: this.siteId,
+      site: '',
+      IsEdit: false,
+      selectedPlot: 0,
+      selectedHouse: 0,
+      existingPlotNames: this.plotNames
+    };
     this.isShowAddNewPlotPopupVisible = true;
   }
   ShowAddServiceMultiplePlot(selectedRow: any): void {
@@ -2788,9 +2825,16 @@ loadOptions: any = {
         
     }
 
-    processData(data: any[]) {
+    private processData(data: any[]) {
+      if (!Array.isArray(data)) {
+        return [];
+      }
+
+      // Update plotNames whenever grid data changes
+      this.plotNames = data.map(item => item.plot_Number);
+      
+      // Update column color IDs
       this.columnColorIds = {};
-  
       data.forEach((row) => {
         Object.keys(row).forEach((column) => {
           if (typeof row[column] === 'string' && row[column].includes(':')) {
@@ -2806,7 +2850,11 @@ loadOptions: any = {
         });
       });
   
+      // Store color data source
       this.ColordataSource = data;
+      
+      // Process and return the data for the grid
+      return data.map(item => this.mapItem(item));
     }
     getColorIds(column: string): string {
       return this.columnColorIds[column] ? Array.from(this.columnColorIds[column]).join(', ') : '';

@@ -74,13 +74,31 @@ debugger
 
   }
   private validateForm(): boolean {
+    // Check if plot reference is empty
     if (!this.plotReference.trim()) {
+      this._schedulerCommand.ShowMessage('Plot reference is required.', MessagesTypes.warning);
       return false;
     }
+    debugger
+    // Check for duplicate plot names when adding new plot
+    if (!this.plotData.IsEdit && this.plotData.existingPlotNames) {
+      const normalizedPlotRef = this.plotReference.trim().toLowerCase();
+      const isDuplicate = this.plotData.existingPlotNames.some(
+        name => name.trim().toLowerCase() === normalizedPlotRef
+      );
+      
+      if (isDuplicate) {
+        this._schedulerCommand.ShowMessage('Plot reference already exists. Please use a different name.', MessagesTypes.warning);
+        return false;
+      }
+    }
+
+    // Check if house type is selected
     if (this.selectedhouse === null) {
+      this._schedulerCommand.ShowMessage('House type is required.', MessagesTypes.warning);
       return false;
     }
-    // Add more validation as needed
+
     return true;
   }
   GetHouseDetails(siteid: string): Promise<void> {
@@ -91,7 +109,7 @@ debugger
           next: (response) => {
             const itemsArray = response.body.result.items;
             this.plothouseDataSource = itemsArray.map((item) => item.house);
-            console.log('Loaded House Details:', this.plothouseDataSource);
+            // console.log('Loaded House Details:', this.plothouseDataSource);
             resolve(); 
           },
           error: (error) => {
@@ -156,8 +174,8 @@ debugger
       // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
       this.plotServiceDataSources = itemsArray.map((item) => item.plotService);
       this.selectedhouse= this.plotServiceDataSources[0].houseID;
-     console.log('selectedhouse', this.selectedhouse);
-      console.log('this.plotServiceDataSources98', this.plotServiceDataSources);
+    //  console.log('selectedhouse', this.selectedhouse);
+      // console.log('this.plotServiceDataSources98', this.plotServiceDataSources);
     });
   }
   GetHouseServicesByHouseId(Houseid: string)
@@ -168,7 +186,7 @@ debugger
       this.plotServiceDataSources = itemsArray.map((item) => item.houseService);
       // this.selectedhouse= this.plotServiceDataSources[0].houseID;
     //  console.log('selectedhouse', this.selectedhouse);
-      console.log('this.GetHouseServicesByHouseId', this.plotServiceDataSources);
+      // console.log('this.GetHouseServicesByHouseId', this.plotServiceDataSources);
     });
   }
   public static readonly STATUSES: TaskStatus[] = [
@@ -245,7 +263,7 @@ debugger
 
   onSave(): void {
     if (!this.validateForm()) {
-      this._schedulerCommand.ShowMessage('Please fill out all required fields.', MessagesTypes.warning);
+      // this._schedulerCommand.ShowMessage('Please fill out all required fields.', MessagesTypes.warning);
       return;
     }
   
@@ -311,7 +329,7 @@ debugger
   onRowUpdated(e: any): void {
     debugger  
     const updatedData = e.data;  
-    console.log('Updated Row:', updatedData);
+    // console.log('Updated Row:', updatedData);
   
     if (updatedData.plotid) {
       this._EditSiteAppServiceProxy.UpdatePlotService(updatedData)
@@ -346,7 +364,6 @@ debugger
       });
   }
   onHouseTypeSelectionChanged(e) {
-    debugger;
     this.selectedhouse = e.selectedItem ? e.selectedItem.house_id : null;
     var  house_id = e.selectedItem.house_id;
 if (this.plotData.IsEdit== true) {
@@ -358,7 +375,6 @@ if (this.plotData.IsEdit== true) {
     // this.plotId ="61804"
     
     if (this.plotData.IsEdit == false){
-      debugger
     this.GetHouseServicesByHouseId(house_id);
   }
   }
@@ -368,7 +384,7 @@ if (this.plotData.IsEdit== true) {
         const itemsArray = data.body.result.items;
         // this.plotServiceDataSource= itemsArray.map((item) => item.plotService);
         this.AllServiceDataSources = itemsArray.map((item) => item.maint_service);
-       console.log('this.AllServiceDataSources', this.AllServiceDataSources);
+      //  console.log('this.AllServiceDataSources', this.AllServiceDataSources);
       });
     }
   }
