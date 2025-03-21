@@ -1635,11 +1635,11 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
                     if (service.scheduled != DateTime.MinValue && service.scheduled != default(DateTime))
                     {
-                        formattedValue = $"{service.status};{service.callref};{service.price:F2};{service.scheduled:dd/MM};{(service.status > 5 ? 1 : 0)};{(service.status > 0 ? 1 : 0)}";
+                        formattedValue = $"{service.status};{service.callref};{service.Id};{service.price:F2};{service.scheduled:dd/MM};{(service.status > 5 ? 1 : 0)};{(service.status > 0 ? 1 : 0)}";
                     }
                     else
                     {
-                        formattedValue = $"{service.status};{service.callref};{service.price:F2}";
+                        formattedValue = $"{service.status};{service.callref};{service.Id};{service.price:F2}";
                     }
 
                     var hexColors = service.ColourData
@@ -1672,7 +1672,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
     }
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetFilteredGridData(
-      string siteId, string strpageNumber, string strpageSize, string filterService, string filterColor)
+    string siteId, string strpageNumber, string strpageSize, string filterService, string filterColor)
     {
         try
         {
@@ -1807,11 +1807,11 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
                     if (service.scheduled != DateTime.MinValue && service.scheduled != default(DateTime))
                     {
-                        formattedValue = $"{service.status};{service.callref};{service.price:F2};{service.scheduled:dd/MM};{(service.status > 5 ? 1 : 0)};{(service.status > 0 ? 1 : 0)}";
+                        formattedValue = $"{service.status};{service.callref};{service.Id};{service.price:F2};{service.scheduled:dd/MM};{(service.status > 5 ? 1 : 0)};{(service.status > 0 ? 1 : 0)}";
                     }
                     else
                     {
-                        formattedValue = $"{service.status};{service.callref};{service.price:F2}";
+                        formattedValue = $"{service.status};{service.callref};{service.Id};{service.price:F2}";
                     }
 
                     var hexColors = service.ColourData

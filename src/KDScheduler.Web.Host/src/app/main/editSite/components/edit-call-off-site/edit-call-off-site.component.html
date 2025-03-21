@@ -1,6 +1,6 @@
 <dx-popup
   [width]="'50%'"
-  [height]="'80%'"
+  [height]="'90%'"
   [showTitle]="true"
   [dragEnabled]="true"
   [showCloseButton]="true"
@@ -117,13 +117,15 @@
             ></dx-button>
   
             <div class="flex gap-2 items-center w-7/10 overflow-x-auto whitespace-nowrap border rounded p-2">
+              <div class="dx-buttonStyle">
               <dx-button
                 *ngFor="let color of colours"
-                class="w-8 h-8 shadow-md rounded border p-0"
+                class="w-8 h-8 shadow-md rounded border p-0 dx-buttonStyle"
                 [stylingMode]="'text'"
-                [elementAttr]="{ style: 'background: ' + getGradientColor(color.rgb) }"
+                [elementAttr]="{ style: 'background: ' + getGradientColor(color.rgb) + '; border-radius: 20px;border-color: gray;border-width: 2px' }"
                 [hint]="color.colour"
               ></dx-button>
+            </div>
             </div>
           </div>
   
