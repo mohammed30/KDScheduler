@@ -37,7 +37,6 @@ export class MainGridComponent implements OnInit, OnChanges {
     public _schedulerUtilities: SchedulerUtilitiesService,
   ) {}
   ngOnInit(): void {
-    debugger;
     var displayValue = this.popupData;
     this.callOffData = {
       originalCallOffId: 0,

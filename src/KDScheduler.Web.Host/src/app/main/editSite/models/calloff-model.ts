@@ -116,6 +116,7 @@ export class plotModel {
   IsEdit: boolean;
   selectedPlot: number;
   selectedHouse: number;
+  existingPlotNames?: string[];
 }
 export class calloffUpdateModel {
   originalCallOffId: number;

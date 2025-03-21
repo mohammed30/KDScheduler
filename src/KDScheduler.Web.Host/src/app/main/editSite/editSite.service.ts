@@ -314,6 +314,24 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.post(url, null, options);
   }
+  GetPlotNamesBySiteId(
+    siteid: string, 
+  ): Observable<any> {
+    let url = this.baseUrl + '/api/services/app/Customer/GetPlotNamesBySiteId';
+
+    let params = new HttpParams()
+        .set('siteId', siteid)
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+
+    return this.http.get(url, options);
+  }
   GetGridDetailsPaging(
     siteid: string, 
     strpageNumber: string, 
