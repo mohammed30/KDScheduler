@@ -504,7 +504,7 @@ onPartCallOffGridSelectionChanged(e: any){
 
     this.callOffServices = [...this.callOffServices];
     if (e.selectedRowsData.length > 0) {
-      this.isShowButtonVisible = e.selectedRowsData.some(row => row.status === 9);
+      this.isShowButtonVisible = e.selectedRowsData.every(row => row.status === 9);
     } else {
       this.isShowButtonVisible = false;
     }

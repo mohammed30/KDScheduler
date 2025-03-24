@@ -33,3 +33,144 @@
     flex-grow: 1; /* Makes input take full width */
     width: 200px; /* Adjust as needed */
   }
+
+/* Main Container Styles */
+.plot-form-container {
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Header Styles */
+.plot-header {
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 16px;
+}
+
+.plot-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0 0 8px 0;
+}
+
+.plot-subtitle {
+  color: #7f8c8d;
+  font-size: 14px;
+}
+
+/* Form Content Styles */
+.plot-form-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #34495e;
+  font-size: 14px;
+}
+
+.form-control {
+  width: 100%;
+}
+
+/* Services Grid Section */
+.services-grid-section {
+  margin-top: 24px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: #2c3e50;
+  margin-bottom: 16px;
+}
+
+/* Footer Actions */
+.plot-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.action-button {
+  min-width: 120px;
+}
+
+.cancel-button {
+  background-color: transparent;
+  border-color: #95a5a6;
+  color: #7f8c8d;
+}
+
+.save-button {
+  background-color: #2ecc71;
+  border-color: #27ae60;
+  color: white;
+}
+
+/* DevExtreme Customizations */
+::ng-deep .dx-texteditor.dx-editor-filled {
+  background-color: #f8f9fa;
+  border-radius: 4px;
+}
+
+::ng-deep .dx-selectbox {
+  border-radius: 4px;
+}
+
+::ng-deep .dx-datagrid {
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+::ng-deep .dx-datagrid-headers {
+  background-color: #f8f9fa;
+  color: #2c3e50;
+}
+
+::ng-deep .dx-datagrid-rowsview .dx-row-alt {
+  background-color: #f8f9fa;
+}
+
+::ng-deep .dx-datagrid-rowsview .dx-row:hover {
+  background-color: #e8f5e9;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .plot-form-container {
+    padding: 16px;
+  }
+
+  .plot-title {
+    font-size: 20px;
+  }
+
+  .action-button {
+    min-width: 100px;
+  }
+}
+
+/* Validation Styles */
+::ng-deep .dx-invalid.dx-texteditor {
+  border-color: #e74c3c;
+}
+
+::ng-deep .dx-invalid-message {
+  color: #e74c3c;
+  font-size: 12px;
+}

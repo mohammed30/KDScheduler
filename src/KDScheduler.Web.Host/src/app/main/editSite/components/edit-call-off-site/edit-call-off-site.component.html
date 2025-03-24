@@ -1,6 +1,6 @@
 <dx-popup
   [width]="'80%'"
-  [height]="'100%'"
+  [height]="'90%'"
   [showTitle]="true"
   [dragEnabled]="true"
   [showCloseButton]="true"
@@ -9,8 +9,14 @@
 >
   <div *dxTemplate="let data of 'titleTemplate'" class="flex items-center gap-3">
     <img src="../../../../../assets/icons/document-icon.svg" alt="Edit Call-Off Icon" class="h-8" />
-    <h1>Edit Call-Off</h1>
-    <dx-button  *ngIf="isShowButtonVisible" icon="menu" text =' Show Call-offs'(click)="toggleDrawer()"></dx-button>
+    <h1 class="text-xl font-semibold text-gray-800">Edit Call-Off</h1>
+    <dx-button 
+    *ngIf="isShowButtonVisible" 
+    icon="menu" 
+    text="Show Call-offs" 
+    (click)="toggleDrawer()"
+    [elementAttr]="{ class: 'ml-auto !px-4 !py-2 !rounded !bg-gray-100 hover:!bg-gray-200' }"
+  ></dx-button>
   </div>
   <dx-drawer
   [(opened)]="isDrawerOpen"
@@ -67,7 +73,7 @@
             id="site"
             [readOnly]="true"
             [(value)]="callOffData.sitetext"
-            [height]="90"
+            [height]="40"
             width="100%"
           ></dx-text-area>
         </div>
@@ -160,7 +166,7 @@
   <div>
     
 </div>
-  <div  *dxTemplate="let data of 'templatecontent'" style="width: 400px">
+  <div  *dxTemplate="let data of 'templatecontent'" style="width: 500px">
     <div class="toolbar">
       <div class="toolbar-icons">
         <dx-button
@@ -170,32 +176,34 @@
           (onClick)="addToNewCallOff()"
           hint="Create New CallOff"
           text="Create New CallOff"
+          icon="add"
         ></dx-button>
         <!-- icon="../../../assets/common/images/Tools.png" -->
         <dx-button
           class="toolbar-buttons"
           height="30px"
+          icon="add"
           stylingMode="Outlined"
           hint="Add to existing callOff"
           text="Add to existing callOff"
           (onClick)="addToExistingCallOff()"
         ></dx-button>
-        <dx-button
+        <!-- <dx-button
           class="toolbar-buttons"
           height="30px"
           stylingMode="Outlined"
           hint="Move All To New CallOff"
           text="Move All To New CallOff"
           (onClick)="addToNewCallOff()"
-        ></dx-button>
-        <dx-button
+        ></dx-button> -->
+        <!-- <dx-button
           class="toolbar-buttons"
           height="30px"
           stylingMode="Outlined"
           hint="Move All To existing CallOff"
           text="Move All To existing CallOff"
           (onClick)="addToExistingCallOff()"
-        ></dx-button>
+        ></dx-button> -->
       </div>
     </div>
     <div >

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 using Abp.Domain.Entities;
 
 namespace KDScheduler.Plot_services;
@@ -30,7 +31,10 @@ public class Plot_service : Entity, IMustHaveTenant
     public virtual int priority { get; set; }
 
     //[Required]
+    //[JsonPropertyName("PlotId")]
     public virtual int plotid { get; set; }
+    //public int PlotId { get; set; } // Notice "PlotId" not "plotid"
+
 
     //[Required]
     public virtual int jobid { get; set; }
