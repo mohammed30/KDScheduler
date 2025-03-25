@@ -17,6 +17,8 @@ import { CreateOrEditCustomerModalComponent } from '../customers/customer/create
 import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
 import { CustomerComponent } from '../customers/customer/customer.component';
+import { MessagesTypes } from '../schedule/Enums/dev-extreeme-meesages';
+import { schedulerCommandService } from '../schedule/services/scheduler-command.service';
 @Component({
     templateUrl: './mainPage.component.html',
     styleUrls: ['./mainPage.component.css'],
@@ -61,6 +63,7 @@ data: any;
     constructor(
         injector: Injector,
         private _customerService: CustomerAppServiceProxy,
+        private _schedulerCommand: schedulerCommandService,
         private router: Router
     ) {
         super(injector);
@@ -188,7 +191,7 @@ onGoButtonClick(): void {
         const SearchBoxCompany = this.txtSearchBoxCompany.value;
         const searchBoxSite = this.txtSearchBoxSite.value;
         const searchBoxCalloff = this.txtSearchBoxCalloff.value;
-        this.searchCustomers(SearchBoxCompany, searchBoxSite,searchBoxCalloff);
+        this.searchCustomers(SearchBoxCompany, searchBoxSite, searchBoxCalloff);
   } else {
       this.notify.warn('Search box(s) is empty. Please enter a value.');
   }
@@ -206,7 +209,7 @@ onGoButtonClick(): void {
                 },
                 error: (err) => {
                     console.error('Error searching customers:', err);
-                    this.notify.error('Failed to search customers.');
+                    // this.notify.error('Failed to search customers.');
                 },
                 complete: () => {
                     this.isLoading = false;
@@ -225,6 +228,17 @@ onGoButtonClick(): void {
         }
         return '#FFC8FF'; // Default color
       }
+    //  getBulletColor(value: number): string {
+    //     if (value >= 90) {
+    //         return '#4CAF50'; // Green for high completion
+    //     } else if (value >= 50) {
+    //         return '#2196F3'; // Blue for medium completion
+    //     } else if (value >= 25) {
+    //         return '#FFC107'; // Amber for low completion
+    //     } else {
+    //         return '#FF5722'; // Orange-red for very low completion
+    //     }
+    // }
 
       ImagepopupVisible = false;
       popupImageUrl: string = '';
@@ -299,7 +313,7 @@ onGoButtonClick(): void {
                 },
                 error: (err) => {
                     console.error('Error fetching site data:', err);
-                    this.notify.error('Failed to load site data.');
+                    // this.notify.error('Failed to load site data.');
                 },
                 complete: () => {
                     this.isLoading = false;
@@ -345,5 +359,68 @@ onGoButtonClick(): void {
 
     showCustomersInfo(): void {
         this.popupVisible = true;
+    }
+
+    /**
+     * Delete a site after confirmation
+     * @param row The data row containing site information
+     */
+    deleteSite(row: any): void {
+        const siteId = row?.data?.id;
+        const siteName = row?.data?.site_name || 'this site';
+        const scheduled = row?.data?.scheduled || 0;
+        const complete = row?.data?.complete || 0;
+        
+        if (!siteId) {
+            this._schedulerCommand.ShowMessage('Cannot delete site: Site ID not found.', MessagesTypes.error);
+            return;
+        }
+        
+        // Ensure sites with work in progress cannot be deleted
+        if (scheduled !== 0 || complete !== 0) {
+            this._schedulerCommand.ShowMessage(
+                'Cannot delete sites with ongoing work. This site has work scheduled or completed.',
+                MessagesTypes.error
+            );
+            return;
+        }
+        
+        // Show confirmation dialog
+        this.message.confirm(
+            `Are you sure you want to delete "${siteName}"?`, 
+            'Delete Confirmation',
+            (isConfirmed) => {
+                if (isConfirmed) {
+                    this.isLoading = true;
+                    
+                    // Call service to delete the site
+                    this._customerService.deleteSite(siteId.toString())
+                        .pipe(takeUntil(this.destroy$))
+                        .subscribe({
+                            next: (response) => {
+                                this._schedulerCommand.ShowMessage('Site Successfully Deleted.', MessagesTypes.success);
+
+                                // Refresh the grid after deletion
+                                this.fetchData({
+                                    skip: 0,
+                                    take: this.pageSize
+                                }).then(response => {
+                                    const itemsArray = response.data.body.result.items;
+                                    this.gridDataSource = itemsArray.map((item) => item.site);
+                                }).catch(error => {
+                                    console.error("Error refreshing data:", error);
+                                });
+                            },
+                            error: (err) => {
+                                console.error('Error deleting site:', err);
+                                // this.notify.error(`Failed to delete site: ${err.message || 'Unknown error'}`);
+                            },
+                            complete: () => {
+                                this.isLoading = false;
+                            }
+                        });
+                }
+            }
+        );
     }
 }

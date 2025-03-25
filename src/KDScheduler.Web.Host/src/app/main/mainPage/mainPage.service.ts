@@ -177,6 +177,40 @@ export class CustomerAppServiceProxy {
 
     return this.http.get(url, options);
   }
+  // DeletePlot(plotId: string): Observable<any> {
+  //   const url = `${this.baseUrl}/api/services/app/Customer/DeletePlot`;
+  //   let params = new HttpParams().set('plotId', plotId);
+  //   const options = {
+  //     observe: 'response' as const,
+  //     responseType: 'json' as const,
+  //     headers: new HttpHeaders({
+  //       Accept: 'application/json',
+  //     }),
+  //     params: params,
+  //   };
+  //   return this.http.post(url, null, options);
+  // }
+  /**
+   * Delete site by ID
+   * @param siteId The ID of the site to delete
+   * @returns Observable with the deletion result
+   */
+  deleteSite(siteId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Site/DeleteSite`;
+    let params = new HttpParams().set('siteId', siteId);
+    
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+      }),
+      params: params
+    };
+
+    return this.http.post(url, null, options);
+  }
+  
   getPriorityEntities(): PriorityEntity[] {
     return priorityEntities;
   }

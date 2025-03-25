@@ -6,7 +6,9 @@ namespace KDScheduler.Plots.Dtos
 {
     public class PlotDto : EntityDto
     {
-        [JsonPropertyName("plot_id")]
+        //[JsonPropertyName("plot_id")]
+        [JsonPropertyName("plotid")]
+
         public int id { get; set; }
 
         public int siteid { get; set; }

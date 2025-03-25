@@ -721,7 +721,7 @@ loadOptions: any = {
     reloadAppointments = false;
     newNoteText: string = '';
     isTextEditorPopupVisible = false;
-    notes: VSiteNotesModel[] = [];
+    notes: VSiteNotesModel[] = []; 
     columnColorIds: { [key: string]: Set<string> } = {}; 
     filteredNotes: VSiteNotesModel[] = [];
     currentEditedNote: VSiteNotesModel | null = null;
@@ -892,9 +892,13 @@ loadOptions: any = {
     }
     closeAddNewPlot() {
       this.isShowAddNewPlotPopupVisible = false;
+      // After closing the plot popup, ensure plotNames is up to date
+      this.GetfullPlotnames();
     }
     closeAddServiceMultiplePlot() {
       this.isShowAddServiceMultiplePlotPopupVisible = false;
+      // After adding services to plots, ensure plotNames is up to date
+      this.GetfullPlotnames();
     }
     showAuditLogPopup() {
    ;
@@ -1368,6 +1372,9 @@ loadOptions: any = {
   }
   MainGridUpdated(): void {
     this.MainGrid.instance.refresh();
+    
+    // Update the plotNames array by fetching fresh data
+    this.GetfullPlotnames();
   }
 
   showEditSnagPopup(): void {
@@ -3133,6 +3140,9 @@ loadOptions: any = {
       });
   }
   DeletePlot(plotId: string, loadOptions: any): void {
+    // Store the plot name before deletion to remove it from plotNames array
+    const plotToDelete = this.selectedRowData?.plot_Number?.trim();
+    debugger
     this._EditSiteAppServiceProxy
       .DeletePlot(plotId)
       .pipe()
@@ -3141,6 +3151,15 @@ loadOptions: any = {
           if (response?.success) {
             console.log(response, 'response');
             this._schedulerCommandService.ShowMessage('Plot deleted successfully.', MessagesTypes.success);
+            
+            // Remove the plot name from plotNames array
+            if (plotToDelete && this.plotNames) {
+              const index = this.plotNames.findIndex(name => name === plotToDelete);
+              if (index >= 0) {
+                this.plotNames.splice(index, 1);
+                console.log('Plot name removed from plotNames:', plotToDelete);
+              }
+            }
           } else {
             console.log(response, 'response');
             console.error('Failed to delete plot:', response?.error);

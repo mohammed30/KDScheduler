@@ -890,9 +890,8 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
         return result;
     }
     public virtual async Task<PagedSiteResultDto<GetSiteForViewDto>> GetSiteDetailsByCustomerIdPagedAsync(
-     string customerId, string strpageNumber = "1", string strpageSize = "10")
+       string customerId, string strpageNumber = "1", string strpageSize = "10")
     {
-    
         if (!int.TryParse(customerId, out int parsedCustomerId))
         {
             throw new ArgumentException("Invalid Customer ID");
@@ -905,32 +904,35 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
         {
             throw new ArgumentException("Invalid pageSize ");
         }
-        // Get total count for pagination
-        var totalCount = await _siteRepository.GetAll()
-            .CountAsync(s => s.customerid == parsedCustomerId);
 
-        var siteDetails = await (from site in _siteRepository.GetAll().AsNoTracking()
-                                 join customer in _customerRepository.GetAll().AsNoTracking()
-                                     on site.customerid equals customer.Id
-                                 where site.customerid == parsedCustomerId
-                                 select new
-                                 {
-                                     site,
-                                     CustomerCompany = customer.company,
-                                     CalloffData = _plotServiceRepository.GetAll()
-                                         .Where(ps => ps.siteid == site.Id && !ps.deleted && ps.plotid > 0)
-                                         .GroupBy(ps => ps.siteid)
-                                         .Select(g => new
-                                         {
-                                             CalloffTotal = g.Count(),
-                                             CalloffScheduled = g.Count(x => x.status > 5)
-                                         })
-                                         .FirstOrDefault()
-                                 })
-                                 .OrderBy(x => x.site.site_name)
-                                 .Skip((pageNumber - 1) * pageSize)
-                                 .Take(pageSize)
-                                 .ToListAsync();
+        // Get total count for pagination, EXCLUDING deleted sites
+        var totalCount = await _siteRepository.GetAll()
+            .CountAsync(s => s.customerid == parsedCustomerId && !s.deleted);
+
+        var siteDetails = await (
+            from site in _siteRepository.GetAll().AsNoTracking()
+            join customer in _customerRepository.GetAll().AsNoTracking()
+                on site.customerid equals customer.Id
+            // Add condition to exclude deleted sites
+            where site.customerid == parsedCustomerId && !site.deleted
+            select new
+            {
+                site,
+                CustomerCompany = customer.company,
+                CalloffData = _plotServiceRepository.GetAll()
+                    .Where(ps => ps.siteid == site.Id && !ps.deleted && ps.plotid > 0)
+                    .GroupBy(ps => ps.siteid)
+                    .Select(g => new
+                    {
+                        CalloffTotal = g.Count(),
+                        CalloffScheduled = g.Count(x => x.status > 5)
+                    })
+                    .FirstOrDefault()
+            })
+            .OrderBy(x => x.site.site_name)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
 
         var result = siteDetails.Select(x => new GetSiteForViewDto
         {
@@ -949,7 +951,7 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
                 customerid = x.site.customerid,
                 site_status = x.site.status,
                 complete = x.site.complete,
-                deleted = x.site.deleted,
+                deleted = x.site.deleted,  // This will be false anyway in our filtered set
                 Complete_Overide = x.site.Complete_Overide,
                 CalloffTotal = x.CalloffData?.CalloffTotal ?? 0,
                 CalloffScheduled = x.CalloffData?.CalloffScheduled ?? 0,
@@ -966,6 +968,28 @@ public class SiteAppService : KDSchedulerAppServiceBase, ISiteAppService
         };
     }
 
+    [HttpPost]
+    public async Task DeleteSite(string siteId)
+    {
+        try
+        {
+            int intSiteId = Convert.ToInt32(siteId);
+
+            var site = await _siteRepository.FirstOrDefaultAsync(p => p.Id == intSiteId);
+            if (site == null)
+            {
+                throw new UserFriendlyException($"site with ID {siteId} does not exist.");
+            }
+            site.deleted = true;
+            await _siteRepository.UpdateAsync(site);
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error($"Error performing soft delete for site Id {siteId}", ex);
+            throw new UserFriendlyException("An error occurred while trying to delete the site. Please try again.");
+        }
+    }
 
     private DateTime ValidateDate(DateTime? date)
     {

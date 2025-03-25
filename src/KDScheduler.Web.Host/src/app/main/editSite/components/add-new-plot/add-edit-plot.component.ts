@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChange
 import { schedulerCommandService } from '@app/main/schedule/services/scheduler-command.service';
 import { schedulerQueryService } from '@app/main/schedule/services/scheduler-query.service';
 import { EditSiteAppServiceProxy, TaskStatus } from '../../editSite.service';
-import { catchError, take, tap, throwError } from 'rxjs';
+import { catchError, take, tap, throwError, switchMap, map, of } from 'rxjs';
 import { forkJoin, Observable } from 'rxjs';
 import { calloffUpdateModel, plotUpdateModel,plotModel } from '../../models/calloff-model';
 import { StatusClassesSite, StatusClassesWithGradient, StatusClassesWithoutGradient } from '@app/main/schedule/Enums/status-classes';
@@ -40,7 +40,6 @@ export class AddEditPlotComponent implements OnInit ,OnChanges {
    
   }
   ngOnInit(): void {
-debugger
     this.GetMaintServiceDetails();
     this.plotmodelData = new PlotDto();
     this.plotmodelData.id = 0;
@@ -53,25 +52,13 @@ debugger
     this.plotmodelData.house_name = '';
     this.plotmodelData.tmp = 0;
     this.GetHouseDetails(this.plotData.siteId);
-     debugger
-  if (this.plotData.IsEdit == true) {
     
-    this.plotReference = this.plotData.plotref;
-    this.selectedhouse =Number(this.plotData.houseType);
-    // this.GetHouseDetails(this.plotData.siteId).then(() => {
-    //   if (this.plotData.IsEdit) {
-    //     this.selectedhouse = Number(this.plotData.houseType);
-    //   }
-    // });
-
-    this.plotmodelData= this.mapPlotModelToDto(this.plotmodelData); // Map to PlotDto
-    // this.GetPlotServicesById(this.plotmodelData.id.toString());
-    this.GetPlotServicesById(this.plotData.plotid.toString());
-  }
-  else{
-
-  }
-
+    if (this.plotData.IsEdit == true) {
+      this.plotReference = this.plotData.plotref;
+      this.selectedhouse = Number(this.plotData.houseType);
+      this.plotmodelData = this.mapPlotModelToDto(this.plotmodelData);
+      this.GetPlotServicesById(this.plotData.plotid.toString());
+    }
   }
   private validateForm(): boolean {
     // Check if plot reference is empty
@@ -79,7 +66,7 @@ debugger
       this._schedulerCommand.ShowMessage('Plot reference is required.', MessagesTypes.warning);
       return false;
     }
-    debugger
+    
     // Check for duplicate plot names when adding new plot
     if (!this.plotData.IsEdit && this.plotData.existingPlotNames) {
       const normalizedPlotRef = this.plotReference.trim().toLowerCase();
@@ -230,31 +217,107 @@ debugger
   }
   
   private savePlot(): Observable<number> {
-    this.plotmodelData.plot_ref = this.plotReference.trim();
-    this.plotmodelData.houseid = this.selectedhouse!;
-    this.plotmodelData.plot_status = 0; 
-    this.plotmodelData.customerid = 0; 
-    this.plotmodelData.deleted = false;
-    this.plotmodelData.siteid = Number(this.plotData.siteId);
-    this.plotmodelData.house_name = this.getHouseName(this.selectedhouse).trim();
-    this.plotmodelData.tmp = 0; 
-
-    return this._EditSiteAppServiceProxy.SaveNewPlot(this.plotmodelData)
-      .pipe(
-        take(1),
-        tap((newPlotId: number) => {
-          console.log('Plot saved successfully with ID:', newPlotId);
-          this._schedulerCommand.ShowMessage(`Plot saved successfully`, MessagesTypes.success);
-             this.closePopup(true);
-             this.MainGridUpdated.emit();
-        }),
-        catchError(error => {
-          console.error('Error saving plot:', error);
-          this._schedulerCommand.ShowMessage('Failed to save plot.', MessagesTypes.error);
-          return throwError(error);
-        })
-      );
-}
+    // 1) Prepare the main plot data for saving.
+    this.plotmodelData.plot_ref   = this.plotReference.trim();
+    this.plotmodelData.houseid    = this.selectedhouse!;
+    this.plotmodelData.plot_status= 0;
+    this.plotmodelData.customerid = 0;
+    this.plotmodelData.deleted    = false;
+    this.plotmodelData.siteid     = Number(this.plotData.siteId);
+  
+    // If you store/need the house's name:
+    const houseName = this.getHouseName(this.selectedhouse);
+    this.plotmodelData.house_name = houseName ? houseName.trim() : '';
+    this.plotmodelData.tmp        = 0;
+  
+    // 2) First, call the service to save the Plot itself.
+    return this._EditSiteAppServiceProxy.SaveNewPlot(this.plotmodelData).pipe(
+      take(1),
+      // 3) switchMap so we can use the newly returned Plot ID in subsequent calls
+      switchMap((response: any) => {
+        // Extract the actual plot ID from the response object
+        const newPlotId = response.result;
+        console.log('Plot saved successfully with ID:', newPlotId);
+  
+        // 4) If no services to save, just return the plot ID immediately
+        if (!this.plotServiceDataSources || this.plotServiceDataSources.length === 0) {
+          return of(newPlotId);
+        }
+  
+        // 5) Build an array of Observables to either create or update each plot service
+        const requests: Observable<any>[] = [];
+  
+        for (const row of this.plotServiceDataSources) {
+          // Construct a new Plot_serviceDto for each row
+          const model = new Plot_serviceDto();
+  
+          // Use plotid (lowercase) to match the property in Plot_serviceDto
+          model.plotid       = newPlotId;
+          model.houseID      = this.selectedhouse!;
+          model.plotReference= this.plotReference.trim();
+  
+          // Copy fields from the row
+          model.serviceID    = row.serviceID;
+          model.price        = row.price;
+          model.service_name = row.service_name ? row.service_name.trim() : '';
+          model.unit_cost    = row.unit_cost;
+          model.qty          = row.qty;
+          model.callref      = row.callref;
+          model.assigned     = row.assigned;
+          model.priority     = row.priority || 0;
+          model.siteid       = Number(this.plotData.siteId);
+          model.deleted      = false;
+          model.assignedid   = 0;
+          model.scheduled    = DateTime.local();
+          model.completed    = DateTime.local();
+          model.sell         = row.sell || 0;
+          model.time         = row.time || 0;
+          model.calloffid_remove = row.calloffid_remove || 0;
+          model.inisitals    = '0';
+          model.permetre     = row.permetre || false;
+          model.qty_complete = row.qty_complete || 0;
+          model.duplicated   = row.duplicated || false;
+          model.last_update  = '14:30:00';  // Or your desired logic/timestamp
+  
+          // 6) Distinguish new vs. existing row to decide insert vs. update
+          if (!row.id || row.id === 0) {
+            // New row => SaveNewPlotService
+            requests.push(this._EditSiteAppServiceProxy.SaveNewPlotService(model));
+          } else {
+            // Existing row => set the model ID and update
+            model.id = row.id;
+            requests.push(this._EditSiteAppServiceProxy.SaveNewPlotService(model));
+          }
+        }
+        
+        // 7) Send all service saves/updates in parallel via forkJoin
+        return forkJoin(requests).pipe(
+          map(() => {
+            console.log('All plot services saved/updated for Plot ID:', newPlotId);
+            // Return the Plot ID as a success result
+            return newPlotId;
+          }),
+          catchError((err) => {
+            console.error('Error saving plot services:', err);
+            // We still return the plot ID (plot was saved),
+            // even though the services might have failed
+            return of(newPlotId);
+          }),
+        );
+      }),
+      
+      // 8) If saving the plot itself fails, catch it here
+      catchError((error) => {
+        console.error('Error saving plot:', error);
+        // Re-throw so you can handle it in your subscribe
+        return throwError(() => error);
+      }),
+    );
+  }
+  
+  
+  
+  
 
   private getHouseName(houseId: number): string | undefined {
     const selectedHouse = this.plothouseDataSource.find(house => house.house_id === houseId);
@@ -267,14 +330,16 @@ debugger
       return;
     }
   
+    this.isSaving = true;
+  
     if (this.plotData.IsEdit) {
-      debugger
       // Update existing plot
       this.updatePlot().subscribe({
         next: () => {
           this._schedulerCommand.ShowMessage('Plot updated successfully.', MessagesTypes.success);
           this.MainGridUpdated.emit();
           this.closePopup(true);
+          this.isSaving = false;
         },
         error: (error) => {
           console.error('Failed to update plot:', error);
@@ -289,6 +354,7 @@ debugger
           this._schedulerCommand.ShowMessage('Plot added successfully.', MessagesTypes.success);
           this.MainGridUpdated.emit();
           this.closePopup(true);
+          this.isSaving = false;
         },
         error: (error) => {
           console.error('Failed to save plot:', error);
@@ -299,38 +365,105 @@ debugger
     }
   }
   private updatePlot(): Observable<void> {
-    debugger
-    this.plotmodelData.id =Number(this.plotData.plotid);
+    // Prepare plot data
+    this.plotmodelData.id = Number(this.plotData.plotid);
     this.plotmodelData.plot_ref = this.plotReference.trim();
     this.plotmodelData.houseid = this.selectedhouse!;
     this.plotmodelData.plot_status = 0;
     this.plotmodelData.customerid = 0;
     this.plotmodelData.deleted = false;
     this.plotmodelData.siteid = Number(this.plotData.siteId);
-    this.plotmodelData.house_name = this.getHouseName(this.selectedhouse).trim();
+    
+    const houseName = this.getHouseName(this.selectedhouse);
+    this.plotmodelData.house_name = houseName ? houseName.trim() : '';
     this.plotmodelData.tmp = 0;
   
+    // Update the plot
     return this._EditSiteAppServiceProxy.UpdatePlot(this.plotmodelData)
       .pipe(
         take(1),
-        tap(() => {
-          console.log('Plot updated successfully');
-          this._schedulerCommand.ShowMessage('Plot updated successfully.', MessagesTypes.success);
-          this.MainGridUpdated.emit();
-          this.closePopup(true);
+        switchMap((response: any) => {
+          // Handle response, which might return the updated ID in response.result
+          const plotId = response && response.result ? response.result : this.plotmodelData.id;
+          console.log('Plot updated successfully with ID:', plotId);
+          
+          // If no services to update, just return void immediately
+          if (!this.plotServiceDataSources || this.plotServiceDataSources.length === 0) {
+            return of(void 0);
+          }
+          
+          // Build an array of Observables to either create or update each plot service
+          const requests: Observable<any>[] = [];
+          
+          for (const row of this.plotServiceDataSources) {
+            // Construct a new Plot_serviceDto for each row
+            const model = new Plot_serviceDto();
+            
+            // Set the plot ID and other common fields
+            model.plotid = plotId;
+            model.houseID = this.selectedhouse!;
+            model.plotReference = this.plotReference.trim();
+            
+            // Copy fields from the row
+            model.serviceID = row.serviceID;
+            model.price = row.price;
+            model.service_name = row.service_name ? row.service_name.trim() : '';
+            model.unit_cost = row.unit_cost;
+            model.qty = row.qty;
+            model.callref = row.callref;
+            model.assigned = row.assigned;
+            model.priority = row.priority || 0;
+            model.siteid = Number(this.plotData.siteId);
+            model.deleted = false;
+            model.assignedid = 0;
+            model.scheduled = DateTime.local();
+            model.completed = DateTime.local();
+            model.sell = row.sell || 0;
+            model.time = row.time || 0;
+            model.calloffid_remove = row.calloffid_remove || 0;
+            model.inisitals = '0';
+            model.permetre = row.permetre || false;
+            model.qty_complete = row.qty_complete || 0;
+            model.duplicated = row.duplicated || false;
+            model.last_update = '14:30:00';
+            
+            // Distinguish new vs. existing row to decide insert vs. update
+            if (!row.id || row.id === 0) {
+              // New row => SaveNewPlotService
+              requests.push(this._EditSiteAppServiceProxy.SaveNewPlotService(model));
+            } else {
+              // Existing row => set the model ID and update
+              model.id = row.id;
+              requests.push(this._EditSiteAppServiceProxy.UpdatePlotService(model));
+            }
+          }
+          
+          // Send all service saves/updates in parallel via forkJoin
+          return forkJoin(requests).pipe(
+            map(() => {
+              console.log('All plot services saved/updated for Plot ID:', plotId);
+              // Return void as success result
+              return;
+            }),
+            catchError((err) => {
+              console.error('Error updating plot services:', err);
+              // We still return void (plot was updated), even though the services might have failed
+              return of(void 0);
+            }),
+          );
         }),
-        catchError(error => {
+        
+        // If updating the plot itself fails, catch it here
+        catchError((error) => {
           console.error('Error updating plot:', error);
-          this._schedulerCommand.ShowMessage('Failed to update plot.', MessagesTypes.error);
-          return throwError(error);
-        })
+          // Re-throw so you can handle it in your subscribe
+          return throwError(() => error);
+        }),
       );
   }
   onRowUpdated(e: any): void {
-    debugger  
     const updatedData = e.data;  
-    // console.log('Updated Row:', updatedData);
-  
+    
     if (updatedData.plotid) {
       this._EditSiteAppServiceProxy.UpdatePlotService(updatedData)
         .pipe(take(1))
@@ -353,7 +486,7 @@ debugger
     this._EditSiteAppServiceProxy.SaveNewPlotService(newData)
       .pipe(take(1))
       .subscribe({
-        next: (response) => {
+        next: () => {
           this._schedulerCommand.ShowMessage('New plot service added successfully.', MessagesTypes.success);
           this.MainGridUpdated.emit(); // Refresh the grid
         },
@@ -363,20 +496,15 @@ debugger
         }
       });
   }
-  onHouseTypeSelectionChanged(e) {
+  onHouseTypeSelectionChanged(e): void {
     this.selectedhouse = e.selectedItem ? e.selectedItem.house_id : null;
-    var  house_id = e.selectedItem.house_id;
-if (this.plotData.IsEdit== true) {
-  this.GetPlotServicesById(this.plotData.plotid);
-  
-}
+    const houseId = e.selectedItem.house_id;
     
-    // console.log('House Type Selected:', e.selectedItem.name);
-    // this.plotId ="61804"
-    
-    if (this.plotData.IsEdit == false){
-    this.GetHouseServicesByHouseId(house_id);
-  }
+    if (this.plotData.IsEdit) {
+      this.GetPlotServicesById(this.plotData.plotid);
+    } else {
+      this.GetHouseServicesByHouseId(houseId);
+    }
   }
   GetMaintServiceDetails(){
     {
@@ -388,71 +516,4 @@ if (this.plotData.IsEdit== true) {
       });
     }
   }
-    private mapToModels(plotResponse: { result: number, [key: string]: any }): Plot_serviceDto[] {
-
-    
-      const plotid = plotResponse?.result; 
-    
-      if (typeof plotid !== 'number') {
-        console.error('Invalid plotid in response:', plotResponse);
-        throw new Error('Plot ID is invalid or missing.');
-    }
-
-    const models: Plot_serviceDto[] = [];
-
-    this.plotServiceDataSources.forEach(item => {
-      if (item) {
-      
-        const model = new Plot_serviceDto();
-
-        model.plotReference = this.plotReference;
-        model.houseID = this.selectedhouse!;
-
-        model.serviceID = item.serviceID;
-        model.price = item.price;
-        model.service_name = item.service_name.trim();
-        model.unit_cost = item.unit_cost;
-        model.qty = item.qty;
-        model.callref = item.callref;
-        model.assigned = item.assigned;
-
-        model.id = 0; 
-        model.priority = item.priority || 0;
-        model.plotid = plotid;
-        model.jobid = 0; 
-        model.status = 0; 
-        model.siteid = Number(this.plotData.siteId); 
-        model.deleted = false;
-        model.assignedid = 0; 
-        model.scheduled = DateTime.local();
-        model.completed = DateTime.local();
-        model.sell = item.sell || 0;
-        model.time = item.time || 0;
-        model.calloffid_remove = item.calloffid_remove || 0;
-        model.inisitals =  '0';
-        model.permetre = item.permetre || false;
-        model.qty_complete = item.qty_complete || 0;
-        model.duplicated = item.duplicated || false;
-        // model.last_update = DateTime.local().toISO();
-        model.last_update = "14:30:00" ;
-        models.push(model);
-      }
-    });
-
-    return models;
-  }
- 
-  /**
-   * Saves a single model via the service.
-   */
-  private saveModel(model: Plot_serviceDto): Observable<any> {
-    if (model.id === 0) {
-      return this._EditSiteAppServiceProxy.SaveNewPlotService(model).pipe(take(1));
-      this.MainGridUpdated.emit();
-    } else {
-      return this._EditSiteAppServiceProxy.UpdatePlotService(model).pipe(take(1));
-      this.MainGridUpdated.emit();
-    }
-  }
-
 }
