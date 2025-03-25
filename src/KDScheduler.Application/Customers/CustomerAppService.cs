@@ -2515,6 +2515,7 @@ private List<GetPlotExtForViewDto> RemoveEmptyProperties(List<GetPlotExtForViewD
             throw new UserFriendlyException("An error occurred while trying to delete the plot. Please try again.");
         }
     }
+   
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetPlotServiceDetails(
         string siteId
     )
