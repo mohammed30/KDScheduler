@@ -29,12 +29,12 @@
   }
   
   .left-section {
-    width: 30%;
+    width: 20%;
     height: 100%;
   }
   
   .right-section {
-    width: 70%;
+    width: 80%;
     height: 100%;
   }
   
@@ -80,6 +80,7 @@
   .filter-section {
     padding: 15px 20px;
     border-bottom: 1px solid #eee;
+    background-color: #f9f9f9;
   }
   
   .list-container {
@@ -95,7 +96,7 @@
   .customer-item {
     display: flex;
     align-items: center;
-    padding: 15px;
+    padding: 5px 10px;
     transition: background-color 0.2s ease;
     border-bottom: 1px solid #eee;
   }
@@ -106,7 +107,6 @@
   
   .dx-list-item.dx-state-focused {
     background-color: #AFD2FC !important;
-    /* color: #ffffff; */
   }
   
   .dx-list-item.dx-state-focused .company-name,
@@ -115,13 +115,37 @@
   }
   
   .customer-icon {
-    margin-right: 15px;
+    margin-right: 12px;
     flex-shrink: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+  
+  .icon-border-completed {
+    border-color: #9CD0FF;
+    background-color: rgba(156, 208, 255, 0.1);
+  }
+  
+  .icon-border-active {
+    border-color: #9BFEA3;
+    background-color: rgba(155, 254, 163, 0.1);
+  }
+  
+  .icon-border-inactive {
+    border-color: #FE9C9B;
+    background-color: rgba(254, 156, 155, 0.1);
   }
   
   .customer-icon img {
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
+    border-radius: 3px;
+    object-fit: contain;
   }
   
   .customer-info {
@@ -130,13 +154,56 @@
   
   .company-name {
     font-weight: bold;
-    font-size: 16px;
-    margin-bottom: 5px;
+    font-size: 14px;
+    margin-bottom: 3px;
+    color: #000;
   }
   
   .company-address {
     color: #666;
-    font-size: 14px;
+    font-size: 12px;
+    max-height: 32px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    line-height: 1.2;
+  }
+  
+  .company-status {
+    font-size: 11px;
+    margin-top: 2px;
+    padding: 0;
+    border-radius: 10px;
+    display: inline-block;
+  }
+  
+  .status-badge {
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-block;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    letter-spacing: 0.5px;
+  }
+  
+  .status-completed {
+    background-color: #9CD0FF;
+    color: #004085;
+  }
+  
+  .status-active {
+    background-color: #9BFEA3;
+    color: #155724;
+  }
+  
+  .status-inactive {
+    background-color: #FE9C9B;
+    color: #721c24;
   }
   
   .customer-header {
@@ -276,20 +343,59 @@
     transform: scale(1.02);
   }
   
-  ::ng-deep .all .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
-    background: gray;
+  /* Alternative selectors that will work with either approach */
+  ::ng-deep [class*="all"] .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
+    background: #000000;
   }
   
-  ::ng-deep .activecustomers .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
-    background: green;
+  ::ng-deep [class*="active"] .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
+    background: #9BFEA3;
   }
   
-  ::ng-deep .inactivecustomers .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
-    background: orange;
+  ::ng-deep [class*="inactive"] .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
+    background: #FE9C9B;
   }
   
-  ::ng-deep .completesite .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
-    background: blue;
+  ::ng-deep [class*="complete"] .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
+    background: #9CD0FF;
+  }
+
+  /* Apply the same for unchecked borders */
+  ::ng-deep [class*="all"] .dx-radiobutton:not(.dx-state-checked) .dx-radiobutton-icon {
+    border-color: #000000;
+  }
+  
+  ::ng-deep [class*="active"] .dx-radiobutton:not(.dx-state-checked) .dx-radiobutton-icon {
+    border-color: #9BFEA3;
+  }
+  
+  ::ng-deep [class*="inactive"] .dx-radiobutton:not(.dx-state-checked) .dx-radiobutton-icon {
+    border-color: #FE9C9B;
+  }
+  
+  ::ng-deep [class*="complete"] .dx-radiobutton:not(.dx-state-checked) .dx-radiobutton-icon {
+    border-color: #9CD0FF;
+  }
+
+  /* And for text labels */
+  ::ng-deep [class*="all"] .dx-radiobutton-text {
+    font-weight: 600;
+    color: #000000;
+  }
+  
+  ::ng-deep [class*="active"] .dx-radiobutton-text {
+    font-weight: 600;
+    color: #155724;
+  }
+  
+  ::ng-deep [class*="inactive"] .dx-radiobutton-text {
+    font-weight: 600;
+    color: #721c24;
+  }
+  
+  ::ng-deep [class*="complete"] .dx-radiobutton-text {
+    font-weight: 600;
+    color: #004085;
   }
 
   ::ng-deep .dx-datagrid .dx-header-row {
@@ -337,4 +443,34 @@
   background-color: #f8f9fa;
   border-left: 3px solid #d9534f;
   border-radius: 3px;
+}
+
+/* Style the radio group container */
+::ng-deep .dx-radiogroup {
+  display: flex;
+  gap: 15px;
+  justify-content: space-between;
+}
+
+/* Style individual radio button items */
+::ng-deep .dx-radiogroup .dx-radiobutton {
+  margin-bottom: 0;
+}
+
+/* Hover effect for radio buttons */
+::ng-deep .dx-radiobutton:hover .dx-radiobutton-icon {
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Set height directly for list items */
+::ng-deep .dx-list-item {
+  min-height: auto !important;
+}
+
+::ng-deep .dx-scrollable-content {
+  padding: 0;
+}
+
+::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused {
+  background-color: #AFD2FC !important;
 }

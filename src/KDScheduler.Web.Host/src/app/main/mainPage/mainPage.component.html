@@ -44,7 +44,7 @@
         <dx-radio-group
           [items]="priorities"
           [(value)]="colorPriority"
-          [ngClass]="colorPriority.toLowerCase()"
+          [ngClass]="getPriorityClass(colorPriority)"
           (onValueChanged)="onValueChanged($event)"
         >
           <div *dxTemplate="let priority of 'item'">
@@ -64,21 +64,34 @@
           [height]="500"
           (onSelectionChanged)="listSelectionChanged($event)"
         >
+          <!-- The custom item template -->
           <div *dxTemplate="let item of 'item'">
             <div class="customer-item">
-              <div class="customer-icon">
+              <div class="customer-icon" [ngClass]="{
+                'icon-border-completed': item.customerStatus?.toLowerCase() === 'completed',
+                'icon-border-active': item.customerStatus?.toLowerCase() === 'active',
+                'icon-border-inactive': item.customerStatus?.toLowerCase() === 'inactive'
+              }">
                 <img src="../../../assets/common/images/icons8-house-50.png" alt="house icon" />
               </div>
               <div class="customer-info">
                 <div class="company-name">{{ item.company }}</div>
-                <div class="company-address">
+                <div class="company-address" title="{{ item.address_1 + ', ' + item.address_2 }}">
                   {{ item.address_1 + ', ' + item.address_2 }}
+                </div>
+                <div class="company-status">
+                  <span class="status-badge" [ngClass]="{
+                    'status-completed': item.customerStatus?.toLowerCase() === 'completed',
+                    'status-active': item.customerStatus?.toLowerCase() === 'active',
+                    'status-inactive': item.customerStatus?.toLowerCase() === 'inactive'
+                  }">{{ item.customerStatus }}</span>
                 </div>
               </div>
             </div>
           </div>
         </dx-list>
       </div>
+      
     </div>
   </div>
 
