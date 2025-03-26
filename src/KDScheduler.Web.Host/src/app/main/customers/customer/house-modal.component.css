@@ -1,47 +1,341 @@
+/* Base styles */
 body {
     font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
+    background-color: #f5f7fa;
     margin: 0;
     padding: 0;
 }
 
+/* Modal styles */
+.modal-dialog.modal-xl {
+    max-width: 1200px;
+}
+
+.modal-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem 1.5rem;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    padding: 1rem 1.5rem;
+}
+
+/* Icon styles */
+.home-icon {
+    width: 30px;
+    height: 30px;
+}
+
+/* Card styles */
+.card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    margin-bottom: 1.5rem;
+    background-color: #fff;
+    height: 100%;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #eaedf0;
+    padding: 1rem;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #3c4048;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+.card-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #eaedf0;
+    padding: 1rem;
+    border-radius: 0 0 8px 8px;
+}
+
+/* House list card specific styles */
+.house-list-card {
+    height: calc(100vh - 250px);
+    display: flex;
+    flex-direction: column;
+}
+
+.house-list-card .card-body {
+    flex: 1;
+    overflow: auto;
+    padding: 0;
+}
+
+.house-list {
+    height: 100%;
+    border: none;
+}
+
+.house-list-item {
+    padding: 12px 15px;
+    font-size: 15px;
+    border-bottom: 1px solid #eaedf0;
+    transition: all 0.2s ease;
+}
+
+.house-list-item:hover {
+    background-color: #f5f7fa;
+}
+
+/* House details card specific styles */
+.house-details-card {
+    height: calc(100vh - 250px);
+    display: flex;
+    flex-direction: column;
+}
+
+.house-name-input {
+    min-width: 250px;
+}
+
+.bold-label {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #3c4048;
+}
+
+/* Service table container */
+.service-table-container {
+    flex: 1;
+    overflow: auto;
+    padding: 0.5rem;
+}
+
+/* Service grid styles */
+.services-grid-container {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #eaedf0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    background-color: #fff;
+}
+
+.services-grid-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1fr 0.8fr;
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #eaedf0;
+    font-weight: 600;
+    color: #3c4048;
+}
+
+.services-grid-body {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.services-grid-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1fr 0.8fr;
+    border-bottom: 1px solid #eaedf0;
+    transition: background-color 0.2s ease;
+}
+
+.services-grid-row:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+.services-grid-row:hover {
+    background-color: #f0f7ff;
+}
+
+.grid-col {
+    padding: 12px 10px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.service-name-col {
+    padding: 8px 10px;
+    min-width: 180px;
+}
+
+.action-col {
+    justify-content: center;
+}
+
+.grid-input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.grid-input:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.checkbox-col {
+    justify-content: center;
+}
+
+.delete-btn {
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.delete-btn:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* No services message */
+.no-services {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    color: #6c757d;
+    font-style: italic;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px dashed #ced4da;
+}
+
+/* Button styles */
+.action-button {
+    min-width: 110px;
+}
+
+.footer-button {
+    min-width: 100px;
+    margin-left: 10px;
+}
+
+/* Popup styles */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+}
+
+.popup-content {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    padding: 2rem;
+    width: 400px;
+    text-align: center;
+}
+
+.popup-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #3c4048;
+    margin-bottom: 1.5rem;
+}
+
+.popup-input {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 1rem;
+    outline: none;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: border-color 0.3s ease;
+}
+
+.popup-input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.popup-button {
+    min-width: 100px;
+}
+
+/* Form elements */
+.form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Legacy styles - keeping for compatibility */
 .container {
     width: 100%;
-    margin: 20px ;
+    margin: 20px;
     background: #fff;
     padding: 20px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
 }
+
 .custom-box {
     padding: 15px;
     justify-content: space-between;
-  }
+}
+
 .custom-icon {
-    font-size: 2rem; 
+    font-size: 2rem;
     color: black;
     padding: 6px;
-  }
-.left-section {   
+}
+
+.left-section {
     display: flex;
     flex-direction: column;
     padding: 5px;
-    width:25%;
-   height: 560px;
-   margin-left: 17px;
-   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    width: 25%;
+    height: 560px;
+    margin-left: 17px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     overflow: auto;
-    margin-top: 20px ;
+    margin-top: 20px;
     margin-bottom: 20px;
     min-height: 400px;
-  }
+}
 
-  .right-section {
+.right-section {
     flex: 2;
-    width:75%;
-    padding: 10px;   
-  }
-  
+    width: 75%;
+    padding: 10px;
+}
+
 h1 {
     text-align: center;
     color: #333;
@@ -51,10 +345,23 @@ h1 {
     display: flex;
     justify-content: space-between;
 }
-.bold-label {
-    font-weight: bold; /* Make the label text bold */
-    font-size: 18px;
-  }
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+    .services-grid-header, .services-grid-row {
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 0.8fr;
+    }
+    
+    .checkbox-col {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .services-grid-header, .services-grid-row {
+        grid-template-columns: 2fr 1fr 1fr 1fr 0.8fr;
+    }
+}
 
 .house-list ul li:hover {
     background: #f0f0f0;
@@ -130,95 +437,6 @@ tr{
    
     text-align: center;
     padding: 10px;
-}
-.home-icon {
-  width: 35px;
-  height: 35px;
-}
-.popup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.popup-content {
-  background: #fff; /* White background */
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* Soft shadow */
-  padding: 2rem;
-  width: 400px;
-  text-align: center;
-}
-
-/* Title Style */
-.popup-title {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 1.5rem;
-}
-
-/* Input Field */
-.popup-input {
-  width: 100%;
-  padding: 0.75rem;
-  margin-bottom: 1.5rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 1rem;
-  outline: none;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: border-color 0.3s ease;
-}
-
-.popup-input:focus {
-  border-color: #007bff; /* Highlight input when focused */
-}
-
-/* Button Container */
-.popup-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-}
-
-/* Save Button */
-.popup-save {
-  background-color: #007bff;
-  color: white;
-  padding: 0.6rem 1.5rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.popup-save:hover {
-  background-color: #0056b3; /* Darker blue on hover */
-}
-
-/* Cancel Button */
-.popup-cancel {
-  background-color: #f8f9fa;
-  color: #333;
-  padding: 0.6rem 1.5rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.popup-cancel:hover {
-  background-color: #e2e6ea; /* Light gray on hover */
 }
 
 

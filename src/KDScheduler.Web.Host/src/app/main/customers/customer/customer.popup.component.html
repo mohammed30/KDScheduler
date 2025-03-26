@@ -4,26 +4,21 @@
   </sub-header> -->
 
   <div [class]="containerClass">
-    <div class="flex justify-between items-center mb-6 ">
+    <div class="customer-popup-header">
+      <h2 class="customer-popup-title">Select Customer</h2>
       <dx-text-box
-      [(value)]="filterText"
-      placeholder="Search Customers"
-      stylingMode="filled"
-      class=" w-1/4" 
-      (onValueChanged)="getCustomer()"
-    ></dx-text-box>
-    <!-- <button
-      class="flex items-center space-x-2 bg-blue-500 text-white font-medium rounded-lg shadow-md px-2 py-2 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
-      (click)="createCustomer()"
-    >
-      <i class="dx-icon dx-icon-add"></i>
-      <span>New Customer</span>
-    </button> -->
+        [(value)]="filterText"
+        placeholder="Search Customers"
+        stylingMode="filled"
+        class="customer-search-box"
+        [showClearButton]="true"
+        mode="search"
+        (onValueChanged)="getCustomer()"
+      ></dx-text-box>
     </div>
-    <div class="card card-custom gutter-b">
-      <div class="card-body">
-       
-
+    
+    <div class="customer-card">
+      <div class="customer-card-body">
         <div class="row align-items-center">
           <div class="primeng-datatable-container col-12" [busyIf]="primengTableHelper.isLoading">
             <p-table
@@ -38,54 +33,48 @@
               ScrollWidth="100%"
               [tableStyle]="{ 'min-width': '50rem' }"
               [resizableColumns]="primengTableHelper.resizableColumns"
+              [rowHover]="true"
             >
               <ng-template pTemplate="header">
                 <tr>
-                   <th>Company</th>
-                    <th></th>
-                    
+                  <th class="company-column">Company</th>
+                  <th class="actions-column"></th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
-                <tr style=" justify-content: space-between; ">                  
-                  
-                  <td style="text-align: left; width: 65%;">
-                    {{ record.customer.company }}
+                <tr>                  
+                  <td class="company-name-cell">
+                    <div class="company-info">
+                      <i class="dx-icon dx-icon-home company-icon"></i>
+                      <span class="company-name">{{ record.customer.company }}</span>
+                    </div>
                   </td>
-                  <td style="display: flex; justify-content: space-between;">
-                   
+                  <td class="action-buttons-cell">
                     <dx-button
-                    text="Select Customer"
-                   [stylingMode]="'contained'"            
-                    [type]="'default'"
-                    [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-1 !py-2 !rounded !mr-8 !m-2' }"
-                    (onClick)="updateCustomer(record.customer.id)"
-                  ></dx-button>
-               
-                    <!-- <dx-button
-                    text="Edit House"
-                   [stylingMode]="'contained'"            
-                    [type]="'default'"
-                    [elementAttr]="{ class: '!bg-blue-500 !shadow-md  hover:!bg-blue-600 !text-white !px-1 !py-2 !rounded !mr-8 !m-2' }"
-                    (onClick)="houseModal.show(record.customer.id)"
-                  ></dx-button> -->
-                    
-                
-                    <!-- <dx-button
-             text=" Delete "
-              [stylingMode]="'contained'"
-              [type]="'danger'"
-              [elementAttr]="{ class: 'font-semibold py-2 px-1 rounded !mr-8 !m-2' }"
-              (onClick)="deleteCustomer(record.customer)"
-            ></dx-button> -->
-                    
+                      text="Select"
+                      [stylingMode]="'contained'"            
+                      [type]="'default'"
+                      [width]="120"
+                      [elementAttr]="{ class: 'select-customer-btn' }"
+                      (onClick)="updateCustomer(record.customer.id)"
+                    ></dx-button>
                   </td>
-                 
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="2" class="empty-message">
+                    <div class="no-data-container">
+                      <i class="dx-icon dx-icon-file"></i>
+                      <span>{{ l('NoData') }}</span>
+                    </div>
+                  </td>
                 </tr>
               </ng-template>
             </p-table>
             <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
-              {{ l('NoData') }}
+              <i class="dx-icon dx-icon-file no-data-icon"></i>
+              <span>{{ l('NoData') }}</span>
             </div>
             <div class="primeng-paging-container">
               <p-paginator
@@ -99,7 +88,6 @@
               ></p-paginator>
             </div>
           </div>
-          <!--<Primeng-Datatable-End>-->
         </div>
       </div>
     </div>

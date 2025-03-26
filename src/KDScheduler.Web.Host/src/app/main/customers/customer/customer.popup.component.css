@@ -120,3 +120,161 @@
   display: inline-block;
 }
 
+/* Header Section */
+.customer-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.customer-popup-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.customer-search-box {
+  width: 300px;
+  max-width: 100%;
+}
+
+/* Card styling */
+.customer-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-card-body {
+  padding: 1.5rem;
+  flex-grow: 1;
+}
+
+/* Table styling */
+.customer-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.customer-table th {
+  background-color: #f8f9fa !important;
+  color: #495057;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.customer-table tr {
+  transition: background-color 0.2s;
+}
+
+.customer-table tr:hover {
+  background-color: rgba(0, 123, 255, 0.05);
+}
+
+.company-column {
+  width: 70%;
+}
+
+.actions-column {
+  width: 30%;
+  text-align: center;
+}
+
+/* Company cell styling */
+.company-name-cell {
+  padding: 0.75rem 1rem;
+}
+
+.company-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.company-icon {
+  font-size: 1.25rem;
+  color: #007bff;
+  background-color: rgba(0, 123, 255, 0.1);
+  padding: 0.5rem;
+  border-radius: 50%;
+}
+
+.company-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Action buttons */
+.action-buttons-cell {
+  padding: 0.75rem 1rem;
+  text-align: right;
+}
+
+.select-customer-btn {
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+}
+
+/* Empty state */
+.empty-message {
+  padding: 2rem !important;
+}
+
+.no-data-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: #6c757d;
+}
+
+.no-data-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.5;
+}
+
+/* Paginator styling */
+.primeng-paging-container {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* Loading state */
+.primeng-datatable-container {
+  position: relative;
+  min-height: 200px;
+}
+
+@media (max-width: 768px) {
+  .customer-popup-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .customer-search-box {
+    width: 100%;
+  }
+  
+  .company-column {
+    width: 60%;
+  }
+  
+  .actions-column {
+    width: 40%;
+  }
+}
+
