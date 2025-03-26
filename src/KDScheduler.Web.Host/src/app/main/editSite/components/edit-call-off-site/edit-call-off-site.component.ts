@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges, AfterViewInit, HostListener } from '@angular/core';
 // import { VCalloffService } from '../../models/vcall-off-service-model';
 // import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { catchError, take, takeLast, tap, throwError } from 'rxjs';
@@ -24,7 +24,7 @@ import { SchedulerMapperService } from '@app/main/schedule/services/scheduler-ma
   styleUrls: ['./edit-call-off-site.component.css'],
   providers: [TabService], 
 })
-export class EditCallOffSiteComponent  implements OnInit {
+export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   @Input() isPopupVisible: boolean;
   @Input() isEditCalloff: boolean;
   @Output() onClose = new EventEmitter();
@@ -45,10 +45,15 @@ export class EditCallOffSiteComponent  implements OnInit {
   MainGridSelectedRowData:  any[] = [];
   PartCallOffGridRowData: any = null; 
   isDrawerOpen: any;
-  toggleDrawer() {
-    this.isDrawerOpen = !this.isDrawerOpen;
-        console.log('Drawer toggled:', this.isDrawerOpen); // Debugging
-  }
+  private windowHeight: number = window.innerHeight;
+  private windowWidth: number = window.innerWidth;
+  
+  // Accordion properties
+  accordionItems = [
+    { title: 'Call-Off Options', id: 'callOffOptions' },
+    { title: 'Add to Existing', id: 'addToExisting' }
+  ];
+  selectedAccordionItems = ['callOffOptions', 'addToExisting'];
 
   closeButtonOptions = {
     text: 'Close',
@@ -582,5 +587,50 @@ onPartCallOffGridSelectionChanged(e: any){
     const G = Math.floor((decimal - B * 256 * 256) / 256);
     const R = decimal - B * 256 * 256 - G * 256;
     return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: any) {
+    this.windowHeight = window.innerHeight;
+    this.windowWidth = window.innerWidth;
+    this.adjustLayoutForScreenSize();
+  }
+
+  ngAfterViewInit(): void {
+    // Initial adjustment after view is initialized
+    this.adjustLayoutForScreenSize();
+  }
+
+  /**
+   * Adjusts layout based on screen size
+   */
+  private adjustLayoutForScreenSize(): void {
+    // You can add specific layout adjustments based on screen size here
+    if (this.windowWidth < 768) {
+      // Mobile adjustments
+      this.isDrawerOpen = false; // Always close drawer on mobile
+    }
+  }
+
+  /**
+   * Improved drawer toggle with scroll position reset
+   */
+  toggleDrawer() {
+    this.isDrawerOpen = !this.isDrawerOpen;
+    
+    // Reset scroll position when opening drawer
+    if (this.isDrawerOpen) {
+      setTimeout(() => {
+        const drawerContent = document.querySelector('.dx-drawer-content');
+        if (drawerContent) {
+          const scrollableElements = drawerContent.querySelectorAll('.dx-scrollable-container');
+          scrollableElements.forEach(element => {
+            (element as HTMLElement).scrollTop = 0;
+          });
+        }
+      }, 100);
+    }
+    
+    console.log('Drawer toggled:', this.isDrawerOpen);
   }
 }

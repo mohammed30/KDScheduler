@@ -1,26 +1,84 @@
 .grid-container {
-    height: 100vh; /* Full viewport height */
+    height: calc(100vh - 120px); /* Adjust height to leave space for header/footer */
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-  }
- 
-  
-    .dx-texteditor {
-      border-radius: 0.375rem;
-    }
-  
-    .dx-texteditor-input {
-      padding: 8px 12px;
-    }
-  
+}
 
-  
- 
-  
+.drawer-content {
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 8px;
+    padding-bottom: 16px;
+}
 
-  .dx-buttonStyle {
+.dx-texteditor {
+    border-radius: 0.375rem;
+}
+
+.dx-texteditor-input {
+    padding: 8px 12px;
+}
+
+.dx-buttonStyle {
     border-radius: 20px;
     border-color: gray;
     border-width: 2px;
-  }
+}
+
+/* Fixes for scrollable containers */
+.dx-scrollable-content {
+    min-height: 100%;
+}
+
+/* Fix for popup scrolling */
+.dx-popup-content {
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+/* Fix for drawer content scrolling */
+.dx-drawer-content {
+    overflow: visible;
+}
+
+/* Ensure toolbar stays fixed at top */
+.toolbar {
+    position: sticky;
+    top: 0;
+    background-color: white;
+    z-index: 10;
+    padding: 8px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+/* Specific styles for drawer template content */
+.dx-drawer-template-content {
+    width: 500px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Prevent overall container from scrolling */
+}
+
+/* Fix for DevExtreme data grid scroll containers */
+::ng-deep .dx-datagrid-rowsview {
+    overflow-y: auto !important;
+    max-height: 75vh !important;
+}
+
+/* Fix scrolling in DevExtreme components */
+::ng-deep .dx-scrollable-container {
+    -webkit-overflow-scrolling: touch; /* Improve scrolling on touch devices */
+}
+
+/* Fix for iOS scroll issues */
+::ng-deep .dx-scrollview-content {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent content overflow in drawer */
+::ng-deep .dx-drawer-panel-content {
+    overflow-x: hidden;
+}
   
