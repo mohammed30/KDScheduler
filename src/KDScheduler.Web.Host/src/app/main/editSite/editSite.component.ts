@@ -3499,4 +3499,38 @@ loadOptions: any = {
     infoText: 'Page {0} of {1} ({2} items)'
   };
 
+  getStatusText(status: number | undefined): string {
+    if (status === undefined) return 'UNKNOWN';
+    
+    switch (status) {
+      case 0:
+        return 'NEW';
+      case 1:
+        return 'ACTIVE';
+      case 2:
+        return 'COMPLETE';
+      case 10:
+        return 'CANCELLED';
+      default:
+        return 'UNKNOWN';
+    }
+  }
+
+  getStatusBadgeClass(status: number | undefined): string {
+    if (status === undefined) return 'unknown';
+    
+    switch (status) {
+      case 0:
+        return 'new';
+      case 1:
+        return 'active';
+      case 2:
+        return 'complete';
+      case 10:
+        return 'cancelled';
+      default:
+        return 'unknown';
+    }
+  }
+
 }
