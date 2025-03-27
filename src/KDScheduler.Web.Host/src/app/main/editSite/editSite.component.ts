@@ -866,13 +866,14 @@ loadOptions: any = {
     }
     onColorsSaved() {
         this.isShowColorsServicepopupVisible = false;
+        
         // Show loading indicator
-        // this.loadIndicatorVisible = true;
+        this.loadIndicatorVisible = true;
         
         // Refresh the grid data with current page settings
         const pageIndex = this.MainGrid?.instance?.pageIndex() || 0;
         const pageSize = this.MainGrid?.instance?.pageSize() || this.pageSize;
-        debugger;
+        
         this.GetGridDetailsPaging(
             this.siteId, 
             (pageIndex + 1).toString(), 
@@ -1371,10 +1372,20 @@ loadOptions: any = {
     // this.getApplicators();
   }
   MainGridUpdated(): void {
-    this.MainGrid.instance.refresh();
-    
-    // Update the plotNames array by fetching fresh data
-    this.GetfullPlotnames();
+    if (this.MainGrid?.instance) {
+      // Fetch fresh data for the grid if needed
+      if (this.MainGrid.instance.getVisibleRows().length > 0) {
+        // Only reload data if there are rows visible
+        const pageIndex = this.MainGrid.instance.pageIndex() || 0;
+        const pageSize = this.MainGrid.instance.pageSize() || this.pageSize;
+        
+        // Use integrated refresh method to update the data source
+        this.MainGrid.instance.refresh();
+      }
+      
+      // Update the plotNames array by fetching fresh data
+      this.GetfullPlotnames();
+    }
   }
 
   showEditSnagPopup(): void {
@@ -3498,5 +3509,39 @@ loadOptions: any = {
     showInfo: true,
     infoText: 'Page {0} of {1} ({2} items)'
   };
+
+  getStatusText(status: number | undefined): string {
+    if (status === undefined) return 'UNKNOWN';
+    
+    switch (status) {
+      case 0:
+        return 'NEW';
+      case 1:
+        return 'ACTIVE';
+      case 2:
+        return 'COMPLETE';
+      case 10:
+        return 'CANCELLED';
+      default:
+        return 'UNKNOWN';
+    }
+  }
+
+  getStatusBadgeClass(status: number | undefined): string {
+    if (status === undefined) return 'unknown';
+    
+    switch (status) {
+      case 0:
+        return 'new';
+      case 1:
+        return 'active';
+      case 2:
+        return 'complete';
+      case 10:
+        return 'cancelled';
+      default:
+        return 'unknown';
+    }
+  }
 
 }

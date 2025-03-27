@@ -238,6 +238,8 @@ export class PriorityEntity {
   
     contact: string;
   
+    customerStatus?: string;
+  
     // Hotel_Class: string;
   
     // City: string;

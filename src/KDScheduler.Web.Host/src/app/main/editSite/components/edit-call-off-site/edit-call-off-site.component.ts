@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges, AfterViewInit, HostListener } from '@angular/core';
 // import { VCalloffService } from '../../models/vcall-off-service-model';
 // import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { catchError, take, takeLast, tap, throwError } from 'rxjs';
@@ -18,13 +18,16 @@ import { DateTime } from '@node_modules/@types/luxon';
 import { EditSiteAppServiceProxy ,Tab, TabService} from '../../editSite.service';
 import { SchedulerMapperService } from '@app/main/schedule/services/scheduler-mapper.service';
 
+// Declare SweetAlert for TypeScript
+declare const Swal: any;
+
 @Component({
   selector: 'app-edit-call-off-site',
   templateUrl: './edit-call-off-site.component.html',
   styleUrls: ['./edit-call-off-site.component.css'],
   providers: [TabService], 
 })
-export class EditCallOffSiteComponent  implements OnInit {
+export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   @Input() isPopupVisible: boolean;
   @Input() isEditCalloff: boolean;
   @Output() onClose = new EventEmitter();
@@ -45,10 +48,15 @@ export class EditCallOffSiteComponent  implements OnInit {
   MainGridSelectedRowData:  any[] = [];
   PartCallOffGridRowData: any = null; 
   isDrawerOpen: any;
-  toggleDrawer() {
-    this.isDrawerOpen = !this.isDrawerOpen;
-        console.log('Drawer toggled:', this.isDrawerOpen); // Debugging
-  }
+  private windowHeight: number = window.innerHeight;
+  private windowWidth: number = window.innerWidth;
+  
+  // Accordion properties
+  accordionItems = [
+    { title: 'Call-Off Options', id: 'callOffOptions' },
+    { title: 'Add to Existing', id: 'addToExisting' }
+  ];
+  selectedAccordionItems = ['callOffOptions', 'addToExisting'];
 
   closeButtonOptions = {
     text: 'Close',
@@ -64,7 +72,11 @@ export class EditCallOffSiteComponent  implements OnInit {
     text: 'Save',
     type: 'success',
     onClick: () => {
-      this.saveCallOff();
+      this.showConfirmation(
+        'Are you sure you want to save these changes?',
+        () => this.saveCallOff(),
+        'save'
+      );
     },
   };
 
@@ -78,6 +90,7 @@ export class EditCallOffSiteComponent  implements OnInit {
 
   private _totalPrice: number = 0;
   CalloffDataSource: any;
+  dataSourceTagetCalloffs: any;
 
   get totalPrice(): number {
     return this._totalPrice;
@@ -96,6 +109,7 @@ export class EditCallOffSiteComponent  implements OnInit {
     debugger;
     // this.callOffData.siteId ="544";
     this.GetSitePartCompleteById(this.callOffData.siteId);
+    this.GetSiteTagetCalloffs(this.callOffData.siteId);
     // this.GetSiteExestingCalloffById(this.callOffData.siteId);
     this.loadCallOffServices();
     if (this.callOffData.callRef && this.callOffData.callRef !== 0) {
@@ -122,6 +136,18 @@ export class EditCallOffSiteComponent  implements OnInit {
         },
       });
   } 
+  GetSiteTagetCalloffs(siteId: string) {
+    this._EditSiteAppServiceProxy.GetSiteTagetCalloffs(siteId).subscribe({
+     next: (response) => {
+       const itemsArray = response.body.result.items;
+       this.dataSourceTagetCalloffs = itemsArray.map((item) => item.calloff);
+       console.log(this.dataSourceTagetCalloffs, "this.dataSourceTagetCalloffs");
+     },
+     error: (err) => {
+         console.error('Error saving reminder:', err);
+     },
+ });
+}
   GetSitePartCompleteById(siteId: string) {
     this._EditSiteAppServiceProxy.GetSitePartCompleteById(siteId).subscribe({
      next: (response) => {
@@ -233,11 +259,18 @@ export class EditCallOffSiteComponent  implements OnInit {
   //   return this.totalPrice + this.callOffData.notesprice;
   // }
   addToExistingCallOff(){
-    this.AddToExistingCallOff();
+    this.showConfirmation(
+      'Are you sure you want to add to an existing Call-Off?',
+      () => this.AddToExistingCallOff(),
+      'add-existing'
+    );
   }
   addToNewCallOff(){
-
-    this.SaveNewCallOff();
+    this.showConfirmation(
+      'Are you sure you want to create a new Call-Off?',
+      () => this.SaveNewCallOff(),
+      'add-new'
+    );
   }
   saveCallOff() {
     debugger;
@@ -582,5 +615,129 @@ onPartCallOffGridSelectionChanged(e: any){
     const G = Math.floor((decimal - B * 256 * 256) / 256);
     const R = decimal - B * 256 * 256 - G * 256;
     return `linear-gradient(45deg, rgb(${R}, ${G}, ${B}), rgb(${R}, ${G}, ${B}))`;
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: any) {
+    this.windowHeight = window.innerHeight;
+    this.windowWidth = window.innerWidth;
+    this.adjustLayoutForScreenSize();
+  }
+
+  ngAfterViewInit(): void {
+    // Initial adjustment after view is initialized
+    this.adjustLayoutForScreenSize();
+  }
+
+  /**
+   * Adjusts layout based on screen size
+   */
+  private adjustLayoutForScreenSize(): void {
+    // You can add specific layout adjustments based on screen size here
+    if (this.windowWidth < 768) {
+      // Mobile adjustments
+      this.isDrawerOpen = false; // Always close drawer on mobile
+    }
+  }
+
+  /**
+   * Improved drawer toggle with scroll position reset
+   */
+  toggleDrawer() {
+    this.isDrawerOpen = !this.isDrawerOpen;
+    
+    // Reset scroll position when opening drawer
+    if (this.isDrawerOpen) {
+      setTimeout(() => {
+        const drawerContent = document.querySelector('.dx-drawer-content');
+        if (drawerContent) {
+          const scrollableElements = drawerContent.querySelectorAll('.dx-scrollable-container');
+          scrollableElements.forEach(element => {
+            (element as HTMLElement).scrollTop = 0;
+          });
+        }
+      }, 100);
+    }
+    
+    console.log('Drawer toggled:', this.isDrawerOpen);
+  }
+
+  showConfirmation(message: string, callback: () => void, action: string = 'default'): void {
+    // Set icon and title based on action type
+    let icon = 'question';
+    let title = 'Confirm Action';
+    
+    switch(action) {
+      case 'add-new':
+        title = 'Create New Call-Off';
+        icon = 'info';
+        break;
+      case 'add-existing':
+        title = 'Add to Existing Call-Off';
+        icon = 'info';
+        break;
+      case 'save':
+        title = 'Save Changes';
+        icon = 'warning';
+        break;
+      default:
+        title = 'Confirm Action';
+        icon = 'question';
+    }
+    
+    // Temporarily adjust popup z-index
+    this.adjustDxPopupZIndex(5000);
+    
+    // Ensure SweetAlert appears above all elements
+    // https://sweetalert2.github.io/#configuringTheLookAndFeelOfSweetalerts
+    Swal.fire({
+      title,
+      text: message,
+      icon,
+      showCancelButton: true,
+      confirmButtonText: 'Yes, proceed',
+      cancelButtonText: 'Cancel',
+      customClass: {
+        confirmButton: 'btn btn-success mx-2',
+        cancelButton: 'btn btn-danger mx-2',
+        popup: 'swal2-high-z-index'
+      },
+      buttonsStyling: false,
+      focusConfirm: false,
+      // Display position on top of all other elements
+      position: 'center',
+      backdrop: true,
+      // High z-index to overcome any elements
+      allowOutsideClick: false,
+      // Set a timer to ensure SweetAlert has time to display
+      didOpen: (modal) => {
+        // Ensure the SweetAlert is visible on top
+        const container = Swal.getContainer();
+        if (container) {
+          container.style.zIndex = '20000';
+        }
+      },
+      didClose: () => {
+        // Restore popup z-index
+        this.adjustDxPopupZIndex(10001);
+      }
+    }).then((result: any) => {
+      if (result.isConfirmed) {
+        callback();
+      }
+    });
+  }
+  
+  /**
+   * Temporarily adjusts the z-index of DxPopup elements
+   * @param zIndex The new z-index value
+   */
+  private adjustDxPopupZIndex(zIndex: number): void {
+    setTimeout(() => {
+      const popups = document.querySelectorAll('.dx-popup-wrapper');
+      popups.forEach((popup: HTMLElement) => {
+        popup.style.zIndex = zIndex.toString();
+      });
+    }, 0);
   }
 }

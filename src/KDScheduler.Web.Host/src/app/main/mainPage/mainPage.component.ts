@@ -107,7 +107,24 @@ onEditHouseButtonClick(): void {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
               next: (response) => {
-                  this.dataSource = this.createDataSource(response.body.result.items, 'customer');
+                  // Map customer data and ensure customerStatus is included
+                  const items = response.body.result.items.map(item => {
+                    // Make sure to include customerStatus from the response
+                    return {
+                      ...item.customer,
+                      customerStatus: item.customerStatus
+                    };
+                  });
+                  
+                  this.dataSource = new DataSource({
+                    store: new ArrayStore({
+                      data: items,
+                      key: 'customer_id'
+                    })
+                  });
+                  
+                  console.log('response', response);
+                  console.log('Customer data with status:', items);
               },
               error: (err) => {
                   console.error('Error fetching customers:', err);
@@ -164,7 +181,7 @@ onEditHouseButtonClick(): void {
 }
 
 onEditSiteButtonClick(e?: any): void {
-    debugger;
+
     this.currentCustomer 
     // Check if the event and row exist
     this.siteId = e?.row?.data?.id;
@@ -173,7 +190,7 @@ onEditSiteButtonClick(e?: any): void {
    this.customerName = this.currentCustomer.company;
 
     if (this.siteId) {
-debugger;
+
       // Edit existing site with the given siteId
       this.router.navigate(['/app/main/editSite'], { queryParams: { siteId:this.siteId,IsEditSite:true } });
     } else {
@@ -197,7 +214,7 @@ onGoButtonClick(): void {
   }
 }
     searchCustomers(companyName: string, siteName: string, calloff: string): void {
-        // debugger;
+
         this.isLoading = true;
         this._customerService
             .SearchCustomersGen(companyName, siteName, calloff)
@@ -205,7 +222,22 @@ onGoButtonClick(): void {
             .subscribe({
                 next: (response) => {
                  console.log('Search results:', response.body.result.items);
-                    this.dataSource = this.createDataSource(response.body.result.items, 'customer');
+                 
+                 // Map customer data and ensure customerStatus is included
+                 const items = response.body.result.items.map(item => {
+                   // Make sure to include customerStatus from the response
+                   return {
+                     ...item.customer,
+                     customerStatus: item.customerStatus
+                   };
+                 });
+                 
+                 this.dataSource = new DataSource({
+                   store: new ArrayStore({
+                     data: items,
+                     key: 'customer_id'
+                   })
+                 });
                 },
                 error: (err) => {
                     console.error('Error searching customers:', err);
@@ -244,14 +276,13 @@ onGoButtonClick(): void {
       popupImageUrl: string = '';
     
       openImagePopup(imageUrl: string): void {
-        debugger
         this.popupImageUrl = imageUrl;
         this.ImagepopupVisible = true;
       }
      listSelectionChanged(e: any): void {
         if (e.addedItems && e.addedItems.length > 0) {
             this.currentCustomer = e.addedItems[0];
-            debugger;
+        
             this.customerid = this.currentCustomer.customer_id.toString();
             // this.siteId = Number(this.currentCustomer.customer_id);
             // console.log(' this.customerid:',  this.customerid);
@@ -321,7 +352,7 @@ onGoButtonClick(): void {
             });
     }
     // getSiteData(customerId: string): void {
-    //     debugger;
+    // 
     //     this.isLoading = true;
     //     this._customerService
     //         .GetSiteData(customerId)
@@ -422,5 +453,9 @@ onGoButtonClick(): void {
                 }
             }
         );
+    }
+
+    getPriorityClass(priority: string): string {
+      return priority.toLowerCase().replace(/ /g, '.');
     }
 }

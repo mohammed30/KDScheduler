@@ -103,15 +103,16 @@ saveColors() {
     return;
   }
 
+  // Show loading indicator
+  this._schedulerCommand.ShowMessage('Saving colors...', MessagesTypes.info);
+
   const saveRequests = this.plotServiceColorsDataSources.map((item) => {
-    debugger
     const model = new Plot_coloursDto({
-      // id: item.id ?? null, 
       id: this.isGuid(item.id) ? null : item.id,
       service_name: item.service_name.trim() || "Default Service",
       sub_Service_Name: item.sub_Service_Name.trim() || " ",
       colour_ID: item.colour_ID,
-      plotid: Number( this.plotData?.plotid) || null,
+      plotid: Number(this.plotData?.plotid) || null,
     });
 
     return this._EditSiteAppServiceProxy.saveColorService(model).pipe(take(1));
@@ -120,19 +121,44 @@ saveColors() {
   Promise.all(saveRequests.map(req => req.toPromise()))
     .then(() => {
       this._schedulerCommand.ShowMessage('Plot colors saved successfully.', MessagesTypes.success);
+      
+      // First refresh the local grid to show updated colors
       this.refreshGrid();
+      
+      // Then notify parent component to refresh main grid
       this.MainGridUpdated.emit();
+      
+      // Close popup and notify parent that colors were saved
       this.isPopupVisible = false;
       this.onClose.emit(true);
       this.onColorsSaved.emit();
     })
-    .catch(() => {
+    .catch((error) => {
+      console.error('Error saving plot colors:', error);
       this._schedulerCommand.ShowMessage('Failed to save Plot colors.', MessagesTypes.error);
     });
 }
 refreshGrid() {
   if (this.plotData?.plotid) {
-    this.GetPlotColors(this.plotData.plotid); // Refresh grid by fetching latest data
+    // Clear any cached data first
+    this.plotServiceColorsDataSources = [];
+    
+    // Fetch fresh data from the server
+    this._EditSiteAppServiceProxy.GetPlotColors(this.plotData.plotid)
+      .pipe(take(1))
+      .subscribe({
+        next: (data) => {
+          const itemsArray = data.body.result;
+          this.plotServiceColorsDataSources = itemsArray.map((item) => item.plotColours);
+          
+          // Log success for debugging
+          console.log('Plot colors refreshed successfully:', this.plotServiceColorsDataSources.length);
+        },
+        error: (err) => {
+          console.error('Error refreshing plot colors:', err);
+          this._schedulerCommand.ShowMessage('Failed to refresh plot colors.', MessagesTypes.error);
+        }
+      });
   }
 }
 GetMaintServiceDetails(){
@@ -170,6 +196,13 @@ onRowInserted(event) {
       this._schedulerCommand.ShowMessage('Failed to add Plot color.', MessagesTypes.error);
     },
   });
+}
+onRowRemoved(event) {
+  const deletedRow = event.data;
+  if (deletedRow && deletedRow.id) {
+    this.GetPlotColors(this.plotData.plotid);
+    this.MainGridUpdated.emit();
+  }
 }
 isGuid(value: any): boolean {
   if (!value) return false; // Ensure empty/null values are not treated as GUIDs

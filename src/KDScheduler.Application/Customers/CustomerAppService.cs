@@ -252,91 +252,106 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetAllCustomers(
-    bool AllFilter,
-    bool ActiveCustomersFilter,
-    bool InactiveCustomersFilter,
-    bool CompleteSiteFilter
-)
+        bool allFilter,
+        bool activeCustomersFilter,
+        bool inactiveCustomersFilter,
+        bool completeSiteFilter
+    )
     {
-        // Base query for non-deleted customers
-        var filteredCustomer = _customerRepository
-            .GetAll()
-            .Where(x => x.deleted == false);
+        // 1) Build base query for Customers (not deleted).
+        //    Join with Sites to compute total & completed site counts.
+        var query = from c in _customerRepository.GetAll().Where(c => !c.deleted)
+                    join s in _siteRepository.GetAll().Where(s => !s.deleted)
+                        on c.Id equals s.customerid into siteGroup
+                    select new
+                    {
+                        Customer = c,
+                        Total = siteGroup.Count(),
+                        Completed = siteGroup.Count(x => x.complete == 100)
+                    };
 
-        // Apply additional filters based on input flags
-        if (ActiveCustomersFilter)
+        // 2) Apply filter logic based on your booleans.
+        if (!allFilter)
         {
-            filteredCustomer = filteredCustomer.Where(x => x.status == 1 || x.status == 0);
-        }
-        else if (InactiveCustomersFilter)
-        {
-            filteredCustomer = filteredCustomer.Where(x => x.status == 10);
-        }
-        else if (CompleteSiteFilter)
-        {
-            filteredCustomer = filteredCustomer.Where(x => x.status == 2);
-        }
-
-        // Apply ordering
-        filteredCustomer = filteredCustomer.OrderBy(x => x.company);
-
-        // Select the required fields
-        var customer = from o in filteredCustomer
-                       select new
-                       {
-                           o.Id,
-                           o.company,
-                           o.address_1,
-                           o.address_2,
-                           o.address_3,
-                           o.address_4,
-                           o.address_5,
-                           o.telephone,
-                           o.mobile,
-                           o.contact,
-                           o.email,
-                           o.notes,
-                           o.status,
-                           o.fax,
-                           o.deleted,
-                       };
-
-        // Get total count and list of customers
-        var totalCount = await filteredCustomer.CountAsync();
-        var dbList = await customer.ToListAsync();
-
-        // Map to DTOs
-        var results = new List<GetCustomerForViewDto>();
-        foreach (var o in dbList)
-        {
-            var res = new GetCustomerForViewDto()
+            if (inactiveCustomersFilter)
             {
+                // Inactive => total = 0
+                query = query.Where(x => x.Total == 0);
+            }
+            else if (completeSiteFilter)
+            {
+                // Completed => total = completed AND total != 0
+                query = query.Where(x => x.Total == x.Completed && x.Total != 0);
+            }
+            else if (activeCustomersFilter)
+            {
+                // Active => completed != total
+                query = query.Where(x => x.Total != x.Completed);
+            }
+        }
+
+        // 3) Order by company
+        query = query.OrderBy(x => x.Customer.company);
+
+        // 4) Get total count (for paging) then retrieve the list
+        var totalCount = await query.CountAsync();
+        var dbList = await query.ToListAsync();
+
+        // 5) Map into DTOs
+        var results = new List<GetCustomerForViewDto>();
+
+        foreach (var item in dbList)
+        {
+            var c = item.Customer;
+
+            // Derive a display status based on the site totals
+            var derivedStatus = "Active";
+            if (item.Total == 0)
+            {
+                derivedStatus = "Inactive";
+            }
+            else if (item.Completed == item.Total)
+            {
+                derivedStatus = "Completed";
+            }
+
+            var dto = new GetCustomerForViewDto
+            {
+                // Original fields, including "raw" customer status if you wish
                 Customer = new CustomerDto
                 {
-                    company = o.company,
-                    address_1 = o.address_1.Trim(),
-                    address_2 = o.address_2.Trim(),
-                    address_3 = o.address_3.Trim(),
-                    address_4 = o.address_4.Trim(),
-                    address_5 = o.address_5.Trim(),
-                    telephone = o.telephone.Trim(),
-                    mobile = o.mobile.Trim(),
-                    contact = o.contact.Trim(),
-                    email = o.email.Trim(),
-                    notes = o.notes.Trim(),
-                    status = o.status,
-                    fax = o.fax,
-                    deleted = o.deleted,
-                    CustomerId = o.Id,
+                    CustomerId = c.Id,
+                    company = c.company?.Trim(),
+                    address_1 = c.address_1?.Trim(),
+                    address_2 = c.address_2?.Trim(),
+                    address_3 = c.address_3?.Trim(),
+                    address_4 = c.address_4?.Trim(),
+                    address_5 = c.address_5?.Trim(),
+                    telephone = c.telephone?.Trim(),
+                    mobile = c.mobile?.Trim(),
+                    contact = c.contact?.Trim(),
+                    email = c.email?.Trim(),
+                    notes = c.notes?.Trim(),
+                    status = c.status,   // raw DB status
+                    fax = c.fax,
+                    deleted = c.deleted,
                 },
+
+                // New property for “calculated” customer status
+                CustomerStatus = derivedStatus,
+
+                // Optionally, include site counts
+                //TotalSites = item.Total,
+                //CompletedSites = item.Completed
             };
 
-            results.Add(res);
+            results.Add(dto);
         }
 
-        // Return paginated results
         return new PagedResultDto<GetCustomerForViewDto>(totalCount, results);
     }
+
+
     public virtual async Task<PagedResultDto<GetCustomerForViewDto>> GetCustomerName(string customerId)
     {
         // 1. Validate the input
@@ -1263,76 +1278,67 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"Error retrievingfor site ID {siteid}: {e.Message}", e);
         }
     }
-    //public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSitePartCompleteById(string siteid)
-    //{
-    //    if (!int.TryParse(siteid, out int insiteid))
-    //    {
-    //        throw new ArgumentException("Invalid site ID.");
-    //    }
+    public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSiteTagetCalloffs(string siteid)
+    {
+        if (!int.TryParse(siteid, out int insiteid))
+        {
+            throw new ArgumentException("Invalid site ID.");
+        }
 
-    //    try
-    //    {
-    //        var query = from calloff in _calloffRepository.GetAll()
-    //                    join site in _siteRepository.GetAll()
-    //                    on calloff.siteid equals site.Id into siteGroup
-    //                    from site in siteGroup.DefaultIfEmpty() // Left join
-    //                    where (calloff.siteid == insiteid || calloff.siteid == -1)
-    //                    select new GetCalloffForViewDto
-    //                    {
-    //                        Calloff = new CalloffDto
-    //                        {
-    //                            Id = calloff.Id,
-    //                            datescheduled = calloff.datescheduled,
-    //                            staff = calloff.staff,
-    //                            callref = calloff.callref,
-    //                            typeid = calloff.typeid,
-    //                            deleted = calloff.deleted,
-    //                            status = calloff.status,
-    //                            duration = calloff.duration,
-    //                            siteid = calloff.siteid,
-    //                            service_description = calloff.service_description,
-    //                            slot = calloff.slot,
-    //                            totalprice = calloff.totalprice,
-    //                            start_time = calloff.start_time,
-    //                            requested_by = calloff.requested_by,
-    //                            created_by = calloff.created_by,
-    //                            job_notes = calloff.job_notes,
-    //                            notes = calloff.notes,
-    //                            notesprice = calloff.notesprice
-    //                        },
-    //                        Site = new SiteDto
-    //                        {
-    //                            Id = site.Id,
-    //                            company = site.company,
-    //                            site_name = site.site_name,
-    //                            //SiteAddress1 = site.site_address_1,
-    //                            //SiteAddress2 = site.site_address_2,
-    //                            //SiteAddress3 = site.site_address_3,
-    //                            //SiteAddress4 = site.site_address_4,
-    //                            //SiteAddress5 = site.site_address_5,
-    //                            //NotesSite = site.notes_site,
-    //                            //NotesInternal = site.notes_internal,
-    //                            //NotesPartSkirting = site.notes_part_skiting,
-    //                            //NotesSanitary = site.notes_Sanitary,
-    //                            //NotesIntFrames = site.notes_int_frames,
-    //                            //NotesExtFrames = site.notes_ext_frames,
-    //                            //NotesPrePlaster = site.notes_preplaster,
-    //                            customerid = site.customerid,
-    //                            //DisableNo = site.disable_no
-    //                        }
-    //                    };
+        try
+        {
+            var query = from calloff in _calloffRepository.GetAll()
+                        join site in _siteRepository.GetAll()
+                        on calloff.siteid equals site.Id into siteGroup
+                        from site in siteGroup.DefaultIfEmpty() // Left join
+                        where calloff.siteid == insiteid
+                              && (calloff.status == 4 || calloff.status == 6)
+                              && (calloff.typeid == 0 || calloff.typeid == 9)
+                              && calloff.deleted == 0
+                        orderby calloff.Id descending
+                        select new GetCalloffForViewDto
+                        {
+                            Calloff = new CalloffDto
+                            {
+                                Id = calloff.Id,
+                                datescheduled = calloff.datescheduled,
+                                staff = calloff.staff,
+                                callref = calloff.callref,
+                                typeid = calloff.typeid,
+                                deleted = calloff.deleted,
+                                status = calloff.status,
+                                duration = calloff.duration,
+                                siteid = calloff.siteid,
+                                service_description = calloff.service_description,
+                                slot = calloff.slot,
+                                totalprice = calloff.totalprice,
+                                start_time = calloff.start_time,
+                                requested_by = calloff.requested_by,
+                                created_by = calloff.created_by,
+                                job_notes = calloff.job_notes,
+                                notes = calloff.notes,
+                                notesprice = calloff.notesprice
+                            },
+                            Site = site == null ? null : new SiteDto
+                            {
+                                Id = site.Id,
+                                company = site.company,
+                                site_name = site.site_name,
+                                customerid = site.customerid
+                            }
+                        };
 
-    //        var totalCount = await query.CountAsync();
-    //        var results = await query.ToListAsync();
+            var totalCount = await query.CountAsync();
+            var results = await query.ToListAsync();
 
-    //        return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        // Log the error
-    //        throw new Exception($"Error retrieving site data for ID {siteid}: {e.Message}", e);
-    //    }
-    //}
+            return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Error retrieving site data for ID {siteid}: {e.Message}", e);
+        }
+    }
+
 
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSiteExestingCalloffById(string siteid)
     {

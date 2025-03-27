@@ -380,6 +380,19 @@ export class EditSiteAppServiceProxy {
     };
     return this.http.get(url, options);
   }
+  GetSiteTagetCalloffs(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetSiteTagetCalloffs`;
+    let params = new HttpParams().set('siteid', siteid);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
   GetSitePartCompleteById(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetSitePartCompleteById`;
     let params = new HttpParams().set('siteid', siteid);
