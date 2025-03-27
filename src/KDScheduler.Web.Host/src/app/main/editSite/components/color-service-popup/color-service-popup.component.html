@@ -19,175 +19,167 @@
  
       <dx-data-grid
       [dataSource]="plotServiceColorsDataSources"
-      [editing]="{ mode: 'cell', allowUpdating: true,allowAdding: true , newRowPosition: 'bottom'}"
+      [editing]="{ 
+        mode: 'cell', 
+        allowUpdating: true, 
+        allowAdding: true,
+        allowDeleting: true,
+        newRowPosition: 'bottom'
+      }"
       [showBorders]="true"
-      [height]="400"
+     
       [width]="'100%'"
       keyExpr="id"
       (onRowInserted)="onRowInserted($event)"
+      (onRowRemoved)="onRowRemoved($event)"
+      class="service-colors-grid"
     >
-    <dxi-column
-    dataField="id"
-    caption="ID"
-    dataType="number"
-    alignment="Center"
-    [visible]="false"
-  ></dxi-column>
-  <dxi-column
-  dataField="service_name"
-  caption="Service"
-  alignment="Center"
-  [width]="200"
->
-<dxo-lookup [dataSource]="AllServiceDataSources"
-displayExpr="service_name"
-valueExpr="service_name">
-</dxo-lookup>
-</dxi-column>
-<dxi-column
-dataField="sub_Service_Name"
-caption="Sub Service"
-alignment="Center"
-[width]="200"
-></dxi-column>
-<dxi-column
-caption="Colour"
-    dataField="colour_ID"
-    [width]="200"
-    [allowSorting]="true"
-    editCellTemplate="singleDropDownBoxEditor" 
-  >
-    <dxo-lookup [dataSource]="AllColoursDataSource" displayExpr="colour" valueExpr="id">
-    </dxo-lookup>
-</dxi-column>
-<dxi-column  
-    caption="Color Preview"
-    [width]="150" 
-    [cellTemplate]="'colorCellBackgroundTemplate'"
-    [allowEditing]="false">
-</dxi-column>
+    
+      <!-- Hidden ID Column -->
+      <dxi-column dataField="id" [visible]="false"></dxi-column>
 
-<div *dxTemplate="let cellInfo of 'singleDropDownBoxEditor'">
-  <dx-drop-down-box
-    [dropDownOptions]="dropDownOptions"
-    [dataSource]="AllColoursDataSource"
-    [(value)]="cellInfo.value"
-    [inputAttr]="{ 'aria-label': 'id' }"
-    displayExpr="colour"
-    valueExpr="id"
-    contentTemplate="contentTemplate"
-    (onValueChanged)="updateParentGridColor($event, cellInfo)"
-  >
-    <div *dxTemplate="let e of 'contentTemplate'">
-      
-      <dx-data-grid
-      [selectedRowKeys]="getSelectedRowKeys(cellInfo.value)"
-      (onSelectionChanged)="onSelectionChanged($event.selectedRowKeys, cellInfo, e.component)"
-        [dataSource]="AllColoursDataSource"
-        [remoteOperations]="false"
-        keyExpr="id"
-        [focusedRowEnabled]="false"
-        [focusedRowKey]="cellInfo.id"
-        [hoverStateEnabled]="true">
-        <dxi-column dataField="id" [visible]="false"></dxi-column>
-        <dxi-column caption="Colour Name" [width]="170" dataField="colour"></dxi-column>
-        <dxi-column caption="" [cellTemplate]="'colorCellTemplate'"></dxi-column>
-        <dxi-column caption="Special"dataField="special"></dxi-column>
-        <div *dxTemplate="let cell of 'colorCellTemplate'">
-          <div
-            [ngStyle]="{
-              'background-color': convertRGBToHex(cell.data.rgb),
-              'width': '50px',
-              'height': '20px',
-              'border': '1px solid #ccc'
+      <!-- Service Column -->
+      <dxi-column
+        dataField="service_name"
+        caption="Service"
+        alignment="left"
+        [width]="250"
+        cellTemplate="serviceTemplate"
+      >
+        <dxo-lookup 
+          [dataSource]="AllServiceDataSources"
+          displayExpr="service_name"
+          valueExpr="service_name">
+        </dxo-lookup>
+      </dxi-column>
+
+      <!-- Sub Service Column -->
+      <dxi-column
+        dataField="sub_Service_Name"
+        caption="Sub Service"
+        alignment="left"
+        [width]="250"
+      ></dxi-column>
+
+      <!-- Color Selection Column -->
+      <dxi-column
+        caption="Colour"
+        dataField="colour_ID"
+        [width]="150"
+        [allowSorting]="true"
+        editCellTemplate="colorDropDownEditor"
+      >
+        <dxo-lookup 
+          [dataSource]="AllColoursDataSource" 
+          displayExpr="colour" 
+          valueExpr="id">
+        </dxo-lookup>
+      </dxi-column>
+
+      <!-- Color Preview Column -->
+      <dxi-column
+        caption="Preview"
+        [width]="150"
+        [cellTemplate]="'colorPreviewTemplate'"
+        [allowEditing]="false"
+        alignment="center"
+      ></dxi-column>
+      <!-- Command Column -->
+      <dxi-column type="buttons" [width]="70">
+        <dxi-button name="delete"></dxi-button>
+      </dxi-column>
+
+      <!-- Templates -->
+      <div *dxTemplate="let cellInfo of 'serviceTemplate'">
+        <div class="service-cell">
+          <span class="font-medium">{{ cellInfo.value }}</span>
+        </div>
+      </div>
+
+      <div *dxTemplate="let cellInfo of 'colorDropDownEditor'">
+        <dx-drop-down-box
+          [dropDownOptions]="{ width: 500, height: 400 }"
+          [dataSource]="AllColoursDataSource"
+          [(value)]="cellInfo.value"
+          displayExpr="colour"
+          valueExpr="id"
+          contentTemplate="colorGridTemplate"
+          (onValueChanged)="updateParentGridColor($event, cellInfo)"
+          class="color-dropdown"
+        >
+          <div *dxTemplate="let e of 'colorGridTemplate'" class="color-grid-container">
+            <dx-data-grid
+              [selectedRowKeys]="getSelectedRowKeys(cellInfo.value)"
+              (onSelectionChanged)="onSelectionChanged($event.selectedRowKeys, cellInfo, e.component)"
+              [dataSource]="AllColoursDataSource"
+              [remoteOperations]="false"
+              keyExpr="id"
+              [hoverStateEnabled]="true"
+              class="color-selection-grid"
+            >
+              <dxi-column dataField="id" [visible]="false"></dxi-column>
+              <dxi-column 
+                caption="Colour Name" 
+                [width]="200" 
+                dataField="colour"
+                cellTemplate="colorNameTemplate"
+              ></dxi-column>
+              <dxi-column 
+                caption="Sample" 
+                [width]="100"
+                [cellTemplate]="'colorSampleTemplate'"
+                alignment="center"
+              ></dxi-column>
+              <dxi-column 
+                caption="Special"
+                dataField="special"
+                [width]="100"
+                alignment="center"
+              ></dxi-column>
+
+              <div *dxTemplate="let cell of 'colorNameTemplate'">
+                <span class="color-name">{{ cell.value }}</span>
+              </div>
+
+              <div *dxTemplate="let cell of 'colorSampleTemplate'">
+                <div class="color-sample"
+                  [ngStyle]="{
+                    'background-color': convertRGBToHex(cell.data.rgb),
+                    'border': '1px solid #ddd',
+                    'border-radius': '4px'
+                  }">
+                </div>
+              </div>
+
+              <dxo-search-panel
+                [visible]="true"
+                [width]="200"
+                placeholder="Search colours..."
+              ></dxo-search-panel>
+              <dxo-paging [pageSize]="10"></dxo-paging>
+              <dxo-pager
+                [showPageSizeSelector]="true"
+                [allowedPageSizes]="[5, 10, 20]"
+                [showNavigationButtons]="true"
+                [showInfo]="true"
+              ></dxo-pager>
+              <!-- <dxo-scrolling mode="virtual"></dxo-scrolling> -->
+              <dxo-selection mode="single"></dxo-selection>
+            </dx-data-grid>
+          </div>
+        </dx-drop-down-box>
+      </div>
+
+      <div *dxTemplate="let data of 'colorPreviewTemplate'">
+        <div class="color-preview-container">
+          <div class="color-preview"
+            [ngStyle]="{ 
+              'background-color': getColor(data.data.hexColor)
             }">
           </div>
         </div>
-        <dxo-search-panel
-        [visible]="true"
-        [width]="200"
-        placeholder="Search..."
-      ></dxo-search-panel>
-        <dxo-paging 
-          [pageSize]="10"
-          [enabled]="true"
-        ></dxo-paging>
-        <dxo-pager
-          [visible]="true"
-          [allowedPageSizes]="[5, 10, 20, 50, 'all']"
-          [showPageSizeSelector]="true"
-          [showNavigationButtons]="true"
-          [showInfo]="true"
-        ></dxo-pager>
-        <dxo-scrolling mode="virtual"></dxo-scrolling>
-        <dxo-selection mode="single"></dxo-selection>
-      </dx-data-grid>
-    </div>
-  </dx-drop-down-box>
-</div>
-<!-- ------------- -->
-<div *dxTemplate="let data of 'colorCellBackgroundTemplate'">
-  <div 
-    [ngStyle]="{ 
-      'background-color': getColor(data.data.hexColor), 
-      'width': '100%', 
-      'height': '20px', 
-      'border': '1px solid #ccc',
-      'border-radius': '2px'
-    }">
-  </div>
-</div>
+      </div>
 
-
-<div *dxTemplate="let data of 'colorEditTemplate'">
-  <dxo-lookup [dataSource]="AllColoursDataSource"
-  displayExpr="service_name"
-  valueExpr="service_name">
-  </dxo-lookup>
-</div>
-
-<div *dxTemplate="let data of 'colorFieldTemplate'">
-  <dx-text-box
-    [value]="data.colour_Name"
-    [readOnly]="true"
-  ></dx-text-box>
-</div>
-
-<!-- 4. Item Template (Shows color box + name in dropdown list) -->
-<div *dxTemplate="let data of 'colorItemTemplate'">
-  <div class="flex items-center gap-2">
-    <span
-      class="w-6 h-6 rounded border"
-      [ngStyle]="{ 'background-color': data.hexColor }"
-    ></span>
-    <span>{{ data.colour_Name }}</span>
-  </div>
-</div>
-
-<!-- <dxi-column caption="Colour" width="150px"[cellTemplate]="'colorCellTemplate'"></dxi-column> -->
-
-
-
-<!-- <div *dxTemplate="let data of 'colorCellTemplate'">
-  <div 
-    [ngStyle]="{ 'background-color': getColor(data.data.hexColor), 'width': '100%', 'height': '20px', 'border-radius': '4px' }">
-  </div>
-</div> -->
-
-
- 
-<div *dxTemplate="let status of 'statusTemplate'">
-  <div *ngIf="status === null" ; else elseBlock>
-    <span>(All)</span>
-  </div>
-  <div dx-template #elseBlock>
-    <img
-      src="images/icons/status-{{ status.id }}.svg"
-      class="status-icon middle"
-    />
-    <span class="middle">{{ status.name }}</span>
-  </div>
-</div>
     </dx-data-grid>
     </dx-scroll-view>
   </div>

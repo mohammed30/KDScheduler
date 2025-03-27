@@ -81,4 +81,47 @@
 ::ng-deep .dx-drawer-panel-content {
     overflow-x: hidden;
 }
+
+/* Fix for SweetAlert z-index to ensure it appears above DevExtreme popups */
+::ng-deep .swal2-high-z-index {
+  z-index: 15000 !important; /* Higher than DevExtreme's z-index */
+}
+
+/* Fix for SweetAlert container */
+::ng-deep .swal2-container {
+  z-index: 14000 !important; /* Must be less than the popup but higher than other elements */
+}
+
+/* Additional SweetAlert styling for better integration with DevExtreme */
+::ng-deep .swal2-popup {
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  font-family: inherit;
+}
+
+::ng-deep .swal2-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+}
+
+::ng-deep .swal2-html-container {
+  font-size: 1rem;
+  color: #555;
+  margin-top: 10px;
+}
+
+::ng-deep .btn.btn-success {
+  background-color: #4caf50;
+  color: white;
+  border-radius: 4px;
+  padding: 8px 16px;
+}
+
+::ng-deep .btn.btn-danger {
+  background-color: #f44336;
+  color: white;
+  border-radius: 4px;
+  padding: 8px 16px;
+}
   

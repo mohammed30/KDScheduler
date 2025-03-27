@@ -1278,76 +1278,67 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new Exception($"Error retrievingfor site ID {siteid}: {e.Message}", e);
         }
     }
-    //public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSitePartCompleteById(string siteid)
-    //{
-    //    if (!int.TryParse(siteid, out int insiteid))
-    //    {
-    //        throw new ArgumentException("Invalid site ID.");
-    //    }
+    public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSiteTagetCalloffs(string siteid)
+    {
+        if (!int.TryParse(siteid, out int insiteid))
+        {
+            throw new ArgumentException("Invalid site ID.");
+        }
 
-    //    try
-    //    {
-    //        var query = from calloff in _calloffRepository.GetAll()
-    //                    join site in _siteRepository.GetAll()
-    //                    on calloff.siteid equals site.Id into siteGroup
-    //                    from site in siteGroup.DefaultIfEmpty() // Left join
-    //                    where (calloff.siteid == insiteid || calloff.siteid == -1)
-    //                    select new GetCalloffForViewDto
-    //                    {
-    //                        Calloff = new CalloffDto
-    //                        {
-    //                            Id = calloff.Id,
-    //                            datescheduled = calloff.datescheduled,
-    //                            staff = calloff.staff,
-    //                            callref = calloff.callref,
-    //                            typeid = calloff.typeid,
-    //                            deleted = calloff.deleted,
-    //                            status = calloff.status,
-    //                            duration = calloff.duration,
-    //                            siteid = calloff.siteid,
-    //                            service_description = calloff.service_description,
-    //                            slot = calloff.slot,
-    //                            totalprice = calloff.totalprice,
-    //                            start_time = calloff.start_time,
-    //                            requested_by = calloff.requested_by,
-    //                            created_by = calloff.created_by,
-    //                            job_notes = calloff.job_notes,
-    //                            notes = calloff.notes,
-    //                            notesprice = calloff.notesprice
-    //                        },
-    //                        Site = new SiteDto
-    //                        {
-    //                            Id = site.Id,
-    //                            company = site.company,
-    //                            site_name = site.site_name,
-    //                            //SiteAddress1 = site.site_address_1,
-    //                            //SiteAddress2 = site.site_address_2,
-    //                            //SiteAddress3 = site.site_address_3,
-    //                            //SiteAddress4 = site.site_address_4,
-    //                            //SiteAddress5 = site.site_address_5,
-    //                            //NotesSite = site.notes_site,
-    //                            //NotesInternal = site.notes_internal,
-    //                            //NotesPartSkirting = site.notes_part_skiting,
-    //                            //NotesSanitary = site.notes_Sanitary,
-    //                            //NotesIntFrames = site.notes_int_frames,
-    //                            //NotesExtFrames = site.notes_ext_frames,
-    //                            //NotesPrePlaster = site.notes_preplaster,
-    //                            customerid = site.customerid,
-    //                            //DisableNo = site.disable_no
-    //                        }
-    //                    };
+        try
+        {
+            var query = from calloff in _calloffRepository.GetAll()
+                        join site in _siteRepository.GetAll()
+                        on calloff.siteid equals site.Id into siteGroup
+                        from site in siteGroup.DefaultIfEmpty() // Left join
+                        where calloff.siteid == insiteid
+                              && (calloff.status == 4 || calloff.status == 6)
+                              && (calloff.typeid == 0 || calloff.typeid == 9)
+                              && calloff.deleted == 0
+                        orderby calloff.Id descending
+                        select new GetCalloffForViewDto
+                        {
+                            Calloff = new CalloffDto
+                            {
+                                Id = calloff.Id,
+                                datescheduled = calloff.datescheduled,
+                                staff = calloff.staff,
+                                callref = calloff.callref,
+                                typeid = calloff.typeid,
+                                deleted = calloff.deleted,
+                                status = calloff.status,
+                                duration = calloff.duration,
+                                siteid = calloff.siteid,
+                                service_description = calloff.service_description,
+                                slot = calloff.slot,
+                                totalprice = calloff.totalprice,
+                                start_time = calloff.start_time,
+                                requested_by = calloff.requested_by,
+                                created_by = calloff.created_by,
+                                job_notes = calloff.job_notes,
+                                notes = calloff.notes,
+                                notesprice = calloff.notesprice
+                            },
+                            Site = site == null ? null : new SiteDto
+                            {
+                                Id = site.Id,
+                                company = site.company,
+                                site_name = site.site_name,
+                                customerid = site.customerid
+                            }
+                        };
 
-    //        var totalCount = await query.CountAsync();
-    //        var results = await query.ToListAsync();
+            var totalCount = await query.CountAsync();
+            var results = await query.ToListAsync();
 
-    //        return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
-    //    }
-    //    catch (Exception e)
-    //    {
-    //        // Log the error
-    //        throw new Exception($"Error retrieving site data for ID {siteid}: {e.Message}", e);
-    //    }
-    //}
+            return new PagedResultDto<GetCalloffForViewDto>(totalCount, results);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Error retrieving site data for ID {siteid}: {e.Message}", e);
+        }
+    }
+
 
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSiteExestingCalloffById(string siteid)
     {

@@ -195,87 +195,125 @@ debugger
 
 addService(): void {
   if (!this.selectedService || this.copiedRows.length === 0) {
-      this._schedulerCommand.ShowMessage(
-          'Please select a service and ensure rows are copied.', 
-          MessagesTypes.warning
-      );
-      return;
+    this._schedulerCommand.ShowMessage(
+      'Please select a service and ensure rows are copied.', 
+      MessagesTypes.warning
+    );
+    return;
   }
-debugger
-  const serviceName = this.selectedService; 
+
+  const serviceName = this.selectedService;
   const newColumnField = `service_${serviceName}`;
 
+  // Check if column already exists
   const columnExists = this.dynamicColumns.some(col => col.caption === serviceName);
   if (columnExists) {
     this._schedulerCommand.ShowMessage(
       `Service '${serviceName}' is already added!`,
       MessagesTypes.warning
     );
-    return; // Stop execution
+    return;
   }
 
-  if (!columnExists) {
-      this.dynamicColumns.push({
-          caption: serviceName, 
-          alignment: 'center',
-          columns: [
-              { dataField: `${newColumnField}_unit_cost`,alignment: 'center', caption: 'Unit Cost', dataType: 'number',format: { type: 'currency', currency: 'GBP', precision: 2 },allowEditing: true },
-              { dataField: `${newColumnField}_qty`, alignment: 'center',caption: 'Qty', dataType: 'number',allowEditing: true },
-              { dataField: `${newColumnField}_totalPrice`,alignment: 'center', caption: 'Price', dataType: 'number', format: { type: 'currency', currency: 'GBP',precision: 2 },allowEditing: true }
-          ],
-          headerCellTemplate: (container) => {
-              const headerDiv = document.createElement('div');
-              headerDiv.style.display = 'flex';
-              headerDiv.style.alignItems = 'center';
-              headerDiv.style.justifyContent = 'center';
-              headerDiv.style.gap = '4px';
+  // Add new columns
+  this.addServiceColumns(serviceName, newColumnField);
+  
+  // Fetch service data for each plot
+  this.fetchServiceDataForPlots(serviceName, newColumnField);
+}
 
-              const titleSpan = document.createElement('span');
-              titleSpan.innerText = serviceName.trim();
-              titleSpan.style.fontWeight = 'bold';
+private addServiceColumns(serviceName: string, newColumnField: string): void {
+  this.dynamicColumns.push({
+    caption: serviceName, 
+    alignment: 'center',
+    columns: [
+      { 
+        dataField: `${newColumnField}_unit_cost`, 
+        alignment: 'center', 
+        caption: 'Unit Cost', 
+        dataType: 'number',
+        format: { type: 'currency', currency: 'GBP', precision: 2 },
+        allowEditing: true 
+      },
+      { 
+        dataField: `${newColumnField}_qty`, 
+        alignment: 'center',
+        caption: 'Qty', 
+        dataType: 'number',
+        allowEditing: true 
+      },
+      { 
+        dataField: `${newColumnField}_totalPrice`,
+        alignment: 'center', 
+        caption: 'Price', 
+        dataType: 'number', 
+        format: { type: 'currency', currency: 'GBP', precision: 2 },
+        allowEditing: true 
+      }
+    ],
+    headerCellTemplate: (container) => this.createHeaderWithDeleteButton(container, serviceName)
+  });
+  
+  this.cdr.detectChanges();
+}
 
-              const deleteButton = document.createElement('button');
-              deleteButton.innerHTML = '❌';
-              deleteButton.style.border = 'none';
-              deleteButton.style.background = 'transparent';
-              deleteButton.style.cursor = 'pointer';
-              deleteButton.onclick = () => this.deleteColumn(serviceName);
+private createHeaderWithDeleteButton(container: any, serviceName: string): void {
+  const headerDiv = document.createElement('div');
+  headerDiv.style.display = 'flex';
+  headerDiv.style.alignItems = 'center';
+  headerDiv.style.justifyContent = 'center';
+  headerDiv.style.gap = '4px';
 
-              headerDiv.appendChild(titleSpan);
-              headerDiv.appendChild(deleteButton);
-              container.appendChild(headerDiv);
-          }
-      });
-      this.cdr.detectChanges(); // **Ensure UI Updates**
-      // console.log('Added Service Column Group:', serviceName);
-  }
+  const titleSpan = document.createElement('span');
+  titleSpan.innerText = serviceName.trim();
+  titleSpan.style.fontWeight = 'bold';
 
+  const deleteButton = document.createElement('button');
+  deleteButton.innerHTML = '❌';
+  deleteButton.style.border = 'none';
+  deleteButton.style.background = 'transparent';
+  deleteButton.style.cursor = 'pointer';
+  deleteButton.onclick = () => this.deleteColumn(serviceName);
+
+  headerDiv.appendChild(titleSpan);
+  headerDiv.appendChild(deleteButton);
+  container.appendChild(headerDiv);
+}
+
+private fetchServiceDataForPlots(serviceName: string, newColumnField: string): void {
   const requests = this.copiedRows.map(row => {
-      return this.GetPlotServiceData(row.plotid, this.selectedService).pipe(
-          take(1),
-          tap(returnedData => {
-            // console.log(returnedData,'returnedData');
-              row[`${newColumnField}_unit_cost`] = returnedData.unit_cost ?? 0;
-              row[`${newColumnField}_qty`] = returnedData.qty ?? 0;
-              row[`${newColumnField}_totalPrice`] = returnedData.totalPrice ?? 0;
-          }),
-          catchError(error => {
-              console.error(`Error retrieving service data for plot ${row.plotid}:`, error);
-              row[`${newColumnField}_unit_cost`] = 0;
-              row[`${newColumnField}_qty`] = 0;
-              row[`${newColumnField}_totalPrice`] = 0;
-              return of({});
-          })
-      );
+    return this.GetPlotServiceData(row.plotid, serviceName).pipe(
+      take(1),
+      tap(returnedData => {
+        row[`${newColumnField}_unit_cost`] = returnedData.unit_cost ?? 0;
+        row[`${newColumnField}_qty`] = returnedData.qty ?? 0;
+        row[`${newColumnField}_totalPrice`] = returnedData.totalPrice ?? 0;
+      }),
+      catchError(error => {
+        console.error(`Error retrieving service data for plot ${row.plotid}:`, error);
+        row[`${newColumnField}_unit_cost`] = 0;
+        row[`${newColumnField}_qty`] = 0;
+        row[`${newColumnField}_totalPrice`] = 0;
+        return of({});
+      })
+    );
   });
 
-  // 🔄 تحديث الشبكة بعد اكتمال كل البيانات
-  forkJoin(requests).subscribe(() => {
+  forkJoin(requests).subscribe({
+    next: () => {
       this.refreshGrid();
       this._schedulerCommand.ShowMessage(
-          `Service '${this.selectedService}' added successfully.`,
-          MessagesTypes.success
+        `Service '${serviceName}' added successfully.`,
+        MessagesTypes.success
       );
+    },
+    error: (error) => {
+      console.error('Error fetching service data:', error);
+      this._schedulerCommand.ShowMessage(
+        `Error adding service '${serviceName}'.`,
+        MessagesTypes.error
+      );
+    }
   });
 }
 // onRowUpdating(e: any): void {
@@ -326,88 +364,113 @@ debugger
   }
 
 deleteColumn(serviceName: string): void {
-  console.log('Deleting service:', serviceName);
+  if (!serviceName) {
+    console.error('Cannot delete column: serviceName is empty');
+    return;
+  }
 
-  // حذف الأعمدة التابعة للخدمة
-  this.dynamicColumns = this.dynamicColumns.filter(col => col.caption !== serviceName);
+  try {
+    // Remove column from dynamicColumns
+    this.dynamicColumns = this.dynamicColumns.filter(col => col.caption !== serviceName);
+    
+    // Remove data fields from rows
+    const newColumnField = `service_${serviceName}`;
+    this.copiedRows.forEach(row => {
+      delete row[`${newColumnField}_unit_cost`];
+      delete row[`${newColumnField}_qty`];
+      delete row[`${newColumnField}_totalPrice`];
+    });
 
-  // حذف بيانات الخدمة من كل الصفوف
-  this.copiedRows.forEach(row => {
-      delete row[`service_${serviceName}_unit_cost`];
-      delete row[`service_${serviceName}_qty`];
-      delete row[`service_${serviceName}_totalPrice`];
-  });
-
-  this.refreshGrid();
-  this._schedulerCommand.ShowMessage(`Service '${serviceName}' removed successfully.`, MessagesTypes.success);
+    this.refreshGrid();
+    this._schedulerCommand.ShowMessage(
+      `Service '${serviceName}' removed successfully.`, 
+      MessagesTypes.success
+    );
+  } catch (error) {
+    console.error(`Error removing service '${serviceName}':`, error);
+    this._schedulerCommand.ShowMessage(
+      `Error removing service '${serviceName}'.`, 
+      MessagesTypes.error
+    );
+  }
 }
 onRowUpdated(e: any): void {
-  console.log('✅ Row Updated:', e);
-
-  // Extract row data
+  if (!e.data) return;
+  
+  // Find all service columns that might need price recalculation
   const rowData = e.data;
+  const serviceColumns = Object.keys(rowData)
+    .filter(key => key.includes('_unit_cost') || key.includes('_qty'));
+  
+  // Update prices for all relevant services
+  serviceColumns.forEach(column => {
+    const baseField = column.replace('_unit_cost', '').replace('_qty', '');
+    const unitCostKey = `${baseField}_unit_cost`;
+    const qtyKey = `${baseField}_qty`;
+    const totalPriceKey = `${baseField}_totalPrice`;
+    
+    // Only proceed if both unit cost and qty fields exist
+    if (rowData[unitCostKey] !== undefined && rowData[qtyKey] !== undefined) {
+      const unitCost = rowData[unitCostKey] ?? 0;
+      const qty = rowData[qtyKey] ?? 0;
+      
+      // Update the total price
+      rowData[totalPriceKey] = (unitCost * qty).toFixed(2);
+    }
+  });
 
-  // ✅ Get updated values
-  const unitCost = rowData[`service_ExternalFrames_unit_cost`] ?? 0;
-  const qty = rowData[`service_ExternalFrames_qty`] ?? 0;
-debugger
-  // ✅ Update price dynamically
-  rowData[`service_ExternalFrames_totalPrice`] = (unitCost * qty).toFixed(2);
-
-  console.log(`💰 Final Price Updated: ${rowData[`service_ExternalFrames_totalPrice`]}`);
-
-  // ✅ Refresh grid to apply changes
+  // Refresh grid to apply changes
   this.refreshGrid();
 }
 onRowUpdating(e: any): void {
-  // console.log('📢 Row Updating:', e);
   if (!e.oldData || !e.newData) return;
 
-  // const changedField = Object.keys(e.newData)[0]?.replace(/\s+/g, '_'); 
   const changedField = Object.keys(e.newData)[0]; 
-
   if (!changedField) return;
-
-  // console.log(`🛠️ Changed Field: ${changedField}`);
 
   const baseField = changedField.replace('_unit_cost', '').replace('_qty', '');
   const unitCostKey = `${baseField}_unit_cost`;
   const qtyKey = `${baseField}_qty`;
   const totalPriceKey = `${baseField}_totalPrice`;
 
-  const unitCost = e.oldData[unitCostKey] ?? 0;
-  const qty = e.newData[qtyKey] !== undefined ? e.newData[qtyKey] : e.oldData[qtyKey] ?? 0;
+  // Get the new unit cost from newData if it changed, otherwise use oldData
+  const unitCost = e.newData[unitCostKey] !== undefined 
+    ? e.newData[unitCostKey] 
+    : e.oldData[unitCostKey] ?? 0;
+    
+  // Get the new qty from newData if it changed, otherwise use oldData
+  const qty = e.newData[qtyKey] !== undefined 
+    ? e.newData[qtyKey] 
+    : e.oldData[qtyKey] ?? 0;
 
-  // console.log(`✅ unitCostKey: ${unitCostKey}, qtyKey: ${qtyKey}, totalPriceKey: ${totalPriceKey}`);
-  // console.log(`🎯 unitCost: ${unitCost}, qty: ${qty}`);
-  // debugger;
-
+  // Calculate the new total price
   e.newData[totalPriceKey] = (unitCost * qty).toFixed(2);
-
-  // console.log(`💰 Updated Price for ${totalPriceKey}: ${e.newData[totalPriceKey]}`);
 }
 
-
 onCellValueChanged(e: any): void {
-  console.log('📢 Cell Value Changed:', e);
-  debugger;
-  // if (!e.data || !e.column) return;
+  if (!e.data || !e.column || !e.column.dataField) return;
 
-  const cleanField = e.column.dataField.replace(/\s+/g, '');
-  const baseField = cleanField.replace('_unit_cost', '').replace('_qty', '');
+  const dataField = e.column.dataField;
+  
+  // Only process if the changed field is unit_cost or qty
+  if (!dataField.includes('_unit_cost') && !dataField.includes('_qty')) return;
 
+  const baseField = dataField
+    .replace('_unit_cost', '')
+    .replace('_qty', '');
+    
   const unitCostKey = `${baseField}_unit_cost`;
   const qtyKey = `${baseField}_qty`;
   const totalPriceKey = `${baseField}_totalPrice`;
 
-  console.log(`🛠️ unitCostKey: ${unitCostKey}, qtyKey: ${qtyKey}, totalPriceKey: ${totalPriceKey}`);
-
+  // Get current values safely
   const unitCost = e.data[unitCostKey] ?? 0;
   const qty = e.data[qtyKey] ?? 0;
+  
+  // Update the total price
   e.data[totalPriceKey] = (unitCost * qty).toFixed(2);
 
-  console.log(`💰 Updated Price for ${totalPriceKey}: ${e.data[totalPriceKey]}`);
-
+  // Refresh the grid to show the updated price
   this.refreshGrid();
 }
 
@@ -419,8 +482,15 @@ onCellValueChanged(e: any): void {
 
 
 refreshGrid() {
-    this.copiedRows = [...this.copiedRows];
-    this.dynamicColumns = [...this.dynamicColumns];
+  // Create new references to trigger change detection
+  this.copiedRows = [...this.copiedRows];
+  this.dynamicColumns = [...this.dynamicColumns];
+  
+  // Force grid refresh if the dataGrid instance is available
+  if (this.dataGrid) {
+    this.dataGrid.instance.refresh();
+    this.cdr.detectChanges();
+  }
 }
 
 
@@ -773,73 +843,79 @@ saveServiceForPlots(): void {
     return;
   }
 
-  this.isSaving = true; // Prevent multiple saves
-debugger
-  const serviceName = this.selectedService; 
-  const newColumnField = `service_${serviceName}`;
+  this.isSaving = true;
 
-  let saveRequests: Observable<any>[] = [];
-
-  this.copiedRows.forEach(row => {
-    const plotServiceDto = new Plot_serviceDto();
-
-    Object.assign(plotServiceDto, {
-      id: 0,  // New entry, so id is 0
-      plotid: row.plotid,
-      service_name: serviceName,
-      unit_cost: row[`${newColumnField}_unit_cost`] ?? 0,
-      qty: row[`${newColumnField}_qty`] ?? 0,
-      price: row[`${newColumnField}_totalPrice`] ?? 0,
-      siteid: this.plotData.siteId,
-      houseID: this.selectedhouse ?? 0,
-      assignedid: 0,
-      scheduled: DateTime.local().toISO(),
-      completed: DateTime.local().toISO(),
-      // last_update: DateTime.local().toISO(),
-      status: 0,
-      assigned: '',
-      callref: 0,
-      inisitals: 'test12345',
-      permetre: false,
-      calloffid_remove: 0,
-      priority: 0,
-      sell: 0,
-      time: 0,
-      qty_complete: 0,
-      duplicated: false,
-      deleted: false,
-      last_update: '14:30:00',
-      plotReference: row.plotReference ?? '',
-      init: null
+  try {
+    const serviceName = this.selectedService; 
+    const newColumnField = `service_${serviceName}`;
+    
+    const saveRequests = this.copiedRows.map(row => {
+      const plotServiceDto = this.createPlotServiceDto(row, serviceName, newColumnField);
+      return this._EditSiteAppServiceProxy.SaveNewPlotServicemultiple(plotServiceDto).pipe(take(1));
     });
 
-    console.log('Saving Service for Plot:', plotServiceDto);
-
-    saveRequests.push(this._EditSiteAppServiceProxy.SaveNewPlotServicemultiple(plotServiceDto).pipe(take(1)));
-  });
-
-  if (saveRequests.length === 0) {
-    this.isSaving = false;
-    this._schedulerCommand.ShowMessage('No services to save.', MessagesTypes.info);
-    return;
-  }
-
-  // Execute all save requests in parallel
-  forkJoin(saveRequests).subscribe({
-    next: () => {
-      this._schedulerCommand.ShowMessage('All services saved successfully.', MessagesTypes.success);
-      this.closePopup(true);
-      this.MainGridUpdated.emit();
-    },
-    error: (error) => {
-      console.error('Failed to save services:', error);
-      this._schedulerCommand.ShowMessage('Failed to save some services.', MessagesTypes.error);
-    },
-    complete: () => {
+    if (saveRequests.length === 0) {
       this.isSaving = false;
+      this._schedulerCommand.ShowMessage('No services to save.', MessagesTypes.info);
+      return;
     }
-  });
+
+    // Execute all save requests in parallel
+    forkJoin(saveRequests).subscribe({
+      next: () => {
+        this._schedulerCommand.ShowMessage('All services saved successfully.', MessagesTypes.success);
+        this.closePopup(true);
+        this.MainGridUpdated.emit();
+      },
+      error: (error) => {
+        console.error('Failed to save services:', error);
+        this._schedulerCommand.ShowMessage('Failed to save some services.', MessagesTypes.error);
+      },
+      complete: () => {
+        this.isSaving = false;
+      }
+    });
+  } catch (error) {
+    console.error('Error in saveServiceForPlots:', error);
+    this._schedulerCommand.ShowMessage('An unexpected error occurred.', MessagesTypes.error);
+    this.isSaving = false;
+  }
 }
 
+// Helper method to create a Plot_serviceDto from row data
+private createPlotServiceDto(row: any, serviceName: string, newColumnField: string): Plot_serviceDto {
+  const plotServiceDto = new Plot_serviceDto();
+
+  Object.assign(plotServiceDto, {
+    id: 0,
+    plotid: row.plotid,
+    service_name: serviceName,
+    unit_cost: row[`${newColumnField}_unit_cost`] ?? 0,
+    qty: row[`${newColumnField}_qty`] ?? 0,
+    price: row[`${newColumnField}_totalPrice`] ?? 0,
+    siteid: this.plotData.siteId,
+    houseID: this.selectedhouse ?? 0,
+    assignedid: 0,
+    scheduled: DateTime.local().toISO(),
+    completed: DateTime.local().toISO(),
+    status: 0,
+    assigned: '',
+    callref: 0,
+    inisitals: row.inisitals?.trim() ? row.inisitals : 'N/A',
+    permetre: false,
+    calloffid_remove: 0,
+    priority: 0,
+    sell: 0,
+    time: 0,
+    qty_complete: 0,
+    duplicated: false,
+    deleted: false,
+    last_update: '14:30:00',
+    plotReference: row.plot_Number ?? row.plotReference ?? '',
+    init: null
+  });
+
+  return plotServiceDto;
+}
 
 }

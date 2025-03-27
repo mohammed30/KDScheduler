@@ -97,46 +97,49 @@
 
   <div class="right-section">
     <div class="card" *ngIf="currentCustomer?.company">
-      <!-- Customer Header -->
+      <!-- Customer Header with integrated action buttons -->
       <div class="customer-header">
-        <div class="customer-logo">
-          <img src="../../../assets/common/images/Aspects.jpg" alt="company logo" />
-        </div>
-        <div class="customer-header-content">
-          <div class="customer-title">
-            <h2>{{ currentCustomer.company }}</h2>
-            <div class="tags">
-              <span>#Kettering</span>
-              <span>#Northampton</span>
-              <span>#Stanion</span>
+        <div class="customer-header-main">
+          <div class="customer-logo">
+            <img src="../../../assets/common/images/Aspects.jpg" alt="company logo" />
+          </div>
+          <div class="customer-header-content">
+            <div class="customer-title">
+              <h2>{{ currentCustomer.company }}</h2>
+              <div class="tags">
+                <span>#Kettering</span>
+                <span>#Northampton</span>
+                <span>#Stanion</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="action-buttons">
-        <dx-button
-          type="default"
-          stylingMode="contained"
-          text="Edit Customer"
-          (onClick)="ShowCustomer()"
-          class="action-button"
-        ></dx-button>
-        <dx-button
-          type="default"
-          stylingMode="contained"
-          text="Add New Site"
-          (onClick)="onEditSiteButtonClick(data)"
-          class="action-button"
-        ></dx-button>
-        <dx-button
-          type="default"
-          stylingMode="contained"
-          text="Edit House"
-          (onClick)="houseModal.show(2061)"
-          class="action-button"
-        ></dx-button>
+        <div class="customer-actions">
+          <dx-button
+            type="default"
+            stylingMode="contained"
+            text="Edit Customer"
+            icon="edit"
+            (onClick)="ShowCustomer()"
+            class="action-button"
+          ></dx-button>
+          <dx-button
+            type="default"
+            stylingMode="contained"
+            text="Add Site"
+            icon="plus"
+            (onClick)="onEditSiteButtonClick(data)"
+            class="action-button"
+          ></dx-button>
+          <dx-button
+            type="default"
+            stylingMode="contained"
+            text="Edit House"
+            icon="home"
+            (onClick)="houseModal.show(2061)"
+            class="action-button"
+          ></dx-button>
+        </div>
       </div>
 
       <!-- Data Grid -->

@@ -22,7 +22,7 @@
   [(opened)]="isDrawerOpen"
   [position]="'right'"
   [revealMode]="'expand'"
-  [openedStateMode]="'push'"  
+  [openedStateMode]="'shrink'"  
   [shading]="false"               
   [closeOnOutsideClick]="true"
   [height]="'100%'"
@@ -195,7 +195,7 @@
             <dx-data-grid
               [showBorders]="false"
               [columnAutoWidth]="true"
-              [dataSource]="dataSourcePartComplete"
+              [dataSource]="dataSourceTagetCalloffs"
               [allowColumnResizing]="true"
               [rowAlternationEnabled]="false"
               (onRowPrepared)="onRowPrepared($event)"

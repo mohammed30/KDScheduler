@@ -18,6 +18,9 @@ import { DateTime } from '@node_modules/@types/luxon';
 import { EditSiteAppServiceProxy ,Tab, TabService} from '../../editSite.service';
 import { SchedulerMapperService } from '@app/main/schedule/services/scheduler-mapper.service';
 
+// Declare SweetAlert for TypeScript
+declare const Swal: any;
+
 @Component({
   selector: 'app-edit-call-off-site',
   templateUrl: './edit-call-off-site.component.html',
@@ -69,7 +72,11 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
     text: 'Save',
     type: 'success',
     onClick: () => {
-      this.saveCallOff();
+      this.showConfirmation(
+        'Are you sure you want to save these changes?',
+        () => this.saveCallOff(),
+        'save'
+      );
     },
   };
 
@@ -83,6 +90,7 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
 
   private _totalPrice: number = 0;
   CalloffDataSource: any;
+  dataSourceTagetCalloffs: any;
 
   get totalPrice(): number {
     return this._totalPrice;
@@ -101,6 +109,7 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
     debugger;
     // this.callOffData.siteId ="544";
     this.GetSitePartCompleteById(this.callOffData.siteId);
+    this.GetSiteTagetCalloffs(this.callOffData.siteId);
     // this.GetSiteExestingCalloffById(this.callOffData.siteId);
     this.loadCallOffServices();
     if (this.callOffData.callRef && this.callOffData.callRef !== 0) {
@@ -127,6 +136,18 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
         },
       });
   } 
+  GetSiteTagetCalloffs(siteId: string) {
+    this._EditSiteAppServiceProxy.GetSiteTagetCalloffs(siteId).subscribe({
+     next: (response) => {
+       const itemsArray = response.body.result.items;
+       this.dataSourceTagetCalloffs = itemsArray.map((item) => item.calloff);
+       console.log(this.dataSourceTagetCalloffs, "this.dataSourceTagetCalloffs");
+     },
+     error: (err) => {
+         console.error('Error saving reminder:', err);
+     },
+ });
+}
   GetSitePartCompleteById(siteId: string) {
     this._EditSiteAppServiceProxy.GetSitePartCompleteById(siteId).subscribe({
      next: (response) => {
@@ -238,11 +259,18 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   //   return this.totalPrice + this.callOffData.notesprice;
   // }
   addToExistingCallOff(){
-    this.AddToExistingCallOff();
+    this.showConfirmation(
+      'Are you sure you want to add to an existing Call-Off?',
+      () => this.AddToExistingCallOff(),
+      'add-existing'
+    );
   }
   addToNewCallOff(){
-
-    this.SaveNewCallOff();
+    this.showConfirmation(
+      'Are you sure you want to create a new Call-Off?',
+      () => this.SaveNewCallOff(),
+      'add-new'
+    );
   }
   saveCallOff() {
     debugger;
@@ -632,5 +660,84 @@ onPartCallOffGridSelectionChanged(e: any){
     }
     
     console.log('Drawer toggled:', this.isDrawerOpen);
+  }
+
+  showConfirmation(message: string, callback: () => void, action: string = 'default'): void {
+    // Set icon and title based on action type
+    let icon = 'question';
+    let title = 'Confirm Action';
+    
+    switch(action) {
+      case 'add-new':
+        title = 'Create New Call-Off';
+        icon = 'info';
+        break;
+      case 'add-existing':
+        title = 'Add to Existing Call-Off';
+        icon = 'info';
+        break;
+      case 'save':
+        title = 'Save Changes';
+        icon = 'warning';
+        break;
+      default:
+        title = 'Confirm Action';
+        icon = 'question';
+    }
+    
+    // Temporarily adjust popup z-index
+    this.adjustDxPopupZIndex(5000);
+    
+    // Ensure SweetAlert appears above all elements
+    // https://sweetalert2.github.io/#configuringTheLookAndFeelOfSweetalerts
+    Swal.fire({
+      title,
+      text: message,
+      icon,
+      showCancelButton: true,
+      confirmButtonText: 'Yes, proceed',
+      cancelButtonText: 'Cancel',
+      customClass: {
+        confirmButton: 'btn btn-success mx-2',
+        cancelButton: 'btn btn-danger mx-2',
+        popup: 'swal2-high-z-index'
+      },
+      buttonsStyling: false,
+      focusConfirm: false,
+      // Display position on top of all other elements
+      position: 'center',
+      backdrop: true,
+      // High z-index to overcome any elements
+      allowOutsideClick: false,
+      // Set a timer to ensure SweetAlert has time to display
+      didOpen: (modal) => {
+        // Ensure the SweetAlert is visible on top
+        const container = Swal.getContainer();
+        if (container) {
+          container.style.zIndex = '20000';
+        }
+      },
+      didClose: () => {
+        // Restore popup z-index
+        this.adjustDxPopupZIndex(10001);
+      }
+    }).then((result: any) => {
+      if (result.isConfirmed) {
+        callback();
+      }
+    });
+  }
+  
+  /**
+   * Temporarily adjusts the z-index of DxPopup elements
+   * @param zIndex The new z-index value
+   */
+  private adjustDxPopupZIndex(zIndex: number): void {
+    setTimeout(() => {
+      const popups = document.querySelectorAll('.dx-popup-wrapper');
+      popups.forEach((popup: HTMLElement) => {
+        popup.style.zIndex = zIndex.toString();
+      });
+    }, 0);
   }
 }
