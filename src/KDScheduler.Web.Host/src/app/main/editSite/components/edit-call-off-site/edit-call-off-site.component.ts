@@ -48,15 +48,32 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   MainGridSelectedRowData:  any[] = [];
   PartCallOffGridRowData: any = null; 
   isDrawerOpen: any;
-  private windowHeight: number = window.innerHeight;
-  private windowWidth: number = window.innerWidth;
+  public windowHeight: number = window.innerHeight;
+  public windowWidth: number = window.innerWidth;
   
+  // Source-Target popup properties
+  isSourceTargetPopupVisible: boolean = false;
+  sourceGridData: any[] = [];
+  targetGridData: any[] = [];
+  selectedSourceItems: any[] = [];
+  selectedTargetItems: any[] = [];
+  sourceTargetPopupTitle: string = "Select Items";
+
   // Accordion properties
   accordionItems = [
-    { title: 'Call-Off Options', id: 'callOffOptions' },
-    { title: 'Add to Existing', id: 'addToExisting' }
+    { title: 'Call-Off Actions', id: 'callOffOptions' },
+    { title: 'Existing Call-Offs', id: 'addToExisting' }
   ];
   selectedAccordionItems = ['callOffOptions', 'addToExisting'];
+
+  // Source-Target grid columns
+  sourceTargetGridColumns = [
+    { dataField: 'id', caption: 'ID', visible: false },
+    { dataField: 'plotRef', caption: 'Plot', allowEditing: false },
+    { dataField: 'serviceName', caption: 'Service', allowEditing: false },
+    { dataField: 'qty', caption: 'Qty', dataType: 'number', allowEditing: false },
+    { dataField: 'price', caption: 'Price', dataType: 'number', allowEditing: false },
+  ];
 
   closeButtonOptions = {
     text: 'Close',
@@ -91,6 +108,10 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   private _totalPrice: number = 0;
   CalloffDataSource: any;
   dataSourceTagetCalloffs: any;
+  gridCounts: { [key: string]: number } = {
+    targetCalloffsCount: 0,
+    existingCalloffsCount: 0
+  };
 
   get totalPrice(): number {
     return this._totalPrice;
@@ -160,10 +181,24 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
      },
  });
 }
-  getCallOffTypeName(typeIdObj: { typeid?: number }): string {
+
+  /**
+   * Get the display name for a call-off type
+   * @param data Can be either a row data object or a direct type id object
+   * @returns The display name for the call-off type
+   */
+  getCallOffTypeName(data: any): string {
+    if (!data) return 'Unknown';
+
+    // Handle both cases:
+    // 1. When called from [calculateCellValue] with row data object
+    // 2. When called directly with an object that has typeid property
+    const typeId = typeof data === 'object' ? 
+      (typeof data.typeid !== 'undefined' ? data.typeid : null) : data;
+
     const callOffTypeMap = {
       0: 'CallOff',
-      1: 'Snag',
+      1: 'Snag', 
       2: 'SiteVisit',
       3: 'Extra',
       4: 'SnagExtra',
@@ -173,11 +208,10 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
       9: 'SnagCallOff',
       10: 'UnAvailable'
     };
-  
-    return typeIdObj && typeIdObj.typeid !== undefined 
-      ? callOffTypeMap[typeIdObj.typeid] || 'Unknown' 
-      : 'Unknown';
+    
+    return typeId !== null ? callOffTypeMap[typeId] || `Type ${typeId}` : 'Unknown';
   }
+
   updateTotal() {
     return this.totalPrice;
     // return this.totalPrice + this.callOffData.notesprice;
@@ -505,6 +539,48 @@ onPartCallOffGridSelectionChanged(e: any){
   }
 }
 
+  /**
+   * Handles the grid content ready event to update record counts
+   * @param e The event data
+   * @param countProperty The property name to store the count
+   */
+  onGridContentReady(e: any, countProperty: string): void {
+    // Get the total count of records in the data source
+    const totalCount = e.component.getDataSource().totalCount();
+    this.gridCounts[countProperty] = totalCount;
+  }
+
+  /**
+   * Clears the current grid selection
+   * @param gridId Optional ID of the specific grid to clear
+   */
+  clearCallOffSelection(gridId?: string): void {
+    // Get the data grid instance from the component
+    let selector = '.grid-container dx-data-grid';
+    
+    // If a specific grid ID is provided, use that
+    if (gridId) {
+      selector = `#${gridId}`;
+    }
+    
+    const dataGrid = document.querySelector(selector);
+    if (dataGrid) {
+      const instance = (dataGrid as any).dxDataGrid?.instance;
+      if (instance) {
+        // Clear the selection
+        instance.clearSelection();
+        // Reset the selected row data
+        this.PartCallOffGridRowData = null;
+        
+        // Show a brief message to the user
+        this._schedulerCommand.ShowMessage(
+          'Selection cleared',
+          MessagesTypes.info
+        );
+      }
+    }
+  }
+
   closePopup(refreshData: boolean): void {
     this.isPopupVisible = false;
     this.onClose.emit(refreshData);
@@ -739,5 +815,198 @@ onPartCallOffGridSelectionChanged(e: any){
         popup.style.zIndex = zIndex.toString();
       });
     }, 0);
+  }
+
+  /**
+   * Opens the source-target popup with initial data
+   * @param initialData Optional data to pre-populate the source grid
+   * @param title Optional custom title for the popup
+   */
+  openSourceTargetPopup(initialData?: any[], title?: string): void {
+    // For source grid: filter services with status 9 or partial
+    if (initialData) {
+      // If data is provided, use it but filter for status 9 or partial
+      this.sourceGridData = [...initialData].filter(item => 
+        item.status === 9 || item.is_partial === true
+      );
+    } else if (this.callOffServices) {
+      // Use existing services but filter for status 9 or partial
+      this.sourceGridData = [...this.callOffServices].filter(item => 
+        item.status === 9 || item.is_partial === true
+      );
+    } else {
+      this.sourceGridData = [];
+    }
+    
+    // Target grid: Show all partial services in this site
+    // Use dataSourcePartComplete as it contains all partial services for the site
+    this.targetGridData = this.dataSourcePartComplete ? [...this.dataSourcePartComplete] : [];
+    
+    // Reset selections
+    this.selectedSourceItems = [];
+    this.selectedTargetItems = [];
+    
+    // Set popup title
+    this.sourceTargetPopupTitle = title || "Service Assignment";
+    
+    // Show the popup
+    this.isSourceTargetPopupVisible = true;
+    
+    // Log for debugging
+    console.log('Source grid data (Status 9/Partial):', this.sourceGridData);
+    console.log('Target grid data (All Partial):', this.targetGridData);
+  }
+
+  /**
+   * Handles selection changes in the source grid
+   * @param e Selection event data
+   */
+  onSourceGridSelectionChanged(e: any): void {
+    this.selectedSourceItems = e.selectedRowsData;
+  }
+
+  /**
+   * Handles selection changes in the target grid
+   * @param e Selection event data
+   */
+  onTargetGridSelectionChanged(e: any): void {
+    this.selectedTargetItems = e.selectedRowsData;
+  }
+
+  /**
+   * Gets the display text for a status code
+   * @param cellInfo The cell data containing status
+   * @returns A formatted string for the status
+   */
+  getStatusText(cellInfo: any): string {
+    if (!cellInfo.value && cellInfo.value !== 0) return 'Unknown';
+    
+    const statusMap: Record<number, string> = {
+      0: 'New',
+      1: 'In Progress',
+      4: 'Complete',
+      9: 'Partial',
+    };
+    
+    return statusMap[cellInfo.value] || `Status ${cellInfo.value}`;
+  }
+
+  /**
+   * Resets all selections in the source-target popup
+   */
+  resetSourceTargetSelection(): void {
+    this.selectedSourceItems = [];
+    this.selectedTargetItems = [];
+    
+    // Clear grid selections
+    const sourceGrid = document.querySelector('#sourceGrid');
+    const targetGrid = document.querySelector('#targetGrid');
+    
+    if (sourceGrid) {
+      const instance = (sourceGrid as any).dxDataGrid?.instance;
+      if (instance) instance.clearSelection();
+    }
+    
+    if (targetGrid) {
+      const instance = (targetGrid as any).dxDataGrid?.instance;
+      if (instance) instance.clearSelection();
+    }
+    
+    this._schedulerCommand.ShowMessage(
+      'Selection reset',
+      MessagesTypes.info
+    );
+  }
+
+  /**
+   * Moves selected items from source to target grid
+   * Now handles the assignment of services to call-offs
+   */
+  moveToTarget(): void {
+    if (!this.selectedSourceItems.length) {
+      this._schedulerCommand.ShowMessage(
+        'Please select services to assign',
+        MessagesTypes.warning
+      );
+      return;
+    }
+    
+    if (!this.selectedTargetItems.length) {
+      this._schedulerCommand.ShowMessage(
+        'Please select a target call-off',
+        MessagesTypes.warning
+      );
+      return;
+    }
+    
+    // Get the target call-off reference
+    const targetCallOff = this.selectedTargetItems[0];
+    
+    // Confirm assignment with user
+    this.showConfirmation(
+      `Are you sure you want to assign ${this.selectedSourceItems.length} service(s) to Call-Off #${targetCallOff.callref}?`,
+      () => this.processServiceAssignment(),
+      'assign-services'
+    );
+  }
+  
+  /**
+   * Processes the assignment of services to a call-off
+   * This is called after user confirms the assignment
+   */
+  private processServiceAssignment(): void {
+    // Get the selected call-off reference
+    const targetCallRef = this.selectedTargetItems[0].callref;
+    
+    // Get the IDs of selected services
+    const serviceIds = this.selectedSourceItems.map(item => item.id);
+    
+    // Show loading state
+    this.isSaving = true;
+    
+    // Call API to update the services with the new call-off reference
+    this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(serviceIds, targetCallRef)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          console.log(`Successfully assigned ${serviceIds.length} service(s) to Call-Off #${targetCallRef}`);
+          this._schedulerCommand.ShowMessage(
+            `Successfully assigned ${serviceIds.length} service(s) to Call-Off #${targetCallRef}`,
+            MessagesTypes.success
+          );
+          
+          // Close the popup and refresh data
+          this.isSourceTargetPopupVisible = false;
+          this.isSaving = false;
+          
+          // Refresh source data
+          this.GetSiteTagetCalloffs(this.callOffData.siteId);
+          this.GetSitePartCompleteById(this.callOffData.siteId);
+        },
+        error: (error) => {
+          console.error('Error assigning services to call-off:', error);
+          this._schedulerCommand.ShowMessage(
+            'Failed to assign services to call-off',
+            MessagesTypes.error
+          );
+          this.isSaving = false;
+        }
+      });
+  }
+
+  /**
+   * Confirms the selection and closes the popup
+   * Updated to handle service assignment
+   */
+  confirmSourceTargetSelection(): void {
+    // Simply call moveToTarget which now handles the assignment workflow
+    this.moveToTarget();
+  }
+
+  /**
+   * Cancels the selection and closes the popup
+   */
+  cancelSourceTargetSelection(): void {
+    this.isSourceTargetPopupVisible = false;
   }
 }
