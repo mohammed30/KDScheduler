@@ -719,8 +719,13 @@ onPartCallOffGridSelectionChanged(e: any){
   /**
    * Improved drawer toggle with scroll position reset
    */
-  toggleDrawer() {
+  toggleDrawer(accordionId?: string): void {
     this.isDrawerOpen = !this.isDrawerOpen;
+    
+    // If an accordion ID is provided, select that specific accordion item
+    if (accordionId && this.isDrawerOpen) {
+      this.selectedAccordionItems = [accordionId];
+    }
     
     // Reset scroll position when opening drawer
     if (this.isDrawerOpen) {
@@ -736,6 +741,30 @@ onPartCallOffGridSelectionChanged(e: any){
     }
     
     console.log('Drawer toggled:', this.isDrawerOpen);
+  }
+
+  /**
+   * Opens the drawer and selects the "Existing Call-Offs" accordion item
+   */
+  openExistingCallOffs(): void {
+    // Force the drawer to open
+    this.isDrawerOpen = true;
+    
+    // Select the addToExisting accordion
+    this.selectedAccordionItems = ['addToExisting'];
+    
+    // Reset scroll position
+    setTimeout(() => {
+      const drawerContent = document.querySelector('.dx-drawer-content');
+      if (drawerContent) {
+        const scrollableElements = drawerContent.querySelectorAll('.dx-scrollable-container');
+        scrollableElements.forEach(element => {
+          (element as HTMLElement).scrollTop = 0;
+        });
+      }
+    }, 100);
+    
+    console.log('Drawer opened to Existing Call-Offs section');
   }
 
   showConfirmation(message: string, callback: () => void, action: string = 'default'): void {
