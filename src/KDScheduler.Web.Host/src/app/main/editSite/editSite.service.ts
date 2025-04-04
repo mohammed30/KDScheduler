@@ -137,6 +137,45 @@ export class EditSiteAppServiceProxy {
   getPriorityEntities(): PriorityEntity[] {
     return priorityEntities;
   }
+  GetPartServiceBySiteId(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetPartServiceBySiteId`;
+    let params = new HttpParams().set('siteid', siteid);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
+  GetPartCallOffBySiteId(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetPartCallOffBySiteId`;
+    let params = new HttpParams().set('siteid', siteid);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
+  // GetPartServiceBySiteId(siteid: string): Observable<any> {
+  //   const url = `${this.baseUrl}/api/services/app/Customer/GetPartServiceBySiteId`;
+  //   let params = new HttpParams().set('siteid', siteid);
+  //   const options = {
+  //     observe: 'response' as const,
+  //     responseType: 'json' as const,
+  //     headers: new HttpHeaders({
+  //       Accept: 'application/json',
+  //     }),
+  //     params: params,
+  //   };
+  //   return this.http.get(url, options);
+  // }
   GetCallOffEdit(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetCallOffEdit`;
     let params = new HttpParams().set('siteid', siteid);

@@ -177,7 +177,7 @@
                 <h3 class="text-lg font-medium text-gray-700">New Call Off</h3>
               </div>
               <div class="p-4">
-                <p class="text-gray-600 mb-4">Create a new call-off for the selected services.</p>
+                <p class="text-gray-600 mb-4"> new call-off for the selected services.</p>
                 <div class="flex flex-col gap-2">
                   <dx-button
                     class="w-full"
@@ -185,18 +185,9 @@
                     stylingMode="contained"
                     type="default"
                     (onClick)="addToNewCallOff()"
-                    text="Create New Call Off"
+                    text="New Call Off"
                     icon="add"
                   ></dx-button>
-                  <!-- <dx-button
-                    class="w-full"
-                    height="36px"
-                    stylingMode="contained"
-                    type="success"
-                    (onClick)="openSourceTargetPopup()"
-                    text="Assign Services to Call-Off"
-                    icon="bulletlist"
-                  ></dx-button> -->
                 </div>
               </div>
             </div>
@@ -216,7 +207,7 @@
                     [columnAutoWidth]="true"
                     [dataSource]="dataSourceTagetCalloffs"
                     [allowColumnResizing]="true"
-                    [rowAlternationEnabled]="true"
+                    [rowAlternationEnabled]="false"
                     (onRowPrepared)="onRowPrepared($event)"
                     (onSelectionChanged)="onPartCallOffGridSelectionChanged($event)"
                     (onContentReady)="onGridContentReady($event, 'targetCalloffsCount')"
@@ -233,46 +224,56 @@
                     ></dxo-pager>
                     
                     <dxi-column dataField="id" [visible]="false" caption="Id"></dxi-column>
-                    <dxi-column dataField="callref" caption="Call-Off No."></dxi-column>
+                    <dxi-column dataField="callref" caption="Call-Off No." [allowSorting]="true" [width]="90"></dxi-column>
                     <dxi-column dataField="typeid" caption="Type" [calculateCellValue]="getCallOffTypeName"></dxi-column>
-                    <dxi-column dataField="plot_description" caption="Plots"></dxi-column>
-                    <dxi-column dataField="service_description" caption="Services"></dxi-column>
+                    <dxi-column dataField="plot_description" caption="Plot Description" [allowSorting]="true" [width]="150" cellTemplate="truncatedCell"></dxi-column>
+                    <dxi-column dataField="service_description" caption="Service" [allowSorting]="true" [width]="150" cellTemplate="truncatedCell"></dxi-column>
+                    
+                    <!-- Templates -->
+                    <div *dxTemplate="let cell of 'truncatedCell'">
+                      <div class="truncated-text" [title]="cell.data.plot_description || cell.data.service_description">
+                        {{ cell.data.plot_description || cell.data.service_description }}
+                      </div>
+                    </div>
                   </dx-data-grid>
                   <div class="p-4">
                     <div class="flex flex-col gap-2">
   
                       <dx-button
-                        class="w-full"
-                        height="36px"
+                        class="w-full add-to-existing-btn"
+                        height="40px"
                         stylingMode="contained"
                         type="success"
-                        (onClick)="openSourceTargetPopup()"
-                        text="Assign Services to Call-Off"
-                        icon="bulletlist"
+                        (onClick)="addToExistingCallOff()"
+                        text="Add to Existing Call Off"
+                        icon="add"
+                        [disabled]="!PartCallOffGridRowData"
                       ></dx-button>
+                      
+                      <div *ngIf="!PartCallOffGridRowData" class="text-center mt-2 text-gray-500 text-sm">
+                        <span class="italic">Select a call-off from the grid first</span>
+                      </div>
                     </div>
                   </div>
                 </div>
                 
                 <div *ngIf="PartCallOffGridRowData" class="mt-3 mb-2 py-2 px-3 bg-green-50 border border-green-200 rounded text-center text-sm text-green-800">
-                  <span class="font-medium">Selected:</span> Call-Off #{{ PartCallOffGridRowData?.callref }} ({{ getCallOffTypeName(PartCallOffGridRowData?.typeid) }})
+                  <!-- <span class="font-medium">Selected:</span> Call-Off #{{ PartCallOffGridRowData?.callref }} ({{ getCallOffTypeName(PartCallOffGridRowData?.typeid) }}) -->
+                  <span class="font-medium">Selected:</span> Call-Off #{{ PartCallOffGridRowData?.callref }}
+
                 </div>
                 
                 <div class="mt-5 text-center">
                   <dx-button
-                    class="add-to-existing-btn"
-                    height="40px"
+                    class="assign-services-btn"
+                    height="36px"
                     width="240px"
                     stylingMode="contained"
-                    type="success"
-                    (onClick)="addToExistingCallOff()"
-                    text="Add to Existing Call Off"
-                    icon="add"
-                    [disabled]="!PartCallOffGridRowData"
+                    type="default"
+                    (onClick)="openSourceTargetPopup()"
+                    text="Assign Services to Call-Off"
+                    icon="bulletlist"
                   ></dx-button>
-                  <div *ngIf="!PartCallOffGridRowData" class="text-center mt-2 text-gray-500 text-sm">
-                    <span class="italic">Select a call-off from the grid above</span>
-                  </div>
                 </div>
               </div>
             </div>
@@ -300,8 +301,7 @@
   </div>
 
   <!-- Action buttons -->
-  <div class="flex gap-2">
-    <!-- Button to open the source-target popup -->
+  <!-- <div class="flex gap-2">
     <dx-button
       width="auto"
       height="40px"
@@ -314,176 +314,202 @@
     ></dx-button>
     
 
-  </div>
+  </div> -->
 </div>
 
 <!-- Source-Target Selection Popup -->
 <dx-popup
-  [width]="windowWidth > 768 ? '90%' : '95%'"
-  [height]="windowHeight > 800 ? '75%' : '85%'"
+  [width]="1100"
+  [height]="700"
   [showTitle]="true"
   [title]="sourceTargetPopupTitle"
   [dragEnabled]="true"
-  [hideOnOutsideClick]="false"
+  [closeOnOutsideClick]="false"
   [showCloseButton]="true"
-  [resizeEnabled]="true"
-  [visible]="isSourceTargetPopupVisible"
+  [visible]="sourceTargetPopupVisible"
   (onHiding)="cancelSourceTargetSelection()"
-  class="source-target-popup"
->
-  <div class="source-target-container">
-    <div class="side-by-side-grid">
-      <!-- Source Grid -->
-      <div class="border rounded-lg shadow-sm grid-panel">
-        <div class="p-3 bg-gray-50 border-b">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-medium text-gray-700">Available Services (Status 9 or Partial)</h3>
-            <span class="info-badge">{{ sourceGridData.length }}</span>
+  [resizeEnabled]="true"
+  class="source-target-popup">
+  
+  <div *dxTemplate="let data of 'content'">
+    <div class="source-target-container mb-3">
+      <!-- Grid Layout Container - Side by Side -->
+      <div class="grid-layout-container">
+        <!-- Left Column - Source Grid -->
+        <div class="grid-panel source-panel">
+          <div class="panel-header mb-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <h5>Available Services (Status 9 - Complete)</h5>
+                <p class="text-xs text-muted">
+                  Select completed services (Status=9) that need to be assigned to a Call-Off
+                </p>
+              </div>
+              <dx-button
+                icon="refresh"
+                type="default"
+                stylingMode="text"
+                (onClick)="refreshSourceGrid()"
+                hint="Refresh list of available services"
+                class="ml-2"
+              ></dx-button>
+            </div>
           </div>
-          <p class="text-sm text-gray-500 mt-1">Select services to assign</p>
+          
+          <dx-data-grid
+            #sourceGrid
+            id="sourceGrid"
+            [dataSource]="callPartOffAllServices"
+            [showBorders]="true"
+            [columnAutoWidth]="true"
+            [wordWrapEnabled]="true"
+            [showColumnLines]="true"
+            [showRowLines]="true"
+            [hoverStateEnabled]="true"
+            [height]="400"
+            (onSelectionChanged)="onSourceGridSelectionChanged($event)">
+            
+            <dxo-selection mode="multiple"></dxo-selection>
+            <dxo-load-panel [enabled]="true" [showIndicator]="true" [showPane]="true" [shading]="true" ></dxo-load-panel>
+            <dxo-paging [pageSize]="10"></dxo-paging>
+            <dxo-pager
+              [showPageSizeSelector]="true"
+              [allowedPageSizes]="[5, 10, 20]"
+              [showInfo]="true">
+            </dxo-pager>
+            
+            <!-- Flexible columns that can handle different data structures -->
+            <dxi-column dataField="plotService_id" caption="ID"  [visible]="false"  [width]="70" ></dxi-column>
+            <dxi-column dataField="service_name" caption="Service Name" [allowSorting]="true" [width]="150" ></dxi-column>
+            <dxi-column dataField="callref" caption="Call-Off No." [allowSorting]="true" [width]="90"></dxi-column>
+            <dxi-column dataField="qty" caption="Qty" [allowSorting]="true" [width]="70" cellTemplate="truncatedCell"></dxi-column>
+            <dxi-column dataField="price" caption="Price" [allowSorting]="true" [width]="70" cellTemplate="truncatedCell"></dxi-column>
+            <dxi-column dataField="status" caption="Status" [visible]="false"  [allowSorting]="true" [width]="80" [calculateCellValue]="getStatusText"></dxi-column>
+            <!-- <dxi-column dataField="typeid" caption="Type" [allowSorting]="true" [width]="80" [calculateCellValue]="getCallOffTypeName"></dxi-column> -->
+            <!-- <dxi-column dataField="datescheduled" caption="Date" [allowSorting]="true" dataType="date" [width]="100"> -->
+              <!-- <dxo-format type="shortDate"></dxo-format>
+            </dxi-column> -->
+            
+            <!-- No data template with more information -->
+            <div *dxTemplate="let data of 'noDataTemplate'" class="no-data-info">
+              <div class="text-center p-4">
+                <p class="mb-2 font-medium text-gray-700">No Completed Services Found</p>
+                <p class="text-sm text-gray-500">No services with Status 9 (Complete) were found. This grid only shows completed services.</p>
+              </div>
+            </div>
+            
+            <!-- Template for truncated text -->
+            <div *dxTemplate="let cell of 'truncatedCell'">
+              <div class="truncated-text" [title]="cell.data[cell.column.dataField]">
+                {{ cell.data[cell.column.dataField] || '' }}
+              </div>
+            </div>
+          </dx-data-grid>
+          
+          <!-- Source Selection Status -->
+          <div class="mt-2 text-right">
+            <span *ngIf="selectedSourceItems.length > 0" class="badge badge-info mr-2">
+              {{selectedSourceItems.length}} service(s) selected
+            </span>
+          </div>
         </div>
-        <div class="p-3 grid-panel-content">
-          <div class="grid-container">
-            <dx-data-grid
-              id="sourceGrid"
-              [dataSource]="sourceGridData"
-              [showBorders]="true"
-              [columnAutoWidth]="true"
-              [rowAlternationEnabled]="false"
-              [hoverStateEnabled]="true"
-              (onSelectionChanged)="onSourceGridSelectionChanged($event)"
-              (onRowPrepared)="onRowPrepared($event)"
-            >
-              <dxo-selection mode="multiple" [allowSelectAll]="true" [showCheckBoxesMode]="'always'"></dxo-selection>
-              <dxo-paging [pageSize]="10" [pageIndex]="0"></dxo-paging>
-              <dxo-pager 
-                [showPageSizeSelector]="true" 
-                [allowedPageSizes]="[5, 10, 20]" 
-                [showInfo]="true"
-                [showNavigationButtons]="true"
-                infoText="Page {0} of {1} ({2} items)"
-              ></dxo-pager>
-              <dxo-search-panel [visible]="true" [width]="240" placeholder="Search services..."></dxo-search-panel>
-              <dxo-load-panel [enabled]="true"></dxo-load-panel>
-              
-              <dxi-column dataField="id" [visible]="false"></dxi-column>
-              <dxi-column dataField="plotRef" caption="Plot" [width]="80"></dxi-column>
-              <dxi-column dataField="serviceName" caption="Service"></dxi-column>
-              <dxi-column dataField="status" caption="Status" [width]="80" [customizeText]="getStatusText"></dxi-column>
-              <dxi-column dataField="qty" caption="Qty" dataType="number" [width]="60"></dxi-column>
-              <dxi-column dataField="price" caption="Price" dataType="number" format="currency" [width]="80"></dxi-column>
-            </dx-data-grid>
+        
+        <!-- Middle - Action Buttons -->
+        <div class="grid-actions">
+          <dx-button
+            text="Assign →"
+            type="success"
+            [width]="120"
+            [disabled]="!selectedSourceItems.length || !selectedTargetItem"
+            (onClick)="moveToTarget()">
+          </dx-button>
+        </div>
+        
+        <!-- Right Column - Target Grid -->
+        <div class="grid-panel target-panel">
+          <div class="panel-header mb-2">
+            <h5>Call-Offs (Select Target)</h5>
+            <p class="text-xs text-muted">
+              Select a Call-Off to receive the selected services
+            </p>
+          </div>
+          <!-- [dataSource]="targetGridData" -->
+          <!-- (onSelectionChanged)="onTargetGridSelectionChanged($event)"> -->
+
+          <dx-data-grid
+            #targetGrid
+            id="targetGrid"
+            [dataSource]="targetGridData"
+            [showBorders]="true"
+            [columnAutoWidth]="true"
+            [wordWrapEnabled]="true"
+            [showColumnLines]="true"
+            [showRowLines]="true"
+            [hoverStateEnabled]="true"
+            [height]="400"
+            (onSelectionChanged)="onTargetGridSelectionChanged($event)">
+            
+            <dxo-selection mode="single"></dxo-selection>
+            <dxo-load-panel [enabled]="true"></dxo-load-panel>
+            <dxo-paging [pageSize]="10"></dxo-paging>
+            <dxo-pager
+              [showPageSizeSelector]="true"
+              [allowedPageSizes]="[5, 10, 20]"
+              [showInfo]="true">
+            </dxo-pager>
+            
+            <dxi-column dataField="callref" caption="Call-Off Ref" [allowSorting]="true"></dxi-column>
+            <dxi-column dataField="typeid" caption="Type" [allowSorting]="true">
+              <dxo-lookup
+                [dataSource]="callOffTypes"
+                valueExpr="id"
+                displayExpr="name">
+              </dxo-lookup>
+            </dxi-column>
+            <dxi-column dataField="plot_description" caption="Plot" [allowSorting]="true" cellTemplate="truncatedCell"></dxi-column>
+            <dxi-column dataField="datescheduled" caption="Date Scheduled" [allowSorting]="true" dataType="date">
+              <dxo-format type="shortDate"></dxo-format>
+            </dxi-column>
+            
+            <div *dxTemplate="let cell of 'truncatedCell'">
+              <div class="truncated-text" [title]="cell.data[cell.column.dataField]">
+                {{ cell.data[cell.column.dataField] }}
+              </div>
+            </div>
+            
+            <div *dxTemplate="let data of 'noDataTemplate'">
+              <div class="text-center p-4">
+                <p>No Call-Offs available</p>
+              </div>
+            </div>
+          </dx-data-grid>
+          
+          <!-- Target Selection Status -->
+          <div class="mt-2 text-right">
+            <span *ngIf="selectedTargetItem" class="badge badge-success">
+              Target Call-Off: {{selectedTargetItem.callref}}
+            </span>
           </div>
         </div>
       </div>
-
-      <!-- Target Grid -->
-      <div class="border rounded-lg shadow-sm grid-panel">
-        <div class="p-3 bg-gray-50 border-b">
-          <div class="flex justify-between items-center">
-            <h3 class="text-base font-medium text-gray-700">Call-Offs (Select Target)</h3>
-            <span class="info-badge">{{ targetGridData.length }}</span>
-          </div>
-          <p class="text-sm text-gray-500 mt-1">Select a call-off to assign services to</p>
-        </div>
-        <div class="p-3 grid-panel-content">
-          <div class="grid-container">
-            <dx-data-grid
-              id="targetGrid"
-              [dataSource]="targetGridData"
-              [showBorders]="true"
-              [columnAutoWidth]="true"
-              [rowAlternationEnabled]="false"
-              [hoverStateEnabled]="true"
-              (onSelectionChanged)="onTargetGridSelectionChanged($event)"
-              (onRowPrepared)="onRowPrepared($event)"
-            >
-              <dxo-selection mode="single" [showCheckBoxesMode]="'always'"></dxo-selection>
-              <dxo-paging [pageSize]="10" [pageIndex]="0"></dxo-paging>
-              <dxo-pager 
-                [showPageSizeSelector]="true" 
-                [allowedPageSizes]="[5, 10, 20]" 
-                [showInfo]="true"
-                [showNavigationButtons]="true"
-                infoText="Page {0} of {1} ({2} items)"
-              ></dxo-pager>
-              <dxo-search-panel [visible]="true" [width]="240" placeholder="Search call-offs..."></dxo-search-panel>
-              <dxo-load-panel [enabled]="true"></dxo-load-panel>
-              
-              <dxi-column dataField="id" [visible]="false"></dxi-column>
-              <dxi-column dataField="callref" caption="Call-Off No." [width]="100"></dxi-column>
-              <dxi-column dataField="typeid" caption="Type" [calculateCellValue]="getCallOffTypeName" [width]="90"></dxi-column>
-              <dxi-column dataField="plot_description" caption="Plots"></dxi-column>
-              <dxi-column dataField="datescheduled" caption="Date" dataType="date" format="dd/MM/yyyy" [width]="100"></dxi-column>
-              <dxi-column dataField="status" [visible]="false"></dxi-column>
-            </dx-data-grid>
-          </div>
-        </div>
+      
+      <!-- Confirm/Cancel Buttons -->
+      <div class="footer-actions mt-4">
+        <dx-button
+          text="Cancel"
+          type="normal"
+          stylingMode="outlined"
+          (onClick)="cancelSourceTargetSelection()"
+          class="mr-2">
+        </dx-button>
+        
+        <dx-button
+          text="Confirm Assignment"
+          type="success"
+          [disabled]="!hasCompletedAssignments"
+          (onClick)="confirmSourceTargetSelection()">
+        </dx-button>
       </div>
-    </div>
-
-    <!-- Action Buttons Row -->
-    <div class="flex justify-center gap-4 mt-4">
-      <dx-button
-        icon="chevronright"
-        text="Assign to Call-Off"
-        stylingMode="contained"
-        type="default"
-        [disabled]="!selectedSourceItems.length || !selectedTargetItems.length"
-        (onClick)="moveToTarget()"
-        width="180px"
-      ></dx-button>
-      <dx-button
-        icon="refresh"
-        text="Reset Selection"
-        stylingMode="outlined"
-        type="default"
-        (onClick)="resetSourceTargetSelection()"
-        width="180px"
-      ></dx-button>
-    </div>
-
-    <!-- Selection status messages -->
-    <div class="mt-4 bg-gray-50 p-3 rounded border">
-      <div class="flex flex-wrap gap-2 justify-between">
-        <div>
-          <span class="font-medium">Services selected:</span> 
-          <span class="badge badge-info ml-2">{{ selectedSourceItems.length }}</span>
-        </div>
-        <div>
-          <span class="font-medium">Target call-off:</span> 
-          <span class="badge badge-success ml-2" *ngIf="selectedTargetItems.length">
-            #{{ selectedTargetItems[0]?.callref || 'None' }}
-          </span>
-          <span class="badge badge-warning ml-2" *ngIf="!selectedTargetItems.length">None selected</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Empty state messages -->
-    <div class="mt-2 text-center text-gray-500 text-sm" *ngIf="sourceGridData.length === 0">
-      <span class="italic">No available services with status 9 or partial found.</span>
-    </div>
-    <div class="mt-2 text-center text-gray-500 text-sm" *ngIf="targetGridData.length === 0">
-      <span class="italic">No call-offs available for this site.</span>
-    </div>
-
-    <!-- Action buttons -->
-    <div class="flex justify-end gap-3 mt-6 pt-4 border-t">
-      <dx-button
-        text="Cancel"
-        stylingMode="outlined"
-        type="normal"
-        (onClick)="cancelSourceTargetSelection()"
-      ></dx-button>
-      <dx-button
-        text="Assign Selected Services"
-        icon="check"
-        stylingMode="contained"
-        type="success"
-        [disabled]="!selectedSourceItems.length || !selectedTargetItems.length"
-        (onClick)="confirmSourceTargetSelection()"
-      ></dx-button>
     </div>
   </div>
 </dx-popup>
@@ -510,3 +536,27 @@
   (onClosePopup)="isColorPopupVisible = false"
   (onSelectedColor)="setCallOffColor($event)"
 ></app-call-off-color-site>
+
+<!-- Main actions section -->
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Call-Off Actions</h5>
+        <div class="btn-group">
+          <!-- Other buttons -->
+          
+          <!-- New button for opening source-target popup -->
+          <dx-button
+            text="Assign Services to Call-Off"
+            icon="bulletlist"
+            (onClick)="openSourceTargetPopup()"
+            type="success"
+            stylingMode="contained"
+            class="mr-2">
+          </dx-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

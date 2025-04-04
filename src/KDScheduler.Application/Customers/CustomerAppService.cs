@@ -900,6 +900,270 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetCalloffForEditOutput>(totalCount, results);
     }
+    public virtual async Task<List<GetCalloffForEditOutput>> GetCallOffBySiteId(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+
+        var filteredCallOffEdit = _calloffRepository
+            .GetAll()
+            .Where(x => x.siteid == inSiteId && x.deleted == 0)
+            .OrderByDescending(x => x.callref);
+
+        var callOffEditQuery =
+            from o in filteredCallOffEdit
+            select new
+            {
+                o.plot_description,
+                o.staff,
+                o.staffid,
+                o.datescheduled,
+                o.datecomplete,
+                o.status,
+                o.siteid,
+                o.service_description,
+                o.datescheduledend,
+                o.duration,
+                o.sitetext,
+                o.callref,
+                o.deleted,
+                o.notes,
+                o.typeid,
+                o.date_created,
+                o.created_by,
+            };
+
+        var dbList = await callOffEditQuery.ToListAsync();
+        var results = new List<GetCalloffForEditOutput>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetCalloffForEditOutput
+            {
+                Calloff = new CreateOrEditCalloffDto
+                {
+                    plot_description = o.plot_description,
+                    staff = o.staff,
+                    staffid = o.staffid,
+                    datescheduled = o.datescheduled,
+                    datecomplete = o.datecomplete,
+                    status = o.status,
+                    siteid = o.siteid,
+                    service_description = o.service_description,
+                    datescheduledend = o.datescheduledend,
+                    duration = o.duration,
+                    sitetext = o.sitetext,
+                    callref = o.callref,
+                    deleted = o.deleted,
+                    notes = o.notes,
+                    typeid = o.typeid,
+                    date_created = o.date_created,
+                    created_by = o.created_by,
+                }
+            };
+
+            results.Add(res);
+        }
+
+        return results;
+    }
+    public virtual async Task<List<GetPlotServiceForViewDto>> GetServicesBySiteId(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+
+        var filteredCallOffEdit = _plotServiceRepository
+            .GetAll()
+            .Where(x => x.siteid == inSiteId  && x.deleted == false)
+            .OrderByDescending(x => x.callref);
+
+        var callOffEditQuery =
+            from o in filteredCallOffEdit
+            select new
+            {
+                o.serviceID,
+                o.plotid,
+                o.unit_cost,
+                o.qty,
+                o.price,
+                o.status,
+                o.siteid,
+                o.callref,
+                o.scheduled,
+                o.assigned,
+                o.completed,
+                o.houseID,
+                o.deleted,
+                o.service_name,
+                o.Id
+
+            };
+
+        var dbList = await callOffEditQuery.ToListAsync();
+        var results = new List<GetPlotServiceForViewDto>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetPlotServiceForViewDto
+            {
+                PlotService = new Plot_serviceDto
+                {
+                    serviceID = o.serviceID,
+                    plotid = o.plotid,
+                    unit_cost = o.unit_cost,
+                    qty = o.qty,
+                    price = o.price,
+                    status = o.status,
+                    siteid = o.siteid,
+                    callref = o.callref,
+                    scheduled = o.scheduled,
+                    assigned = o.assigned,
+                    completed = o.completed,
+                    houseID = o.houseID,
+                    deleted = o.deleted,
+                    service_name=o.service_name,
+                    Id=o.Id
+
+                }
+            };
+
+            results.Add(res);
+        }
+
+        return results;
+    }
+
+    public virtual async Task<List<GetPlotServiceForViewDto>> GetPartServiceBySiteId(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+
+        var filteredCallOffEdit = _plotServiceRepository
+            .GetAll()
+            .Where(x => x.siteid == inSiteId && x.status == 9 && x.deleted == false)
+            .OrderByDescending(x => x.callref);
+
+        var callOffEditQuery =
+            from o in filteredCallOffEdit
+            select new
+            {
+                o.Id,
+                o.serviceID,
+                o.plotid,
+                o.unit_cost,
+                o.service_name,
+                o.qty,
+                o.price,
+                o.status,
+                o.siteid,
+                o.callref,
+                o.scheduled,
+                o.assigned,
+                o.completed,
+                o.houseID,
+                o.deleted,
+  
+            };
+
+        var dbList = await callOffEditQuery.ToListAsync();
+        var results = new List<GetPlotServiceForViewDto>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetPlotServiceForViewDto
+            {
+                PlotService = new Plot_serviceDto
+                {
+                    serviceID = o.serviceID,
+                    plotid = o.plotid,
+                    unit_cost = o.unit_cost,
+                    qty = o.qty,
+                    price = o.price,
+                    status = o.status,
+                    siteid = o.siteid,
+                    callref = o.callref,
+                    scheduled = o.scheduled,
+                    assigned = o.assigned,
+                    completed = o.completed,
+                    houseID = o.houseID,
+                    deleted = o.deleted,
+                    service_name=o.service_name,
+                    id=o.Id
+
+                
+                }
+            };
+
+            results.Add(res);
+        }
+
+        return results;
+    }
+
+    public virtual async Task<List<GetCalloffForEditOutput>> GetPartCallOffBySiteId(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+
+        var filteredCallOffEdit = _calloffRepository
+            .GetAll()
+            .Where(x => x.siteid == inSiteId  && x.status == 9 && x.deleted==0)
+            .OrderByDescending(x => x.callref);
+
+        var callOffEditQuery =
+            from o in filteredCallOffEdit
+            select new
+            {
+                o.plot_description,
+                o.staff,
+                o.staffid,
+                o.datescheduled,
+                o.datecomplete,
+                o.status,
+                o.siteid,
+                o.service_description,
+                o.datescheduledend,
+                o.duration,
+                o.sitetext,
+                o.callref,
+                o.deleted,
+                o.notes,
+                o.typeid,
+                o.date_created,
+                o.created_by,
+            };
+
+        var dbList = await callOffEditQuery.ToListAsync();
+        var results = new List<GetCalloffForEditOutput>();
+
+        foreach (var o in dbList)
+        {
+            var res = new GetCalloffForEditOutput
+            {
+                Calloff = new CreateOrEditCalloffDto
+                {
+                    plot_description = o.plot_description,
+                    staff = o.staff,
+                    staffid = o.staffid,
+                    datescheduled = o.datescheduled,
+                    datecomplete = o.datecomplete,
+                    status = o.status,
+                    siteid = o.siteid,
+                    service_description = o.service_description,
+                    datescheduledend = o.datescheduledend,
+                    duration = o.duration,
+                    sitetext = o.sitetext,
+                    callref = o.callref,
+                    deleted = o.deleted,
+                    notes = o.notes,
+                    typeid = o.typeid,
+                    date_created = o.date_created,
+                    created_by = o.created_by,
+                }
+            };
+
+            results.Add(res);
+        }
+
+        return results;
+    }
+
     public virtual bool getDisabledOnOffStatus(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);

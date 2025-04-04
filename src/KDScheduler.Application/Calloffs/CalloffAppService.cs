@@ -15,7 +15,9 @@ using Abp.UI;
 using iText.IO.Font.Constants;
 using iText.Kernel.Colors;
 using iText.Kernel.Font;
+using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
+using iText.Kernel.Pdf.Canvas;
 using iText.Kernel.Pdf.Canvas.Draw;
 using iText.Layout;
 using iText.Layout.Element;
@@ -557,33 +559,100 @@ public class CallOffAppService(
 
     private static void AddPageNumbers(PdfDocument pdf, PdfFont font)
     {
-        var totalPages = pdf.GetNumberOfPages();
-
+        int totalPages = pdf.GetNumberOfPages();
         if (totalPages == 0)
-            return;
-
-        for (var i = 1; i <= totalPages; i++)
         {
-            var page = pdf.GetPage(i);
-            if (page == null)
+            Console.WriteLine("PDF has no pages.");
+            return;
+        }
+
+        for (int i = 1; i <= totalPages; i++)
+        {
+            try
+            {
+                PdfPage page = pdf.GetPage(i);
+
+                if (page == null)
+                {
+                    Console.WriteLine($"Page {i} is null. Skipping.");
+                    continue;
+                }
+
+                // Catch any null or invalid media box before accessing page size
+                Rectangle mediaBox;
+                try
+                {
+                    mediaBox = page.GetMediaBox();
+                    if (mediaBox == null)
+                    {
+                        Console.WriteLine($"Page {i} has no media box. Setting to A4.");
+                        page.SetMediaBox(PageSize.A4);
+                    }
+                }
+                catch
+                {
+                    Console.WriteLine($"Error accessing media box on page {i}. Setting to A4.");
+                    page.SetMediaBox(PageSize.A4);
+                }
+
+                Rectangle pageSize = page.GetPageSize(); // Safe now
+
+                PdfCanvas pdfCanvas = new PdfCanvas(page.NewContentStreamBefore(), page.GetResources(), pdf);
+                Canvas canvas = new Canvas(pdfCanvas, pageSize);
+
+                canvas.ShowTextAligned(
+                    new Paragraph($"Page {i} of {totalPages}")
+                        .SetFont(font)
+                        .SetFontSize(10),
+                    pageSize.GetWidth() - 60,
+                    30,
+                    TextAlignment.RIGHT
+                );
+
+                canvas.Close();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error processing page {i}: {ex.Message}");
                 continue;
-
-            var pageSize = page.GetPageSize();
-            var canvas = new Canvas(page, pageSize);
-
-            canvas.ShowTextAligned(
-                new Paragraph($"Page {i} of {totalPages}").SetFont(font).SetFontSize(10),
-                pageSize.GetWidth() - 60,
-                30,
-                i,
-                TextAlignment.RIGHT,
-                VerticalAlignment.BOTTOM,
-                0
-            );
-
-            canvas.Close();
+            }
         }
     }
+
+
+    //private static void AddPageNumbers(PdfDocument pdf, PdfFont font)
+    //{
+    //    var totalPages = pdf.GetNumberOfPages();
+
+    //    if (totalPages == 0)
+    //        return;
+
+    //    for (var i = 1; i <= totalPages; i++)
+    //    {
+    //        var page = pdf.GetPage(i);
+    //        //if (page == null)
+    //        //    continue;
+    //        if (page == null)
+    //        {
+    //            Console.WriteLine($"Page {i} is null. Skipping.");
+    //            continue;
+    //        }
+    //        var pageSize = page.GetPageSize();
+    //        var canvas = new Canvas(page, pageSize);
+
+    //        canvas.ShowTextAligned(
+    //            new Paragraph($"Page {i} of {totalPages}").SetFont(font).SetFontSize(10),
+    //            pageSize.GetWidth() - 60,
+    //            30,
+    //            i,
+    //            TextAlignment.RIGHT,
+    //            VerticalAlignment.BOTTOM,
+    //            0
+    //        );
+
+    //        canvas.Close();
+    //    }
+    //}
     #endregion
 
     public async Task<List<CalloffDto>> GetAvailableSnags(int siteId)

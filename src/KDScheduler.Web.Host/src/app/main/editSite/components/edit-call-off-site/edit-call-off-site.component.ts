@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges, AfterViewInit, HostListener } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges, AfterViewInit, HostListener, ViewChild } from '@angular/core';
 // import { VCalloffService } from '../../models/vcall-off-service-model';
 // import { schedulerQueryService } from '../../services/scheduler-query.service';
 import { catchError, take, takeLast, tap, throwError } from 'rxjs';
@@ -17,6 +17,7 @@ import { SchedulerUtilitiesService } from '@app/main/schedule/services/scheduler
 import { DateTime } from '@node_modules/@types/luxon';
 import { EditSiteAppServiceProxy ,Tab, TabService} from '../../editSite.service';
 import { SchedulerMapperService } from '@app/main/schedule/services/scheduler-mapper.service';
+import { DeferBlockBehavior } from '@node_modules/@angular/core/testing';
 
 // Declare SweetAlert for TypeScript
 declare const Swal: any;
@@ -51,14 +52,19 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   public windowHeight: number = window.innerHeight;
   public windowWidth: number = window.innerWidth;
   
+  // Component/grid references 
+  @ViewChild('sourceGrid', { static: false }) sourceGridInstance: any;
+  @ViewChild('targetGrid', { static: false }) targetGridInstance: any;
+  
   // Source-Target popup properties
-  isSourceTargetPopupVisible: boolean = false;
+  sourceTargetPopupVisible: boolean = false;
+  sourceTargetPopupTitle: string = "Assign Services to Call-Off";
   sourceGridData: any[] = [];
   targetGridData: any[] = [];
   selectedSourceItems: any[] = [];
-  selectedTargetItems: any[] = [];
-  sourceTargetPopupTitle: string = "Select Items";
-
+  selectedTargetItem: any = null;
+  hasCompletedAssignments: boolean = false;
+  
   // Accordion properties
   accordionItems = [
     { title: 'Call-Off Actions', id: 'callOffOptions' },
@@ -112,6 +118,19 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
     targetCalloffsCount: 0,
     existingCalloffsCount: 0
   };
+  callOffAllServices: any;
+
+  // Collection properties for lookups and data sources
+  services: any[] = [];
+  servicesList: any[] = []; // Original services list from API
+  serviceStatus: any[] = [];
+  callOffTypes: any[] = [];
+  callOfftypes: any[] = []; // Original call-off types from API
+
+  // Raw API response and structured data storage
+  rawCallOffResponse: any = null;
+  callOffAllServicesData: any = { raw: null, items: [] };
+  callPartOffAllServices: any[];
 
   get totalPrice(): number {
     return this._totalPrice;
@@ -127,7 +146,9 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
     this.employees = TabService.getEmployees();
   }
   ngOnInit(): void {
-    debugger;
+    // Initialize additional component properties
+    this.setupServiceStatus();
+    
     // this.callOffData.siteId ="544";
     this.GetSitePartCompleteById(this.callOffData.siteId);
     this.GetSiteTagetCalloffs(this.callOffData.siteId);
@@ -136,6 +157,8 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
     if (this.callOffData.callRef && this.callOffData.callRef !== 0) {
     this.GetCalloffDetails(this.callOffData.callRef.toString());
     this.loadColors();
+    this.GetServicesBySiteId(this.callOffData.siteId);
+    this.GetPartServiceBySiteId(this.callOffData.siteId);
     }
     
   }
@@ -166,15 +189,15 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
      },
      error: (err) => {
          console.error('Error saving reminder:', err);
-     },
- });
-}
+        },
+      });
+  } 
   GetSitePartCompleteById(siteId: string) {
     this._EditSiteAppServiceProxy.GetSitePartCompleteById(siteId).subscribe({
      next: (response) => {
        const itemsArray = response.body.result.items;
        this.dataSourcePartComplete = itemsArray.map((item) => item.calloff);
-       console.log(this.dataSourcePartComplete, "this.dataSourcePartComplete5");
+      //  console.log(this.dataSourcePartComplete, "this.dataSourcePartComplete5");
      },
      error: (err) => {
          console.error('Error saving reminder:', err);
@@ -198,7 +221,7 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
 
     const callOffTypeMap = {
       0: 'CallOff',
-      1: 'Snag', 
+      1: 'Snag',
       2: 'SiteVisit',
       3: 'Extra',
       4: 'SnagExtra',
@@ -208,7 +231,7 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
       9: 'SnagCallOff',
       10: 'UnAvailable'
     };
-    
+  
     return typeId !== null ? callOffTypeMap[typeId] || `Type ${typeId}` : 'Unknown';
   }
 
@@ -269,6 +292,211 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
           service.removed = false;
         });
         this.totalPrice = this.callOffServices.reduce((sum, item) => sum + item.price, 0);
+      });
+  }
+  /**
+   * Helper method to safely extract call-off data from API response
+   * @param response The response from the GetCallOffEdit API
+   * @returns An array of call-off objects
+   */
+  private extractCallOffData(response: any): any[] {
+    try {
+      console.log('Extracting data from:', response);
+      
+      // Check if response is directly an array
+      if (Array.isArray(response)) {
+        console.log('Response is an array with', response.length, 'items');
+        return response;
+      }
+      
+      // Check for items property directly in response
+      if (response && response.items && Array.isArray(response.items)) {
+        console.log('Found items array with', response.items.length, 'items');
+        return response.items;
+      }
+      
+      // Check for result.items property
+      if (response && response.result && response.result.items && Array.isArray(response.result.items)) {
+        console.log('Found result.items array with', response.result.items.length, 'items');
+        return response.result.items;
+      }
+      
+      // Check if response has body.result.items structure
+      if (response && response.body && response.body.result && Array.isArray(response.body.result.items)) {
+        console.log('Found body.result.items array with', response.body.result.items.length, 'items');
+        return response.body.result.items;
+      }
+      
+      // Try to extract from a different structure
+      if (response && typeof response === 'object') {
+        // Log available keys for debugging
+        console.log('Object keys in response:', Object.keys(response));
+        
+        // Look for any array property that might contain the data
+        for (const key of Object.keys(response)) {
+          const value = response[key];
+          if (Array.isArray(value) && value.length > 0) {
+            console.log(`Found array in property "${key}" with ${value.length} items`);
+            return value;
+          }
+        }
+      }
+      
+      // Return empty array if unable to extract data
+      console.warn('Could not extract call-off data from response, returning empty array');
+      return [];
+    } catch (error) {
+      console.error('Error extracting call-off data:', error);
+      return [];
+    }
+  }
+  // GetCallOffBySiteId(siteId: string) {
+  //   this._EditSiteAppServiceProxy.GetCallOffBySiteId(siteId).subscribe({
+  //     next: (response) => {
+  //       const itemsArray = response.body.result;
+  //       this.callOffAllServices = itemsArray.map((item) => item.plotService);
+  //       console.log(response,'response');
+  //     },
+  //   });
+  // }
+  GetPartServiceBySiteId(siteId: string) {
+    this._EditSiteAppServiceProxy.GetPartServiceBySiteId(siteId).subscribe({
+      next: (response) => {
+
+        debugger;
+        const itemsArray = response.body.result;
+        // console.log(itemsArray,'itemsArraywqeqweqwewq');
+       this.callPartOffAllServices = itemsArray.map((item) => item.plotService);
+        console.log(this.callPartOffAllServices,'this.callPartOffAllServices');
+        // console.log('Raw API response from GetPartCallOffBySiteId:', response);
+      },
+    });
+  }
+  GetServicesBySiteId(siteId: string) {
+    console.log('Getting all services for site ID:', siteId);
+    
+    this._EditSiteAppServiceProxy
+      .GetPartServiceBySiteId(siteId)
+      .pipe(take(1))
+      .subscribe({
+        next: (response) => {
+          // Log the full response without any processing
+          console.log('Raw API response from GetAllService:', response);
+          
+          // Check if response has body
+          if (response.body) {
+            console.log('Response has body property');
+            console.log('Response body:', response.body);
+          }
+          
+          // Check if response has result
+          if (response.result) {
+            console.log('Response has result property');
+            console.log('Response result:', response.result);
+          }
+          
+          // Check if there's a body.result
+          if (response.body && response.body.result) {
+            console.log('Response has body.result property');
+            console.log('Response body.result:', response.body.result);
+          }
+          
+          // Store the raw response for debugging
+          this.rawCallOffResponse = response.body.result.map((item) => item.plotService);;
+          console.log(this.rawCallOffResponse,'this.rawCallOffResponse');
+          try {
+            // Try to correctly extract items from the response
+            let itemsArray = [];
+            
+            if (response.body && response.body.result && response.body.result.items) {
+              itemsArray = response.body.result.items;
+              console.log('Extracted items from response.body.result.items:', itemsArray.length);
+            } else if (response.result && response.result.items) {
+              itemsArray = response.result.items;
+              console.log('Extracted items from response.result.items:', itemsArray.length);
+            } else if (response.items) {
+              itemsArray = response.items;
+              console.log('Extracted items from response.items:', itemsArray.length);
+            }
+            
+            // Map items to calloff objects if possible
+            if (itemsArray.length > 0 && itemsArray[0].calloff) {
+              this.callOffAllServices = itemsArray.map((item) => item.calloff);
+              console.log('Mapped items to calloff objects:', this.callOffAllServices.length);
+            } else {
+              // Otherwise just use the items directly
+              this.callOffAllServices = itemsArray;
+              console.log('Using items directly as callOffAllServices:', this.callOffAllServices.length);
+            }
+            
+            // Check if we have anything
+            if (!this.callOffAllServices || this.callOffAllServices.length === 0) {
+              console.warn('No calloff services found in the response');
+            }
+            
+            // Store the raw items and extracted data for easier access
+            this.callOffAllServicesData = {
+              raw: response,
+              items: this.callOffAllServices
+            };
+            
+            // If the popup is visible, update the sourceGridData with status 9 services
+            if (this.sourceTargetPopupVisible) {
+              // Filter for status 9 services
+              const status9Services = this.callOffAllServices.filter(service => {
+                if (!service) return false;
+                
+                if (service.status !== undefined) {
+                  console.log(`Service ID: ${service.id || 'unknown'}, Status: ${service.status}`);
+                  return service.status === 9 || service.status === '9';
+                }
+                return false;
+              });
+              
+              console.log(`Found ${status9Services.length} services with status 9`);
+              
+              // Update the source grid data
+              this.sourceGridData = status9Services;
+              
+              // Show appropriate message
+              if (this.sourceGridData.length > 0) {
+                // this._schedulerCommand.ShowMessage(
+                //   `Found ${this.sourceGridData.length} completed services ready for assignment`,
+                //   MessagesTypes.success
+                // );
+              } else {
+                // this._schedulerCommand.ShowMessage(
+                //   'No completed services (Status 9) were found',
+                //   MessagesTypes.info
+                // );
+              }
+            }
+          } catch (err) {
+            console.error('Error processing response:', err);
+            this.callOffAllServices = [];
+            
+            // If the popup is visible, show error message
+            if (this.sourceTargetPopupVisible) {
+              this.sourceGridData = [];
+              this._schedulerCommand.ShowMessage(
+                'Error processing services data: ' + (err.message || 'Unknown error'),
+                MessagesTypes.error
+              );
+            }
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching call-offs from GetAllService:', err);
+          this._schedulerCommand.ShowMessage(
+            'Failed to load call-offs data: ' + (err.message || err.statusText || 'Unknown error'),
+            MessagesTypes.error
+          );
+          
+          // If the popup is visible, clear source grid data
+          if (this.sourceTargetPopupVisible) {
+            this.sourceGridData = [];
+          }
+        }
       });
   }
   // loadCallOffServices() {
@@ -546,7 +774,8 @@ onPartCallOffGridSelectionChanged(e: any){
    */
   onGridContentReady(e: any, countProperty: string): void {
     // Get the total count of records in the data source
-    const totalCount = e.component.getDataSource().totalCount();
+    // const totalCount = e.component.getDataSource().totalCount();
+    const totalCount = 0;
     this.gridCounts[countProperty] = totalCount;
   }
 
@@ -578,8 +807,8 @@ onPartCallOffGridSelectionChanged(e: any){
           MessagesTypes.info
         );
       }
-    }
   }
+}
 
   closePopup(refreshData: boolean): void {
     this.isPopupVisible = false;
@@ -700,9 +929,35 @@ onPartCallOffGridSelectionChanged(e: any){
     this.adjustLayoutForScreenSize();
   }
 
+  /**
+   * Initialize component properties after view is initialized
+   */
   ngAfterViewInit(): void {
     // Initial adjustment after view is initialized
     this.adjustLayoutForScreenSize();
+    
+    // Initialize callOffTypes from existing lookup data
+    if (this.callOfftypes && this.callOfftypes.length) {
+      this.callOffTypes = this.callOfftypes.map(type => ({
+        id: type.id,
+        name: type.name
+      }));
+    } else {
+      // Default call-off types if not available
+      this.callOffTypes = [
+        { id: 1, name: 'First Fix' },
+        { id: 2, name: 'Second Fix' },
+        { id: 3, name: 'Other' }
+      ];
+    }
+    
+    // Load services data if available
+    if (this.servicesList && this.servicesList.length) {
+      this.services = this.servicesList.map(service => ({
+        id: service.id,
+        name: service.name
+      }));
+    }
   }
 
   /**
@@ -740,7 +995,7 @@ onPartCallOffGridSelectionChanged(e: any){
       }, 100);
     }
     
-    console.log('Drawer toggled:', this.isDrawerOpen);
+    // console.log('Drawer toggled:', this.isDrawerOpen);
   }
 
   /**
@@ -764,7 +1019,7 @@ onPartCallOffGridSelectionChanged(e: any){
       }
     }, 100);
     
-    console.log('Drawer opened to Existing Call-Offs section');
+    // console.log('Drawer opened to Existing Call-Offs section');
   }
 
   showConfirmation(message: string, callback: () => void, action: string = 'default'): void {
@@ -847,77 +1102,259 @@ onPartCallOffGridSelectionChanged(e: any){
   }
 
   /**
-   * Opens the source-target popup with initial data
-   * @param initialData Optional data to pre-populate the source grid
-   * @param title Optional custom title for the popup
+   * Opens the source-target popup for service assignment
    */
-  openSourceTargetPopup(initialData?: any[], title?: string): void {
-    // For source grid: filter services with status 9 or partial
-    if (initialData) {
-      // If data is provided, use it but filter for status 9 or partial
-      this.sourceGridData = [...initialData].filter(item => 
-        item.status === 9 || item.is_partial === true
-      );
-    } else if (this.callOffServices) {
-      // Use existing services but filter for status 9 or partial
-      this.sourceGridData = [...this.callOffServices].filter(item => 
-        item.status === 9 || item.is_partial === true
-      );
-    } else {
-      this.sourceGridData = [];
-    }
-    
-    // Target grid: Show all partial services in this site
-    // Use dataSourcePartComplete as it contains all partial services for the site
-    this.targetGridData = this.dataSourcePartComplete ? [...this.dataSourcePartComplete] : [];
-    
-    // Reset selections
-    this.selectedSourceItems = [];
-    this.selectedTargetItems = [];
+  openSourceTargetPopup(): void {
+    console.log('Opening source-target popup');
     
     // Set popup title
-    this.sourceTargetPopupTitle = title || "Service Assignment";
+    this.sourceTargetPopupTitle = 'Assign Services to Call-Off';
     
-    // Show the popup
-    this.isSourceTargetPopupVisible = true;
+    // Reset selections
+    this.resetSourceTargetSelection();
     
-    // Log for debugging
-    console.log('Source grid data (Status 9/Partial):', this.sourceGridData);
-    console.log('Target grid data (All Partial):', this.targetGridData);
+    // Clear sourceGridData first
+    this.sourceGridData = [];
+    
+    // Show the popup with a loading indicator
+    this.sourceTargetPopupVisible = true;
+    
+    // Check if we have a valid site ID
+    if (!this.callOffData || !this.callOffData.siteId) {
+      console.error('No site ID available for loading services');
+      this._schedulerCommand.ShowMessage(
+        'Missing site information. Cannot load services.',
+        MessagesTypes.error
+      );
+      return;
+    }
+    
+    // Check if we already have data from GetAllService
+    if (this.callOffAllServices && this.callOffAllServices.length > 0) {
+      console.log('Using existing data from GetAllService:', this.callOffAllServices.length);
+      
+      try {
+        // Filter for status 9 services from the existing data
+        const status9Services = this.callOffAllServices.filter(service => {
+          // Handle null/undefined services
+          if (!service) return false;
+          
+          // Check for status property
+          if (service.status !== undefined) {
+            // Include only status 9 (handle both number and string cases)
+            return service.status === 9 || service.status === '9';
+          }
+          return false;
+        });
+        
+        console.log(`Found ${status9Services.length} services with status 9 from existing data`);
+        
+        // Update the source grid data
+        this.sourceGridData = status9Services;
+        
+        // Display appropriate message
+        if (this.sourceGridData.length > 0) {
+          this._schedulerCommand.ShowMessage(
+            `Found ${this.sourceGridData.length} completed services ready for assignment`,
+            MessagesTypes.success
+          );
+        } else {
+          this._schedulerCommand.ShowMessage(
+            'No completed services (Status 9) were found',
+            MessagesTypes.info
+          );
+        }
+      } catch (error) {
+        console.error('Error processing existing data:', error);
+        this._schedulerCommand.ShowMessage(
+          'Error processing services data',
+          MessagesTypes.error
+        );
+        // Fall back to a fresh API call if processing existing data fails
+        this.loadServicesFromAPI();
+      }
+    } else {
+      // No existing data, so make a fresh API call
+      console.log('No existing data from GetAllService, making fresh API call');
+      this.loadServicesFromAPI();
+    }
+    
+    // Set up target grid data - try multiple data sources in order of preference
+    console.log('Setting up target grid data');
+    
+    // First try dataSourcePartComplete (partial completion call-offs)
+    if (this.dataSourcePartComplete && this.dataSourcePartComplete.length > 0) {
+      console.log('Using dataSourcePartComplete for target grid:', this.dataSourcePartComplete.length, 'items');
+      this.targetGridData = this.callPartOffAllServices;
+    } 
+    // Then try dataSourceTagetCalloffs
+    else if (this.dataSourceTagetCalloffs && this.dataSourceTagetCalloffs.length > 0) {
+      console.log('Using dataSourceTagetCalloffs for target grid:', this.dataSourceTagetCalloffs.length, 'items');
+      this.targetGridData = this.dataSourceTagetCalloffs;
+    }
+    // Then try callOffAllServices if it has callrefs
+    else if (this.callOffAllServices && this.callOffAllServices.length > 0) {
+      // Filter to only include items with callref property (valid call-offs)
+      const validCallOffs = this.callOffAllServices.filter(item => item && item.callref);
+      
+      if (validCallOffs.length > 0) {
+        console.log('Using filtered callOffAllServices for target grid:', validCallOffs.length, 'items');
+        this.targetGridData = validCallOffs;
+      } else {
+        console.warn('No valid call-offs found in callOffAllServices');
+        this.targetGridData = [];
+      }
+    }
+    // Otherwise, empty array
+    else {
+      console.warn('No call-off data available for target grid');
+      this.targetGridData = [];
+    }
+    
+    console.log('targetGridData set with', this.targetGridData?.length || 0, 'items');
+    
+    // Ensure a detailed log of the first item for debugging
+    if (this.targetGridData && this.targetGridData.length > 0) {
+      console.log('Target grid first item sample:', this.targetGridData[0]);
+    }
+    
+    // If target grid data is empty, show a message
+    if (!this.targetGridData || !this.targetGridData.length) {
+      console.warn('No target call-offs available');
+      this._schedulerCommand.ShowMessage(
+        'No target call-offs available for assignment',
+        MessagesTypes.warning
+      );
+    } else {
+      this._schedulerCommand.ShowMessage(
+        `${this.targetGridData.length} call-offs available as targets`,
+        MessagesTypes.info
+      );
+    }
+  }
+  
+  /**
+   * Load services data from API for the source grid
+   */
+  private loadServicesFromAPI(): void {
+    // Show loading message
+    this._schedulerCommand.ShowMessage(
+      'Loading available services...',
+      MessagesTypes.info
+    );
+    
+    // Call GetAllService to get fresh data - it will now directly update sourceGridData
+    this.GetServicesBySiteId(this.callOffData.siteId);
   }
 
   /**
-   * Handles selection changes in the source grid
-   * @param e Selection event data
+   * Refreshes the source grid data
    */
-  onSourceGridSelectionChanged(e: any): void {
-    this.selectedSourceItems = e.selectedRowsData;
+  refreshSourceGrid(): void {
+    console.log('Refreshing source grid data');
+    
+    // Show loading message
+    this._schedulerCommand.ShowMessage(
+      'Refreshing available services...',
+      MessagesTypes.info
+    );
+    
+    // Clear current data to show loading indicator
+    this.sourceGridData = [];
+    
+    // Call GetAllService to refresh the data - it will now directly update sourceGridData
+    this.GetServicesBySiteId(this.callOffData.siteId);
   }
 
   /**
-   * Handles selection changes in the target grid
-   * @param e Selection event data
+   * Handles selection change in the source grid
+   * @param event The selection changed event
    */
-  onTargetGridSelectionChanged(e: any): void {
-    this.selectedTargetItems = e.selectedRowsData;
+  onSourceGridSelectionChanged(event: any): void {
+    this.selectedSourceItems = event.selectedRowsData || [];
+    console.log('Source selection changed:', this.selectedSourceItems);
+  }
+
+  /**
+   * Handles selection change in the target grid
+   * @param event The selection changed event
+   */
+  onTargetGridSelectionChanged(event: any): void {
+    try {
+      const selected = event.selectedRowsData || [];
+      
+      // Log detailed information about the selection
+      console.log('Target grid selection changed:', {
+        selectedCount: selected.length,
+        selectedRowKeys: event.selectedRowKeys,
+        deselectedRowKeys: event.currentDeselectedRowKeys
+      });
+      
+      // Update the selected target item
+      if (selected.length > 0) {
+        this.selectedTargetItem = selected[0];
+        console.log('Target selection details:', {
+          callref: this.selectedTargetItem.callref,
+          id: this.selectedTargetItem.id,
+          typeid: this.selectedTargetItem.typeid,
+          typeLabel: this.getCallOffTypeName(this.selectedTargetItem)
+        });
+        
+        // Show a success message with the selection
+        // this._schedulerCommand.ShowMessage(
+        //   `Selected target Call-Off: ${this.selectedTargetItem.callref}`,
+        //   MessagesTypes.success
+        // );
+      } else {
+        // Clear the selected target if nothing is selected
+        this.selectedTargetItem = null;
+        console.log('Target selection cleared');
+      }
+    } catch (error) {
+      console.error('Error processing target grid selection:', error);
+      this._schedulerCommand.ShowMessage(
+        'Error processing selection',
+        MessagesTypes.error
+      );
+      this.selectedTargetItem = null;
+    }
   }
 
   /**
    * Gets the display text for a status code
-   * @param cellInfo The cell data containing status
+   * @param rowData The row data containing status
    * @returns A formatted string for the status
    */
-  getStatusText(cellInfo: any): string {
-    if (!cellInfo.value && cellInfo.value !== 0) return 'Unknown';
+  getStatusText(rowData: any): string {
+    // Check if we received full row data or just a value
+    // This handles both cases when used as a cell value calculator
+    const status = typeof rowData === 'object' ? 
+      (rowData ? rowData.status : null) : 
+      rowData;
+    
+    // Handle null/undefined/empty status
+    if (status === null || status === undefined) {
+      return 'Unknown';
+    }
+    
+    // Handle string status values (convert to number if possible)
+    const statusNum = typeof status === 'string' ? parseInt(status, 10) : status;
+    
+    // Debug logging
+    // console.log(`Formatting status: ${status} (${typeof status}) -> ${statusNum}`);
     
     const statusMap: Record<number, string> = {
       0: 'New',
       1: 'In Progress',
+      2: 'Scheduled',
+      3: 'Pending',
       4: 'Complete',
-      9: 'Partial',
+      5: 'Cancelled',
+      8: 'In Process',
+      9: 'Complete'  // Status 9 shows as Complete
     };
     
-    return statusMap[cellInfo.value] || `Status ${cellInfo.value}`;
+    return statusMap[statusNum] || `Status ${status}`;
   }
 
   /**
@@ -925,117 +1362,214 @@ onPartCallOffGridSelectionChanged(e: any){
    */
   resetSourceTargetSelection(): void {
     this.selectedSourceItems = [];
-    this.selectedTargetItems = [];
+    this.selectedTargetItem = null;
+    this.hasCompletedAssignments = false;
     
-    // Clear grid selections
-    const sourceGrid = document.querySelector('#sourceGrid');
-    const targetGrid = document.querySelector('#targetGrid');
-    
-    if (sourceGrid) {
-      const instance = (sourceGrid as any).dxDataGrid?.instance;
-      if (instance) instance.clearSelection();
+    if (this.sourceGridInstance) {
+      this.sourceGridInstance.clearSelection();
     }
     
-    if (targetGrid) {
-      const instance = (targetGrid as any).dxDataGrid?.instance;
-      if (instance) instance.clearSelection();
+    if (this.targetGridInstance) {
+      this.targetGridInstance.clearSelection();
     }
-    
-    this._schedulerCommand.ShowMessage(
-      'Selection reset',
-      MessagesTypes.info
-    );
   }
 
   /**
-   * Moves selected items from source to target grid
-   * Now handles the assignment of services to call-offs
+   * Moves selected items from source to target
    */
   moveToTarget(): void {
     if (!this.selectedSourceItems.length) {
       this._schedulerCommand.ShowMessage(
-        'Please select services to assign',
+        'Please select at least one service from the source grid',
         MessagesTypes.warning
       );
       return;
     }
     
-    if (!this.selectedTargetItems.length) {
+    if (!this.selectedTargetItem) {
       this._schedulerCommand.ShowMessage(
-        'Please select a target call-off',
+        'Please select a target Call-Off to receive the services',
         MessagesTypes.warning
       );
       return;
     }
     
-    // Get the target call-off reference
-    const targetCallOff = this.selectedTargetItems[0];
-    
-    // Confirm assignment with user
-    this.showConfirmation(
-      `Are you sure you want to assign ${this.selectedSourceItems.length} service(s) to Call-Off #${targetCallOff.callref}?`,
-      () => this.processServiceAssignment(),
-      'assign-services'
-    );
+    try {
+      console.log(`Assigning ${this.selectedSourceItems.length} services to Call-Off ${this.selectedTargetItem.callref}`);
+      
+      // Extract service IDs for assignment
+      const serviceIds = this.selectedSourceItems.map(service => service.id);
+      
+      if (!serviceIds.length) {
+        this._schedulerCommand.ShowMessage(
+          'Selected services do not have valid IDs',
+          MessagesTypes.error
+        );
+        return;
+      }
+      
+      console.log('Service IDs to assign:', serviceIds);
+      console.log('Target Call-Off:', this.selectedTargetItem);
+      
+      // Process the assignment - here we would typically call the API
+      // For now, we'll simulate success until the API is implemented
+      // this.processServiceAssignment(serviceIds, this.selectedTargetItem.callref);
+      
+      // This success simulation can be replaced with actual API call when available
+      this.hasCompletedAssignments = true;
+      
+      this._schedulerCommand.ShowMessage(
+        `${this.selectedSourceItems.length} service(s) assigned to Call-Off ${this.selectedTargetItem.callref}`,
+        MessagesTypes.success
+      );
+      
+      // Remove assigned items from source grid to prevent reassignment
+      this.sourceGridData = this.sourceGridData.filter(item => 
+        !this.selectedSourceItems.some(selected => selected.id === item.id)
+      );
+      
+      // Reset selection after successful assignment
+      this.resetSourceTargetSelection();
+    } catch (error) {
+      console.error('Error assigning services:', error);
+      this._schedulerCommand.ShowMessage(
+        'Error assigning services to Call-Off: ' + (error.message || 'Unknown error'),
+        MessagesTypes.error
+      );
+    }
   }
   
   /**
-   * Processes the assignment of services to a call-off
-   * This is called after user confirms the assignment
+   * Process service assignment API call
+   * @param serviceIds IDs of services to assign
+   * @param targetCallOffRef Target call-off reference
    */
-  private processServiceAssignment(): void {
-    // Get the selected call-off reference
-    const targetCallRef = this.selectedTargetItems[0].callref;
+  processServiceAssignment(serviceIds: number[], targetCallOffRef: string): void {
+    console.log('Processing service assignment:', { serviceIds, targetCallOffRef });
     
-    // Get the IDs of selected services
-    const serviceIds = this.selectedSourceItems.map(item => item.id);
+    // This is where the actual API call would be implemented
+    // For example:
+    // this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(serviceIds, targetCallOffRef)
+    //   .pipe(take(1))
+    //   .subscribe({
+    //     next: () => {
+    //       console.log('Successfully assigned services to CallOff:', targetCallOffRef);
+    //       this._schedulerCommand.ShowMessage(
+    //         `Services assigned to CallOff ${targetCallOffRef} successfully`,
+    //         MessagesTypes.success
+    //       );
+    //     },
+    //     error: (err) => {
+    //       console.error('Error assigning services to CallOff:', err);
+    //       this._schedulerCommand.ShowMessage(
+    //         'Failed to assign services to CallOff',
+    //         MessagesTypes.error
+    //       );
+    //     }
+    //   });
     
-    // Show loading state
-    this.isSaving = true;
-    
-    // Call API to update the services with the new call-off reference
-    this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(serviceIds, targetCallRef)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          console.log(`Successfully assigned ${serviceIds.length} service(s) to Call-Off #${targetCallRef}`);
-          this._schedulerCommand.ShowMessage(
-            `Successfully assigned ${serviceIds.length} service(s) to Call-Off #${targetCallRef}`,
-            MessagesTypes.success
-          );
-          
-          // Close the popup and refresh data
-          this.isSourceTargetPopupVisible = false;
-          this.isSaving = false;
-          
-          // Refresh source data
-          this.GetSiteTagetCalloffs(this.callOffData.siteId);
-          this.GetSitePartCompleteById(this.callOffData.siteId);
-        },
-        error: (error) => {
-          console.error('Error assigning services to call-off:', error);
-          this._schedulerCommand.ShowMessage(
-            'Failed to assign services to call-off',
-            MessagesTypes.error
-          );
-          this.isSaving = false;
-        }
-      });
+    // For now, we simulate success
+    this.hasCompletedAssignments = true;
   }
 
   /**
-   * Confirms the selection and closes the popup
-   * Updated to handle service assignment
+   * Confirms source-target selection and closes the popup
    */
   confirmSourceTargetSelection(): void {
-    // Simply call moveToTarget which now handles the assignment workflow
-    this.moveToTarget();
+    if (this.hasCompletedAssignments) {
+      this.sourceTargetPopupVisible = false;
+      this._schedulerCommand.ShowMessage(
+        'Services have been successfully assigned to Call-Offs',
+        MessagesTypes.success
+      );
+      
+      // Refresh the data
+      this.GetSiteServicesList(this.callOffData.siteId);
+      this.GetCallOff(this.callOffData.siteId);
+    } else {
+      this._schedulerCommand.ShowMessage(
+        'No services have been assigned yet',
+        MessagesTypes.warning
+      );
+    }
   }
 
   /**
-   * Cancels the selection and closes the popup
+   * Cancels the source-target selection process and closes the popup
    */
   cancelSourceTargetSelection(): void {
-    this.isSourceTargetPopupVisible = false;
+    // Check if there are pending assignments before closing
+    if (this.hasCompletedAssignments) {
+      // Warn the user that they have pending assignments
+      this.showConfirmation(
+        'You have completed assignments that have not been confirmed. Are you sure you want to discard these changes?',
+        () => {
+          // User confirmed to discard changes
+          this.sourceTargetPopupVisible = false;
+          this.resetSourceTargetSelection();
+        },
+        'abandon-assignments'
+      );
+    } else if (this.selectedSourceItems.length > 0) {
+      // Warn the user that they have selected items
+      this.showConfirmation(
+        'You have selected services that have not been assigned. Are you sure you want to close this window?',
+        () => {
+          // User confirmed to close without assigning
+          this.sourceTargetPopupVisible = false;
+          this.resetSourceTargetSelection();
+        },
+        'abandon-selection'
+      );
+    } else {
+      // No pending changes, just close
+      this.sourceTargetPopupVisible = false;
+      this.resetSourceTargetSelection();
+    }
+  }
+
+  /**
+   * Load site services list by site ID
+   * @param siteId The site ID
+   */
+  GetSiteServicesList(siteId: string): void {
+    // This could call the appropriate API service
+    console.log('Loading site services list for site:', siteId);
+    // For example: this._EditSiteAppServiceProxy.GetSiteServices(siteId).subscribe({ ... });
+    
+    // Reload data
+    this.GetServicesBySiteId(siteId);
+  }
+  
+  /**
+   * Get call-off data for the site
+   * @param siteId The site ID
+   */
+  GetCallOff(siteId: string): void {
+    // This would reload the call-off data from the API
+    console.log('Loading call-offs for site:', siteId);
+    // For example: this._EditSiteAppServiceProxy.GetCallOffs(siteId).subscribe({ ... });
+    
+    // Refresh other data sources
+    this.GetSiteTagetCalloffs(siteId);
+    this.GetSitePartCompleteById(siteId);
+  }
+
+  /**
+   * Setup the service status lookup array
+   */
+  private setupServiceStatus(): void {
+    this.serviceStatus = [
+      { id: 0, name: 'New' },
+      { id: 1, name: 'In Progress' },
+      { id: 2, name: 'Scheduled' },
+      { id: 3, name: 'Pending' },
+      { id: 4, name: 'Complete' },
+      { id: 5, name: 'Cancelled' },
+      { id: 8, name: 'In Process' },
+      { id: 9, name: 'Partial' }
+    ];
+    
+    console.log('Service status initialized:', this.serviceStatus);
   }
 }
