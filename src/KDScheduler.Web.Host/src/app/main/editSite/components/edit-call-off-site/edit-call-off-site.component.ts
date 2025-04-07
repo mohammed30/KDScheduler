@@ -801,11 +801,11 @@ onPartCallOffGridSelectionChanged(e: any){
         // Reset the selected row data
         this.PartCallOffGridRowData = null;
         
-        // Show a brief message to the user
-        this._schedulerCommand.ShowMessage(
-          'Selection cleared',
-          MessagesTypes.info
-        );
+        // // Show a brief message to the user
+        // this._schedulerCommand.ShowMessage(
+        //   'Selection cleared',
+        //   MessagesTypes.info
+        // );
       }
   }
 }
@@ -1003,12 +1003,10 @@ onPartCallOffGridSelectionChanged(e: any){
    */
   openExistingCallOffs(): void {
     // Force the drawer to open
-    this.isDrawerOpen = true;
-    
-    // Select the addToExisting accordion
-    this.selectedAccordionItems = ['addToExisting'];
-    
-    // Reset scroll position
+    if (!this.isDrawerOpen) { 
+      this.isDrawerOpen = true;
+
+      // Reset scroll position
     setTimeout(() => {
       const drawerContent = document.querySelector('.dx-drawer-content');
       if (drawerContent) {
@@ -1018,6 +1016,14 @@ onPartCallOffGridSelectionChanged(e: any){
         });
       }
     }, 100);
+    }
+    else{
+      this.isDrawerOpen = false;
+    } 
+    // Select the addToExisting accordion
+    // this.selectedAccordionItems = ['addToExisting'];
+    
+    
     
     // console.log('Drawer opened to Existing Call-Offs section');
   }
@@ -1111,7 +1117,7 @@ onPartCallOffGridSelectionChanged(e: any){
     this.sourceTargetPopupTitle = 'Assign Services to Call-Off';
     
     // Reset selections
-    this.resetSourceTargetSelection();
+    // this.resetSourceTargetSelection();
     
     // Clear sourceGridData first
     this.sourceGridData = [];
@@ -1159,10 +1165,10 @@ onPartCallOffGridSelectionChanged(e: any){
             MessagesTypes.success
           );
         } else {
-          this._schedulerCommand.ShowMessage(
-            'No completed services (Status 9) were found',
-            MessagesTypes.info
-          );
+          // this._schedulerCommand.ShowMessage(
+          //   'No completed services (Status 9) were found',
+          //   MessagesTypes.info
+          // );
         }
       } catch (error) {
         console.error('Error processing existing data:', error);
@@ -1226,10 +1232,10 @@ onPartCallOffGridSelectionChanged(e: any){
         MessagesTypes.warning
       );
     } else {
-      this._schedulerCommand.ShowMessage(
-        `${this.targetGridData.length} call-offs available as targets`,
-        MessagesTypes.info
-      );
+      // this._schedulerCommand.ShowMessage(
+      //   `${this.targetGridData.length} call-offs available as targets`,
+      //   MessagesTypes.info
+      // );
     }
   }
   
@@ -1238,10 +1244,10 @@ onPartCallOffGridSelectionChanged(e: any){
    */
   private loadServicesFromAPI(): void {
     // Show loading message
-    this._schedulerCommand.ShowMessage(
-      'Loading available services...',
-      MessagesTypes.info
-    );
+    // this._schedulerCommand.ShowMessage(
+    //   'Loading available services...',
+    //   MessagesTypes.info
+    // );
     
     // Call GetAllService to get fresh data - it will now directly update sourceGridData
     this.GetServicesBySiteId(this.callOffData.siteId);
@@ -1251,13 +1257,13 @@ onPartCallOffGridSelectionChanged(e: any){
    * Refreshes the source grid data
    */
   refreshSourceGrid(): void {
-    console.log('Refreshing source grid data');
+    // console.log('Refreshing source grid data');
     
     // Show loading message
-    this._schedulerCommand.ShowMessage(
-      'Refreshing available services...',
-      MessagesTypes.info
-    );
+    // this._schedulerCommand.ShowMessage(
+    //   'Refreshing available services...',
+    //   MessagesTypes.info
+    // );
     
     // Clear current data to show loading indicator
     this.sourceGridData = [];
