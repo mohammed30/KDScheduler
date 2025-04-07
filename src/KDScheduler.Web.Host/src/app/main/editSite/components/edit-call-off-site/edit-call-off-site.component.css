@@ -1,6 +1,6 @@
 .grid-container {
-    height: 400px;
-    overflow-y: auto;
+    height: auto;
+    min-height: 200px;
     display: flex;
     flex-direction: column;
 }
@@ -671,7 +671,7 @@ dx-button {
   border-radius: 4px !important;
   font-weight: 500 !important;
  
-  margin: 12px auto !important;
+  margin: 3px auto !important;
 }
 
 ::ng-deep .add-to-existing-btn.dx-button.dx-button-mode-contained.dx-button-success:hover:not(.dx-state-disabled) {
@@ -1066,5 +1066,51 @@ dx-button {
 ::ng-deep .dx-pager .dx-info {
   color: #495057;
   font-size: 0.875rem;
+}
+
+/* Dynamic grid height styles */
+::ng-deep .dx-datagrid {
+  transition: height 0.3s ease;
+}
+
+/* Remove fixed heights that might interfere with dynamic calculation */
+.source-grid, .target-grid {
+  min-height: unset;
+  max-height: unset;
+  width: 100%;
+}
+
+/* Fix for empty grids to still show properly */
+::ng-deep .dx-datagrid-nodata {
+  padding: 20px;
+  text-align: center;
+  background-color: #f9fafb;
+  border-radius: 6px;
+  margin: 10px;
+}
+
+/* Make sure row heights are consistent for calculations */
+::ng-deep .dx-datagrid-rowsview .dx-row {
+  height: 48px;
+}
+
+/* Fix for grid content ready animation */
+::ng-deep .dx-datagrid-content {
+  overflow: hidden;
+}
+
+/* Adjustment for empty grid state */
+::ng-deep .dx-datagrid-nodata {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure grid panel height adjusts to content */
+.grid-panel {
+  height: auto;
+  min-height: unset;
+  max-height: unset;
 }
   

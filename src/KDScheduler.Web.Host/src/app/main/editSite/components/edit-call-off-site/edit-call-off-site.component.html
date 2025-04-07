@@ -30,8 +30,8 @@
   template="templatecontent">
   <div class="drawer-content">
     <!-- Main content area - scrollable -->
-    <div class="grid grid-cols-1 gap-4 mb-6">
-      <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 gap-3 mb-6">
+      <div class="grid grid-cols-2 gap-3">
         <div class="flex flex-col">
           <label for="date" class="font-medium text-gray-700 mb-1">Date</label>
             <dx-date-box
@@ -47,7 +47,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-2 gap-3">
         <div class="flex flex-col">
           <label for="noOfStaff" class="font-medium text-gray-700 mb-1">No. of Staff</label>
           <dx-number-box
@@ -87,9 +87,11 @@
       [allowColumnResizing]="true"
       [dataSource]="callOffServices"
       [columnResizingMode]="'widget'"
+      [height]="calculateGridHeight(callOffServices, 5)"
       (onRowUpdating)="onRowUpdating($event)"
       (onRowPrepared)="onRowPrepared($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
+      (onContentReady)="adjustGridHeight($event, 'mainGrid')"
     >
       <dxo-paging [pageSize]="5"></dxo-paging>
       <dxo-load-panel [enabled]="true"></dxo-load-panel>
@@ -121,7 +123,7 @@
           </div>
         </div>
 
-        <div class="flex gap-4 mt-4">
+        <div class="flex gap-3 mt-4">
           <dx-check-box [(value)]="callOffData.next_available" text="Fit into a cancellation"></dx-check-box>
           <div class="flex flex-col">
             <label class="font-medium text-gray-700 mb-1">Reminder Date</label>
@@ -132,7 +134,7 @@
 
       <!-- Price Section -->
       <div class="w-1/3 border rounded-md border-black">
-        <div class="p-4">
+        <div class="p-3">
           <label class="text-2xl font-medium text-gray-700 mb-2 block">Applicator Price</label>
           <div class="mt-10 w-full">
             <span class="text-red-600 font-semibold">Plots: {{ totalPrice | currency }}</span>
@@ -153,13 +155,13 @@
   <!-- Drawer template content -->
   <div *dxTemplate="let data of 'templatecontent'" class="dx-drawer-template-content">
     <div class="drawer-content">
-      <div class="p-3">
+      <div >
         <!-- Card layout with actions -->
         <div class="grid grid-cols-1 gap-4">
           <!-- Card for Create New Call Off -->
           <div class="border rounded-lg shadow-sm bg-white">
           
-            <div class="p-4">
+            <div class="p-3">
               <!-- <p class="text-gray-600 mb-4">Create a new call-off for the selected services.</p> -->
               <div class="flex flex-col gap-3">
                 <dx-button
@@ -171,7 +173,7 @@
                   text="Add To New Call Off"
                   icon="add"
                 ></dx-button>
-                <div class="mt-3 border-t pt-3">
+                <div class="border-t ">
                    
                 
                 <dx-button
@@ -184,9 +186,9 @@
                   icon="add"
                 ></dx-button>
               </div>
-                <div *ngIf="PartCallOffGridRowData" class="mt-3 mb-2 py-2 px-3 bg-green-50 border border-green-200 rounded text-center text-sm text-green-800">
+                <!-- <div *ngIf="PartCallOffGridRowData" class="mt-3 mb-2 py-2 px-3 bg-green-50 border border-green-200 rounded text-center text-sm text-green-800">
                   <span class="font-medium">Selected:</span> Call-Off #{{ PartCallOffGridRowData?.callref }}
-                </div>
+                </div> -->
                 
                 
               </div>
@@ -198,10 +200,10 @@
             <div class="panel-header mb-2">
               <div class="flex items-center justify-between">
                 <div>
-                  <h5>Available Services (Partially Complete)</h5>
-                  <p class="text-xs text-muted">
+                  <h4>Available Services (Partially Complete)</h4>
+                  <!-- <p class="text-xs text-muted">
                     Select completed services that need to be assigned to a Call-Off
-                  </p>
+                  </p> -->
                 </div>
                 <dx-button
                   icon="refresh"
@@ -224,10 +226,11 @@
               [showColumnLines]="true"
               [showRowLines]="true"
               [hoverStateEnabled]="true"
-              [height]="'auto'"
+              [height]="calculateGridHeight(callPartOffAllServices, 5)"
               [width]="'100%'"
               class="source-grid"
               (onRowPrepared)="onRowPrepared($event)"
+              (onContentReady)="adjustGridHeight($event, 'sourceGrid')"
               (onSelectionChanged)="onSourceGridSelectionChanged($event)">
               
               <dxo-selection mode="multiple"></dxo-selection>
@@ -251,7 +254,7 @@
               
               <!-- No data template with more information -->
               <div *dxTemplate="let data of 'noDataTemplate'" class="no-data-info">
-                <div class="text-center p-4">
+                <div class="text-center p-3">
                   <p class="mb-2 font-medium text-gray-700">No Completed Services Found</p>
                   <p class="text-sm text-gray-500">No services (Partially Complete) were found. This grid only shows partially completed services.</p>
                 </div>
@@ -277,7 +280,7 @@
          
          <div class="border rounded-lg shadow-sm bg-white">
           
-          <div class="p-4">
+          <div class="p-3">
             <!-- <p class="text-gray-600 mb-4">Create a new call-off for the selected services.</p> -->
             <div class="flex flex-col gap-3">
               <dx-button
@@ -289,7 +292,7 @@
                 text="Add Selected To New Call Off"
                 icon="add"
               ></dx-button>
-              <div class="mt-3 border-t pt-3">
+              <div class="border-t">
                  
               
               <dx-button
@@ -353,7 +356,7 @@
       <!-- <div class="p-4 bg-gray-50 border-b">
         <h3 class="text-lg font-medium text-gray-700">Add to Existing Call-Offs</h3>
       </div> -->
-      <div class="p-4">
+      <div class="p-3">
         <p class="text-gray-600 mb-4">Select a call-off below, then add selected services to it.</p>
      
         <div class="grid-container mb-2" style="height: 300px;">
@@ -364,6 +367,7 @@
             [dataSource]="dataSourceTagetCalloffs"
             [allowColumnResizing]="true"
             [rowAlternationEnabled]="false"
+            [height]="calculateGridHeight(dataSourceTagetCalloffs, 10)"
             (onRowPrepared)="onRowPrepared($event)"
             (onSelectionChanged)="onPartCallOffGridSelectionChanged($event)"
             (onContentReady)="onGridContentReady($event, 'targetCalloffsCount')"
@@ -392,7 +396,7 @@
               </div>
             </div>
           </dx-data-grid>
-          <div class="p-4">
+          <div class="p-3">
             <div class="flex flex-col gap-2">
 
               <dx-button
@@ -479,9 +483,9 @@
 ></app-call-off-color-site>
 
 <!-- Main actions section -->
-<div class="grid grid-cols-1 gap-4">
+<div class="grid grid-cols-1 gap-3">
   <div class="border rounded-lg shadow-sm bg-white">
-     <div class="p-4">
+     <div class="p-3">
        <!-- <p class="text-gray-600 mb-4">Create a new call-off for the selected services.</p> -->
        <div class="flex flex-col gap-2">
          <dx-button

@@ -362,8 +362,6 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   GetPartServiceBySiteId(siteId: string) {
     this._EditSiteAppServiceProxy.GetPartServiceBySiteId(siteId).subscribe({
       next: (response) => {
-
-        debugger;
         const itemsArray = response.body.result;
         // console.log(itemsArray,'itemsArraywqeqweqwewq');
        this.callPartOffAllServices = itemsArray.map((item) => item.plotService);
@@ -535,7 +533,7 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
     );
   }
   saveCallOff() {
-    debugger;
+    // debugger;
     if (this.isSaving) return;
 
     this.isSaving = true;
@@ -603,7 +601,7 @@ SaveNewCallOff() {
   // Ensure selected rows exist
   if (this.MainGridSelectedRowData && this.MainGridSelectedRowData.length > 0) {
       console.log("Updating callOffData from selected rows:", this.MainGridSelectedRowData);
-      debugger;
+
 
       // Store all selected row IDs
       this.callOffData.targetCellsData = this.MainGridSelectedRowData.map(row => row.id);
@@ -759,7 +757,7 @@ AddToExistingCallOff() {
  
 onPartCallOffGridSelectionChanged(e: any){
   if (e.selectedRowsData.length > 0) {
-    debugger
+
     this.PartCallOffGridRowData = e.selectedRowsData[0];
     // console.log("PartCallOffGridRowData   Data:", this.PartCallOffGridRowData);
   } else {
@@ -768,15 +766,19 @@ onPartCallOffGridSelectionChanged(e: any){
 }
 
   /**
-   * Handles the grid content ready event to update record counts
-   * @param e The event data
-   * @param countProperty The property name to store the count
+   * Handles grid content ready event, tracking count and adjusting height
+   * @param e The grid content ready event
+   * @param countProperty The property to store row count in, if needed
    */
-  onGridContentReady(e: any, countProperty: string): void {
-    // Get the total count of records in the data source
-    // const totalCount = e.component.getDataSource().totalCount();
-    const totalCount = 0;
-    this.gridCounts[countProperty] = totalCount;
+  onGridContentReady(e: any, countProperty?: string): void {
+    // Store grid record count if countProperty is provided
+    if (countProperty) {
+      this.gridCounts[countProperty] = e.component.getVisibleRows().length;
+      console.log(`Grid ${countProperty} has ${this.gridCounts[countProperty]} records`);
+    }
+    
+    // Also adjust the grid height
+    this.adjustGridHeight(e, e.element.id);
   }
 
   /**
@@ -1518,15 +1520,15 @@ onPartCallOffGridSelectionChanged(e: any){
       );
     } else if (this.selectedSourceItems.length > 0) {
       // Warn the user that they have selected items
-      this.showConfirmation(
-        'You have selected services that have not been assigned. Are you sure you want to close this window?',
-        () => {
+      // this.showConfirmation(
+      //   'You have selected services that have not been assigned. Are you sure you want to close this window?',
+      //   () => {
           // User confirmed to close without assigning
           this.sourceTargetPopupVisible = false;
           this.resetSourceTargetSelection();
-        },
+        // },
         'abandon-selection'
-      );
+      // );
     } else {
       // No pending changes, just close
       this.sourceTargetPopupVisible = false;
@@ -1577,5 +1579,61 @@ onPartCallOffGridSelectionChanged(e: any){
     ];
     
     console.log('Service status initialized:', this.serviceStatus);
+  }
+
+  /**
+   * Calculates the appropriate grid height based on data and page size
+   * @param dataSource The data source for the grid
+   * @param pageSize The number of items per page
+   * @returns A height value in pixels
+   */
+  calculateGridHeight(dataSource: any[], pageSize: number): number {
+    // Default row height plus header and pager heights
+    const rowHeight = 48; // Typical row height in pixels
+    const headerHeight = 48; // Header height
+    const pagerHeight = 58; // Pager control height
+    const padding = 20; // Additional padding
+    
+    // If no data, return minimum height
+    if (!dataSource || !dataSource.length) {
+      return headerHeight + pagerHeight + padding;
+    }
+    
+    // Calculate based on actual visible rows (limited by page size)
+    const visibleRows = Math.min(dataSource.length, pageSize);
+    
+    // Calculate total height
+    return headerHeight + (visibleRows * rowHeight) + pagerHeight + padding;
+  }
+  
+  /**
+   * Adjusts the grid height after content is ready
+   * @param e The content ready event
+   * @param gridId The ID of the grid to adjust
+   */
+  adjustGridHeight(e: any, gridId: string): void {
+    try {
+      const grid = e.component;
+      const rowsCount = grid.getVisibleRows().length;
+      const pageSize = grid.pageSize();
+      
+      // Only adjust if we have rows and they're less than the page size
+      if (rowsCount > 0 && rowsCount < pageSize) {
+        const rowHeight = 48; // Standard row height in pixels
+        const headerHeight = 48; // Header height
+        const pagerHeight = 58; // Pager height
+        const padding = 20; // Additional padding
+        
+        // Calculate height to fit exactly the visible rows
+        const newHeight = headerHeight + (rowsCount * rowHeight) + pagerHeight + padding;
+        
+        // Apply the new height
+        grid.option('height', newHeight);
+        
+        console.log(`Adjusted ${gridId} height to ${newHeight}px for ${rowsCount} rows`);
+      }
+    } catch (error) {
+      console.error('Error adjusting grid height:', error);
+    }
   }
 }
