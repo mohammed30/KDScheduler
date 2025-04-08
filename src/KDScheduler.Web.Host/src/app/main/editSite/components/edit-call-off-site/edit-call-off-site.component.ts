@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, output, Output, SimpleChanges, AfterViewInit, HostListener, ViewChild } from '@angular/core';
 // import { VCalloffService } from '../../models/vcall-off-service-model';
 // import { schedulerQueryService } from '../../services/scheduler-query.service';
-import { catchError, take, takeLast, tap, throwError } from 'rxjs';
+import { catchError, take, takeLast, tap, throwError, mergeMap, map, of, forkJoin } from 'rxjs';
 import { Appointment, calloffUpdateModel } from '../../models/calloff-model';
 // import { StatusClasses } from '../../Enums/status-classes';
 // import { schedulerCommandService } from '../../services/scheduler-command.service';
@@ -145,6 +145,23 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   ) {
     this.employees = TabService.getEmployees();
   }
+  
+  /**
+   * Initializes the service status lookup values
+   */
+  private setupServiceStatus(): void {
+    this.serviceStatus = [
+      { id: 0, name: 'New' },
+      { id: 1, name: 'In Progress' },
+      { id: 2, name: 'Scheduled' },
+      { id: 3, name: 'Pending' },
+      { id: 4, name: 'Complete' },
+      { id: 5, name: 'Cancelled' },
+      { id: 8, name: 'In Process' },
+      { id: 9, name: 'Complete' }
+    ];
+  }
+  
   ngOnInit(): void {
     // Initialize additional component properties
     this.setupServiceStatus();
@@ -519,12 +536,49 @@ export class EditCallOffSiteComponent implements OnInit, AfterViewInit {
   //   return this.totalPrice + this.callOffData.notesprice;
   // }
   addToExistingCallOff(){
-    this.showConfirmation(
-      'Are you sure you want to add to an existing Call-Off?',
-      () => this.AddToExistingCallOff(),
-      'add-existing'
-    );
+    // Open the source-target popup to let the user select a call-off
+    this.sourceTargetPopupTitle = "Select Call-Off for Assignment";
+    this.sourceTargetPopupVisible = true;
+    
+    // Clear any previous selections
+    this.resetSourceTargetSelection();
+    
+    // Get call-offs for the site if not already loaded
+    if (!this.dataSourceTagetCalloffs || this.dataSourceTagetCalloffs.length === 0) {
+      this.GetSiteTagetCalloffs(this.callOffData.siteId);
+    }
+    
+    // The actual assignment will happen when the user confirms their selection
+    // in the popup via the confirmSourceTargetSelection method
   }
+  
+  /**
+   * Takes selected services from the Available Services (Partially Complete) grid
+   * and shows a popup to select a call-off for assignment
+   */
+  addAllToExistingCallOff(): void {
+    // Check if any services are selected from the Partially Complete grid
+    if (!this.selectedSourceItems || this.selectedSourceItems.length === 0) {
+      console.warn("No services selected from Partially Complete grid.");
+      this._schedulerCommand.ShowMessage('Please select at least one service to assign.', MessagesTypes.warning);
+      return;
+    }
+    
+    console.log(`${this.selectedSourceItems.length} services selected for assignment`);
+    
+    // Open the source-target popup to let the user select a call-off
+    this.sourceTargetPopupTitle = "Select Call-Off for Assignment";
+    this.sourceTargetPopupVisible = true;
+    
+    // Get call-offs for the site if not already loaded
+    if (!this.dataSourceTagetCalloffs || this.dataSourceTagetCalloffs.length === 0) {
+      this.GetSiteTagetCalloffs(this.callOffData.siteId);
+    }
+    
+    // The actual assignment will happen when the user confirms their selection
+    // in the popup via the confirmSourceTargetSelection method
+  }
+  
   addToNewCallOff(){
     this.showConfirmation(
       'Are you sure you want to create a new Call-Off?',
@@ -689,127 +743,6 @@ SaveNewCallOff() {
               this.isSaving = false;
           }
       });
-}
-
-AddToExistingCallOff() {
-  if (!this.callOffData) {
-      console.error('Call Off data is missing.');
-      return;
-  }
-
-  // Ensure there are selected rows in MainGrid
-  if (!this.MainGridSelectedRowData || this.MainGridSelectedRowData.length === 0) {
-      console.warn("No row selected from MainGrid.");
-      this._schedulerCommand.ShowMessage('Please select at least one row from MainGrid.', MessagesTypes.warning);
-      return;
-  }
-
-  // Filter and get only rows where status = 9
-  const filteredRows = this.MainGridSelectedRowData.filter(row => row.status === 9);
-
-  // Validate if at least one row has status = 9
-  if (filteredRows.length === 0) {
-      console.warn("No selected row has status = 9. Operation not allowed.");
-      this._schedulerCommand.ShowMessage('At least one selected row must have status = 9.', MessagesTypes.error);
-      return;
-  }
-
-  // Store filtered row IDs
-  this.callOffData.targetCellsData = filteredRows.map(row => row.id);
-  console.log("Processing rows with status = 9:", this.callOffData.targetCellsData);
-
-  // Ensure a row is selected in PartGrid to update callRef
-  if (!this.PartCallOffGridRowData) {
-      console.warn("No row selected from PartGrid.");
-      this._schedulerCommand.ShowMessage('Please select a row from PartGrid to update CallRef.', MessagesTypes.warning);
-      return;
-  }
-
-  // Update callRef from PartGrid selected row
-  const existingCallRef = this.PartCallOffGridRowData.callref;
-  if (!existingCallRef) {
-      console.error("Selected PartGrid row does not have a valid callRef.");
-      this._schedulerCommand.ShowMessage('Selected row from PartGrid does not have a valid CallRef.', MessagesTypes.error);
-      return;
-  }
-
-  console.log("Updating to existing CallRef:", existingCallRef);
-
-  this.isSaving = true;
-
-  this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(this.callOffData.targetCellsData, existingCallRef)
-      .pipe(take(1))
-      .subscribe({
-          next: () => {
-              console.log("Successfully added to existing CallOff:", existingCallRef);
-              this._schedulerCommand.ShowMessage(`Added to existing CallOff ${existingCallRef} successfully`, MessagesTypes.success);
-              this.isSaving = false;
-              this.isPopupVisible = false;
-              this.onClose.emit(true);
-          },
-          error: (updateError) => {
-              console.error('Error adding to existing CallOff:', updateError);
-              this._schedulerCommand.ShowMessage('Failed to add to existing CallOff.', MessagesTypes.error);
-              this.isSaving = false;
-          }
-      });
-}
- 
-onPartCallOffGridSelectionChanged(e: any){
-  if (e.selectedRowsData.length > 0) {
-
-    this.PartCallOffGridRowData = e.selectedRowsData[0];
-    // console.log("PartCallOffGridRowData   Data:", this.PartCallOffGridRowData);
-  } else {
-    this.PartCallOffGridRowData = null; 
-  }
-}
-
-  /**
-   * Handles grid content ready event, tracking count and adjusting height
-   * @param e The grid content ready event
-   * @param countProperty The property to store row count in, if needed
-   */
-  onGridContentReady(e: any, countProperty?: string): void {
-    // Store grid record count if countProperty is provided
-    if (countProperty) {
-      this.gridCounts[countProperty] = e.component.getVisibleRows().length;
-      console.log(`Grid ${countProperty} has ${this.gridCounts[countProperty]} records`);
-    }
-    
-    // Also adjust the grid height
-    this.adjustGridHeight(e, e.element.id);
-  }
-
-  /**
-   * Clears the current grid selection
-   * @param gridId Optional ID of the specific grid to clear
-   */
-  clearCallOffSelection(gridId?: string): void {
-    // Get the data grid instance from the component
-    let selector = '.grid-container dx-data-grid';
-    
-    // If a specific grid ID is provided, use that
-    if (gridId) {
-      selector = `#${gridId}`;
-    }
-    
-    const dataGrid = document.querySelector(selector);
-    if (dataGrid) {
-      const instance = (dataGrid as any).dxDataGrid?.instance;
-      if (instance) {
-        // Clear the selection
-        instance.clearSelection();
-        // Reset the selected row data
-        this.PartCallOffGridRowData = null;
-        
-        // // Show a brief message to the user
-        // this._schedulerCommand.ShowMessage(
-        //   'Selection cleared',
-        //   MessagesTypes.info
-        // );
-      }
-  }
 }
 
   closePopup(refreshData: boolean): void {
@@ -1381,6 +1314,19 @@ onPartCallOffGridSelectionChanged(e: any){
       this.targetGridInstance.clearSelection();
     }
   }
+  
+  /**
+   * Cancels the source-target selection and closes the popup
+   */
+  cancelSourceTargetSelection(): void {
+    // Reset all selections
+    this.resetSourceTargetSelection();
+    
+    // Hide the popup
+    this.sourceTargetPopupVisible = false;
+    
+    console.log('Source-target selection cancelled');
+  }
 
   /**
    * Moves selected items from source to target
@@ -1484,156 +1430,312 @@ onPartCallOffGridSelectionChanged(e: any){
    * Confirms source-target selection and closes the popup
    */
   confirmSourceTargetSelection(): void {
-    if (this.hasCompletedAssignments) {
+    console.log("Confirming selection in source-target popup");
+    
+    // If we came from addToExistingCallOff, process the assignment
+    if (this.sourceTargetPopupTitle === "Select Call-Off for Assignment") {
+      if (this.PartCallOffGridRowData) {
+        // Show confirmation before proceeding
+        this.showConfirmation(
+          `Are you sure you want to add to existing Call-Off ${this.PartCallOffGridRowData.callref}?`,
+          () => this.AddToExistingCallOff(),
+          'add-existing'
+        );
+      } else {
+        this._schedulerCommand.ShowMessage(
+          'Please select a Call-Off to assign services to.',
+          MessagesTypes.warning
+        );
+        return; // Don't close the popup, let the user select a call-off
+      }
+    } else {
+      // Handle other confirmation cases
+      if (this.selectedTargetItem) {
+        this.processServiceAssignment(
+          this.selectedSourceItems.map(item => item.plotService_id),
+          this.selectedTargetItem.callref
+        );
+      }
+    }
+    
+    // Only close popup if a selection was made and confirmed
+    if ((this.sourceTargetPopupTitle === "Select Call-Off for Assignment" && this.PartCallOffGridRowData) ||
+        (this.sourceTargetPopupTitle !== "Select Call-Off for Assignment" && this.selectedTargetItem)) {
       this.sourceTargetPopupVisible = false;
-      this._schedulerCommand.ShowMessage(
-        'Services have been successfully assigned to Call-Offs',
-        MessagesTypes.success
-      );
+    }
+  }
+
+  /**
+   * Adds selected services to an existing call-off
+   */
+  AddToExistingCallOff() {
+    if (!this.callOffData) {
+      console.error('Call Off data is missing.');
+      return;
+    }
+
+    // Get selected services based on context
+    let selectedServices = [];
+    
+    // If we're operating on MainGridSelectedRowData (from the main grid)
+    if (this.MainGridSelectedRowData && this.MainGridSelectedRowData.length > 0) {
+      // Filter and get only rows where status = 9
+      const filteredRows = this.MainGridSelectedRowData.filter(row => row.status === 9);
       
-      // Refresh the data
-      this.GetSiteServicesList(this.callOffData.siteId);
-      this.GetCallOff(this.callOffData.siteId);
-    } else {
-      this._schedulerCommand.ShowMessage(
-        'No services have been assigned yet',
-        MessagesTypes.warning
-      );
+      // Validate if at least one row has status = 9
+      if (filteredRows.length === 0) {
+        console.warn("No selected row has status = 9. Operation not allowed.");
+        this._schedulerCommand.ShowMessage('At least one selected row must have status = 9.', MessagesTypes.error);
+        return;
+      }
+      
+      // Store filtered row IDs
+      selectedServices = filteredRows.map(row => row.id);
+      console.log("Processing rows with status = 9:", selectedServices);
+    } 
+    // If we're operating on selectedSourceItems (from the source grid in popup)
+    else if (this.selectedSourceItems && this.selectedSourceItems.length > 0) {
+      selectedServices = this.selectedSourceItems.map(item => item.plotService_id);
+      console.log("Processing selected source items:", selectedServices);
     }
-  }
+    else {
+      console.warn("No services selected for assignment.");
+      this._schedulerCommand.ShowMessage('Please select at least one service to assign.', MessagesTypes.warning);
+      return;
+    }
+    
+    // Set the services to be assigned
+    if (!this.callOffData) {
+      this.callOffData = { targetCellsData: [] } as calloffUpdateModel;
+    }
+    this.callOffData.targetCellsData = selectedServices;
 
-  /**
-   * Cancels the source-target selection process and closes the popup
-   */
-  cancelSourceTargetSelection(): void {
-    // Check if there are pending assignments before closing
-    if (this.hasCompletedAssignments) {
-      // Warn the user that they have pending assignments
-      this.showConfirmation(
-        'You have completed assignments that have not been confirmed. Are you sure you want to discard these changes?',
-        () => {
-          // User confirmed to discard changes
-          this.sourceTargetPopupVisible = false;
-          this.resetSourceTargetSelection();
+    // Ensure a call-off is selected
+    if (!this.PartCallOffGridRowData) {
+      console.warn("No Call-Off selected.");
+      this._schedulerCommand.ShowMessage('Please select a Call-Off to assign services to.', MessagesTypes.warning);
+      return;
+    }
+
+    // Update callRef from selected call-off
+    const existingCallRef = this.PartCallOffGridRowData.callref;
+    if (!existingCallRef) {
+      console.error("Selected Call-Off does not have a valid callRef.");
+      this._schedulerCommand.ShowMessage('Selected Call-Off does not have a valid reference number.', MessagesTypes.error);
+      return;
+    }
+
+    console.log("Updating to existing CallRef:", existingCallRef);
+
+    this.isSaving = true;
+
+    this._EditSiteAppServiceProxy.UpdatePlotServiceCallOffs(this.callOffData.targetCellsData, existingCallRef)
+      .pipe(take(1))
+      .subscribe({
+        next: () => {
+          console.log("Successfully added to existing CallOff:", existingCallRef);
+          this._schedulerCommand.ShowMessage(`Added to existing CallOff ${existingCallRef} successfully`, MessagesTypes.success);
+          this.isSaving = false;
+          this.isPopupVisible = false;
+          this.onClose.emit(true);
         },
-        'abandon-assignments'
-      );
-    } else if (this.selectedSourceItems.length > 0) {
-      // Warn the user that they have selected items
-      // this.showConfirmation(
-      //   'You have selected services that have not been assigned. Are you sure you want to close this window?',
-      //   () => {
-          // User confirmed to close without assigning
-          this.sourceTargetPopupVisible = false;
-          this.resetSourceTargetSelection();
-        // },
-        'abandon-selection'
-      // );
+        error: (updateError) => {
+          console.error('Error adding to existing CallOff:', updateError);
+          this._schedulerCommand.ShowMessage('Failed to add to existing CallOff.', MessagesTypes.error);
+          this.isSaving = false;
+        }
+      });
+  }
+  
+  onPartCallOffGridSelectionChanged(e: any){
+    if (e.selectedRowsData.length > 0) {
+      this.PartCallOffGridRowData = e.selectedRowsData[0];
+      // console.log("PartCallOffGridRowData Data:", this.PartCallOffGridRowData);
     } else {
-      // No pending changes, just close
-      this.sourceTargetPopupVisible = false;
-      this.resetSourceTargetSelection();
+      this.PartCallOffGridRowData = null; 
     }
   }
 
   /**
-   * Load site services list by site ID
-   * @param siteId The site ID
+   * Handles grid content ready event, tracking count and adjusting height
+   * @param e The grid content ready event
+   * @param countProperty The property to store row count in, if needed
    */
-  GetSiteServicesList(siteId: string): void {
-    // This could call the appropriate API service
-    console.log('Loading site services list for site:', siteId);
-    // For example: this._EditSiteAppServiceProxy.GetSiteServices(siteId).subscribe({ ... });
-    
-    // Reload data
-    this.GetServicesBySiteId(siteId);
-  }
-  
-  /**
-   * Get call-off data for the site
-   * @param siteId The site ID
-   */
-  GetCallOff(siteId: string): void {
-    // This would reload the call-off data from the API
-    console.log('Loading call-offs for site:', siteId);
-    // For example: this._EditSiteAppServiceProxy.GetCallOffs(siteId).subscribe({ ... });
-    
-    // Refresh other data sources
-    this.GetSiteTagetCalloffs(siteId);
-    this.GetSitePartCompleteById(siteId);
-  }
-
-  /**
-   * Setup the service status lookup array
-   */
-  private setupServiceStatus(): void {
-    this.serviceStatus = [
-      { id: 0, name: 'New' },
-      { id: 1, name: 'In Progress' },
-      { id: 2, name: 'Scheduled' },
-      { id: 3, name: 'Pending' },
-      { id: 4, name: 'Complete' },
-      { id: 5, name: 'Cancelled' },
-      { id: 8, name: 'In Process' },
-      { id: 9, name: 'Partial' }
-    ];
-    
-    console.log('Service status initialized:', this.serviceStatus);
-  }
-
-  /**
-   * Calculates the appropriate grid height based on data and page size
-   * @param dataSource The data source for the grid
-   * @param pageSize The number of items per page
-   * @returns A height value in pixels
-   */
-  calculateGridHeight(dataSource: any[], pageSize: number): number {
-    // Default row height plus header and pager heights
-    const rowHeight = 48; // Typical row height in pixels
-    const headerHeight = 48; // Header height
-    const pagerHeight = 58; // Pager control height
-    const padding = 20; // Additional padding
-    
-    // If no data, return minimum height
-    if (!dataSource || !dataSource.length) {
-      return headerHeight + pagerHeight + padding;
+  onGridContentReady(e: any, countProperty?: string): void {
+    // Store grid record count if countProperty is provided
+    if (countProperty) {
+      this.gridCounts[countProperty] = e.component.getVisibleRows().length;
+      console.log(`Grid ${countProperty} has ${this.gridCounts[countProperty]} records`);
     }
     
-    // Calculate based on actual visible rows (limited by page size)
-    const visibleRows = Math.min(dataSource.length, pageSize);
-    
-    // Calculate total height
-    return headerHeight + (visibleRows * rowHeight) + pagerHeight + padding;
+    // Also adjust the grid height
+    this.adjustGridHeight(e, e.element.id);
   }
-  
+
   /**
-   * Adjusts the grid height after content is ready
-   * @param e The content ready event
-   * @param gridId The ID of the grid to adjust
+   * Adjusts the height of a grid based on its content and container
+   * @param e The grid event object
+   * @param gridId The ID of the grid element
    */
   adjustGridHeight(e: any, gridId: string): void {
     try {
       const grid = e.component;
-      const rowsCount = grid.getVisibleRows().length;
-      const pageSize = grid.pageSize();
+      const rowCount = grid.getVisibleRows().length;
+      const hasData = rowCount > 0;
       
-      // Only adjust if we have rows and they're less than the page size
-      if (rowsCount > 0 && rowsCount < pageSize) {
-        const rowHeight = 48; // Standard row height in pixels
-        const headerHeight = 48; // Header height
-        const pagerHeight = 58; // Pager height
-        const padding = 20; // Additional padding
+      // Get the grid element
+      const gridElement = document.getElementById(gridId);
+      if (!gridElement) return;
+      
+      // Calculate appropriate height based on content
+      let height = 0;
+      
+      if (hasData) {
+        // Base height on row count with min/max values
+        const rowHeight = 35; // Approximate height of each row
+        const headerHeight = 45; // Approximate height of grid header
+        const pagerHeight = 50; // Approximate height of pager
         
-        // Calculate height to fit exactly the visible rows
-        const newHeight = headerHeight + (rowsCount * rowHeight) + pagerHeight + padding;
+        // Calculate height based on number of rows plus header and pager
+        // with a maximum of 500px
+        height = Math.min(
+          rowCount * rowHeight + headerHeight + pagerHeight,
+          500
+        );
         
-        // Apply the new height
-        grid.option('height', newHeight);
-        
-        console.log(`Adjusted ${gridId} height to ${newHeight}px for ${rowsCount} rows`);
+        // Ensure minimum height even with few rows
+        height = Math.max(height, 200);
+      } else {
+        // Default height for empty grid
+        height = 200;
       }
+      
+      // Apply the calculated height
+      grid.option('height', height);
+      
+      // console.log(`Adjusted ${gridId} height to ${height}px with ${rowCount} rows`);
     } catch (error) {
-      console.error('Error adjusting grid height:', error);
+      console.error(`Error adjusting grid height for ${gridId}:`, error);
     }
+  }
+
+  /**
+   * Calculates the appropriate height for a grid based on data array length
+   * @param dataArray The data array to calculate height for
+   * @param minRows Minimum number of rows to show
+   * @returns The calculated height in pixels
+   */
+  calculateGridHeight(dataArray: any[], minRows: number = 5): number {
+    // Default row height
+    const rowHeight = 35;
+    
+    // Header and pager heights
+    const headerHeight = 45;
+    const pagerHeight = 50;
+    
+    // Calculate row count (either data length or minimum rows)
+    const rowCount = dataArray && dataArray.length > 0 
+      ? Math.max(dataArray.length, minRows)
+      : minRows;
+    
+    // Calculate height with a maximum of 500px
+    const height = Math.min(
+      rowCount * rowHeight + headerHeight + pagerHeight,
+      500
+    );
+    
+    // Ensure minimum height
+    return Math.max(height, 200);
+  }
+
+  /**
+   * Clears the current grid selection
+   * @param gridId Optional ID of the specific grid to clear
+   */
+  clearCallOffSelection(gridId?: string): void {
+    // Get the data grid instance from the component
+    let selector = '.grid-container dx-data-grid';
+    
+    // If a specific grid ID is provided, use that
+    if (gridId) {
+      selector = `#${gridId}`;
+    }
+    
+    const dataGrid = document.querySelector(selector);
+    if (dataGrid) {
+      const instance = (dataGrid as any).dxDataGrid?.instance;
+      if (instance) {
+        // Clear the selection
+        instance.clearSelection();
+        // Reset the selected row data
+        this.PartCallOffGridRowData = null;
+      }
+    }
+  }
+
+  /**
+   * Adds selected services from the source grid to an existing call-off
+   */
+  AddSelectedToExistingCallOff(): void {
+    // Validate that we have selected items
+    if (!this.selectedSourceItems || this.selectedSourceItems.length === 0) {
+      console.warn("No services selected from source grid.");
+      this._schedulerCommand.ShowMessage('Please select at least one service to assign.', MessagesTypes.warning);
+      return;
+    }
+    
+    console.log(`${this.selectedSourceItems.length} services selected for assignment`);
+    
+    // Open the source-target popup to let the user select a call-off
+    this.sourceTargetPopupTitle = "Select Call-Off for Assignment";
+    this.sourceTargetPopupVisible = true;
+    
+    // Get call-offs for the site if not already loaded
+    if (!this.dataSourceTagetCalloffs || this.dataSourceTagetCalloffs.length === 0) {
+      this.GetSiteTagetCalloffs(this.callOffData.siteId);
+    }
+    
+    // The actual assignment will happen when the user confirms their selection
+    // in the popup via the confirmSourceTargetSelection method
+  }
+
+  /**
+   * Creates a new call-off for selected services in the source grid
+   */
+  SaveAllNewCallOff(): void {
+    // Validate that we have selected items
+    if (!this.selectedSourceItems || this.selectedSourceItems.length === 0) {
+      console.warn("No services selected from source grid.");
+      this._schedulerCommand.ShowMessage('Please select at least one service to assign to a new Call-Off.', MessagesTypes.warning);
+      return;
+    }
+    
+    // Show confirmation before proceeding
+    this.showConfirmation(
+      `Are you sure you want to create a new Call-Off for ${this.selectedSourceItems.length} service(s)?`,
+      () => {
+        // Process the selected services
+        console.log(`Creating new Call-Off for ${this.selectedSourceItems.length} selected services`);
+        
+        // Extract service IDs from selectedSourceItems
+        const serviceIds = this.selectedSourceItems.map(item => item.plotService_id);
+        console.log("Services for new Call-Off:", serviceIds);
+        
+        // Set the services to be assigned
+        if (!this.callOffData) {
+          this.callOffData = { targetCellsData: [] } as calloffUpdateModel;
+        }
+        this.callOffData.targetCellsData = serviceIds;
+        
+        // Update service description from the first selected item if available
+        if (this.selectedSourceItems[0]?.service_name) {
+          this.callOffData.service_description = this.selectedSourceItems[0].service_name;
+        }
+        
+        // Create a new Call-Off (reusing the SaveNewCallOff logic but with selectedSourceItems)
+        this.SaveNewCallOff();
+      },
+      'add-new'
+    );
   }
 }

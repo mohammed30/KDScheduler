@@ -235,7 +235,7 @@
               
               <dxo-selection mode="multiple"></dxo-selection>
               <dxo-load-panel [enabled]="true" [showIndicator]="true" [showPane]="true" [shading]="true"></dxo-load-panel>
-              <dxo-paging [pageSize]="5" [pageIndex]="0"></dxo-paging>
+              <dxo-paging [pageSize]="10" [pageIndex]="0"></dxo-paging>
               <dxo-pager
                 [visible]="true"
                 [showPageSizeSelector]="true"
@@ -288,9 +288,10 @@
                 height="36px"
                 stylingMode="contained"
                 type="default"
-                (onClick)="openSourceTargetPopup()"
+                (onClick)="SaveAllNewCallOff()"
                 text="Add Selected To New Call Off"
                 icon="add"
+                [disabled]="!selectedSourceItems || selectedSourceItems.length === 0"
               ></dx-button>
               <div class="border-t">
                  
@@ -300,10 +301,11 @@
                 height="40px"
                 stylingMode="contained"
                 type="success"
-                (onClick)="openSourceTargetPopup()"
+                (onClick)="AddSelectedToExistingCallOff()"
                 text="Add Selected To Existing Call Off"
                 icon="add"
-              ></dx-button>
+                [disabled]="!selectedSourceItems || selectedSourceItems.length === 0">
+              </dx-button>
             </div>
               <div *ngIf="PartCallOffGridRowData" class="mt-3 mb-2 py-2 px-3 bg-green-50 border border-green-200 rounded text-center text-sm text-green-800">
                 <span class="font-medium">Selected:</span> Call-Off #{{ PartCallOffGridRowData?.callref }}

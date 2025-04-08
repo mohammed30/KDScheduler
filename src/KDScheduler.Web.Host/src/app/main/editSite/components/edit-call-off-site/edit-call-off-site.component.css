@@ -1113,4 +1113,101 @@ dx-button {
   min-height: unset;
   max-height: unset;
 }
+
+/* Improved button styling for call-off assignment */
+::ng-deep .dx-button {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Style for primary action buttons */
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-default {
+  background-color: #0d6efd !important;
+  color: white !important;
+  border: none !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+}
+
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-default:hover:not(.dx-state-disabled) {
+  background-color: #0b5ed7 !important;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  transform: translateY(-1px);
+}
+
+/* Style for success action buttons */
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-success {
+  background-color: #198754 !important;
+  color: white !important;
+  border: none !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+}
+
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-success:hover:not(.dx-state-disabled) {
+  background-color: #157347 !important;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  transform: translateY(-1px);
+}
+
+/* Clear disabled state styling */
+::ng-deep .dx-button.dx-state-disabled {
+  opacity: 0.6 !important;
+  background-color: #6c757d !important;
+  color: white !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* Selection indicator styling */
+.selection-indicator {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  background-color: rgba(13, 110, 253, 0.1);
+  border: 1px solid rgba(13, 110, 253, 0.2);
+  border-radius: 4px;
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+
+.selection-indicator .count {
+  background-color: #0d6efd;
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  font-weight: 500;
+}
+
+/* Special styling for the Add to Existing button section */
+.border-t {
+  margin-top: 10px;
+  padding-top: 10px;
+  position: relative;
+}
+
+.border-t:before {
+  content: "OR";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: white;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+/* Add feedback on selection/hover for grid rows */
+::ng-deep .dx-datagrid-rowsview .dx-row:hover {
+  background-color: rgba(13, 110, 253, 0.05);
+}
+
+::ng-deep .dx-datagrid-rowsview .dx-selection {
+  background-color: rgba(13, 110, 253, 0.15);
+}
   
