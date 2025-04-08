@@ -1,15 +1,56 @@
 .grid-container {
-    height: 400px;
-    overflow-y: auto;
+    height: auto;
+    min-height: 200px;
     display: flex;
     flex-direction: column;
 }
 
 .drawer-content {
     height: 100%;
+    max-height: calc(100vh - 40px);
     overflow-y: auto;
-    padding-right: 8px;
-    padding-bottom: 16px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: #b8c4d2 #edf2f7;
+}
+
+.drawer-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.drawer-content::-webkit-scrollbar-track {
+    background: #edf2f7;
+    border-radius: 8px;
+}
+
+.drawer-content::-webkit-scrollbar-thumb {
+    background-color: #b8c4d2;
+    border-radius: 8px;
+    border: 2px solid #edf2f7;
+}
+
+/* Fix drawer panel container */
+::ng-deep .dx-drawer-panel-content {
+    overflow: hidden !important;
+    height: 100% !important;
+}
+
+::ng-deep .dx-drawer-wrapper {
+    height: 100% !important;
+}
+
+/* Ensure grid containers in drawer don't overflow */
+.drawer-content .source-grid {
+    max-height: 350px;
+    min-height: 200px;
+}
+
+/* Add smooth scrolling for better UX */
+.drawer-content,
+::ng-deep .dx-scrollable-container {
+    scroll-behavior: smooth;
 }
 
 .dx-texteditor {
@@ -39,7 +80,8 @@
 
 /* Fix for drawer content scrolling */
 .dx-drawer-content {
-    overflow: visible;
+    overflow: auto;
+    height: 100%;
 }
 
 /* Ensure toolbar stays fixed at top */
@@ -92,7 +134,7 @@
 
 /* Improve the dx-popup-content for the source-target popup */
 ::ng-deep .source-target-popup .dx-popup-content {
-    padding: 0;
+    padding: 20px;
 }
 
 ::ng-deep .source-target-popup .dx-popup-title {
@@ -108,37 +150,103 @@
 }
 
 .source-target-container {
-    height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 1rem;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
 }
 
-/* Badge styles */
+/* Text Utilities */
+.text-xs {
+    font-size: 0.8rem;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-muted {
+    color: #6c757d;
+}
+
+/* Badge Styles */
 .badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.375rem;
-    font-size: 0.75rem;
-    font-weight: 600;
+    display: inline-block;
+    padding: 0.25em 0.4em;
+    font-size: 0.85em;
+    font-weight: 700;
     line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
 }
 
 .badge-info {
-    background-color: #0d6efd;
-    color: white;
+    color: #fff;
+    background-color: #17a2b8;
 }
 
 .badge-success {
-    background-color: #198754;
-    color: white;
+    color: #fff;
+    background-color: #28a745;
 }
 
 .badge-warning {
+    color: #212529;
     background-color: #ffc107;
-    color: #000;
+}
+
+/* Spacing Utilities */
+.mb-2 {
+    margin-bottom: 0.5rem;
+}
+
+.mb-3 {
+    margin-bottom: 1rem;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem;
+}
+
+.mt-2 {
+    margin-top: 0.5rem;
+}
+
+.mt-4 {
+    margin-top: 1.5rem;
+}
+
+.mr-2 {
+    margin-right: 0.5rem;
+}
+
+/* Grid Style Adjustments */
+dx-data-grid {
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Button Adjustments */
+dx-button {
+    transition: all 0.2s ease;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .source-target-popup .dx-popup-content {
+        padding: 10px;
+    }
+    
+    dx-data-grid {
+        height: 180px !important;
+    }
 }
 
 /* Fix scrolling in DevExtreme components */
@@ -154,11 +262,12 @@
 /* Prevent content overflow in drawer */
 ::ng-deep .dx-drawer-panel-content {
     overflow-x: hidden;
+    overflow-y: hidden;
 }
 
 /* Fix for SweetAlert z-index to ensure it appears above DevExtreme popups */
 ::ng-deep .swal2-high-z-index {
-  z-index: 15000 !important; /* Higher than DevExtreme's z-index */
+  z-index: 20000 !important;
 }
 
 /* Fix for SweetAlert container */
@@ -242,10 +351,6 @@
 
 .text-gray-600 {
   color: #4b5563;
-}
-
-.mb-4 {
-  margin-bottom: 1rem;
 }
 
 .grid {
@@ -504,7 +609,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    max-width: 50%;
+    max-width: 100%;
 }
 
 .grid-panel-content {
@@ -565,8 +670,8 @@
   border: none !important;
   border-radius: 4px !important;
   font-weight: 500 !important;
-  max-width: 250px !important;
-  margin: 12px auto !important;
+ 
+  margin: 3px auto !important;
 }
 
 ::ng-deep .add-to-existing-btn.dx-button.dx-button-mode-contained.dx-button-success:hover:not(.dx-state-disabled) {
@@ -577,5 +682,532 @@
 ::ng-deep .add-to-existing-btn.dx-button.dx-state-disabled {
   opacity: 0.65 !important;
   background-color: #6c757d !important;
+}
+
+/* Assign Services button styling */
+::ng-deep .assign-services-btn.dx-button.dx-button-mode-contained.dx-button-default {
+  background-color: #0d6efd !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+  max-width: 250px !important;
+  margin: 12px auto !important;
+}
+
+::ng-deep .assign-services-btn.dx-button.dx-button-mode-contained.dx-button-default:hover:not(.dx-state-disabled) {
+  background-color: #0b5ed7 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+::ng-deep .assign-services-btn.dx-button.dx-state-disabled {
+  opacity: 0.65 !important;
+  background-color: #6c757d !important;
+}
+
+/* Side-by-side grid layout in source-target popup */
+.grid-layout-container {
+  display: grid;
+  grid-template-columns: 5fr 1fr 5fr;
+  gap: 15px;
+  height: calc(100% - 60px); /* Account for footer actions */
+  width: 100%;
+  overflow: hidden;
+}
+
+.grid-panel {
+  display: flex;
+  flex-direction: column;
+  /* height: 100%; */
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background-color: #fff;
+  padding: 10px;
+}
+
+.source-panel, .target-panel {
+  /* width: calc(50% - 40px); */
+  width: 100%;
+}
+
+.grid-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.panel-header {
+  flex: 0 0 auto;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 8px;
+}
+
+.footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 991px) {
+  .grid-layout-container {
+    flex-direction: column;
+  }
+  
+  .source-panel, .target-panel {
+    width: 100%;
+    margin-bottom: 24px;
+  }
+  
+  .grid-actions {
+    flex-direction: row;
+    width: 100%;
+    margin: 16px 0;
+    justify-content: center;
+  }
+  
+  .grid-actions dx-button {
+    transform: rotate(90deg);
+  }
+}
+
+/* Adjust popup size for better fit */
+.source-target-popup.dx-popup {
+  max-width: 1200px !important;
+}
+
+.source-target-popup .dx-popup-content {
+  padding: 20px !important;
+}
+
+/* Truncated text styling */
+.truncated-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* No data message styling */
+.no-data-info {
+  padding: 20px;
+  text-align: center;
+  background-color: #f9fafb;
+  border-radius: 6px;
+  margin: 20px;
+}
+
+.no-data-info p {
+  margin-bottom: 8px;
+}
+
+.no-data-info .text-sm {
+  font-size: 0.875rem;
+}
+
+.no-data-info .text-gray-700 {
+  color: #374151;
+}
+
+.no-data-info .text-gray-500 {
+  color: #6b7280;
+}
+
+.no-data-info .font-medium {
+  font-weight: 500;
+}
+
+/* Grid Layout Styles */
+.source-target-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.grid-layout-container {
+  display: grid;
+  grid-template-columns: 5fr 1fr 5fr;
+  gap: 15px;
+  height: calc(100% - 60px); /* Account for footer actions */
+  width: 100%;
+  overflow: hidden;
+}
+
+.grid-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background-color: #fff;
+  padding: 10px;
+}
+
+.panel-header {
+  flex: 0 0 auto;
+}
+
+.grid-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+/* Fix for DX grid height issues */
+::ng-deep .dx-datagrid-rowsview {
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+}
+
+/* Fix truncated text in cells */
+.truncated-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Badge styles */
+.badge {
+  display: inline-block;
+  padding: 0.25em 0.4em;
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 0.25rem;
+}
+
+.badge-info {
+  color: #fff;
+  background-color: #17a2b8;
+}
+
+.badge-success {
+  color: #fff;
+  background-color: #28a745;
+}
+
+/* Make dx-popup content scrollable */
+::ng-deep .dx-popup-content {
+  max-height: 100%;
+  overflow: auto;
+}
+
+/* Increase z-index for popups */
+::ng-deep .dx-popup-wrapper {
+  z-index: 1501 !important;
+}
+
+/* Fix for swal alerts in popups */
+.swal2-high-z-index {
+  z-index: 20000 !important;
+}
+
+/* Fix for top-level scrolling */
+::ng-deep .dx-scrollable-container {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* For the source-target-popup */
+.source-target-popup ::ng-deep .dx-popup-content {
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+}
+
+/* Ensure the target data grid scrolls properly */
+#targetGrid {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* For mobile responsiveness */
+@media (max-width: 768px) {
+  .grid-layout-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+  
+  .grid-actions {
+    padding: 10px 0;
+  }
+}
+
+/* Improved grid styling with autoheight */
+.source-grid, .target-grid {
+  min-height: 300px;
+  max-height: 450px;
+  width: 100%;
+}
+
+/* Fix DevExtreme grid auto-height behavior */
+::ng-deep .dx-datagrid-rowsview {
+  min-height: 200px;
+}
+
+/* Enhanced pager styling */
+::ng-deep .dx-pager {
+  background-color: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+  padding: 8px 12px;
+  border-radius: 0 0 4px 4px;
+}
+
+::ng-deep .dx-pager .dx-page {
+  margin: 0 2px;
+  padding: 6px 12px;
+  border-radius: 4px;
+}
+
+::ng-deep .dx-pager .dx-page.dx-selection {
+  background-color: #007bff;
+  color: white;
+}
+
+::ng-deep .dx-pager .dx-pages .dx-navigate-button {
+  font-size: 14px;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  padding: 0;
+  margin: 0 3px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+::ng-deep .dx-pager .dx-page-sizes .dx-page-size {
+  margin: 0 3px;
+  padding: 6px 12px;
+  border-radius: 4px;
+}
+
+::ng-deep .dx-pager .dx-page-sizes .dx-page-size.dx-selection {
+  background-color: #e9ecef;
+}
+
+/* Improved grid panel styling to handle auto-height */
+.grid-panel {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 350px;
+  max-height: 500px;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background-color: #fff;
+  padding: 10px;
+}
+
+/* Ensure the source-target container properly fits the content */
+.source-target-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 15px;
+}
+
+.grid-layout-container {
+  display: grid;
+  grid-template-columns: 5fr 1fr 5fr;
+  gap: 15px;
+  height: auto;
+  min-height: 350px;
+  width: 100%;
+}
+
+/* Make numeric values right-aligned */
+::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex="4"],
+::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex="5"] {
+  text-align: right;
+}
+
+/* Better visibility for column headers */
+::ng-deep .dx-datagrid-headers {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+}
+
+/* Clean row styling */
+::ng-deep .dx-datagrid-rowsview .dx-row {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+::ng-deep .dx-datagrid-rowsview .dx-row:hover:not(.dx-row-focused) {
+  background-color: rgba(0, 123, 255, 0.05);
+}
+
+/* Selected row styling */
+::ng-deep .dx-datagrid-rowsview .dx-selection {
+  background-color: rgba(0, 123, 255, 0.1);
+}
+
+/* Visible Pager info text */
+::ng-deep .dx-pager .dx-info {
+  color: #495057;
+  font-size: 0.875rem;
+}
+
+/* Dynamic grid height styles */
+::ng-deep .dx-datagrid {
+  transition: height 0.3s ease;
+}
+
+/* Remove fixed heights that might interfere with dynamic calculation */
+.source-grid, .target-grid {
+  min-height: unset;
+  max-height: unset;
+  width: 100%;
+}
+
+/* Fix for empty grids to still show properly */
+::ng-deep .dx-datagrid-nodata {
+  padding: 20px;
+  text-align: center;
+  background-color: #f9fafb;
+  border-radius: 6px;
+  margin: 10px;
+}
+
+/* Make sure row heights are consistent for calculations */
+::ng-deep .dx-datagrid-rowsview .dx-row {
+  height: 48px;
+}
+
+/* Fix for grid content ready animation */
+::ng-deep .dx-datagrid-content {
+  overflow: hidden;
+}
+
+/* Adjustment for empty grid state */
+::ng-deep .dx-datagrid-nodata {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ensure grid panel height adjusts to content */
+.grid-panel {
+  height: auto;
+  min-height: unset;
+  max-height: unset;
+}
+
+/* Improved button styling for call-off assignment */
+::ng-deep .dx-button {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Style for primary action buttons */
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-default {
+  background-color: #0d6efd !important;
+  color: white !important;
+  border: none !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+}
+
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-default:hover:not(.dx-state-disabled) {
+  background-color: #0b5ed7 !important;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  transform: translateY(-1px);
+}
+
+/* Style for success action buttons */
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-success {
+  background-color: #198754 !important;
+  color: white !important;
+  border: none !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+}
+
+::ng-deep .dx-button.dx-button-mode-contained.dx-button-success:hover:not(.dx-state-disabled) {
+  background-color: #157347 !important;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  transform: translateY(-1px);
+}
+
+/* Clear disabled state styling */
+::ng-deep .dx-button.dx-state-disabled {
+  opacity: 0.6 !important;
+  background-color: #6c757d !important;
+  color: white !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* Selection indicator styling */
+.selection-indicator {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  background-color: rgba(13, 110, 253, 0.1);
+  border: 1px solid rgba(13, 110, 253, 0.2);
+  border-radius: 4px;
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+
+.selection-indicator .count {
+  background-color: #0d6efd;
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  font-weight: 500;
+}
+
+/* Special styling for the Add to Existing button section */
+.border-t {
+  margin-top: 10px;
+  padding-top: 10px;
+  position: relative;
+}
+
+.border-t:before {
+  content: "OR";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: white;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+/* Add feedback on selection/hover for grid rows */
+::ng-deep .dx-datagrid-rowsview .dx-row:hover {
+  background-color: rgba(13, 110, 253, 0.05);
+}
+
+::ng-deep .dx-datagrid-rowsview .dx-selection {
+  background-color: rgba(13, 110, 253, 0.15);
 }
   

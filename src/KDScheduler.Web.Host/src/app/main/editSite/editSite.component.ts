@@ -1835,7 +1835,7 @@ loadOptions: any = {
         this.plotNames= response.body.result;
         // this.plotNames= this.plotNamestemp.map(x => x.trim());
 
-        console.log('this.plotNamesss', this.plotNames);
+        // console.log('this.plotNamesss', this.plotNames);
       }
     });
   }
