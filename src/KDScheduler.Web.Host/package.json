@@ -6,6 +6,7 @@
   "scripts": {
     "ng": "ng",
     "publish": "gulp build && ng build --configuration production",
+    "publish-win": "npx gulp build && npx ng build --configuration production",
     "lint": "eslint -c .eslintrc.js --ext .ts src",
     "post-publish": "shx mv ./wwwroot/dist/* ./wwwroot/",
     "publish-k8s": "gulp build && ng build --configuration k8s --verbose",
