@@ -1,0 +1,140 @@
+<div class="call-off-container">
+  <!-- Use the reusable sidebar component -->
+  <app-sidebar [otherJobsCount]="1"></app-sidebar>
+
+  <!-- Main content area -->
+  <div class="main-content">
+    <!-- Header -->
+    <header class="call-off-header">
+      <div class="header-title">
+        <h1>{{ callOff?.title || 'Sample Call Off' }}</h1>
+        <span class="call-off-id">{{ callOff?.id || '201' }}</span>
+      </div>
+      <div class="header-amount">
+        <span>£{{ callOff?.amount?.toFixed(2) || '1250.00' }}</span>
+      </div>
+    </header>
+
+    <!-- Main content wrapper -->
+    <div class="content-wrapper">
+      <div class="customer-details">
+        <h2>Customer</h2>
+        <div class="customer-info">
+          <p class="site-location">Site Location</p>
+          <p class="customer-address">{{ callOff?.location?.address || '123 Main St, City' }}</p>
+        </div>
+      </div>
+
+      <!-- Abort visit section -->
+      <div class="abort-visit">
+        <h3>ABORT VISIT?</h3>
+        <div class="abort-reason">
+          <select [(ngModel)]="selectedAbortReason">
+            <option value="">Select a reason</option>
+            <option *ngFor="let reason of abortReasons" [value]="reason">
+              {{ reason }}
+            </option>
+          </select>
+          <button [disabled]="!canAbortVisit()" (click)="abortVisit()">Abort Visit</button>
+        </div>
+      </div>
+
+      <!-- Color options section -->
+      <div class="color-options">
+        <h3>Color Coding</h3>
+        <div class="color-buttons">
+          <button class="color-button" style="background-color: #4CAF50;">Complete</button>
+          <button class="color-button" style="background-color: #FFC107;">In Progress</button>
+          <button class="color-button" style="background-color: #9E9E9E;">Not Started</button>
+          <button class="color-button" style="background-color: #F44336;">Issues</button>
+          <button class="color-button" style="background-color: #2196F3;">Waiting</button>
+        </div>
+      </div>
+
+      <!-- Plots section -->
+      <div class="plots-section">
+        <h3>Plots</h3>
+        <div class="plots-list">
+          <div class="plot-item">
+            <div class="plot-info">
+              <span class="plot-number">P101</span>
+              <span class="plot-tasks">3 tasks</span>
+              <span class="plot-status in-progress">In Progress</span>
+            </div>
+            <button class="plot-abort" (click)="abortPlot({id: '1'})">
+              <i class="fa fa-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other jobs section -->
+      <div class="other-jobs">
+        <h3>Other Jobs at This Site</h3>
+        <button class="view-jobs-button" (click)="viewOtherJobs()">View Jobs</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.call-off-container {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  background-color: #f5f5f5;
+}
+
+.call-off-header {
+  background-color: #cc0000;
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.call-off-id {
+  font-size: 14px;
+  color: #f0f0f0;
+}
+
+.header-amount {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.content-wrapper {
+  padding: 20px;
+}
+
+.customer-details h2 {
+  color: #333;
+  margin-top: 0;
+}
+
+.abort-visit {
+  background-color: #FFEBEE;
+  border-left: 4px solid #F44336;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+
+.abort-visit h3 {
+  color: #D32F2F;
+  margin-top: 0;
+}
+</style> 

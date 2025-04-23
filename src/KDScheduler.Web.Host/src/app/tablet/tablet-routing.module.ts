@@ -1,0 +1,21 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { LoginTabletComponent } from './login/login-tablet.component';
+import { MainComponent } from './main/main.component';
+import { JobDetailsComponent } from './job-details/job-details.component';
+import { CallOffDetailComponent } from './call-off-detail/call-off-detail.component';
+
+const routes: Routes = [
+  { path: '', component: LoginTabletComponent },
+  { path: 'main', component: MainComponent },
+  { path: 'job/:type/:id', component: JobDetailsComponent },
+  { path: 'job-details/:id', component: JobDetailsComponent },
+  { path: 'call-offs/:id', component: CallOffDetailComponent },
+  { path: 'call-offs', redirectTo: 'main', pathMatch: 'full' }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class TabletRoutingModule { } 

@@ -1,0 +1,54 @@
+<div class="contacts-container">
+  <h2>Contacts</h2>
+  
+  <div *ngIf="loading" class="loading-indicator">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Loading contacts...</span>
+  </div>
+  
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+  
+  <div *ngIf="!loading && !error" class="contacts-content">
+    <div class="contacts-table-container">
+      <table class="contacts-table">
+        <!-- Header Row -->
+        <tr class="header-row">
+          <th class="name-cell"></th> <!-- Empty header for name column -->
+          <th class="phone-cell">Phone</th>
+          <th class="email-cell">Email</th>
+        </tr>
+        
+        <!-- Contact Rows -->
+        <tr *ngFor="let contact of staticContacts" class="contact-row">
+          <td class="name-cell">
+            <div class="contact-name" [ngClass]="{'labeled-name': contact.hasLabel}">
+              {{ contact.name }}
+            </div>
+          </td>
+          <td class="phone-cell">
+            <div *ngIf="contact.phoneNumber" class="phone-text">
+              Phone
+            </div>
+            <div *ngIf="!contact.phoneNumber" class="no-data">
+              -
+            </div>
+          </td>
+          <td class="email-cell">
+            <div *ngIf="contact.email">
+              {{ contact.email }}
+            </div>
+            <div *ngIf="!contact.email" class="no-data">
+              -
+            </div>
+          </td>
+        </tr>
+      </table>
+      
+      <div *ngIf="staticContacts.length === 0" class="no-contacts-message">
+        No contacts found for this call-off.
+      </div>
+    </div>
+  </div>
+</div> 

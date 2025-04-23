@@ -1,0 +1,187 @@
+.other-jobs-container {
+  padding: 1rem;
+  
+  .loading-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    
+    span {
+      margin-top: 1rem;
+      color: #666;
+    }
+  }
+  
+  .error-message {
+    display: flex;
+    align-items: center;
+    background-color: #fee;
+    color: #d33;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    
+    mat-icon {
+      margin-right: 0.5rem;
+    }
+  }
+  
+  .other-jobs-content {
+    .other-jobs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      
+      h2 {
+        margin: 0;
+      }
+      
+      .header-actions {
+        display: flex;
+        align-items: center;
+        
+        .filter-field {
+          margin-right: 1rem;
+          width: 250px;
+        }
+      }
+    }
+    
+    .no-jobs-message {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1rem;
+      color: #666;
+      
+      mat-icon {
+        font-size: 48px;
+        height: 48px;
+        width: 48px;
+        margin-bottom: 1rem;
+      }
+    }
+    
+    .jobs-list {
+      mat-expansion-panel {
+        margin-bottom: 0.5rem;
+        
+        mat-panel-title {
+          display: flex;
+          align-items: center;
+          
+          .job-status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+          }
+        }
+        
+        mat-panel-description {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          
+          .job-date {
+            color: #666;
+          }
+          
+          .job-priority {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+          }
+        }
+        
+        .job-details {
+          padding-top: 1rem;
+          
+          .detail-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+            
+            .detail-label {
+              width: 150px;
+              font-weight: 500;
+              color: #666;
+            }
+            
+            .detail-value {
+              flex: 1;
+              
+              &.description {
+                white-space: pre-line;
+              }
+            }
+            
+            .status-badge, .priority-badge {
+              padding: 2px 8px;
+              border-radius: 12px;
+              font-size: 12px;
+              text-transform: uppercase;
+            }
+          }
+          
+          .tasks-section {
+            margin-top: 1.5rem;
+            
+            h3 {
+              margin-bottom: 0.5rem;
+            }
+            
+            .task-item {
+              display: flex;
+              align-items: flex-start;
+              
+              mat-icon {
+                margin-right: 1rem;
+              }
+              
+              .task-description {
+                color: #666;
+                font-size: 14px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Status and priority colors */
+.status-completed {
+  color: #4caf50;
+  background-color: rgba(76, 175, 80, 0.1);
+}
+
+.status-in-progress {
+  color: #2196f3;
+  background-color: rgba(33, 150, 243, 0.1);
+}
+
+.status-scheduled {
+  color: #ff9800;
+  background-color: rgba(255, 152, 0, 0.1);
+}
+
+.priority-high {
+  color: #f44336;
+  background-color: rgba(244, 67, 54, 0.1);
+}
+
+.priority-medium {
+  color: #ff9800;
+  background-color: rgba(255, 152, 0, 0.1);
+}
+
+.priority-low {
+  color: #4caf50;
+  background-color: rgba(76, 175, 80, 0.1);
+} 

@@ -1,0 +1,17 @@
+<div class="sidebar-container">
+  <div class="logo-container">
+    <img src="assets/images/company-logo.png" alt="Company Logo">
+  </div>
+  
+  <div class="nav-list">
+    <a class="nav-item" 
+       *ngFor="let item of navItems"
+       [routerLink]="item.route"
+       routerLinkActive="active">
+      {{item.name}}
+      <span class="badge" *ngIf="item.hasBadge">
+        {{otherJobsCount}}
+      </span>
+    </a>
+  </div>
+</div> 

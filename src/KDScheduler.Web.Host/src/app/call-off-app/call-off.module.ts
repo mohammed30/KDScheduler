@@ -1,0 +1,99 @@
+import { NgModule, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+
+// Angular Material Imports
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatTableModule } from '@angular/material/table';
+import { MatSortModule } from '@angular/material/sort';
+
+// Components
+import { OverviewComponent } from './components/overview/overview.component';
+import { AbortVisitDialogComponent } from './components/abort-visit-dialog/abort-visit-dialog.component';
+import { TaskListComponent } from './components/task-list/task-list.component';
+import { SidebarComponent } from './components/sidebar/sidebar.component';
+import { LayoutComponent } from './components/layout/layout.component';
+import { ContactsComponent } from './components/contacts/contacts.component';
+import { MyNotesComponent } from './components/my-notes/my-notes.component';
+import { CallOffNotesComponent } from './components/call-off-notes/call-off-notes.component';
+import { ExtrasComponent } from './components/extras/extras.component';
+import { OtherJobsComponent } from './components/other-jobs/other-jobs.component';
+import { SignOffComponent } from './components/sign-off/sign-off.component';
+import { CallOffComponent } from './components/call-off/call-off.component';
+
+// Services
+import { CallOffService } from './services/call-off.service';
+
+@NgModule({
+  declarations: [
+    OverviewComponent,
+    AbortVisitDialogComponent,
+    TaskListComponent,
+    SidebarComponent,
+    LayoutComponent,
+    ContactsComponent,
+    MyNotesComponent,
+    CallOffNotesComponent,
+    ExtrasComponent,
+    OtherJobsComponent,
+    SignOffComponent,
+    CallOffComponent
+  ],
+  imports: [
+    CommonModule,
+    RouterModule.forChild([
+      { 
+        path: '', 
+        component: LayoutComponent,
+        children: [
+          { path: 'call-off/:id', component: CallOffComponent },
+          { path: 'overview/:id', redirectTo: 'call-off/:id', pathMatch: 'full' },
+          { path: 'contacts', component: ContactsComponent },
+          { path: 'my-notes', component: MyNotesComponent },
+          { path: 'call-off-notes', component: CallOffNotesComponent },
+          { path: 'extras', component: ExtrasComponent },
+          { path: 'other-jobs', component: OtherJobsComponent },
+          { path: 'sign-off', component: SignOffComponent },
+          { path: '', redirectTo: 'call-off', pathMatch: 'full' }
+        ]
+      }
+    ]),
+    FormsModule,
+    ReactiveFormsModule,
+    HttpClientModule,
+    
+    // Material Modules
+    MatButtonModule,
+    MatCardModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatListModule,
+    MatProgressSpinnerModule,
+    MatSelectModule,
+    MatTabsModule,
+    MatTableModule,
+    MatSortModule
+  ],
+  providers: [
+    CallOffService
+  ],
+  exports: [
+    LayoutComponent,
+    SidebarComponent
+  ],
+  schemas: [NO_ERRORS_SCHEMA]
+})
+export class CallOffModule { } 

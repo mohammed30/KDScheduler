@@ -1,0 +1,84 @@
+<div class="overview-container">
+  <div *ngIf="loading" class="loading-spinner">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading" class="main-content">
+    <!-- Customer Information Section -->
+    <div class="info-section customer-info">
+      <div class="section-header">
+        <h2>Customer Information</h2>
+      </div>
+      <div class="section-content">
+        <h3>{{ customerName }}</h3>
+        <p class="address">{{ customerAddress }}</p>
+        <p class="phone">{{ customerPhone }}</p>
+      </div>
+    </div>
+
+    <!-- Color Selection Section -->
+    <div class="info-section color-section">
+      <div class="section-header">
+        <h2>Color Selection</h2>
+      </div>
+      <div class="section-content color-options">
+        <div *ngFor="let color of colorOptions" 
+            class="color-option" 
+            [style.background-color]="color.backgroundColor"
+            [style.color]="color.textColor"
+            (click)="selectColor(color)">
+          {{ color.name }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Plots Section -->
+    <div class="info-section plots-section">
+      <div class="section-header">
+        <h2>Plots</h2>
+      </div>
+      <div class="section-content">
+        <div class="plots-container">
+          <div *ngFor="let plot of plots" 
+              class="plot-card" 
+              [ngClass]="'status-' + plot.status"
+              (click)="navigateToPlotDetails(plot)">
+            <div class="plot-header">
+              <h3>{{ plot.id }}</h3>
+              <span class="status-indicator">{{ getPlotStatusText(plot.status) }}</span>
+              <button mat-icon-button class="delete-button" (click)="deletePlot(plot, $event)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+            <div class="plot-content">
+              <p>{{ plot.tasks }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other Jobs Section -->
+    <div class="info-section other-jobs">
+      <div class="section-header">
+        <h2>Other Jobs</h2>
+      </div>
+      <div class="section-content">
+        <p>You have {{ otherJobsCount }} other jobs scheduled.</p>
+        <button mat-button color="primary" (click)="navigateToOtherJobs()">
+          View All Jobs
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button mat-raised-button color="warn" (click)="abortVisit()">
+        Abort Visit
+      </button>
+      <button mat-raised-button color="primary" routerLink="/call-off-app/summary">
+        Next Step
+      </button>
+    </div>
+  </div>
+</div> 

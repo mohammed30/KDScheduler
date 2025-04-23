@@ -1,0 +1,39 @@
+<div class="call-off-notes-container">
+  <h2>Call Off Notes</h2>
+  
+  <div *ngIf="loading" class="loading-indicator">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Loading notes...</span>
+  </div>
+  
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+  
+  <div *ngIf="!loading && !error" class="notes-content">
+    <mat-card class="notes-card">
+      <mat-card-header>
+        <mat-card-title>System Notes</mat-card-title>
+        <mat-card-subtitle>Automatically generated notes for this call-off</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="notes-timeline">
+          <div class="timeline-item" *ngFor="let note of notes">
+            <div class="timeline-marker"></div>
+            <div class="timeline-content">
+              <div class="note-header">
+                <span class="note-author">{{ note.author }}</span>
+                <span class="note-date">{{ note.date | date:'medium' }}</span>
+              </div>
+              <p class="note-text">{{ note.text }}</p>
+            </div>
+          </div>
+          
+          <div *ngIf="notes.length === 0" class="no-notes">
+            <p>No system notes available for this call-off.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div> 

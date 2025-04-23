@@ -1,0 +1,111 @@
+<div class="other-jobs-container">
+  <!-- Loading indicator -->
+  <div class="loading-indicator" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Loading other jobs...</span>
+  </div>
+
+  <!-- Error message -->
+  <div class="error-message" *ngIf="error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Main content -->
+  <div class="other-jobs-content" *ngIf="!loading && !error">
+    <div class="other-jobs-header">
+      <h2>Other Jobs</h2>
+      <div class="header-actions">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Filter</mat-label>
+          <input matInput placeholder="Filter jobs" [formControl]="filterControl">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        <button mat-flat-button color="primary" (click)="refresh()">
+          <mat-icon>refresh</mat-icon>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- No jobs message -->
+    <div class="no-jobs-message" *ngIf="jobs.length === 0">
+      <mat-icon>work_off</mat-icon>
+      <p>No other jobs found for this customer.</p>
+    </div>
+
+    <!-- Jobs list -->
+    <div class="jobs-list" *ngIf="jobs.length > 0">
+      <mat-accordion>
+        <mat-expansion-panel *ngFor="let job of filteredJobs">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <div class="job-status-indicator" [ngClass]="'status-' + job.status.toLowerCase()"></div>
+              {{ job.title }}
+            </mat-panel-title>
+            <mat-panel-description>
+              <span class="job-date">{{ job.scheduledDate | date:'MMM d, yyyy' }}</span>
+              <span class="job-priority" [ngClass]="'priority-' + job.priority.toLowerCase()">
+                {{ job.priority }}
+              </span>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <div class="job-details">
+            <div class="detail-row">
+              <span class="detail-label">Plot:</span>
+              <span class="detail-value">{{ job.plotName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Status:</span>
+              <span class="detail-value status-badge" [ngClass]="'status-' + job.status.toLowerCase()">
+                {{ job.status }}
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Priority:</span>
+              <span class="detail-value priority-badge" [ngClass]="'priority-' + job.priority.toLowerCase()">
+                {{ job.priority }}
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Scheduled:</span>
+              <span class="detail-value">{{ job.scheduledDate | date:'MMM d, yyyy' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Estimated Duration:</span>
+              <span class="detail-value">{{ job.estimatedDuration }} minutes</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Assigned To:</span>
+              <span class="detail-value">{{ job.assignedTo }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Created:</span>
+              <span class="detail-value">{{ job.createdAt | date:'MMM d, yyyy' }}</span>
+            </div>
+            <div class="detail-row" *ngIf="job.description">
+              <span class="detail-label">Description:</span>
+              <div class="detail-value description">{{ job.description }}</div>
+            </div>
+            
+            <div class="tasks-section" *ngIf="job.tasks && job.tasks.length > 0">
+              <h3>Tasks</h3>
+              <mat-list>
+                <mat-list-item *ngFor="let task of job.tasks">
+                  <div class="task-item">
+                    <mat-icon matListItemIcon [ngClass]="'status-' + task.status.toLowerCase()">
+                      {{ getTaskStatusIcon(task.status) }}
+                    </mat-icon>
+                    <div matListItemTitle>{{ task.title }}</div>
+                    <div matListItemLine class="task-description">{{ task.description }}</div>
+                  </div>
+                </mat-list-item>
+              </mat-list>
+            </div>
+          </div>
+        </mat-expansion-panel>
+      </mat-accordion>
+    </div>
+  </div>
+</div> 

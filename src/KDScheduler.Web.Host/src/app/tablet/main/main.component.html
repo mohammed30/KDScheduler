@@ -1,0 +1,119 @@
+<div class="tablet-main-container">
+  <div class="tablet-header">
+    <h1>KD Scheduler</h1>
+    <div class="user-info">
+      <span class="welcome-text">Welcome, Admin</span>
+      <button class="logout-button" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+  
+  <div class="tablet-content">
+    <!-- <div class="welcome-card">
+      <h2>Tablet Dashboard</h2>
+      <p>You have successfully logged in with your administrator account.</p>
+      <p><strong>Current time:</strong> {{ currentDateTime | date:'medium' }}</p>
+    </div> -->
+    
+    <div class="dashboard-stats">
+      <!-- <div class="stat-card">
+        <h3>Open Jobs</h3>
+        <div class="stat-value">{{ openJobs.length }}</div>
+      </div> -->
+      <!-- <div class="stat-card">
+        <h3>Completed</h3>
+        <div class="stat-value">{{ completedJobs.length }}</div>
+      </div> -->
+      <!-- <div class="stat-card">
+        <h3>Total</h3>
+        <div class="stat-value">{{ openJobs.length + completedJobs.length }}</div>
+      </div> -->
+    </div>
+    
+    <div class="jobs-container">
+      <dx-tabs
+        [dataSource]="tabs"
+        [selectedIndex]="selectedTabIndex"
+        (onOptionChanged)="selectTab($event)">
+      </dx-tabs>
+      
+      <div class="tab-content" [ngSwitch]="selectedTabIndex">
+        <div *ngSwitchCase="0" class="jobs-list">
+          <h3 class="tab-title">Open Jobs ({{ openJobs.length + callOffs.length }})</h3>
+          
+          <!-- Regular Open Jobs -->
+          <div class="job-card" *ngFor="let job of openJobs" (click)="viewJobDetails('open', job.id)">
+            <div class="job-header">
+              <h4>{{ job.title }}</h4>
+              <span class="job-priority priority-{{ job.priority | lowercase }}">{{ job.priority }}</span>
+            </div>
+            <div class="job-details">
+              <p><i class="fas fa-user"></i> {{ job.customer }}</p>
+              <!-- <p><i class="fas fa-map-marker-alt"></i> {{ job.address }}</p> -->
+              <p><i class="fas fa-calendar-alt"></i> {{ job.scheduled }}</p>
+            </div>
+            <button class="job-action-btn" (click)="viewJobDetails('open', job.id, $event)">View Details</button>
+          </div>
+          
+          <!-- Call-Offs -->
+          <div class="job-card call-off-card" *ngFor="let callOff of callOffs" (click)="viewCallOffDetails(callOff.id)">
+            <div class="job-header">
+              <h4>{{ callOff.title }} <span class="call-off-tag">Call-Off</span></h4>
+              <span class="job-status {{ callOff.status | lowercase | replace:' ':'-' }}">{{ callOff.status }}</span>
+            </div>
+            <div class="job-details">
+              <p><i class="fas fa-user"></i> {{ callOff.customer }}</p>
+              <p><i class="fas fa-building"></i> {{ callOff.location }}</p>
+              <p><i class="fas fa-pound-sign"></i> {{ callOff.amount | currency:'GBP':'symbol':'1.2-2' }}</p>
+            </div>
+            <button class="job-action-btn primary" (click)="viewCallOffDetails(callOff.id, $event)">View Details</button>
+          </div>
+        </div>
+        
+        <div *ngSwitchCase="1" class="jobs-list">
+          <h3 class="tab-title">Completed Jobs ({{ completedJobs.length }})</h3>
+          <div class="job-card" *ngFor="let job of completedJobs" (click)="viewJobDetails('completed', job.id)">
+            <div class="job-header">
+              <h4>{{ job.title }}</h4>
+              <span class="job-status completed">Completed</span>
+            </div>
+            <div class="job-details">
+              <p><i class="fas fa-user"></i> {{ job.customer }}</p>
+              <!-- <p><i class="fas fa-map-marker-alt"></i> {{ job.address }}</p> -->
+              <p><i class="fas fa-check-circle"></i> {{ job.completed }}</p>
+              <p class="job-notes"><i class="fas fa-clipboard"></i> {{ job.notes }}</p>
+            </div>
+            <button class="job-action-btn secondary" (click)="viewJobDetails('completed', job.id, $event)">View Details</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 
+
+<style>
+.call-off-card {
+  border-left: 4px solid #cc0000;
+}
+
+.call-off-tag {
+  background-color: #cc0000;
+  color: white;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* Tab count styling */
+::ng-deep .dx-tab {
+  padding: 8px 16px !important;
+}
+
+::ng-deep .dx-tab-text {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+</style> 

@@ -11,10 +11,19 @@ import { AppComponent } from './app.component';
 import { AppRouteGuard } from './shared/common/auth/auth-route-guard';
 import { NotificationsComponent } from './shared/layout/notifications/notifications.component';
 import { NgxSpinnerService } from 'ngx-spinner';
+import { LoginTabletComponent } from './tablet/login/login-tablet.component';
 
 @NgModule({
   imports: [
     RouterModule.forChild([
+      {
+        path: 'tablet-login',
+        component: LoginTabletComponent,
+      },
+      {
+        path: 'tablet',
+        loadChildren: () => import('app/tablet/tablet.module').then((m) => m.TabletModule),
+      },
       {
         path: 'app',
         component: AppComponent,

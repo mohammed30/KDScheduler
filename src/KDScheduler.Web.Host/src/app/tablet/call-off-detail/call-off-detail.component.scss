@@ -1,0 +1,257 @@
+@import '../../../styles/variables';
+
+.call-off-detail {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  
+  .sidebar {
+    width: 200px;
+    background-color: $sidebar-bg;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    
+    .sidebar-item {
+      padding: 15px;
+      color: $text-light;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+      
+      &.active {
+        border-left-color: $primary-color;
+        background-color: rgba(255, 255, 255, 0.15);
+      }
+    }
+    
+    .back-button {
+      margin-top: auto;
+      background-color: $dark-gray;
+    }
+  }
+  
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    
+    .header {
+      background-color: $primary-color;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      .title {
+        font-size: 1.5rem;
+        font-weight: 500;
+      }
+      
+      .amount {
+        font-size: 1.3rem;
+        font-weight: 500;
+      }
+    }
+    
+    .content-area {
+      padding: 20px;
+      
+      .section-title {
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin-bottom: 10px;
+        color: $dark-gray;
+      }
+      
+      .customer-details {
+        margin-bottom: 20px;
+        
+        .details-container {
+          background-color: white;
+          border-radius: 4px;
+          padding: 15px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .customer-name {
+          font-weight: 500;
+          font-size: 1.1rem;
+          margin-bottom: 5px;
+        }
+      }
+      
+      .abort-visit {
+        margin-bottom: 20px;
+        
+        .abort-container {
+          display: flex;
+          gap: 10px;
+          
+          .abort-select {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid $border-color;
+          }
+          
+          .abort-button {
+            background-color: $danger-color;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 15px;
+            cursor: pointer;
+            
+            &:disabled {
+              background-color: lighten($danger-color, 20%);
+              cursor: not-allowed;
+            }
+          }
+        }
+      }
+      
+      .color-options {
+        margin-bottom: 20px;
+        
+        .color-buttons {
+          display: flex;
+          gap: 10px;
+          flex-wrap: wrap;
+          
+          .color-button {
+            border: none;
+            border-radius: 4px;
+            padding: 8px 15px;
+            color: white;
+            cursor: pointer;
+            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+          }
+        }
+      }
+      
+      .plots-section {
+        margin-bottom: 20px;
+        
+        .plots-container {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+          gap: 15px;
+          
+          .plot-card {
+            background-color: white;
+            border-radius: 4px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            
+            .plot-header {
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 10px;
+              
+              .plot-number {
+                font-weight: 500;
+              }
+              
+              .plot-status {
+                padding: 2px 8px;
+                border-radius: 10px;
+                font-size: 0.8rem;
+                
+                &.completed {
+                  background-color: $success-color;
+                  color: white;
+                }
+                
+                &.in-progress {
+                  background-color: $warning-color;
+                  color: white;
+                }
+                
+                &.not-started {
+                  background-color: $light-gray;
+                  color: $dark-gray;
+                }
+                
+                &.aborted {
+                  background-color: $danger-color;
+                  color: white;
+                }
+              }
+            }
+            
+            .plot-tasks {
+              margin-bottom: 10px;
+              font-size: 0.9rem;
+            }
+            
+            .abort-plot-button {
+              width: 100%;
+              background-color: $light-gray;
+              border: 1px solid $border-color;
+              border-radius: 4px;
+              padding: 6px 10px;
+              cursor: pointer;
+              color: $dark-gray;
+              
+              &:hover {
+                background-color: darken($light-gray, 5%);
+              }
+            }
+          }
+        }
+      }
+      
+      .other-jobs {
+        .view-jobs-button {
+          background-color: $secondary-color;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          padding: 8px 15px;
+          cursor: pointer;
+        }
+      }
+    }
+  }
+}
+
+// Responsive adjustments for tablets
+@media (max-width: 768px) {
+  .call-off-detail {
+    flex-direction: column;
+    
+    .sidebar {
+      width: 100%;
+      height: auto;
+      flex-direction: row;
+      overflow-x: auto;
+      
+      .sidebar-item {
+        border-left: none;
+        border-bottom: 4px solid transparent;
+        
+        &.active {
+          border-left-color: transparent;
+          border-bottom-color: $primary-color;
+        }
+      }
+      
+      .back-button {
+        margin-top: 0;
+        margin-left: auto;
+      }
+    }
+    
+    .plots-section {
+      .plots-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+} 

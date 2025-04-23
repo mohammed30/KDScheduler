@@ -1,9 +1,18 @@
 import { NgModule } from '@angular/core';
 import { NavigationEnd, Router, RouterModule, Routes } from '@angular/router';
 import { AppUiCustomizationService } from '@shared/common/ui/app-ui-customization.service';
+import { LoginTabletComponent } from 'app/tablet/login/login-tablet.component';
 
 const routes: Routes = [
   { path: '', redirectTo: '/app/main/dashboard', pathMatch: 'full' },
+  {
+    path: 'tablet-login',
+    component: LoginTabletComponent,
+  },
+  {
+    path: 'tablet',
+    loadChildren: () => import('app/tablet/tablet.module').then((m) => m.TabletModule),
+  },
   {
     path: 'account',
     loadChildren: () => import('account/account.module').then((m) => m.AccountModule), //Lazy load account module
@@ -44,6 +53,8 @@ export class RootRoutingModule {
       }
 
       if (url.indexOf('/account/') >= 0) {
+        this.setAccountModuleBodyClassInternal();
+      } else if (url.indexOf('/tablet-login') >= 0 || url.indexOf('/tablet/') >= 0) {
         this.setAccountModuleBodyClassInternal();
       } else {
         this.setAppModuleBodyClassInternal();

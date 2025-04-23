@@ -1,0 +1,137 @@
+<div class="job-details-container">
+  <div class="job-details-header">
+    <div class="back-button" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+    <h1>{{ job?.title }}</h1>
+    <div class="refresh-button">
+      <i class="fas fa-sync-alt"></i>
+    </div>
+  </div>
+
+  <div class="job-details-content">
+    <div class="status-bar">
+      <div class="status-indicator {{ currentStatus | lowercase | replace:' ':'-' }}">
+        {{ currentStatus }}
+      </div>
+      <div class="job-id">{{ job?.title }}</div>
+    </div>
+
+    <div class="job-details-card">
+      <h2>Job Information</h2>
+      
+      <div class="info-group">
+        <div class="info-label">Customer</div>
+        <div class="info-value">{{ job?.customer }}</div>
+      </div>
+      
+      <div class="info-group">
+        <div class="info-label">Address</div>
+        <div class="info-value">{{ job?.address }}</div>
+      </div>
+      
+      <div class="info-group">
+        <div class="info-label">Phone</div>
+        <div class="info-value">{{ job?.phone }}</div>
+      </div>
+      
+      <div class="info-group">
+        <div class="info-label">Email</div>
+        <div class="info-value">{{ job?.email }}</div>
+      </div>
+      
+      <div class="info-group" *ngIf="jobType === 'open'">
+        <div class="info-label">Scheduled</div>
+        <div class="info-value">{{ job?.scheduled }}</div>
+      </div>
+      
+      <div class="info-group" *ngIf="jobType === 'completed'">
+        <div class="info-label">Completed</div>
+        <div class="info-value">{{ job?.completed }}</div>
+      </div>
+      
+      <div class="info-group">
+        <div class="info-label">Description</div>
+        <div class="info-value description">{{ job?.description }}</div>
+      </div>
+      
+      <div class="info-group" *ngIf="job?.priority">
+        <div class="info-label">Priority</div>
+        <div class="info-value">
+          <span class="priority priority-{{ job?.priority | lowercase }}">{{ job?.priority }}</span>
+        </div>
+      </div>
+      
+      <div class="info-group">
+        <div class="info-label">Notes</div>
+        <div class="info-value notes">{{ job?.notes }}</div>
+      </div>
+      
+      <div class="info-group" *ngIf="job?.timeSpent">
+        <div class="info-label">Time Spent</div>
+        <div class="info-value">{{ job?.timeSpent }}</div>
+      </div>
+      
+      <div class="info-group" *ngIf="job?.partsUsed">
+        <div class="info-label">Parts Used</div>
+        <div class="info-value">{{ job?.partsUsed }}</div>
+      </div>
+    </div>
+    
+    <!-- Action buttons for open jobs only -->
+    <div class="job-actions" *ngIf="jobType === 'open'">
+      <ng-container [ngSwitch]="currentStatus">
+        <button class="action-button start" *ngSwitchCase="'Not Started'" (click)="startJob()">
+          <i class="fas fa-play"></i> Start Job
+        </button>
+        
+        <button class="action-button complete" *ngSwitchCase="'In Progress'" (click)="requestSignOff()">
+          <i class="fas fa-clipboard-check"></i> Request Sign Off
+        </button>
+        
+        <button class="action-button complete" *ngSwitchCase="'Pending Sign Off'" (click)="completeJob()">
+          <i class="fas fa-check-circle"></i> Complete Job
+        </button>
+        
+        <div class="completed-message" *ngSwitchCase="'Completed'">
+          <i class="fas fa-check-circle"></i> This job has been completed
+        </div>
+      </ng-container>
+    </div>
+    
+    <!-- Status timeline for all jobs -->
+    <div class="status-timeline">
+      <h2>Job Status</h2>
+      <div class="timeline">
+        <div class="timeline-item" 
+             *ngFor="let status of jobStatuses; let i = index"
+             [class.active]="jobStatuses.indexOf(currentStatus) >= i">
+          <div class="timeline-indicator"></div>
+          <div class="timeline-content">
+            <div class="timeline-title">{{ status }}</div>
+            <div class="timeline-date" *ngIf="status === currentStatus">Current Status</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Additional actions -->
+    <div class="additional-actions">
+      <button class="secondary-action">
+        <i class="fas fa-phone"></i> Call Customer
+      </button>
+      <button class="secondary-action">
+        <i class="fas fa-map-marker-alt"></i> Navigate
+      </button>
+      <button class="secondary-action">
+        <i class="fas fa-camera"></i> Add Photo
+      </button>
+      <button class="secondary-action">
+        <i class="fas fa-file-signature"></i> Get Signature
+      </button>
+      <button class="secondary-action primary-highlight" (click)="navigateToCallOffDetail()">
+        <i class="fas fa-clipboard-list"></i> View Call-Off Details
+      </button>
+    </div>
+  </div>
+</div> 

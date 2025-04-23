@@ -458,4 +458,8 @@ onGoButtonClick(): void {
     getPriorityClass(priority: string): string {
       return priority.toLowerCase().replace(/ /g, '.');
     }
+
+    navigateToTabletLogin(): void {
+        this.router.navigate(['/app/tablet/login-tablet']);
+    }
 }

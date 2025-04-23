@@ -1,0 +1,111 @@
+<div class="task-list-container" [ngClass]="{'compact': isCompact}">
+  <!-- Filter tabs -->
+  <div class="filter-tabs" *ngIf="!isCompact">
+    <button 
+      mat-button 
+      [ngClass]="{'active': filter === 'all'}" 
+      (click)="setFilter('all')">
+      All ({{ taskCounts.all }})
+    </button>
+    <button 
+      mat-button 
+      [ngClass]="{'active': filter === 'pending'}" 
+      (click)="setFilter('pending')">
+      Pending ({{ taskCounts.pending }})
+    </button>
+    <button 
+      mat-button 
+      [ngClass]="{'active': filter === 'in-progress'}" 
+      (click)="setFilter('in-progress')">
+      In Progress ({{ taskCounts.inProgress }})
+    </button>
+    <button 
+      mat-button 
+      [ngClass]="{'active': filter === 'completed'}" 
+      (click)="setFilter('completed')">
+      Completed ({{ taskCounts.completed }})
+    </button>
+  </div>
+
+  <!-- No tasks message -->
+  <div *ngIf="filteredTasks.length === 0" class="no-tasks">
+    <mat-icon>assignment</mat-icon>
+    <span>No tasks found for the selected filter</span>
+  </div>
+
+  <!-- Tasks list -->
+  <mat-list class="tasks-list" *ngIf="filteredTasks.length > 0">
+    <mat-list-item 
+      *ngFor="let task of filteredTasks" 
+      class="task-item"
+      (click)="onTaskSelect(task)">
+      
+      <!-- Task Status Indicator -->
+      <div class="task-status-indicator">
+        <span 
+          class="status-dot" 
+          [style.background-color]="getTaskStatusColor(task.status)">
+        </span>
+      </div>
+      
+      <!-- Task Content -->
+      <div class="task-content">
+        <div class="task-header">
+          <span class="task-title">{{ task.title }}</span>
+          <span 
+            class="task-priority" 
+            [ngClass]="getTaskPriorityClass(task.priority)">
+            <mat-icon>{{ getTaskPriorityIcon(task.priority) }}</mat-icon>
+            {{ task.priority }}
+          </span>
+        </div>
+        
+        <div class="task-details">
+          <span *ngIf="!isCompact">{{ task.description }}</span>
+        </div>
+        
+        <div class="task-meta">
+          <span *ngIf="showJobInfo && task.jobId">
+            Job: {{ task.jobId }}
+          </span>
+          <span *ngIf="task.estimatedDuration">
+            Est: {{ task.estimatedDuration }} min
+          </span>
+          <span *ngIf="task.assignedTo">
+            Assigned to: {{ task.assignedTo }}
+          </span>
+          <span *ngIf="task.status">
+            Status: {{ task.status }}
+          </span>
+        </div>
+      </div>
+      
+      <!-- Task Actions -->
+      <div class="task-actions" *ngIf="showControls">
+        <button 
+          mat-icon-button 
+          color="primary" 
+          (click)="onTaskStart(task, $event)"
+          *ngIf="task.status?.toLowerCase() === 'pending'">
+          <mat-icon>play_arrow</mat-icon>
+        </button>
+        
+        <button 
+          mat-icon-button 
+          color="accent" 
+          (click)="onTaskComplete(task, $event)"
+          *ngIf="task.status?.toLowerCase() === 'in progress' || task.status?.toLowerCase() === 'in-progress'">
+          <mat-icon>check</mat-icon>
+        </button>
+        
+        <button 
+          mat-icon-button 
+          color="warn" 
+          (click)="onTaskCancel(task, $event)"
+          *ngIf="task.status?.toLowerCase() !== 'completed' && task.status?.toLowerCase() !== 'cancelled'">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </div>
+    </mat-list-item>
+  </mat-list>
+</div> 

@@ -50,7 +50,11 @@ import { RouterModule } from '@angular/router';
                         loadChildren: () => import('./maint_services/maint_service/maint_service.module').then(m => m.Maint_serviceModule),
                         data: { permission: 'Pages.Maint_service' }
                     },
-                
+                    {
+                        path: 'call-off',
+                        loadChildren: () => import('../call-off-app/call-off.module').then(m => m.CallOffModule),
+                        data: { permission: 'Pages.Calloff' }
+                    },
        
           { path: '', redirectTo: 'mainPage', pathMatch: 'full' },
           { path: '**', redirectTo: 'mainPage' }, // Redirect any unknown routes to mainPage

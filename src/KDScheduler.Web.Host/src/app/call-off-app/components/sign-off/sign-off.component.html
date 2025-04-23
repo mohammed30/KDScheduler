@@ -1,0 +1,104 @@
+<div class="sign-off-container">
+  <h2>Job Sign Off</h2>
+
+  <div class="loading-container" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading visit details...</p>
+  </div>
+
+  <div class="error-message" *ngIf="error">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <div class="no-visit-message" *ngIf="!loading && !error && !currentVisit">
+    <mat-icon>info</mat-icon>
+    <span>No active visit found. Please start a visit from the Overview page.</span>
+  </div>
+
+  <form [formGroup]="signOffForm" (ngSubmit)="submit()" *ngIf="!loading && !error && currentVisit">
+    <div class="form-section">
+      <h3 class="section-title">Customer Information</h3>
+      <div class="form-row">
+        <p><strong>Customer:</strong> {{ customerInfo?.name }}</p>
+        <p><strong>Address:</strong> {{ customerInfo?.address }}</p>
+        <p><strong>Contact:</strong> {{ customerInfo?.contactPerson }}</p>
+        <p><strong>Phone:</strong> {{ customerInfo?.phone }}</p>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 class="section-title">Completed Jobs</h3>
+      <div class="completed-jobs">
+        <div *ngIf="completedJobs.length === 0" class="no-jobs">
+          No completed jobs for this visit.
+        </div>
+        <div *ngFor="let job of completedJobs" class="job-item">
+          <div class="job-title">{{ job.title }}</div>
+          <div class="job-description" *ngIf="job.description">{{ job.description }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 class="section-title">Sign Off Details</h3>
+      
+      <div class="form-row">
+        <mat-form-field class="full-width">
+          <mat-label>Customer Representative Name</mat-label>
+          <input matInput formControlName="customerRepName" required>
+          <mat-error *ngIf="signOffForm.get('customerRepName')?.invalid && signOffForm.get('customerRepName')?.touched">
+            Customer representative name is required
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-checkbox formControlName="hasIssues">
+          Were there any issues or concerns?
+        </mat-checkbox>
+      </div>
+
+      <div class="form-row issues-section" *ngIf="signOffForm.get('hasIssues')?.value">
+        <mat-form-field class="full-width">
+          <mat-label>Describe Issues or Concerns</mat-label>
+          <textarea matInput formControlName="issuesDescription" rows="4"></textarea>
+          <mat-error *ngIf="signOffForm.get('issuesDescription')?.invalid && signOffForm.get('issuesDescription')?.touched">
+            Issues description is required
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field class="full-width">
+          <mat-label>Additional Comments</mat-label>
+          <textarea matInput formControlName="comments" rows="4"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 class="section-title">Customer Signature</h3>
+      <p>Please sign below to confirm completion of the listed work.</p>
+      
+      <div class="signature-container">
+        <!-- <canvas #signaturePad></canvas>
+        <div class="signature-actions">
+          <button type="button" mat-button color="primary" (click)="clearSignature()">
+            Clear Signature
+          </button>
+        </div> -->
+      </div>
+   
+    </div>
+
+    <div class="actions">
+      <button type="button" mat-stroked-button (click)="cancel()">
+        Cancel
+      </button>
+      <button type="submit" mat-raised-button color="primary" [disabled]="submitInProgress">
+        <mat-spinner diameter="20" *ngIf="submitInProgress"></mat-spinner>
+      </button>
+    </div>
+  </form>
+</div> 

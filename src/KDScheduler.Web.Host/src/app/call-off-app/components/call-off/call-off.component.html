@@ -1,0 +1,92 @@
+<div class="call-off-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-indicator">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Loading call-off data...</span>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+  
+  <!-- Content when loaded -->
+  <div *ngIf="!loading && !error" class="call-off-content">
+    <!-- Call-Off Header -->
+    <div class="call-off-header">
+      <div class="call-off-info">
+        <h1>Call-Off #{{ callOff?.id }}</h1>
+        <div class="call-off-details">
+          <div class="detail-item">
+            <mat-icon>business</mat-icon>
+            <span>{{ callOff?.location?.name }}</span>
+          </div>
+          <div class="detail-item">
+            <mat-icon>place</mat-icon>
+            <span>{{ callOff?.location?.address }}</span>
+          </div>
+          <div class="detail-item">
+            <mat-icon>schedule</mat-icon>
+            <span>Status: <strong class="status-badge">{{ callOff?.status }}</strong></span>
+          </div>
+          <div class="detail-item">
+            <mat-icon>payments</mat-icon>
+            <span>Amount: <strong>£{{ callOff?.amount?.toFixed(2) }}</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button 
+          mat-raised-button 
+          color="primary"
+          [disabled]="callOff?.status !== 'Pending'" 
+          (click)="startVisit()">
+          <mat-icon>play_arrow</mat-icon> Start Visit
+        </button>
+        <button 
+          mat-raised-button 
+          color="accent"
+          [disabled]="callOff?.status !== 'In Progress'" 
+          (click)="completeVisit()">
+          <mat-icon>check</mat-icon> Complete Visit
+        </button>
+        <button 
+          mat-raised-button 
+          color="warn"
+          [disabled]="callOff?.status !== 'In Progress'" 
+          (click)="abortVisit()">
+          <mat-icon>cancel</mat-icon> Abort Visit
+        </button>
+        <button mat-icon-button (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Plot Information -->
+    <mat-card class="plots-card">
+      <mat-card-header>
+        <mat-card-title>Plots</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="plots-list">
+          <div *ngFor="let plot of callOff?.plots" class="plot-item">
+            <div class="plot-info">
+              <h3>Plot {{ plot.number }}</h3>
+              <div class="plot-details">
+                <span class="status-badge">{{ plot.status }}</span>
+                <span class="tasks-count">{{ plot.tasks }} tasks</span>
+              </div>
+            </div>
+            <button mat-icon-button color="primary" [routerLink]="['/plot', plot.id]">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </div>
+          <div *ngIf="!callOff?.plots?.length" class="no-plots">
+            No plots found for this call-off.
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div> 

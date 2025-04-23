@@ -1,0 +1,363 @@
+.call-off-container {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Sidebar styles */
+.sidebar {
+  width: 250px;
+  height: 100%;
+  background-color: #f5f5f5;
+  border-right: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.logo {
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.logo img {
+  max-width: 100%;
+  height: auto;
+}
+
+.sidebar nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar nav ul li {
+  padding: 15px;
+  cursor: pointer;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.sidebar nav ul li.active {
+  background-color: #cc0000;
+  color: white;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 15px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.back-button {
+  width: 100%;
+  padding: 10px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.back-button:hover {
+  background-color: #e0e0e0;
+}
+
+/* Main content styles */
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  background-color: #f5f5f5;
+}
+
+header.call-off-header {
+  background-color: #cc0000;
+  color: white;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.call-off-id {
+  font-size: 14px;
+  color: #f0f0f0;
+  margin-left: 5px;
+}
+
+.header-amount {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.content-wrapper {
+  padding: 20px;
+}
+
+/* Customer details styles */
+.customer-details {
+  background-color: white;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.customer-details h2 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.site-location {
+  font-weight: bold;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.customer-address {
+  color: #757575;
+  font-size: 14px;
+}
+
+/* Abort visit section */
+.abort-visit {
+  background-color: #FFEBEE;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  border-left: 4px solid #F44336;
+}
+
+.abort-visit h3 {
+  color: #D32F2F;
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.abort-reason {
+  display: flex;
+  gap: 10px;
+}
+
+.abort-reason select {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  color: #333;
+  font-size: 14px;
+}
+
+.abort-reason button {
+  background-color: #ddd;
+  color: #666;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.abort-reason button:not(:disabled) {
+  background-color: #F44336;
+  color: white;
+}
+
+.abort-reason button:disabled {
+  cursor: not-allowed;
+}
+
+/* Color options styles */
+.color-options {
+  background-color: white;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.color-options h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-weight: normal;
+}
+
+.color-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.color-button {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Plots section styles */
+.plots-section {
+  background-color: white;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.plots-section h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-weight: normal;
+}
+
+.plots-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.plot-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.plot-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.plot-number {
+  font-weight: bold;
+  min-width: 60px;
+}
+
+.plot-tasks {
+  color: #757575;
+  font-size: 14px;
+}
+
+.plot-status {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.completed {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.in-progress {
+  background-color: #FFC107;
+  color: black;
+}
+
+.not-started {
+  background-color: #9E9E9E;
+  color: white;
+}
+
+.issues {
+  background-color: #F44336;
+  color: white;
+}
+
+.waiting {
+  background-color: #2196F3;
+  color: white;
+}
+
+.plot-abort {
+  background-color: #F44336;
+  color: white;
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* Other jobs section */
+.other-jobs {
+  background-color: white;
+  padding: 15px;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.other-jobs h3 {
+  margin: 0;
+  color: #333;
+  font-weight: normal;
+}
+
+.view-jobs-button {
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .call-off-container {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  
+  .sidebar nav ul {
+    display: flex;
+  }
+  
+  .sidebar nav ul li {
+    border-bottom: none;
+    border-right: 1px solid #e0e0e0;
+  }
+  
+  .sidebar-footer {
+    display: none;
+  }
+  
+  .plot-info {
+    gap: 10px;
+  }
+} 

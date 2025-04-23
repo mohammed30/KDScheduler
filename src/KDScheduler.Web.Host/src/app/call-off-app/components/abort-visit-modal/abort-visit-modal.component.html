@@ -1,0 +1,14 @@
+<h2 mat-dialog-title>Select a Reason:</h2>
+
+<mat-dialog-content class="dialog-content">
+  <mat-radio-group [(ngModel)]="selectedReason" class="radio-group">
+    <mat-radio-button *ngFor="let reason of abortReasons" [value]="reason" class="radio-button">
+      {{ reason }}
+    </mat-radio-button>
+  </mat-radio-group>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancelClick()">CANCEL</button>
+  <button mat-raised-button color="warn" [disabled]="!selectedReason" (click)="onConfirmClick()">CONFIRM</button>
+</mat-dialog-actions> 

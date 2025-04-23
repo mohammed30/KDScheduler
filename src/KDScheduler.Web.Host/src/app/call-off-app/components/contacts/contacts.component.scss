@@ -1,0 +1,140 @@
+.contacts-container {
+  width: 100%;
+  padding: 0;
+  background-color: #f5f5f5;
+}
+
+.contacts-table {
+  width: 100%;
+  border-collapse: collapse;
+  
+  .header-row {
+    background-color: #f5f5f5;
+    
+    th {
+      padding: 16px;
+      text-align: left;
+      font-weight: 500;
+      color: #666;
+      border-bottom: 1px solid #ddd;
+    }
+  }
+  
+  .contact-row {
+    background-color: white;
+    
+    td {
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+  
+  .name-cell {
+    width: 30%;
+  }
+  
+  .phone-cell, .email-cell {
+    width: 35%;
+  }
+}
+
+.contact-name {
+  font-weight: 500;
+  color: #d32f2f; /* Red color for all names to match screenshot */
+  
+  &.labeled-name {
+    font-weight: 700;
+  }
+}
+
+.phone-text {
+  color: #d32f2f; /* Red text for "Phone" */
+}
+
+.no-data {
+  color: #bdbdbd;
+  font-style: italic;
+}
+
+.no-contacts-message {
+  text-align: center;
+  color: #757575;
+  padding: 32px 0;
+  font-style: italic;
+}
+
+.loading-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 40px 0;
+  
+  span {
+    margin-top: 10px;
+    color: #666;
+  }
+}
+
+.error-message {
+  background-color: #ffebee;
+  color: #c62828;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  
+  &::before {
+    content: '⚠️';
+    margin-right: 10px;
+  }
+}
+
+.contacts-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contacts-table-container {
+  width: 100%;
+  overflow-x: auto;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  background: white;
+}
+
+.contact-role {
+  color: #757575;
+  font-size: 13px;
+}
+
+.phone-container {
+  display: flex;
+  align-items: center;
+  
+  .call-button {
+    margin-left: 8px;
+    
+    &:hover {
+      background-color: rgba(63, 81, 181, 0.1);
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .contacts-container {
+    padding: 12px;
+  }
+  
+  .contacts-table {
+    th.mat-header-cell,
+    td.mat-cell {
+      padding: 12px 8px;
+    }
+  }
+} 
