@@ -1,39 +1,104 @@
 <div class="call-off-notes-container">
-  <h2>Call Off Notes</h2>
-  
-  <div *ngIf="loading" class="loading-indicator">
-    <mat-spinner diameter="40"></mat-spinner>
-    <span>Loading notes...</span>
+  <div class="header-bar">
+    <div class="back-button">
+      <a href="javascript:void(0)" onclick="history.back()">
+        <i class="arrow-left">←</i>
+      </a>
+    </div>
+    <h1>Site Notes</h1>
   </div>
-  
-  <div *ngIf="error" class="error-message">
-    {{ error }}
-  </div>
-  
-  <div *ngIf="!loading && !error" class="notes-content">
-    <mat-card class="notes-card">
-      <mat-card-header>
-        <mat-card-title>System Notes</mat-card-title>
-        <mat-card-subtitle>Automatically generated notes for this call-off</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="notes-timeline">
-          <div class="timeline-item" *ngFor="let note of notes">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <div class="note-header">
-                <span class="note-author">{{ note.author }}</span>
-                <span class="note-date">{{ note.date | date:'medium' }}</span>
-              </div>
-              <p class="note-text">{{ note.text }}</p>
-            </div>
-          </div>
-          
-          <div *ngIf="notes.length === 0" class="no-notes">
-            <p>No system notes available for this call-off.</p>
-          </div>
+
+  <div class="notes-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-indicator">
+      <div>Loading notes...</div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="error-message">
+      {{error}}
+    </div>
+
+    <!-- Content when loaded -->
+    <div *ngIf="!loading && !error">
+      <!-- Site Notes Section -->
+      <div class="notes-section">
+        <h2 class="section-header">Site Notes</h2>
+        <div class="note-item" *ngIf="siteData">
+          <textarea 
+            [(ngModel)]="siteData.notes_site" 
+            name="siteNotes"
+            class="notes-textarea"
+            rows="12"
+            spellcheck="true"
+            placeholder="Enter site notes...">
+          </textarea>
+          <div class="note-text">Site Information</div>
         </div>
-      </mat-card-content>
-    </mat-card>
+      </div>
+
+      <!-- External Frames Section -->
+      <div class="notes-section">
+        <h2 class="section-header">External Frames</h2>
+        <div class="note-item" *ngIf="siteData">
+          <textarea
+            [(ngModel)]="siteData.notes_ext_frames"
+            name="extFramesNotes" 
+            class="notes-textarea"
+            rows="8"
+            spellcheck="true"
+            placeholder="Enter external frames notes...">
+          </textarea>
+        </div>
+      </div>
+
+      <!-- Internal Frames Section -->
+      <div class="notes-section">
+        <h2 class="section-header">Internal Frames</h2>
+        <div class="note-item" *ngIf="siteData">
+          <textarea
+            [(ngModel)]="siteData.notes_int_frames"
+            name="intFramesNotes" 
+            class="notes-textarea"
+            rows="8"
+            spellcheck="true"
+            placeholder="Enter internal frames notes...">
+          </textarea>
+        </div>
+      </div>
+
+      <!-- Sanitary Section -->
+      <div class="notes-section">
+        <h2 class="section-header">Sanitary</h2>
+        <div class="note-item" *ngIf="siteData">
+          <textarea
+            [(ngModel)]="siteData.notes_Sanitary"
+            name="sanitaryNotes"
+            class="notes-textarea"
+            rows="8"
+            spellcheck="true"
+            placeholder="Enter sanitary notes...">
+          </textarea>
+        </div>
+      </div>
+
+      <!-- Part L Skirting Section -->
+      <div class="notes-section">
+        <h2 class="section-header">Part L Skirting</h2>
+        <div class="note-item" *ngIf="siteData">
+          <textarea
+            [(ngModel)]="siteData.notes_part_skiting"
+            name="skirtingNotes"
+            class="notes-textarea"
+            rows="8"
+            spellcheck="true"
+            placeholder="Enter part L skirting notes...">
+          </textarea>
+          <!-- <div class="note-text">Notes for Part L Skirting</div> -->
+        </div>
+      </div>
+
+      <!-- <pre>{{ siteData | json }}</pre> -->
+    </div>
   </div>
-</div> 
+</div>

@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
-
+import { TabletServiceProxy } from '../../../tablet/services/tablet.service';
 export interface Contact {
   id: string;
   name: string;
@@ -15,11 +15,12 @@ export interface Contact {
 @Component({
   selector: 'app-contacts',
   templateUrl: './contacts.component.html',
-  styleUrls: ['./contacts.component.scss']
+  styleUrls: ['./contacts.component.scss'],
+  providers: [TabletServiceProxy]
 })
 export class ContactsComponent implements OnInit {
-  callOffId: string = '107132';
-  loading = false; // Set to false to skip loading state
+  callOffId: string = '546';
+  loading = true;
   error: string = null;
   
   displayedColumns: string[] = ['name', 'phoneNumber', 'email'];
@@ -27,43 +28,52 @@ export class ContactsComponent implements OnInit {
   
   @ViewChild(MatSort) sort: MatSort;
 
-  staticContacts: Contact[] = [
-    {
-      id: '1',
-      name: 'Bethany (Office)',
-      phoneNumber: '07700 900123',
-      email: 'beth@kirbyproseal.co.uk',
-      isEmergency: false,
-      hasLabel: true
-    },
-    {
-      id: '2',
-      name: 'Mike - Site Manager',
-      phoneNumber: '07700 900456',
-      email: 'mike@kirbyproseal.co.uk',
-      isEmergency: false,
-      hasLabel: true
-    },
-    {
-      id: '3',
-      name: 'Sarah - Admin',
-      phoneNumber: '',
-      email: 'sarah@kirbyproseal.co.uk',
-      isEmergency: false,
-      hasLabel: true
-    }
-  ];
+  
+  siteContacts: Contact[] = [];
 
-  constructor() {}
+  constructor(private _TabletServiceProxy: TabletServiceProxy) {}
 
   ngOnInit(): void {
-    // Use static data instead of loading from service
-    this.dataSource = new MatTableDataSource(this.staticContacts);
-    
-    // Mark names with labels
-    this.staticContacts.forEach(contact => {
-      contact.hasLabel = contact.name.includes('(') || contact.name.includes('-');
-    });
+    this.GetSiteContact(this.callOffId);
+  }
+
+  GetSiteContact(siteid: string) {
+    this._TabletServiceProxy
+      .GetSiteContact(siteid)
+      .pipe()
+      .subscribe({
+        next: (response) => {
+          const itemsArray = response.body.result.items;
+          // Map the site contacts to our Contact interface
+          this.siteContacts = itemsArray.map((item) => {
+            const contact = item.site_Contact;
+            return {
+              id: contact.Site_Contact_id.toString(),
+              name: contact.fullName.trim(),
+              role: contact.position.trim(),
+              phoneNumber: contact.telephone.trim(),
+              email: contact.email.trim(),
+              hasLabel: contact.position && contact.position.trim().length > 0
+            };
+          });
+          
+          // Update the data source with the site contacts
+          this.dataSource = new MatTableDataSource(this.siteContacts);
+          this.loading = false;
+          
+          // Fall back to static contacts if no site contacts are found
+          if (this.siteContacts.length === 0) {
+            // this.dataSource = new MatTableDataSource(this.staticContacts);
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching contacts:', err);
+          this.error = 'Failed to load contacts. Please try again.';
+          this.loading = false;
+          // Fall back to static contacts
+          // this.dataSource = new MatTableDataSource(this.staticContacts);
+        }
+      });
   }
 
   /**
@@ -73,4 +83,4 @@ export class ContactsComponent implements OnInit {
     // Implement call functionality or integration
     console.log(`Calling ${phoneNumber}`);
   }
-} 
+}  

@@ -3,10 +3,10 @@ import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
-import { forNext } from '@lib/smart-ngrx';
 import { CallOffService } from '../../services/call-off.service';
 import { Customer, Plot, Color, Job } from '../../models/call-off.models';
 import { AbortVisitModalComponent } from '../../components/abort-visit-modal/abort-visit-modal.component';
+import { AbortVisitRequest } from '../../models/call-off.models';
 
 @Component({
   selector: 'app-overview',
@@ -14,6 +14,15 @@ import { AbortVisitModalComponent } from '../../components/abort-visit-modal/abo
   styleUrls: ['./overview.component.scss']
 })
 export class OverviewComponent implements OnInit, OnDestroy {
+navigateToOtherJobs() {
+throw new Error('Method not implemented.');
+}
+getPlotStatusText(arg0: any) {
+throw new Error('Method not implemented.');
+}
+navigateToPlotDetails(_t33: any) {
+throw new Error('Method not implemented.');
+}
   loading = true;
   customerName = '';
   customerAddress = '';
@@ -23,6 +32,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
   plots: Plot[] = [];
   otherJobsCount = 0;
   private subscriptions = new Subscription();
+colorOptions: any;
 
   constructor(
     private callOffService: CallOffService,
@@ -41,16 +51,15 @@ export class OverviewComponent implements OnInit, OnDestroy {
   loadData(): void {
     this.loading = true;
     
-    const customerSub = this.callOffService.getCustomerInfo()
+    const customerId = '1'; // Replace with actual ID from routing or state
+    
+    const customerSub = this.callOffService.getCustomerInfo(customerId)
       .pipe(finalize(() => {
         const colorsSub = this.callOffService.getColors()
           .pipe(finalize(() => {
-            const plotsSub = this.callOffService.getPlots()
+            const plotsSub = this.callOffService.getPlots(customerId)
               .pipe(finalize(() => {
-                const otherJobsSub = this.callOffService.getOtherJobsCount()
-                  .pipe(finalize(() => this.loading = false))
-                  .subscribe(count => this.otherJobsCount = count);
-                this.subscriptions.add(otherJobsSub);
+                this.loading = false;
               }))
               .subscribe(plots => this.plots = plots);
             this.subscriptions.add(plotsSub);
@@ -69,7 +78,6 @@ export class OverviewComponent implements OnInit, OnDestroy {
 
   selectColor(color: Color): void {
     this.selectedColor = color;
-    this.callOffService.setSelectedColor(color);
   }
 
   getStatusClass(plot: Plot): string {
@@ -88,7 +96,6 @@ export class OverviewComponent implements OnInit, OnDestroy {
   }
 
   selectPlot(plot: Plot): void {
-    this.callOffService.setSelectedPlot(plot);
     this.router.navigate(['/call-off/tasks']);
   }
 
@@ -111,7 +118,15 @@ export class OverviewComponent implements OnInit, OnDestroy {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.callOffService.abortVisit().subscribe(() => {
+        const request: AbortVisitRequest = {
+          visitId: '1', // Replace with actual visit ID
+          reasonId: result, // Changed from 'reason' to 'reasonId'
+          notes: '',
+          abortedBy: 'current-user', // Add missing property
+          abortedAt: new Date() // Add missing property
+        };
+        
+        this.callOffService.abortVisit(request).subscribe(() => {
           this.router.navigate(['/']);
         });
       }

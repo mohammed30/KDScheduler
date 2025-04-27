@@ -13,14 +13,18 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTableModule } from '@angular/material/table';
 import { MatSortModule } from '@angular/material/sort';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatChipsModule } from '@angular/material/chips';
 
 // Components
 import { OverviewComponent } from './components/overview/overview.component';
 import { AbortVisitDialogComponent } from './components/abort-visit-dialog/abort-visit-dialog.component';
+import { AbortVisitModalComponent } from './components/abort-visit-modal/abort-visit-modal.component';
 import { TaskListComponent } from './components/task-list/task-list.component';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { LayoutComponent } from './components/layout/layout.component';
@@ -39,6 +43,7 @@ import { CallOffService } from './services/call-off.service';
   declarations: [
     OverviewComponent,
     AbortVisitDialogComponent,
+    AbortVisitModalComponent,
     TaskListComponent,
     SidebarComponent,
     LayoutComponent,
@@ -82,10 +87,13 @@ import { CallOffService } from './services/call-off.service';
     MatInputModule,
     MatListModule,
     MatProgressSpinnerModule,
+    MatRadioModule,
     MatSelectModule,
     MatTabsModule,
     MatTableModule,
-    MatSortModule
+    MatSortModule,
+    MatBadgeModule,
+    MatChipsModule
   ],
   providers: [
     CallOffService

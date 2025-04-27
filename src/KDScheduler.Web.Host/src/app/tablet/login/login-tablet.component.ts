@@ -1,6 +1,8 @@
 import { Component, Injector, OnInit } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { Router } from '@angular/router';
+import { LoginService } from '@account/login/login.service';
+import { AuthenticateModel } from '@shared/service-proxies/service-proxies';
 
 @Component({
   selector: 'app-login-tablet',
@@ -14,13 +16,15 @@ export class LoginTabletComponent extends AppComponentBase implements OnInit {
   
   constructor(
     injector: Injector,
-    private router: Router
+    private router: Router,
+    public loginService: LoginService
   ) {
     super(injector);
   }
 
   ngOnInit(): void {
-    // Initialization logic here
+    // Initialize the login service
+    this.loginService.init();
   }
 
   login(): void {
@@ -29,29 +33,32 @@ export class LoginTabletComponent extends AppComponentBase implements OnInit {
       return;
     }
     
-    // Static credentials check
-    if (this.username !== 'admin' || this.password !== '123qwe') {
-      this.message.error('Invalid credentials. Please try with username: admin, password: 123qwe');
-      return;
-    }
-    
     this.submitting = true;
+    this.showMainSpinner();
     
-    // Simulate login success with static credentials
-    setTimeout(() => {
-      this.notify.success('Login successful!');
-      
-      // Check current URL to determine correct navigation
-      const currentUrl = window.location.pathname;
-      if (currentUrl.includes('/tablet-login')) {
-        // If we're at the root tablet-login path
-        this.router.navigate(['/tablet/main']);
-      } else {
-        // If we're inside the tablet module
-        this.router.navigate(['/main']);
-      }
-      
-      this.submitting = false;
-    }, 800);
+    // Use the same authentication model and service as the regular login
+    this.loginService.authenticateModel = new AuthenticateModel();
+    this.loginService.authenticateModel.userNameOrEmailAddress = this.username;
+    this.loginService.authenticateModel.password = this.password;
+    this.loginService.authenticateModel.rememberClient = this.loginService.rememberMe;
+    
+    this.loginService.authenticate(
+      () => {
+        this.submitting = false;
+        this.hideMainSpinner();
+      },
+      this.getTabletRedirectUrl(),
+      null // No captcha response for tablet login
+    );
+  }
+
+  private getTabletRedirectUrl(): string {
+    // Determine the correct redirect URL for tablet login
+    const currentUrl = window.location.pathname;
+    if (currentUrl.includes('/tablet-login')) {
+      return '/tablet/main';
+    } else {
+      return '/main';
+    }
   }
 } 

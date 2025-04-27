@@ -15,30 +15,33 @@
       <table class="contacts-table">
         <!-- Header Row -->
         <tr class="header-row">
-          <th class="name-cell"></th> <!-- Empty header for name column -->
+          <th class="name-cell">Name</th>
           <th class="phone-cell">Phone</th>
           <th class="email-cell">Email</th>
         </tr>
         
         <!-- Contact Rows -->
-        <tr *ngFor="let contact of staticContacts" class="contact-row">
+        <tr *ngFor="let contact of dataSource.data" class="contact-row">
           <td class="name-cell">
             <div class="contact-name" [ngClass]="{'labeled-name': contact.hasLabel}">
               {{ contact.name }}
+              <div *ngIf="contact.role" class="contact-role">
+                {{ contact.role }}
+              </div>
             </div>
           </td>
           <td class="phone-cell">
-            <div *ngIf="contact.phoneNumber" class="phone-text">
-              Phone
-            </div>
+            <a *ngIf="contact.phoneNumber" class="phone-link" (click)="callContact(contact.phoneNumber)">
+              {{ contact.phoneNumber }}
+            </a>
             <div *ngIf="!contact.phoneNumber" class="no-data">
               -
             </div>
           </td>
           <td class="email-cell">
-            <div *ngIf="contact.email">
+            <a *ngIf="contact.email" class="email-link" href="mailto:{{ contact.email }}">
               {{ contact.email }}
-            </div>
+            </a>
             <div *ngIf="!contact.email" class="no-data">
               -
             </div>
@@ -46,7 +49,7 @@
         </tr>
       </table>
       
-      <div *ngIf="staticContacts.length === 0" class="no-contacts-message">
+      <div *ngIf="dataSource.data.length === 0" class="no-contacts-message">
         No contacts found for this call-off.
       </div>
     </div>

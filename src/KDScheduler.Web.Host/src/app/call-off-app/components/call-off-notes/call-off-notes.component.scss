@@ -1,10 +1,73 @@
 .call-off-notes-container {
-  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   
-  h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    color: #333;
+  .header-bar {
+    background-color: #e74c3c;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    color: white;
+    
+    .back-button {
+      margin-right: 16px;
+      
+      a {
+        color: white;
+        text-decoration: none;
+        font-size: 24px;
+        
+        .arrow-left {
+          font-style: normal;
+        }
+      }
+    }
+    
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+    }
+  }
+  
+  .notes-content {
+    flex: 1;
+    padding: 16px;
+    background-color: #f5f5f5;
+    overflow-y: auto;
+  }
+  
+  .notes-section {
+    margin-bottom: 24px;
+    
+    .section-header {
+      color: #3498db;
+      font-size: 18px;
+      margin: 0 0 12px 0;
+      font-weight: 500;
+    }
+    
+    .note-item {
+      margin-bottom: 12px;
+      
+      .note-text {
+        font-size: 16px;
+        color: #333;
+        margin: 8px 0;
+        white-space: pre-line;
+      }
+    }
+  }
+  
+  // Style for DevExtreme text areas when added
+  ::ng-deep .dx-textarea {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    
+    &.dx-state-focused {
+      border-color: #3498db;
+    }
   }
 }
 
@@ -26,11 +89,6 @@
   padding: 15px;
   border-radius: 4px;
   margin-bottom: 20px;
-}
-
-.notes-content {
-  display: flex;
-  flex-direction: column;
 }
 
 .notes-card {
@@ -102,4 +160,19 @@
   padding: 20px 0;
   text-align: center;
   color: #757575;
+}
+
+.notes-textarea {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  
+  &:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 3px rgba(52, 152, 219, 0.3);
+  }
 } 

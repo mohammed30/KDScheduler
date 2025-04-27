@@ -1,57 +1,29 @@
 <div class="my-notes-container">
-  <h2>My Notes</h2>
+  <h1 class="notes-title">My Notes</h1>
   
-  <div *ngIf="loading" class="loading-indicator">
-    <mat-spinner diameter="40"></mat-spinner>
-    <span>Loading notes...</span>
-  </div>
-  
-  <div *ngIf="error" class="error-message">
-    {{ error }}
-  </div>
-  
-  <div *ngIf="!loading && !error" class="notes-content">
-    <!-- Add new note form -->
-    <mat-card class="note-form-card">
-      <mat-card-header>
-        <mat-card-title>Add Note</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <form [formGroup]="noteForm" (ngSubmit)="saveNote()">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Enter your note</mat-label>
-            <textarea matInput formControlName="noteText" rows="3" placeholder="Type your note here..."></textarea>
-            <mat-error *ngIf="noteForm.get('noteText').hasError('required')">
-              Note text is required
-            </mat-error>
-          </mat-form-field>
-          <button mat-raised-button color="primary" type="submit" [disabled]="noteForm.invalid || saving">
-            <mat-icon>save</mat-icon> Save Note
-          </button>
-        </form>
-      </mat-card-content>
-    </mat-card>
+  <div class="notes-content">
+    <div class="notes-instruction">
+      <p>Add any notes for the Call Off below</p>
+    </div>
     
-    <!-- Notes list -->
-    <div class="notes-list">
-      <mat-card class="note-card" *ngFor="let note of notes">
-        <mat-card-content>
-          <div class="note-header">
-            <div class="note-meta">
-              <span class="note-author">{{ note.author }}</span>
-              <span class="note-date">{{ note.date | date:'medium' }}</span>
-            </div>
-            <button mat-icon-button color="warn" (click)="deleteNote(note.id)">
-              <mat-icon>delete</mat-icon>
-            </button>
-          </div>
-          <p class="note-text">{{ note.text }}</p>
-        </mat-card-content>
-      </mat-card>
-      
-      <div *ngIf="notes.length === 0" class="no-notes">
-        <p>No notes found. Add your first note above.</p>
-      </div>
+    <div class="notes-input-container">
+      <textarea 
+        [(ngModel)]="noteText" 
+        name="noteText"
+        class="notes-textarea"
+        placeholder="Type your notes here...">
+      </textarea>
+    </div>
+    
+    <div class="button-container">
+      <button class="touch-button save-button" (click)="saveNote()">
+        <span class="button-icon">✓</span>
+        Save
+      </button>
+      <button class="touch-button cancel-button" (click)="cancelNote()">
+        <span class="button-icon">✕</span>
+        Cancel
+      </button>
     </div>
   </div>
 </div> 

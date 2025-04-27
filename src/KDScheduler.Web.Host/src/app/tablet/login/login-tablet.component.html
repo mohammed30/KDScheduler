@@ -13,7 +13,7 @@
         id="username"
         class="form-control"
         [(ngModel)]="username"
-        placeholder="admin"
+        placeholder="Username or Email"
         autocomplete="username"
         autocorrect="off"
         autocapitalize="none"
@@ -27,9 +27,22 @@
         id="password"
         class="form-control"
         [(ngModel)]="password"
-        placeholder="123qwe"
+        placeholder="Password"
         autocomplete="current-password"
       />
+    </div>
+    
+    <div class="remember-me mb-4">
+      <label class="form-check form-check-custom form-check-solid">
+        <input 
+          type="checkbox" 
+          class="form-check-input" 
+          [(ngModel)]="loginService.rememberMe" 
+          name="rememberMe">
+        <span class="form-check-label">
+          {{ 'RememberMe' | localize }}
+        </span>
+      </label>
     </div>
     
     <div class="button-container">
@@ -42,10 +55,26 @@
       </button>
     </div>
     
-    <!-- <div class="additional-links">
-      <a routerLink="/account/login" class="standard-login-link">
-        <i class="fas fa-desktop"></i> Standard Login
-      </a> -->
-    <!-- </div> -->
+    <!-- External login providers when applicable -->
+    <div 
+      class="mt-4 external-providers"
+      *ngIf="(loginService.externalLoginProviders.length > 0)"
+    >
+      <div class="divider">
+        <span>{{ 'LoginWith' | localize }}</span>
+      </div>
+      
+      <div class="provider-buttons">
+        <a 
+          *ngFor="let provider of loginService.externalLoginProviders"
+          class="provider-btn"
+          (click)="loginService.externalAuthenticate(provider)"
+          title="{{ provider.name }}"
+        >
+          <i class="fab fa-{{ provider.icon }}"></i>
+          {{ provider.name }}
+        </a>
+      </div>
+    </div>
   </div>
 </div> 

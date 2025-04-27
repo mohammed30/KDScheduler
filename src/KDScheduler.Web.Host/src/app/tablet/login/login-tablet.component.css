@@ -145,4 +145,80 @@
   .tablet-login-form {
     max-width: 500px;
   }
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+}
+
+.form-check-input {
+  margin-right: 8px;
+  width: 18px;
+  height: 18px;
+}
+
+.form-check-label {
+  font-size: 15px;
+  color: #495057;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.divider span {
+  padding: 0 0.75rem;
+  color: #6c757d;
+  font-size: 14px;
+}
+
+.external-providers {
+  margin-top: 1.5rem;
+}
+
+.provider-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.provider-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border-radius: 5px;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  color: #495057;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.provider-btn i {
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+.provider-btn:hover {
+  background-color: #e9ecef;
 } 

@@ -29,7 +29,7 @@
       <div class="abort-visit">
         <h3>ABORT VISIT?</h3>
         <div class="abort-reason">
-          <select [(ngModel)]="selectedAbortReason">
+          <select [(ngModel)]="selectedAbortReason" name="abortReason">
             <option value="">Select a reason</option>
             <option *ngFor="let reason of abortReasons" [value]="reason">
               {{ reason }}

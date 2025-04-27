@@ -15,7 +15,8 @@ export class MyNotesComponent implements OnInit {
   error: string = null;
   noteForm: FormGroup;
   notes: any[] = [];
-
+  noteText: string = '';
+  height = 90;
   constructor(
     private route: ActivatedRoute,
     private callOffService: CallOffService,
@@ -49,22 +50,27 @@ export class MyNotesComponent implements OnInit {
   }
 
   saveNote(): void {
-    if (this.noteForm.valid) {
+    if (this.noteText && this.noteText.trim()) {
       this.saving = true;
-      const noteText = this.noteForm.get('noteText').value;
       
       // Here we would send to the server
       // For now, just add to the local array
       this.notes.unshift({
         id: this.notes.length + 1,
-        text: noteText,
+        text: this.noteText,
         date: new Date(),
         author: 'John Doe'
       });
       
-      this.noteForm.reset();
+      // Reset the text area
+      this.noteText = '';
       this.saving = false;
     }
+  }
+
+  cancelNote(): void {
+    // Clear the text area
+    this.noteText = '';
   }
 
   deleteNote(noteId: number): void {

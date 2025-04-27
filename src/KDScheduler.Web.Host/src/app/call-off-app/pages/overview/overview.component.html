@@ -1,7 +1,7 @@
 <div class="overview-container">
-  <div *ngIf="loading" class="loading-spinner">
+  <!-- <div *ngIf="loading" class="loading-spinner">
     <mat-spinner diameter="40"></mat-spinner>
-  </div>
+  </div> -->
 
   <div *ngIf="!loading" class="main-content">
     <!-- Customer Information Section -->
@@ -41,13 +41,13 @@
         <div class="plots-container">
           <div *ngFor="let plot of plots" 
               class="plot-card" 
-              [ngClass]="'status-' + plot.status"
+              [class]="'status-' + plot.status"
               (click)="navigateToPlotDetails(plot)">
             <div class="plot-header">
               <h3>{{ plot.id }}</h3>
               <span class="status-indicator">{{ getPlotStatusText(plot.status) }}</span>
               <button mat-icon-button class="delete-button" (click)="deletePlot(plot, $event)">
-                <mat-icon>delete</mat-icon>
+                <!-- <mat-icon>delete</mat-icon> -->
               </button>
             </div>
             <div class="plot-content">

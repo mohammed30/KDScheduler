@@ -31,7 +31,7 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [
-    AppComponent
+    // Remove AppComponent from here
   ],
   imports: [
     BrowserModule,
@@ -54,7 +54,7 @@ const routes: Routes = [
     MatTableModule
   ],
   providers: [],
-  bootstrap: [AppComponent],
+  // Remove AppComponent from bootstrap
   schemas: [CUSTOM_ELEMENTS_SCHEMA] // Allow any web component
 })
 export class AppModule { } 

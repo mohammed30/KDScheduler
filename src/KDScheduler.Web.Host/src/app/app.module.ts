@@ -96,6 +96,9 @@ import { AddFromDifferentTenantModalComponent } from './shared/layout/chat/add-f
 import { FriendsLookupTableComponent } from './shared/layout/chat/friends-lookup-table.component';
 import { TabletModule } from './tablet/tablet.module';
 import { LoginTabletComponent } from './tablet/login/login-tablet.component';
+import { LocalStorageService } from '@shared/utils/local-storage.service';
+import { ScriptLoaderService } from '@shared/utils/script-loader.service';
+import { OAuthModule } from 'angular-oauth2-oidc';
 
 @NgModule({
   declarations: [
@@ -170,6 +173,8 @@ import { LoginTabletComponent } from './tablet/login/login-tablet.component';
     LinkedAccountService,
     UserNotificationHelper,
     ChatSignalrService,
+    LocalStorageService,
+    ScriptLoaderService,
     {
       provide: APP_INITIALIZER,
       useFactory: appInitializerFactory,
@@ -205,6 +210,7 @@ import { LoginTabletComponent } from './tablet/login/login-tablet.component';
     SubheaderModule,
     ChangeProfilePictureModalModule,
     TabletModule,
+    OAuthModule.forRoot(),
   ],
 })
 export class AppModule {}

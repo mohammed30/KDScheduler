@@ -1445,10 +1445,6 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<GetCalloffForViewDto>(results.Count, results);
     }
 
-
-
-
-
     public virtual async Task<PagedResultDto<GetPlotForViewDto>> GetPloteDetails(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
@@ -1500,6 +1496,168 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
 
         return new PagedResultDto<GetPlotForViewDto>(totalCount, results);
+    }
+
+
+    public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetOpenedJobs(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+        var filteredPlot = _plotServiceRepository
+          .GetAll()
+          .Where(x => x.assignedid == 18
+                   && x.status != 10
+                   && x.scheduled.Year == 2021
+                   && x.scheduled.Month == 5)
+          .OrderBy(o => o.plotid);
+
+        var pagedAndFilteredPlot = filteredPlot;
+        var Plot =
+            from o in pagedAndFilteredPlot
+            select new
+            {
+                //o.Id,
+                o.Id,
+                o.siteid,
+                o.callref,
+                o.plotid,
+                o.status,
+                o.deleted,
+
+            };
+
+        var totalCount = await filteredPlot.CountAsync();
+
+        var dbList = await Plot.ToListAsync();
+        var results = new List<GetPlotServiceForViewDto>();
+        foreach (var o in dbList)
+        {
+            var res = new GetPlotServiceForViewDto()
+            {
+                PlotService = new Plot_serviceDto
+                {
+                    id = o.Id,
+                    siteid = o.siteid,
+                    plotid = o.plotid,
+
+                    status = o.status,
+                    deleted = o.deleted,
+
+
+                },
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
+    }
+    public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetCompletedJobs(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+        var filteredPlot = _plotServiceRepository
+          .GetAll()
+          .Where(x => x.assignedid == 18
+                   && x.status == 10
+                   && x.scheduled.Year == 2021
+                   && x.scheduled.Month == 5)
+          .OrderBy(o => o.plotid);
+         
+        var pagedAndFilteredPlot = filteredPlot;
+        var Plot =
+            from o in pagedAndFilteredPlot
+            select new
+            {
+                //o.Id,
+                o.Id,
+                o.siteid,
+                o.callref,
+                o.plotid,
+                o.status,
+                o.deleted,
+          
+            };
+
+        var totalCount = await filteredPlot.CountAsync();
+
+        var dbList = await Plot.ToListAsync();
+        var results = new List<GetPlotServiceForViewDto>();
+        foreach (var o in dbList)
+        {
+            var res = new GetPlotServiceForViewDto()
+            {
+                PlotService = new Plot_serviceDto
+                {
+                    id = o.Id,
+                    siteid = o.siteid,
+                    plotid=o.plotid,
+             
+                    status = o.status,
+                    deleted = o.deleted,
+                
+              
+                },
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
+    }
+    public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteNotes(string siteId)
+    {
+        int inSiteId = Convert.ToInt32(siteId);
+        var filteredNotes = _siteRepository
+          .GetAll()
+          .Where(x => x.Id == inSiteId
+                   && x.deleted == false);
+
+
+        var pagedAndFilteredNotes = filteredNotes;
+        var Plot =
+            from o in pagedAndFilteredNotes
+            select new
+            {
+                //o.Id,
+                o.Id,
+                o.notes_ext_frames,
+                o.notes_int_frames,
+                o.notes_part_skiting,
+                o.notes_preplaster,
+                o.notes_Sanitary,
+                o.notes_site,
+                o.calloff_notice,
+                o.notes_internal,
+                o.deleted,
+
+            };
+
+        var totalCount = await filteredNotes.CountAsync();
+
+        var dbList = await Plot.ToListAsync();
+        var results = new List<Sites.Dtos.GetSiteForViewDto>();
+        foreach (var o in dbList)
+        {
+            var res = new Sites.Dtos.GetSiteForViewDto()
+            {
+                Site = new SiteDto
+                {
+                    Id = o.Id,
+                    notes_preplaster = o.notes_preplaster,
+                    notes_ext_frames=o.notes_ext_frames,
+                    notes_int_frames = o.notes_int_frames,
+                    notes_Sanitary= o.notes_Sanitary,
+                    notes_part_skiting=o.notes_part_skiting,
+                    notes_site=o.notes_site,
+                    notes_internal=o.notes_internal,
+                    calloff_notice=o.calloff_notice,
+                    deleted = o.deleted,
+                },
+            };
+
+            results.Add(res);
+        }
+
+        return new PagedResultDto<Sites.Dtos.GetSiteForViewDto>(totalCount, results);
     }
     public virtual async Task<PagedResultDto<GetCalloffForViewDto>> GetSitePartCompleteById(string siteid)
     {

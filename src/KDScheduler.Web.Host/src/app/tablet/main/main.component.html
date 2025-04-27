@@ -40,51 +40,81 @@
       
       <div class="tab-content" [ngSwitch]="selectedTabIndex">
         <div *ngSwitchCase="0" class="jobs-list">
-          <h3 class="tab-title">Open Jobs ({{ openJobs.length + callOffs.length }})</h3>
+          <h3 class="tab-title">Open Jobs ({{ OpenedJobs?.length || 0 }})</h3>
           
-          <!-- Regular Open Jobs -->
-          <div class="job-card" *ngFor="let job of openJobs" (click)="viewJobDetails('open', job.id)">
+          <!-- Loading indicator while jobs are being fetched -->
+          <div *ngIf="!OpenedJobs || OpenedJobs.length === 0" class="no-jobs-message">
+            <i class="fas fa-spinner fa-pulse"></i> Loading open jobs...
+          </div>
+          
+          <!-- Regular Open Jobs from API -->
+          <div class="job-card" *ngFor="let job of OpenedJobs" (click)="viewJobDetails('open', job.plotService_id)">
             <div class="job-header">
-              <h4>{{ job.title }}</h4>
-              <span class="job-priority priority-{{ job.priority | lowercase }}">{{ job.priority }}</span>
+              <h4>Service ID: {{ job.plotService_id }}</h4>
+              <span class="job-priority" [ngClass]="'priority-' + (job.priority || 'medium').toString().toLowerCase()">
+                {{ job.priority ? 'Priority ' + job.priority : 'Open' }}
+              </span>
             </div>
             <div class="job-details">
-              <p><i class="fas fa-user"></i> {{ job.customer }}</p>
-              <!-- <p><i class="fas fa-map-marker-alt"></i> {{ job.address }}</p> -->
-              <p><i class="fas fa-calendar-alt"></i> {{ job.scheduled }}</p>
+              <p *ngIf="job.service_name"><i class="fas fa-tools"></i> {{ job.service_name || 'Service' }}</p>
+              <p *ngIf="job.fullName"><i class="fas fa-user"></i> {{ job.fullName }}</p>
+              <p *ngIf="job.plotid"><i class="fas fa-home"></i> Plot ID: {{ job.plotid }}</p>
+              <p *ngIf="job.scheduled && job.scheduled !== '0001-01-01T00:00:00'">
+                <i class="fas fa-calendar-alt"></i> {{ job.scheduled | date:'medium' }}
+              </p>
+              <p *ngIf="job.description" class="job-notes">
+                <i class="fas fa-clipboard"></i> {{ job.description }}
+              </p>
             </div>
-            <button class="job-action-btn" (click)="viewJobDetails('open', job.id, $event)">View Details</button>
+            <button class="job-action-btn primary" (click)="viewCallOffDetails(job.plotService_id, $event)">View Details</button>
+
+         
           </div>
           
           <!-- Call-Offs -->
-          <div class="job-card call-off-card" *ngFor="let callOff of callOffs" (click)="viewCallOffDetails(callOff.id)">
-            <div class="job-header">
-              <h4>{{ callOff.title }} <span class="call-off-tag">Call-Off</span></h4>
-              <span class="job-status {{ callOff.status | lowercase | replace:' ':'-' }}">{{ callOff.status }}</span>
+          <div *ngIf="callOffs && callOffs.length > 0">
+            <div class="job-card call-off-card" *ngFor="let callOff of callOffs" (click)="viewCallOffDetails(callOff.id)">
+              <div class="job-header">
+                <h4>{{ callOff.title }} <span class="call-off-tag">Call-Off</span></h4>
+                <span class="job-status {{ callOff.status | lowercase | replace:' ':'-' }}">{{ callOff.status }}</span>
+              </div>
+              <div class="job-details">
+                <p><i class="fas fa-user"></i> {{ callOff.customer }}</p>
+                <p><i class="fas fa-building"></i> {{ callOff.location }}</p>
+                <p><i class="fas fa-pound-sign"></i> {{ callOff.amount | currency:'GBP':'symbol':'1.2-2' }}</p>
+              </div>
+              <button class="job-action-btn primary" (click)="viewCallOffDetails(callOff.id, $event)">View Details</button>
             </div>
-            <div class="job-details">
-              <p><i class="fas fa-user"></i> {{ callOff.customer }}</p>
-              <p><i class="fas fa-building"></i> {{ callOff.location }}</p>
-              <p><i class="fas fa-pound-sign"></i> {{ callOff.amount | currency:'GBP':'symbol':'1.2-2' }}</p>
-            </div>
-            <button class="job-action-btn primary" (click)="viewCallOffDetails(callOff.id, $event)">View Details</button>
           </div>
         </div>
         
         <div *ngSwitchCase="1" class="jobs-list">
-          <h3 class="tab-title">Completed Jobs ({{ completedJobs.length }})</h3>
-          <div class="job-card" *ngFor="let job of completedJobs" (click)="viewJobDetails('completed', job.id)">
+          <h3 class="tab-title">Completed Jobs ({{ CompletedJobs.length }})</h3>
+          
+          <!-- Loading indicator while jobs are being fetched -->
+          <div *ngIf="CompletedJobs.length === 0" class="no-jobs-message">
+            <i class="fas fa-spinner fa-pulse"></i> Loading completed jobs...
+          </div>
+          
+          <div class="job-card" *ngFor="let job of CompletedJobs" (click)="viewJobDetails('completed', job.plotService_id)">
             <div class="job-header">
-              <h4>{{ job.title }}</h4>
+              <h4>Service ID: {{ job.plotService_id }}</h4>
               <span class="job-status completed">Completed</span>
             </div>
             <div class="job-details">
-              <p><i class="fas fa-user"></i> {{ job.customer }}</p>
-              <!-- <p><i class="fas fa-map-marker-alt"></i> {{ job.address }}</p> -->
-              <p><i class="fas fa-check-circle"></i> {{ job.completed }}</p>
-              <p class="job-notes"><i class="fas fa-clipboard"></i> {{ job.notes }}</p>
+              <p *ngIf="job.service_name"><i class="fas fa-tools"></i> {{ job.service_name || 'Service' }}</p>
+              <p *ngIf="job.fullName"><i class="fas fa-user"></i> {{ job.fullName }}</p>
+              <p *ngIf="job.plotid"><i class="fas fa-home"></i> Plot ID: {{ job.plotid }}</p>
+              <p *ngIf="job.completed && job.completed !== '0001-01-01T00:00:00'">
+                <i class="fas fa-check-circle"></i> {{ job.completed | date:'medium' }}
+              </p>
+              <p *ngIf="job.description" class="job-notes">
+                <i class="fas fa-clipboard"></i> {{ job.description }}
+              </p>
             </div>
-            <button class="job-action-btn secondary" (click)="viewJobDetails('completed', job.id, $event)">View Details</button>
+            <button class="job-action-btn secondary" (click)="viewJobDetails('completed', job.plotService_id, $event)">
+              View Details
+            </button>
           </div>
         </div>
       </div>
@@ -105,6 +135,13 @@
   border-radius: 4px;
   margin-left: 8px;
   vertical-align: middle;
+}
+
+.no-jobs-message {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  font-size: 1rem;
 }
 
 /* Tab count styling */

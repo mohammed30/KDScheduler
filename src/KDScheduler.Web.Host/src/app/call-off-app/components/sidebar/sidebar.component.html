@@ -6,8 +6,8 @@
   <div class="nav-list">
     <a class="nav-item" 
        *ngFor="let item of navItems"
-       [routerLink]="item.route"
-       routerLinkActive="active">
+       (click)="navigateTo(item.route)"
+       [class.active]="router.url.includes(item.route)">
       {{item.name}}
       <span class="badge" *ngIf="item.hasBadge">
         {{otherJobsCount}}

@@ -219,19 +219,25 @@
   text-transform: uppercase;
 }
 
-.priority-high {
-  background-color: #ffebee;
-  color: #d32f2f;
+.priority-0, .priority-low {
+  background-color: #e8f5e9;
+  color: #2e7d32;
 }
 
-.priority-medium {
+.priority-1, .priority-medium {
   background-color: #fff8e1;
   color: #ff8f00;
 }
 
-.priority-low {
-  background-color: #e8f5e9;
-  color: #2e7d32;
+.priority-2, .priority-high {
+  background-color: #ffebee;
+  color: #d32f2f;
+}
+
+.priority-3, .priority-urgent {
+  background-color: #d32f2f;
+  color: white;
+  font-weight: bold;
 }
 
 .job-status {
@@ -278,9 +284,13 @@
 }
 
 .job-notes {
+  grid-column: 1 / -1;
   font-style: italic;
-  color: #888;
-  font-size: 0.85rem;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .job-action-btn {
@@ -310,6 +320,20 @@
   background-color: #007bff;
   color: white;
   border: none;
+}
+
+/* Add a light background to job cards to differentiate sections */
+.job-card .job-details {
+  background-color: #f9f9f9;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+
+/* Style for empty jobs */
+.no-jobs-message i {
+  margin-right: 8px;
+  color: #007bff;
 }
 
 /* Tablet Size (768px and up) */
