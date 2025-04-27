@@ -63,7 +63,8 @@ import { CallOffService } from './services/call-off.service';
         component: LayoutComponent,
         children: [
           { path: 'call-off/:id', component: CallOffComponent },
-          { path: 'overview/:id', redirectTo: 'call-off/:id', pathMatch: 'full' },
+          { path: 'overview/:callref', component: OverviewComponent },
+          { path: 'overview', redirectTo: 'call-off', pathMatch: 'full' },
           { path: 'contacts', component: ContactsComponent },
           { path: 'my-notes', component: MyNotesComponent },
           { path: 'call-off-notes', component: CallOffNotesComponent },

@@ -34,6 +34,19 @@ export class CallOffService {
     );
   }
 
+  // New method to get customer info by call reference
+  getCustomerInfoByCallRef(callref: string): Observable<Customer> {
+    return this.http.get<{ result: Customer }>(`${this.apiEndpoint}/GetCustomerInfoByCallRef`, {
+      params: { callref }
+    }).pipe(
+      map(response => response.result),
+      catchError(error => {
+        console.error('Error fetching customer info by call ref:', error);
+        return throwError(() => new Error('Failed to load customer information using call reference'));
+      })
+    );
+  }
+
   // Plot methods
   getPlots(customerId: string): Observable<Plot[]> {
     return this.http.get<{ result: Plot[] }>(`${this.apiEndpoint}/GetPlots`, {
@@ -43,6 +56,19 @@ export class CallOffService {
       catchError(error => {
         console.error('Error fetching plots:', error);
         return throwError(() => new Error('Failed to load plots'));
+      })
+    );
+  }
+
+  // New method to get plots by call reference
+  getPlotsByCallRef(callref: string): Observable<Plot[]> {
+    return this.http.get<{ result: Plot[] }>(`${this.apiEndpoint}/GetPlotsByCallRef`, {
+      params: { callref }
+    }).pipe(
+      map(response => response.result),
+      catchError(error => {
+        console.error('Error fetching plots by call ref:', error);
+        return throwError(() => new Error('Failed to load plots using call reference'));
       })
     );
   }

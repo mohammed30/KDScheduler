@@ -83,7 +83,7 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
           const itemsArray = response.body.result.items;
           // Map the completed jobs data
           this.CompletedJobs = itemsArray.map((item) => item.plotService);
-          
+          console.log(this.CompletedJobs, 'CompletedJobs');
           // Update tab counts after data is loaded
           this.updateTabCounts();
         },
@@ -102,9 +102,17 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
       .pipe()
       .subscribe({
         next: (response) => {
+          console.log(response, 'response');
           const itemsArray = response.body.result.items;
-          this.OpenedJobs = itemsArray.map((item) => item.plotService);
+          this.OpenedJobs = itemsArray;
           
+          // Log to verify call ref and date scheduled fields
+          if (this.OpenedJobs.length > 0) {
+            console.log('Sample job data - Call Ref:', this.OpenedJobs[0].callref);
+            console.log('Sample job data - Date Scheduled:', this.OpenedJobs[0].datescheduled);
+          }
+          
+          console.log(this.OpenedJobs, 'OpenedJobs');
           // Update tab counts after data is loaded
           this.updateTabCounts();
         },
@@ -136,7 +144,18 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
       event.stopPropagation(); // Prevent the card click from triggering when button is clicked
     }
     
-    this.router.navigate(['/tablet/call-offs', id]);
+    // Find the job using the id to get its call reference
+    const job = this.OpenedJobs.find(j => j.plotService_id === id);
+    
+    if (job && job.callref) {
+      // If job has a call reference, navigate to overview with that reference
+      console.log(`Navigating to overview with call ref: ${job.callref}`);
+      this.router.navigate(['/call-off-app/overview', job.callref]);
+    } else {
+      // Fall back to the original navigation if no call reference is found
+      console.log(`Navigating to call-off details with ID: ${id}`);
+      this.router.navigate(['/tablet/call-offs', id]);
+    }
   }
 
   logout(): void {

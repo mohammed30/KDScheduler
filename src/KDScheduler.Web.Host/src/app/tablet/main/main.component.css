@@ -440,4 +440,23 @@
   .tab-title {
     grid-column: span 2;
   }
+}
+
+.job-ref, .job-date {
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.job-ref {
+  color: #1e88e5;
+}
+
+.job-date {
+  color: #43a047;
+}
+
+.job-ref i, .job-date i {
+  width: 18px;
+  text-align: center;
+  margin-right: 5px;
 } 

@@ -11,6 +11,7 @@ import {
 } from '../../models/call-off.models';
 import { MatDialog } from '@angular/material/dialog';
 import { AbortVisitDialogComponent } from '../abort-visit-dialog/abort-visit-dialog.component';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-overview',
@@ -19,7 +20,12 @@ import { AbortVisitDialogComponent } from '../abort-visit-dialog/abort-visit-dia
 })
 export class OverviewComponent implements OnInit, OnDestroy {
   customerId: string;
+  callOffId: string; // Added for compatibility
   customer: Customer;
+  customerName: string = '';
+  customerAddress: string = '';
+  customerPhone: string = '';
+  colors: any[] = [];
   plots: Plot[] = [];
   jobs: Job[] = [];
   currentVisit: VisitDetails;
@@ -36,14 +42,19 @@ export class OverviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.customerId = this.route.snapshot.paramMap.get('id');
-    if (!this.customerId) {
-      this.error = 'Customer ID is required';
-      this.loading = false;
-      return;
-    }
-
-    this.loadCustomerData();
+    // Extract callref from the route params instead of id
+    this.route.params.subscribe(params => {
+      const callref = params['callref'];
+      if (callref) {
+        console.log('Loading data for call reference:', callref);
+        this.customerId = callref; // Store callref as customerId for compatibility
+        this.loadData(callref);
+      } else {
+        console.error('No call reference provided in route');
+        this.error = 'No call reference provided';
+        this.loading = false;
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -51,40 +62,73 @@ export class OverviewComponent implements OnInit, OnDestroy {
     this.destroyed$.complete();
   }
 
-  loadCustomerData(): void {
+  loadData(callref: string): void {
     this.loading = true;
     this.error = null;
-
-    // Get customer info
-    this.callOffService.getCustomerInfo(this.customerId)
-      .pipe(takeUntil(this.destroyed$))
+    console.log(`Loading data for call reference: ${callref}`);
+    
+    // Load customer info by call reference
+    this.callOffService.getCustomerInfoByCallRef(callref)
+      .pipe(finalize(() => {
+        // Continue with loading the rest of the data with this callref
+        this.callOffService.getColors()
+          .pipe(finalize(() => {
+            this.callOffService.getPlotsByCallRef(callref)
+              .pipe(finalize(() => {
+                this.loading = false;
+              }))
+              .subscribe({
+                next: (plots) => {
+                  this.plots = plots;
+                },
+                error: (error) => {
+                  console.error('Error loading plots:', error);
+                }
+              });
+          }))
+          .subscribe({
+            next: (colors) => {
+              this.colors = colors;
+            },
+            error: (error) => {
+              console.error('Error loading colors:', error);
+            }
+          });
+      }))
       .subscribe({
         next: (customer) => {
           this.customer = customer;
-          // Load additional data
+          this.customerName = customer.name;
+          this.customerAddress = customer.address;
+          this.customerPhone = customer.phone;
+          
+          // Load current visit data
           this.loadCurrentVisit();
-          this.loadPlots();
           this.loadJobs();
           this.loadJobCounts();
         },
         error: (error) => {
-          this.error = 'Failed to load customer information';
+          console.error('Error loading customer data:', error);
+          this.error = 'Failed to load customer data';
           this.loading = false;
-          console.error(error);
         }
       });
   }
 
   loadCurrentVisit(): void {
-    this.callOffService.getCurrentVisit(this.customerId)
-      .pipe(takeUntil(this.destroyed$))
+    if (!this.callOffId) {
+      console.error('Cannot load current visit: callOffId is not defined');
+      return;
+    }
+    
+    this.callOffService.getCurrentVisit(this.callOffId)
       .subscribe({
         next: (visit) => {
           this.currentVisit = visit;
+          console.log('Current visit loaded:', visit);
         },
         error: (error) => {
-          console.error('Failed to load current visit', error);
-          // Don't set main error, as this is a secondary data load
+          console.error('Error loading current visit:', error);
         }
       });
   }
@@ -183,7 +227,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
   }
 
   refreshData(): void {
-    this.loadCustomerData();
+    this.loadData(this.customerId);
   }
 
   getJobStatusColor(status: string): string {

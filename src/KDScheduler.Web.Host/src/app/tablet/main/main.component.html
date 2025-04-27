@@ -50,12 +50,15 @@
           <!-- Regular Open Jobs from API -->
           <div class="job-card" *ngFor="let job of OpenedJobs" (click)="viewJobDetails('open', job.plotService_id)">
             <div class="job-header">
-              <h4>Service ID: {{ job.plotService_id }}</h4>
+              <!-- <h4>Service ID: {{ job.site_name }}</h4> -->
+              <h4>{{ job.site_name }}</h4>
               <span class="job-priority" [ngClass]="'priority-' + (job.priority || 'medium').toString().toLowerCase()">
                 {{ job.priority ? 'Priority ' + job.priority : 'Open' }}
               </span>
             </div>
             <div class="job-details">
+              <p *ngIf="job.callref" class="job-ref"><i class="fas fa-hashtag"></i> Call Ref: {{ job.callref }}</p>
+              <p *ngIf="job.datescheduled" class="job-date"><i class="fas fa-calendar"></i> Scheduled: {{ job.datescheduled }}</p>
               <p *ngIf="job.service_name"><i class="fas fa-tools"></i> {{ job.service_name || 'Service' }}</p>
               <p *ngIf="job.fullName"><i class="fas fa-user"></i> {{ job.fullName }}</p>
               <p *ngIf="job.plotid"><i class="fas fa-home"></i> Plot ID: {{ job.plotid }}</p>
@@ -66,13 +69,11 @@
                 <i class="fas fa-clipboard"></i> {{ job.description }}
               </p>
             </div>
-            <button class="job-action-btn primary" (click)="viewCallOffDetails(job.plotService_id, $event)">View Details</button>
-
-         
+            <button class="job-action-btn primary" (click)="viewCallOffDetails(job.id, $event)">View Details</button>
           </div>
           
           <!-- Call-Offs -->
-          <div *ngIf="callOffs && callOffs.length > 0">
+          <!-- <div *ngIf="callOffs && callOffs.length > 0">
             <div class="job-card call-off-card" *ngFor="let callOff of callOffs" (click)="viewCallOffDetails(callOff.id)">
               <div class="job-header">
                 <h4>{{ callOff.title }} <span class="call-off-tag">Call-Off</span></h4>
@@ -85,7 +86,7 @@
               </div>
               <button class="job-action-btn primary" (click)="viewCallOffDetails(callOff.id, $event)">View Details</button>
             </div>
-          </div>
+          </div> -->
         </div>
         
         <div *ngSwitchCase="1" class="jobs-list">
