@@ -48,7 +48,7 @@
           </div>
           
           <!-- Regular Open Jobs from API -->
-          <div class="job-card" *ngFor="let job of OpenedJobs" (click)="viewJobDetails('open', job.plotService_id)">
+          <div class="job-card" *ngFor="let job of OpenedJobs" (click)="viewJobDetailsOpen(job)">
             <div class="job-header">
               <!-- <h4>Service ID: {{ job.site_name }}</h4> -->
               <h4>{{ job.site_name }}</h4>
@@ -72,21 +72,7 @@
             <button class="job-action-btn primary" (click)="viewCallOffDetails(job.id, $event)">View Details</button>
           </div>
           
-          <!-- Call-Offs -->
-          <!-- <div *ngIf="callOffs && callOffs.length > 0">
-            <div class="job-card call-off-card" *ngFor="let callOff of callOffs" (click)="viewCallOffDetails(callOff.id)">
-              <div class="job-header">
-                <h4>{{ callOff.title }} <span class="call-off-tag">Call-Off</span></h4>
-                <span class="job-status {{ callOff.status | lowercase | replace:' ':'-' }}">{{ callOff.status }}</span>
-              </div>
-              <div class="job-details">
-                <p><i class="fas fa-user"></i> {{ callOff.customer }}</p>
-                <p><i class="fas fa-building"></i> {{ callOff.location }}</p>
-                <p><i class="fas fa-pound-sign"></i> {{ callOff.amount | currency:'GBP':'symbol':'1.2-2' }}</p>
-              </div>
-              <button class="job-action-btn primary" (click)="viewCallOffDetails(callOff.id, $event)">View Details</button>
-            </div>
-          </div> -->
+         
         </div>
         
         <div *ngSwitchCase="1" class="jobs-list">

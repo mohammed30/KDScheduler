@@ -15,21 +15,25 @@
     <!-- Call-Off Header -->
     <div class="call-off-header">
       <div class="call-off-info">
-        <h1>Call-Off #{{ callOff?.id }}</h1>
+        <h1>{{ job?.callref ? 'Call-Off #' + job.callref : 'Job #' + callOff?.id }}</h1>
         <div class="call-off-details">
           <div class="detail-item">
             <mat-icon>business</mat-icon>
             <span>{{ callOff?.location?.name }}</span>
           </div>
-          <div class="detail-item">
+          <div class="detail-item" *ngIf="callOff?.location?.address">
             <mat-icon>place</mat-icon>
             <span>{{ callOff?.location?.address }}</span>
+          </div>
+          <div class="detail-item" *ngIf="job?.datescheduled">
+            <mat-icon>event</mat-icon>
+            <span>Scheduled: <strong>{{ job.datescheduled | date:'medium' }}</strong></span>
           </div>
           <div class="detail-item">
             <mat-icon>schedule</mat-icon>
             <span>Status: <strong class="status-badge">{{ callOff?.status }}</strong></span>
           </div>
-          <div class="detail-item">
+          <div class="detail-item" *ngIf="callOff?.amount">
             <mat-icon>payments</mat-icon>
             <span>Amount: <strong>£{{ callOff?.amount?.toFixed(2) }}</strong></span>
           </div>
@@ -63,8 +67,38 @@
       </div>
     </div>
 
-    <!-- Plot Information -->
-    <mat-card class="plots-card">
+    <!-- Additional Job Information -->
+    <mat-card *ngIf="job" class="job-card">
+      <mat-card-header>
+        <mat-card-title>Job Details</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="job-details">
+          <div class="detail-group" *ngIf="job.plotService_id">
+            <div class="detail-label">Plot Service ID:</div>
+            <div class="detail-value">{{ job.plotService_id }}</div>
+          </div>
+          <div class="detail-group" *ngIf="job.site_name">
+            <div class="detail-label">Site Name:</div>
+            <div class="detail-value">{{ job.site_name }}</div>
+          </div>
+          <div class="detail-group" *ngIf="job.datescheduled">
+            <div class="detail-label">Date Scheduled:</div>
+            <div class="detail-value">{{ job.datescheduled | date:'medium' }}</div>
+          </div>
+          <!-- Display other job properties -->
+          <ng-container *ngFor="let prop of getDisplayableJobProperties()">
+            <div class="detail-group" *ngIf="job[prop] && !['plotService_id', 'site_name', 'datescheduled', 'callref'].includes(prop)">
+              <div class="detail-label">{{ formatPropertyName(prop) }}:</div>
+              <div class="detail-value">{{ formatPropertyValue(prop, job[prop]) }}</div>
+            </div>
+          </ng-container>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Plot Information if available-->
+    <mat-card *ngIf="callOff?.plots?.length > 0" class="plots-card">
       <mat-card-header>
         <mat-card-title>Plots</mat-card-title>
       </mat-card-header>

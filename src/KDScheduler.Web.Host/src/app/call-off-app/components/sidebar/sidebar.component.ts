@@ -10,7 +10,7 @@ export class SidebarComponent implements OnInit {
   @Input() otherJobsCount: number = 1;
   callOffId: string = '1'; // Default static ID as fallback
   currentUrl: string;
-  
+  siteId: number | null = null;
   constructor(
     public router: Router,
     private route: ActivatedRoute
@@ -21,22 +21,24 @@ export class SidebarComponent implements OnInit {
   }
   
   ngOnInit(): void {
-    // Extract callOffId from the parent route
-    this.route.parent.params.subscribe(params => {
-      if (params['id']) {
-        this.callOffId = params['id'];
-      } else {
-        console.log('No ID found in route, using default ID:', this.callOffId);
+    this.route.root.queryParams.subscribe(() => {
+      let route = this.route.root;
+      while (route.firstChild) {
+        route = route.firstChild;
       }
-      console.log('CallOffId being used:', this.callOffId);
-    });
-    
-    // Also subscribe to router events to track URL changes
-    this.router.events.subscribe(() => {
-      this.currentUrl = this.router.url;
-      console.log('URL changed to:', this.currentUrl);
+      
+      const id = route.snapshot.params['id'];
+      
+      if (id) {
+        console.log('ID from deeply nested route:', id);
+        this.siteId = +id;
+      } else {
+        console.warn('No ID found in route, using default ID: 1');
+        this.siteId = 1;
+      }
     });
   }
+  
   
   // Define navigation items with consistent paths
   navItems = [

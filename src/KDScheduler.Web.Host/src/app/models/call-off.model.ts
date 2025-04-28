@@ -1,4 +1,5 @@
 export interface CallOff {
+  site_name: any;
   id: string;
   title: string;
   status: string;
@@ -16,4 +17,5 @@ export interface Plot {
   number: string;
   status: string;
   tasks: number;
+  site_name: string;
 } 

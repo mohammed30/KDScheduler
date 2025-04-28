@@ -1551,6 +1551,39 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
     //    return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
     //}
+    public virtual async Task<PagedResultDto<CalloffForView>> GetCalloffDetailsTablet(string calloffId)
+    {
+        int intcalloffId = Convert.ToInt32(calloffId);
+
+        var filteredcalloff = _calloffRepository
+            .GetAll()
+            .Where(x => x.Id == intcalloffId
+                     && x.deleted == 0);
+
+        var query = from calloff in filteredcalloff
+                    join site in _siteRepository.GetAll() on calloff.siteid equals site.Id into siteJoined
+                    from site in siteJoined.DefaultIfEmpty()
+                    orderby calloff.callref
+                    select new CalloffForView
+                    {
+                        Id = calloff.Id,
+                        siteid = calloff.siteid,
+                        callref = calloff.callref,
+                        status = calloff.status,
+                        datescheduled = calloff.datescheduled.ToShortDateString(),
+                        SiteNotes = site.notes_site,
+                        deleted = calloff.deleted,
+                        site_name = site != null ? site.site_name : null,
+                        Company = site != null ? site.company : null  
+
+                    };
+
+        var totalCount = await filteredcalloff.CountAsync();
+
+        var resultList = await query.ToListAsync();
+
+        return new PagedResultDto<CalloffForView>(totalCount, resultList);
+    }
     public virtual async Task<PagedResultDto<CalloffForView>> GetOpenedJobs(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);

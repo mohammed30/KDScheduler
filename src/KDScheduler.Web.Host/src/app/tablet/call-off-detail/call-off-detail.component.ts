@@ -2,15 +2,19 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CallOffService } from '../../services/call-off.service';
 import { CallOff, Plot } from '../../models/call-off.model';
+import { TabletServiceProxy } from '../services/tablet.service';
 
 @Component({
   selector: 'app-call-off-detail',
   templateUrl: './call-off-detail.component.html',
   styleUrls: ['./call-off-detail.component.css'],
-  providers: [CallOffService]
+  // providers: [CallOffService]
+  providers: [TabletServiceProxy]
 })
 export class CallOffDetailComponent implements OnInit {
   callOff: CallOff | null = null;
+  job: any = null; // Add property to store the passed job object
+  siteName: string = '';
   abortReasons: string[] = [
     'Customer not available',
     'Weather conditions',
@@ -31,35 +35,145 @@ export class CallOffDetailComponent implements OnInit {
     { name: 'Issues', color: '#F44336' },
     { name: 'Waiting', color: '#2196F3' }
   ];
+  calloffdetails: any;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    @Inject(CallOffService) private callOffService: CallOffService
-  ) {}
+    @Inject(CallOffService) private callOffService: CallOffService,
+    private _TabletServiceProxy: TabletServiceProxy
+  ) {
+    const navigation = this.router.getCurrentNavigation();
+    if (navigation?.extras?.state?.['job']) {
+      this.job = navigation.extras.state['job'];
+      console.log('Job received in call-off-detail:', this.job);
+    } else {
+      console.warn('No job found in navigation state.');
+      this.job = null;
+    }
+  }
 
   ngOnInit(): void {
-    this.route.params.subscribe(params => {
-      const id = params['id'];
-      if (id) {
-        this.loadCallOffDetails(id);
-      }
-    });
+this.GetCalloffdata('104036');
+    const navigation = this.router.getCurrentNavigation();
+
+    if (navigation?.extras?.state?.['job']) {
+      this.job = navigation.extras.state['job'];
+      console.log('Job loaded from state', this.job);
+      this.processJobData();
+    } else {
+      this.route.params.subscribe(params => {
+        const id = params['id'];
+        if (id) {
+          console.log('No job in state, loading call-off by ID:', id);
+          this.loadCallOffDetails(id);
+        } else {
+          console.error('Missing call-off ID and no job object.');
+          this.errorMessage = 'Missing call-off ID.';
+        }
+      });
+    }
+    // // If we have the job object from navigation, use it directly
+    // if (this.job) {
+    //   this.processJobData();
+    // } else {
+    //   // Otherwise use route params to load data
+    //   this.route.params.subscribe(params => {
+    //     const id = params['id'];
+    //     if (id) {
+    //       this.loadCallOffDetails(id);
+    //     }
+    //   });
+    // }
+  }
+   GetCalloffdata(calloffId: string) {
+    this._TabletServiceProxy
+      .GetCalloffdata(calloffId)
+      .pipe()
+      .subscribe({
+        next: (response) => {
+          console.log(response, 'response');
+          const itemsArray = response.body.result.items;
+          this.calloffdetails = itemsArray;
+          // Log to verify call ref and date scheduled fields
+          if (this.calloffdetails.length > 0) {
+            console.log('this.calloffdetails', this.calloffdetails);
+
+          }
+          
+         
+          // Update tab counts after data is loaded
+           
+        },
+        error: (err) => {
+          console.error('Error loading open jobs:', err);
+          this.calloffdetails = [];
+        }
+      });
+  }
+  /**
+   * Process the job data received from navigation to create a callOff object
+   */
+  processJobData(): void {
+    try {
+      this.callOff = {
+        ...this.job, // spread all properties
+        site_name: this.job.site_name,
+        company: this.job.company,
+        datescheduled: this.job.datescheduled,
+        siteNotes: this.job.siteNotes
+      };
+      this.isLoading = false;
+    } catch (err) {
+      this.errorMessage = 'Failed to process job data';
+      this.isLoading = false;
+    }
   }
 
   loadCallOffDetails(id: string): void {
     this.isLoading = true;
+    
     this.callOffService.getCallOffById(id).subscribe({
       next: (callOff) => {
         this.callOff = callOff;
         this.isLoading = false;
+  
+        // إذا رجعلك job بعد API
+        this.job = callOff?.site_name; // او حسب اسم اللي راجع من API
+        this.siteName = this.job?.site_name || 'No Site Name Available';
       },
       error: (error) => {
-        this.errorMessage = 'Failed to load call-off details';
-        this.isLoading = false;
         console.error('Error loading call-off details:', error);
+        this.errorMessage = 'Failed to load call-off details.';
+        this.isLoading = false;
       }
     });
+  }
+  
+
+  /**
+   * Get displayable job properties (for debugging or showing all job data)
+   */
+  getJobProperties(): string[] {
+    if (!this.job) {
+      return [];
+    }
+    
+    return Object.keys(this.job).filter(key => 
+      this.job[key] !== null && 
+      this.job[key] !== undefined &&
+      typeof this.job[key] !== 'object'
+    );
+  }
+  
+  /**
+   * Format property name for display
+   */
+  formatPropertyName(name: string): string {
+    return name
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/^./, str => str.toUpperCase())
+      .trim();
   }
 
   canAbortVisit(): boolean {

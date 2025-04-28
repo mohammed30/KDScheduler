@@ -1254,6 +1254,19 @@ export class TabletServiceProxy {
     };
     return this.http.get(url, options);
   }
+  GetCalloffdata(calloffId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetCalloffDetailsTablet`;
+    let params = new HttpParams().set('calloffId', calloffId);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
   GetOpenedJobs(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetOpenedJobs`;
     let params = new HttpParams().set('siteid', siteid);

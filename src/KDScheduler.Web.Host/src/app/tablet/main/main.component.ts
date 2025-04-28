@@ -1,6 +1,6 @@
 import { Component, Injector, OnInit, OnDestroy } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
-import { Router } from '@angular/router';
+import { Router, NavigationExtras } from '@angular/router';
 import { TabletServiceProxy } from '../services/tablet.service';
 
 @Component({
@@ -19,21 +19,14 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
     { text: 'Open Jobs' },
     { text: 'Completed Jobs' }
   ];
-  
+ 
   // Remove the static mock data for open jobs
   // Initialize as empty arrays instead of static data
   OpenedJobs: any[] = [];
   CompletedJobs: any[] = [];
   callOffs: any[] = []; // Initialize as empty array
   
-  // Mock call-off data
-  // callOffs = [
-  //   { id: 201, title: 'Call Off #201', customer: 'Emma Wilson', location: 'North Tower Site', status: 'In Progress', amount: 1250.00 },
-  //   { id: 202, title: 'Call Off #202', customer: 'James Miller', location: 'East Wing Project', status: 'Not Started', amount: 950.50 },
-  //   { id: 203, title: 'Call Off #203', customer: 'Olivia Brown', location: 'South Plaza Development', status: 'In Progress', amount: 2100.00 },
-  //   { id: 204, title: 'Call Off #204', customer: 'Noah Davis', location: 'West Street Renovation', status: 'In Progress', amount: 1575.25 },
-  //   { id: 205, title: 'Call Off #205', customer: 'Sophia Clark', location: 'Downtown Office Building', status: 'Not Started', amount: 780.00 },
-  // ];
+  //
   
   constructor(
     injector: Injector,
@@ -124,6 +117,23 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
         }
       });
   }
+  viewJobDetailsOpen(job: any, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+  
+    if (job) {
+      const navigationExtras: NavigationExtras = {
+        state: { job }
+      };
+  
+      // لازم تبعت ID جوه الــ URL نفسه مش بس تعتمد على state
+      this.router.navigate(['/call-off-app', job.plotService_id, 'overview'], navigationExtras);
+    } else {
+      console.error('No job data to navigate with.');
+    }
+  }
+  
   
   viewJobDetails(type: string, id: number, event?: Event): void {
     if (event) {
@@ -131,8 +141,21 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
     }
     
     if (type === 'open') {
-      // For open jobs, navigate to the overview component
-      this.router.navigate(['/call-off-app', id, 'overview']);
+      // Find the complete job object
+      const job = this.OpenedJobs.find(j => j.plotService_id === id);
+      
+      if (job) {
+        // Create navigation extras to pass the job object in router state
+        const navigationExtras: NavigationExtras = {
+          state: { job }
+        };
+        
+        // Navigate with the job object in state
+        this.router.navigate(['/call-off-app', id, 'overview'], navigationExtras);
+      } else {
+        // Fallback to just passing ID if job not found
+        this.router.navigate(['/call-off-app', id, 'overview']);
+      }
     } else {
       // For completed jobs, keep the existing navigation
       this.router.navigate([`/tablet/job/${type}/${id}`]);
@@ -147,13 +170,25 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
     // Find the job using the id to get its call reference
     const job = this.OpenedJobs.find(j => j.plotService_id === id);
     
-    if (job && job.callref) {
-      // If job has a call reference, navigate to overview with that reference
-      console.log(`Navigating to overview with call ref: ${job.callref}`);
-      this.router.navigate(['/call-off-app/overview', job.callref]);
+    if (job) {
+      // Create navigation extras to pass the job object in router state
+      const navigationExtras: NavigationExtras = {
+        state: { job }
+      };
+      
+      if (job.callref) {
+        // If job has a call reference, navigate to overview with that reference
+        // and pass the entire job object
+        console.log(`Navigating to overview with call ref: ${job.callref}`);
+        this.router.navigate(['/call-off-app/overview', job.callref], navigationExtras);
+      } else {
+        // Pass the job object even when using the ID-based route
+        console.log(`Navigating to call-off details with ID: ${id}`);
+        this.router.navigate(['/tablet/call-offs', id], navigationExtras);
+      }
     } else {
-      // Fall back to the original navigation if no call reference is found
-      console.log(`Navigating to call-off details with ID: ${id}`);
+      // Fallback if job not found
+      console.log(`Navigating to call-off details with ID only: ${id}`);
       this.router.navigate(['/tablet/call-offs', id]);
     }
   }

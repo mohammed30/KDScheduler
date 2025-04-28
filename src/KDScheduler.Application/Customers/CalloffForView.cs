@@ -16,5 +16,6 @@ namespace KDScheduler.Customers
         public string site_name { get; set; }
         public string datescheduled { get; set; }
         public string SiteNotes { get; set; }
+        public string Company { get; set; }
     }
 }

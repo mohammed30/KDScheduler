@@ -17,6 +17,7 @@ export class CallOffService {
       title: 'Sample Call Off',
       status: 'In Progress',
       amount: 1250.00,
+      site_name: 'Site Name',
       location: {
         id: 'loc123',
         name: 'Site Location',
@@ -27,7 +28,8 @@ export class CallOffService {
           id: 'plot1',
           number: 'P101',
           status: 'In Progress',
-          tasks: 3
+          tasks: 3,
+          site_name: 'Site Name'
         }
       ]
     });
