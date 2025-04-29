@@ -91,14 +91,12 @@ export class PlotDetailsComponent extends AppComponentBase implements OnInit {
       .pipe()
       .subscribe({
         next: (response) => {
+          console.log(response, 'response200');
           const itemsArray = response.body.result.items;
           // Map the site contacts to our Contact interface
-          this.GetPlotData = itemsArray.map((item) => {
-            const contact = item.site_Contact;
-            
-          });
+          this.GetPlotData = itemsArray;
           
-           
+           console.log(this.GetPlotData, 'GetPlotData');  
           
           
         },

@@ -1609,12 +1609,13 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                     from site in siteJoined.DefaultIfEmpty()
 
                     join plotColour in _plot_coloursRepository.GetAll() on plot.Id equals plotColour.plotid into plotColoursGroup
+                    join plotService in _plotServiceRepository.GetAll() on plot.Id equals plotService.plotid into plotServicesGroup
+
                     select new PlotDetailsDto
                     {
                         Id = plot.Id,
                         siteid = plot.siteid,
                         plot_ref = plot.callref.ToString(),
-                        houseid = plot.houseID,
                         plot_status = plot.status,
                         deleted = plot.deleted,
                         TenantId = plot.TenantId,
@@ -1634,10 +1635,40 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                                        plotid = pc.plotid,
                                        TenantId = pc.TenantId,
                                        ColourName = color != null ? color.colour : null,
-                                       RGB = color != null ? color.rgb : null
-                                   }).ToList()
-                    };
+                                       RGB = color != null ? color.rgb.ToString() : null
+                                   }).ToList(),
 
+                        Services = plotServicesGroup.Select(s => new PlotServiceDto
+                        {
+                            id = s.Id,
+                            serviceID = s.serviceID,
+                            price = s.price,
+                            houseID = s.houseID,
+                            service_name = s.service_name,
+                            priority = s.priority,
+                            plotid = s.plotid,
+                            jobid = s.jobid,
+                            status = s.status,
+                            siteid = s.siteid,
+                            deleted = s.deleted,
+                            assignedid = s.assignedid,
+                            scheduled = s.scheduled,
+                            completed = s.completed,
+                            sell = s.sell,
+                            time = s.time,
+                            calloffid_remove = s.calloffid_remove,
+                            assigned = s.assigned,
+                            callref = s.callref,
+                            inisitals = s.inisitals,
+                            permetre = s.permetre,
+                            qty = s.qty,
+                            unit_cost = s.unit_cost,
+                            qty_complete = s.qty_complete,
+                            duplicated = s.duplicated,
+                            last_update = s.last_update,
+                            TenantId = s.TenantId
+                        }).ToList()
+                    };
         var totalCount = await filteredPlot.CountAsync();
         var resultList = await query.ToListAsync();
 

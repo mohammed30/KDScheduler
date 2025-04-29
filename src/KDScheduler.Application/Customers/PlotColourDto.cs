@@ -16,7 +16,7 @@ namespace KDScheduler.Customers
         public int? TenantId { get; set; }
         public string ColourName { get; set; }
         //public string RGB { get; set; }
-        public int? RGB { get; set; } 
+        public string RGB { get; set; } 
 
     }
 }

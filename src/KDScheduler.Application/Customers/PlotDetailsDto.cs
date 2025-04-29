@@ -22,5 +22,7 @@ namespace KDScheduler.Customers
         public string site_name { get; set; }
         public string Company { get; set; }
         public List<PlotColourDto> Colours { get; set; }
+        public List<PlotServiceDto> Services { get; set; }
+
     }
 }
