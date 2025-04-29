@@ -20,6 +20,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatSortModule } from '@angular/material/sort';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 // Components
 import { OverviewComponent } from './components/overview/overview.component';
@@ -38,6 +39,7 @@ import { CallOffComponent } from './components/call-off/call-off.component';
 
 // Services
 import { CallOffService } from './services/call-off.service';
+import { AddEditExtraComponent } from './components/extras/add-edit-extra/add-edit-extra.component';
 
 @NgModule({
   declarations: [
@@ -53,7 +55,8 @@ import { CallOffService } from './services/call-off.service';
     ExtrasComponent,
     OtherJobsComponent,
     SignOffComponent,
-    CallOffComponent
+    CallOffComponent,
+    AddEditExtraComponent
   ],
   imports: [
     CommonModule,
@@ -94,7 +97,8 @@ import { CallOffService } from './services/call-off.service';
     MatTableModule,
     MatSortModule,
     MatBadgeModule,
-    MatChipsModule
+    MatChipsModule,
+    MatCheckboxModule
   ],
   providers: [
     CallOffService

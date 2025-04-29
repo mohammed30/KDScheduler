@@ -1228,6 +1228,19 @@ export class TabletServiceProxy {
     };
     return this.http.get(url, options);
   }
+  GetPlotDetails(plotId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetPlotDetails`;
+    let params = new HttpParams().set('plotId', plotId);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
   GetSiteContact(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetSiteContact`;
     let params = new HttpParams().set('siteid', siteid);
@@ -1243,6 +1256,19 @@ export class TabletServiceProxy {
   }
   GetCompletedJobs(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetCompletedJobs`;
+    let params = new HttpParams().set('siteid', siteid);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
+  GetPlotsTablet(siteid: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetPlotsTablet`;
     let params = new HttpParams().set('siteid', siteid);
     const options = {
       observe: 'response' as const,

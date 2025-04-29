@@ -1,48 +1,13 @@
 <div class="sign-off-container">
   <h2>Job Sign Off</h2>
 
-  <div class="loading-container" *ngIf="loading">
-    <mat-spinner diameter="40"></mat-spinner>
-    <p>Loading visit details...</p>
-  </div>
-
   <div class="error-message" *ngIf="error">
-    <mat-icon>error</mat-icon>
     <span>{{ error }}</span>
   </div>
 
-  <div class="no-visit-message" *ngIf="!loading && !error && !currentVisit">
-    <mat-icon>info</mat-icon>
-    <span>No active visit found. Please start a visit from the Overview page.</span>
-  </div>
-
-  <form [formGroup]="signOffForm" (ngSubmit)="submit()" *ngIf="!loading && !error && currentVisit">
+  <form [formGroup]="signOffForm" (ngSubmit)="submit()">
     <div class="form-section">
       <h3 class="section-title">Customer Information</h3>
-      <div class="form-row">
-        <p><strong>Customer:</strong> {{ customerInfo?.name }}</p>
-        <p><strong>Address:</strong> {{ customerInfo?.address }}</p>
-        <p><strong>Contact:</strong> {{ customerInfo?.contactPerson }}</p>
-        <p><strong>Phone:</strong> {{ customerInfo?.phone }}</p>
-      </div>
-    </div>
-
-    <div class="form-section">
-      <h3 class="section-title">Completed Jobs</h3>
-      <div class="completed-jobs">
-        <div *ngIf="completedJobs.length === 0" class="no-jobs">
-          No completed jobs for this visit.
-        </div>
-        <div *ngFor="let job of completedJobs" class="job-item">
-          <div class="job-title">{{ job.title }}</div>
-          <div class="job-description" *ngIf="job.description">{{ job.description }}</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="form-section">
-      <h3 class="section-title">Sign Off Details</h3>
-      
       <div class="form-row">
         <mat-form-field class="full-width">
           <mat-label>Customer Representative Name</mat-label>
@@ -52,7 +17,7 @@
           </mat-error>
         </mat-form-field>
       </div>
-
+      
       <div class="form-row">
         <mat-checkbox formControlName="hasIssues">
           Were there any issues or concerns?
@@ -79,17 +44,26 @@
 
     <div class="form-section">
       <h3 class="section-title">Customer Signature</h3>
-      <p>Please sign below to confirm completion of the listed work.</p>
+      <p>Please sign below to confirm completion of the work.</p>
       
       <div class="signature-container">
-        <!-- <canvas #signaturePad></canvas>
+        <canvas #signatureCanvas
+          (mousedown)="startDrawing($event)"
+          (mousemove)="draw($event)"
+          (mouseup)="endDrawing()"
+          (mouseleave)="endDrawing()"
+          (touchstart)="startDrawing($event)"
+          (touchmove)="draw($event)"
+          (touchend)="endDrawing()"
+          class="signature-canvas">
+        </canvas>
+
         <div class="signature-actions">
           <button type="button" mat-button color="primary" (click)="clearSignature()">
             Clear Signature
           </button>
-        </div> -->
+        </div>
       </div>
-   
     </div>
 
     <div class="actions">
@@ -97,6 +71,7 @@
         Cancel
       </button>
       <button type="submit" mat-raised-button color="primary" [disabled]="submitInProgress">
+        <span *ngIf="!submitInProgress">Submit</span>
         <mat-spinner diameter="20" *ngIf="submitInProgress"></mat-spinner>
       </button>
     </div>

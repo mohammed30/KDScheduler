@@ -420,15 +420,16 @@
   display: flex;
   gap: 16px;
   margin: 16px 0 24px 0;
+  flex-wrap: wrap;
 }
 
 .color-card {
-  min-width: 180px;
-  padding: 16px 0;
+  min-width: 150px;
+  padding: 10px 0;
   border: none;
   border-radius: 4px;
   color: #fff;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   text-align: center;
@@ -440,3 +441,38 @@
 .color-card.ivory { background: #e7e3d4; color: #444; }
 .color-card.green { background: #a8c09c; color: #222; }
 .color-card.blue  { background: #2356d1; }
+
+.clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.clickable:hover {
+  background: #f5f7fa;
+}
+
+.plots-row {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+  margin-bottom: 10px;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.plots-row.clickable:hover {
+  background: #f0f4ff;
+  box-shadow: 0 4px 16px rgba(33,150,243,0.15);
+}
+
+@media (max-width: 600px) {
+  .color-card-row {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .color-card {
+    min-width: 0;
+    width: 100%;
+    font-size: 16px;
+    padding: 12px 0;
+  }
+}

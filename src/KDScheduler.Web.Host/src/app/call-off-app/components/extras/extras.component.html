@@ -1,51 +1,14 @@
-<div class="extras-container">
-  <h2>Extras</h2>
-  
-  <div *ngIf="loading" class="loading-indicator">
-    <mat-spinner diameter="40"></mat-spinner>
-    <span>Loading extras...</span>
-  </div>
-  
-  <div *ngIf="error" class="error-message">
-    {{ error }}
-  </div>
-  
-  <div *ngIf="!loading && !error" class="extras-content">
-    <mat-card class="extras-card">
-      <mat-card-header>
-        <mat-card-title>Available Extras</mat-card-title>
-        <mat-card-subtitle>Select additional services for this call-off</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="extras-list">
-          <mat-selection-list #extrasList>
-            <mat-list-item *ngFor="let extra of extras" class="extra-item">
-              <mat-checkbox 
-                [(ngModel)]="extra.selected" 
-                (change)="toggleExtra(extra)">
-              </mat-checkbox>
-              <div class="extra-details">
-                <h3>{{ extra.name }}</h3>
-                <p class="extra-description">{{ extra.description }}</p>
-                <span class="extra-price">£{{ extra.price.toFixed(2) }}</span>
-              </div>
-            </mat-list-item>
-          </mat-selection-list>
-        </div>
-        
-        <div *ngIf="extras.length === 0" class="no-extras">
-          <p>No additional services available for this call-off.</p>
-        </div>
-      </mat-card-content>
-      <mat-card-actions align="end">
-        <div class="total-section">
-          <span class="total-label">Total:</span>
-          <span class="total-price">£{{ getTotalPrice().toFixed(2) }}</span>
-        </div>
-        <button mat-raised-button color="primary" [disabled]="getTotalPrice() === 0" (click)="saveExtras()">
-          <mat-icon>save</mat-icon> Save Extras
-        </button>
-      </mat-card-actions>
-    </mat-card>
-  </div>
-</div> 
+<!-- <div *ngIf="extras.length === 0" class="no-extras-container"> -->
+  <div  class="no-extras-container">
+  <p class="no-extras-message">
+    No extras currently exist for this plot.
+  </p>
+  <button
+    mat-raised-button
+    color="primary"
+    class="add-extra-btn"
+    (click)="onAddExtra()"
+  >
+    ADD EXTRA
+  </button>
+</div>

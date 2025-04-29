@@ -76,7 +76,7 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
           const itemsArray = response.body.result.items;
           // Map the completed jobs data
           this.CompletedJobs = itemsArray.map((item) => item.plotService);
-          console.log(this.CompletedJobs, 'CompletedJobs');
+          // console.log(this.CompletedJobs, 'CompletedJobs');
           // Update tab counts after data is loaded
           this.updateTabCounts();
         },
@@ -95,7 +95,7 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
       .pipe()
       .subscribe({
         next: (response) => {
-          console.log(response, 'response');
+          // console.log(response, 'response');
           const itemsArray = response.body.result.items;
           this.OpenedJobs = itemsArray;
           
@@ -105,7 +105,7 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
             console.log('Sample job data - Date Scheduled:', this.OpenedJobs[0].datescheduled);
           }
           
-          console.log(this.OpenedJobs, 'OpenedJobs');
+          // console.log(this.OpenedJobs, 'OpenedJobs');
           // Update tab counts after data is loaded
           this.updateTabCounts();
         },

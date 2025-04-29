@@ -1,0 +1,129 @@
+<div class="service-details-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>Loading service details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Service details content -->
+  <div class="main-content" *ngIf="!isLoading && !errorMessage">
+    <!-- Header with back button -->
+    <header class="service-header">
+      <div class="header-left">
+        <button class="back-button" (click)="goBack()">
+          <span>←</span>
+        </button>
+        <h1 class="service-title">Call Off #{{callOffId}} - Plot #{{plotId}} - External Frames service</h1>
+      </div>
+    </header>
+
+    <!-- External Frames section -->
+    <div class="section external-frames-section">
+      <div class="section-header">
+        <h2>External Frames</h2>
+        <div class="dimensions">{{dimensions || '34.40-80M'}}</div>
+      </div>
+      
+      <div class="placeholder-info">
+        <div class="placeholder-row">xxxx</div>
+        <div class="placeholder-row">Test</div>
+        <div class="placeholder-row">xxxx</div>
+      </div>
+
+      <!-- Color selection section -->
+      <div class="color-selection">
+        <div class="color-row">
+          <div 
+            class="color-box" 
+            [style.background-color]="selectedColors[0] || 'brown'"
+            [class.selected]="selectedColorIndex === 0"
+            (click)="selectColor(0)">
+            {{selectedColors[0] || 'Brown'}}
+          </div>
+          <button 
+            class="select-color-btn" 
+            (click)="openColorSelection(0)">
+            Select Replacement Colour
+          </button>
+        </div>
+        
+        <div class="color-row">
+          <div 
+            class="color-box" 
+            [style.background-color]="selectedColors[1] || '#E8DDCB'"
+            [class.selected]="selectedColorIndex === 1"
+            (click)="selectColor(1)">
+            {{selectedColors[1] || 'EVT Ivory'}}
+          </div>
+          <button 
+            class="select-color-btn" 
+            (click)="openColorSelection(1)">
+            Select Replacement Colour
+          </button>
+        </div>
+      </div>
+
+      <!-- Meterboxes section -->
+      <div class="meterboxes-section">
+        <h3>Meterboxes</h3>
+      </div>
+      
+      <!-- Status buttons -->
+      <div class="status-buttons">
+        <button 
+          class="status-btn not-started" 
+          [class.active]="currentStatus === 'NOT_STARTED'"
+          (click)="setStatus('NOT_STARTED')">
+          NOT STARTED
+        </button>
+        <button 
+          class="status-btn not-complete" 
+          [class.active]="currentStatus === 'NOT_COMPLETE'"
+          (click)="setStatus('NOT_COMPLETE')">
+          NOT COMPLETE
+        </button>
+        <button 
+          class="status-btn part-completed" 
+          [class.active]="currentStatus === 'PART_COMPLETED'"
+          (click)="setStatus('PART_COMPLETED')">
+          PART COMPLETED
+        </button>
+        <button 
+          class="status-btn completed" 
+          [class.active]="currentStatus === 'COMPLETED'"
+          (click)="setStatus('COMPLETED')">
+          COMPLETED
+        </button>
+      </div>
+
+      <!-- Notes section -->
+      <div class="notes-section">
+        <h3>Notes</h3>
+        <textarea 
+          class="notes-textarea" 
+          rows="4" 
+          [(ngModel)]="notes"
+          placeholder="Enter notes here...">
+        </textarea>
+      </div>
+      
+      <!-- Photo evidence button -->
+      <div class="photo-evidence">
+        <button class="photo-btn" (click)="openPhotoEvidence()">
+          PHOTO EVIDENCE ({{photoCount || 0}})
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer actions -->
+    <div class="footer-actions">
+      <button class="save-btn" (click)="saveDetails()">SAVE DETAILS</button>
+      <button class="cancel-btn" (click)="cancel()">CANCEL</button>
+    </div>
+  </div>
+</div> 

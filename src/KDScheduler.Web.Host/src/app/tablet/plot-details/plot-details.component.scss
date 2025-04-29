@@ -1,0 +1,287 @@
+.service-details-container {
+  width: 100%;
+  height: 100vh;
+  background-color: #f5f5f5;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #cc0000;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error-message {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #FFEBEE;
+  color: #D32F2F;
+  padding: 16px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.service-header {
+  background-color: #b94c41;
+  color: white;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.service-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.section {
+  background-color: #f0f0f0;
+  flex: 1;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.section-header h2 {
+  color: #b94c41;
+  margin: 0;
+  font-size: 20px;
+}
+
+.dimensions {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.placeholder-info {
+  margin: 5px 0;
+  color: #666;
+}
+
+.placeholder-row {
+  margin: 5px 0;
+}
+
+.color-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-box {
+  background-color: brown;
+  color: white;
+  width: 200px;
+  min-width: 200px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.color-box.selected {
+  border: 2px solid #000;
+}
+
+.select-color-btn {
+  height: 40px;
+  flex: 1;
+  background-color: #e9e9e9;
+  border: none;
+  border-radius: 2px;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 15px;
+  text-align: center;
+}
+
+.meterboxes-section {
+  margin-top: 10px;
+}
+
+.meterboxes-section h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.status-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.status-btn {
+  flex: 1;
+  height: 40px;
+  border: none;
+  color: white;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 80px;
+}
+
+.status-btn.active {
+  border: 2px solid #000;
+}
+
+.not-started {
+  background-color: #cd5c5c;
+}
+
+.not-complete {
+  background-color: #4682b4;
+}
+
+.part-completed {
+  background-color: #6a5acd;
+}
+
+.completed {
+  background-color: #2e8b57;
+}
+
+.notes-section {
+  margin-top: 10px;
+}
+
+.notes-section h3 {
+  margin: 0 0 5px 0;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.notes-textarea {
+  width: 100%;
+  border: 1px solid #ccc;
+  padding: 10px;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.photo-evidence {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.photo-btn {
+  background-color: #cd5c5c;
+  color: white;
+  border: none;
+  border-radius: 2px;
+  padding: 10px 15px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background-color: #f0f0f0;
+  border-top: 1px solid #ddd;
+}
+
+.save-btn, .cancel-btn {
+  flex: 1;
+  height: 40px;
+  border: none;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.save-btn {
+  background-color: #8bc34a;
+}
+
+.cancel-btn {
+  background-color: #cd5c5c;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .status-buttons {
+    flex-direction: column;
+  }
+  
+  .color-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .color-box {
+    width: 100%;
+  }
+} 

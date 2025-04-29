@@ -1551,6 +1551,100 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
     //    return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
     //}
+    public virtual async Task<PagedResultDto<PlotWithServiceCountDto>> GetPlotsTablet(string siteId)
+    {
+        int intSiteId = Convert.ToInt32(siteId);
+
+        var filteredPlots = _plotRepository
+            .GetAll()
+            .Where(p => p.siteid == intSiteId && p.deleted == false);
+
+        var plotServiceCounts = _plotServiceRepository
+            .GetAll()
+            .GroupBy(ps => ps.plotid)
+            .Select(g => new
+            {
+                PlotId = g.Key,
+                ServiceCount = g.Count()
+            });
+
+        var query = from plot in filteredPlots
+                    join site in _siteRepository.GetAll() on plot.siteid equals site.Id into siteJoined
+                    from site in siteJoined.DefaultIfEmpty()
+                    join serviceCount in plotServiceCounts on plot.Id equals serviceCount.PlotId into serviceCountJoined
+                    from serviceCount in serviceCountJoined.DefaultIfEmpty()
+                    orderby plot.plot_ref
+                    select new PlotWithServiceCountDto
+                    {
+                        Id = plot.Id,
+                        SiteId = plot.siteid,
+                        PlotRef = plot.plot_ref,
+                        HouseId = plot.houseid,
+                        PlotStatus = plot.plot_status,
+                        CustomerId = plot.customerid,
+                        Deleted = plot.deleted,
+                        HouseName = plot.house_name,
+                        TenantId = plot.TenantId,
+                        SiteName = site != null ? site.site_name : null,
+                        Company = site != null ? site.company : null,
+                        ServiceCount = serviceCount != null ? serviceCount.ServiceCount : 0
+                    };
+
+        var totalCount = await filteredPlots.CountAsync();
+        var resultList = await query.ToListAsync();
+
+        return new PagedResultDto<PlotWithServiceCountDto>(totalCount, resultList);
+    }
+
+    public virtual async Task<PagedResultDto<PlotDetailsDto>> GetPlotDetails(string plotId)
+    {
+        int intplotId = Convert.ToInt32(plotId);
+
+        var filteredPlot = _plotServiceRepository
+            .GetAll()
+            .Where(x => x.Id == intplotId && x.deleted == false);
+
+        var query = from plot in filteredPlot
+                    join site in _siteRepository.GetAll() on plot.siteid equals site.Id into siteJoined
+                    from site in siteJoined.DefaultIfEmpty()
+
+                    join plotColour in _plot_coloursRepository.GetAll() on plot.Id equals plotColour.plotid into plotColoursGroup
+                    select new PlotDetailsDto
+                    {
+                        Id = plot.Id,
+                        siteid = plot.siteid,
+                        plot_ref = plot.callref.ToString(),
+                        houseid = plot.houseID,
+                        plot_status = plot.status,
+                        deleted = plot.deleted,
+                        TenantId = plot.TenantId,
+
+                        site_name = site != null ? site.site_name : null,
+                        Company = site != null ? site.company : null,
+
+                        Colours = (from pc in plotColoursGroup
+                                   join color in _coloursRepository.GetAll() on pc.Colour_ID equals color.Id into colorJoined
+                                   from color in colorJoined.DefaultIfEmpty()
+                                   select new PlotColourDto
+                                   {
+                                       ID = pc.Id,
+                                       Service_name = pc.Service_name,
+                                       Sub_Service_Name = pc.Sub_Service_Name,
+                                       Colour_ID = pc.Colour_ID,
+                                       plotid = pc.plotid,
+                                       TenantId = pc.TenantId,
+                                       ColourName = color != null ? color.colour : null,
+                                       RGB = color != null ? color.rgb : null
+                                   }).ToList()
+                    };
+
+        var totalCount = await filteredPlot.CountAsync();
+        var resultList = await query.ToListAsync();
+
+        return new PagedResultDto<PlotDetailsDto>(totalCount, resultList);
+    }
+
+
     public virtual async Task<PagedResultDto<CalloffForView>> GetCalloffDetailsTablet(string calloffId)
     {
         int intcalloffId = Convert.ToInt32(calloffId);

@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CallOffService } from '../../services/call-off.service';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { AddEditExtraComponent } from './add-edit-extra/add-edit-extra.component';
 
 @Component({
   selector: 'app-extras',
@@ -12,12 +14,47 @@ export class ExtrasComponent implements OnInit {
   loading = true;
   error: string = null;
   extras: any[] = [];
+  popupVisible = false;
 
   constructor(
     private route: ActivatedRoute,
-    private callOffService: CallOffService
+    private callOffService: CallOffService,
+    private dialog: MatDialog
   ) {}
 
+  onAddExtra(): void {
+    const dialogConfig = new MatDialogConfig();
+    
+    dialogConfig.disableClose = true;
+    dialogConfig.autoFocus = true;
+    dialogConfig.width = '600px';
+    dialogConfig.maxWidth = '90vw';
+    dialogConfig.maxHeight = '80vh';
+    dialogConfig.panelClass = 'center-dialog';
+    dialogConfig.data = {};
+    
+    // Use Angular Material's built-in centering
+    // Setting position to null will use default centering behavior
+    dialogConfig.position = undefined;
+
+    const dialogRef = this.dialog.open(AddEditExtraComponent, dialogConfig);
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        console.log('Extra added:', result);
+        // Here you would normally save the extra to your service
+        // For now, we'll just push it to the extras array as an example
+        this.extras.push({
+          id: this.extras.length + 1,
+          name: result.extraName || 'New Extra',
+          description: result.extraDetails || '',
+          price: 0, // Add actual price calculation if needed
+          selected: true
+        });
+      }
+    });
+  }
+  
   ngOnInit(): void {
     this.callOffId = this.route.snapshot.paramMap.get('id');
     

@@ -19,7 +19,7 @@
     <header class="call-off-header">
       <div class="header-title">
         <!-- <h1>{{ callOff?.title || 'Sample Call Off' }}</h1> -->
-        <span class="call-off-id">{{ callOff?.id || '201' }}</span>
+        <!-- <span class="call-off-id">{{ callOff?.id || '201' }}</span> -->
       </div>
       <div class="header-amount">
         <span>£{{ callOff?.amount?.toFixed(2) || '0.00' }}</span>
@@ -64,45 +64,40 @@
 
       <!-- Plots section -->
       <div class="plots-section">
-        <h3>Plots</h3>
-        <div class="plots-list">
-          <!-- If we have plots from the job object -->
-          <div *ngIf="callOff?.plots?.length; else defaultPlot">
-            <div *ngFor="let plot of callOff.plots" class="plot-item">
-              <div class="plot-info">
-                <span class="plot-number">{{ plot.number || 'P101' }}</span>
-                <span class="plot-tasks">{{ plot.tasks || '0' }} tasks</span>
-                <span class="plot-status" [ngClass]="getPlotStatusClass(plot.status || 'Not Started')">
-                  {{ plot.status || 'Not Started' }}
-                </span>
-              </div>
-              <button class="plot-abort" (click)="abortPlot(plot)">
-                <i class="fa fa-times"></i>
-              </button>
+        <h3 class="plots-title">Plots</h3>
+        <div class="plots-table">
+          <div class="plots-header">
+            <div class="plots-col plots-col-plot">Plot #</div>
+            <div class="plots-col plots-col-tasks">Tasks</div>
+            <div class="plots-col plots-col-status">Completed</div>
+            <div class="plots-col plots-col-abort"></div>
+          </div>
+          <div *ngFor="let plot of plotdetailes || []" class="plots-row clickable" (click)="onPlotRowClick(plot)">
+            <div class="plots-col plots-col-plot">{{ plot.plotRef?.trim() || plot.id }}</div>
+            <div class="plots-col plots-col-tasks">{{ plot.serviceCount || 1 }}</div>
+            <div class="plots-col plots-col-status">
+              <span class="plot-status">{{ getPlotStatusText(plot.plotStatus) }}</span>
+            </div>
+            <div class="plots-col plots-col-abort">
+              <button class="abort-btn" (click)="abortPlot(plot); $event.stopPropagation();">ABORT?</button>
             </div>
           </div>
-          
-          <!-- Default placeholder plot if no plots exist -->
-          <ng-template #defaultPlot>
-            <div class="plot-item">
-              <div class="plot-info">
-                <span class="plot-number">P101</span>
-                <span class="plot-tasks">3 tasks</span>
-                <span class="plot-status in-progress">In Progress</span>
-              </div>
-              <button class="plot-abort" (click)="abortPlot({id: '1'})">
-                <i class="fa fa-times"></i>
-              </button>
+          <div *ngIf="!plotdetailes?.length" class="plots-row">
+            <div class="plots-col plots-col-plot">-</div>
+            <div class="plots-col plots-col-tasks">-</div>
+            <div class="plots-col plots-col-status">-</div>
+            <div class="plots-col plots-col-abort">
+              <button class="abort-btn" disabled>ABORT?</button>
             </div>
-          </ng-template>
+          </div>
         </div>
       </div>
 
       <!-- Other jobs section -->
-      <div class="other-jobs">
+      <!-- <div class="other-jobs">
         <h3>Other Jobs at This Site</h3>
         <button class="view-jobs-button" (click)="viewOtherJobs()">View Jobs</button>
-      </div>
+      </div> -->
     </div>
   </div>
 </div>
@@ -274,12 +269,12 @@
 }
 
 .color-card {
-  min-width: 180px;
-  padding: 16px 0;
+  min-width: 150px;
+  padding: 10px 0;
   border: none;
   border-radius: 4px;
   color: #fff;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   text-align: center;
@@ -291,4 +286,93 @@
 .color-card.ivory { background: #e7e3d4; color: #444; }
 .color-card.green { background: #a8c09c; color: #222; }
 .color-card.blue  { background: #2356d1; }
+
+.plots-section {
+  margin-bottom: 20px;
+  .plots-title {
+    color: #2196f3;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .plots-table {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .plots-header, .plots-row {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 4px;
+    min-height: 48px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    margin-bottom: 6px;
+  }
+  .plots-header {
+    font-weight: 600;
+    color: #444;
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 2px solid #e0e0e0;
+    min-height: 36px;
+  }
+  .plots-col {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: left;
+    font-size: 1rem;
+    &.plots-col-abort {
+      flex: 0 0 120px;
+      text-align: right;
+    }
+    &.plots-col-plot {
+      flex: 0 0 100px;
+    }
+    &.plots-col-tasks {
+      flex: 0 0 80px;
+    }
+    &.plots-col-status {
+      flex: 0 0 160px;
+    }
+  }
+  .abort-btn {
+    background: #bdbdbd;
+    color: #222;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 18px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    &:hover:not(:disabled) {
+      background: #757575;
+      color: #fff;
+    }
+    &:disabled {
+      background: #e0e0e0;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+  }
+  .plot-status {
+    font-weight: 500;
+    color: #666;
+  }
+}
+
+.plots-row {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+  margin-bottom: 10px;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.plots-row.clickable:hover {
+  background: #e3f2fd;
+  box-shadow: 0 6px 24px rgba(33,150,243,0.18);
+}
 </style> 

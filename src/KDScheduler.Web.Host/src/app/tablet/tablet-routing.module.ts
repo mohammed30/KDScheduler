@@ -4,6 +4,7 @@ import { LoginTabletComponent } from './login/login-tablet.component';
 import { MainComponent } from './main/main.component';
 import { JobDetailsComponent } from './job-details/job-details.component';
 import { CallOffDetailComponent } from './call-off-detail/call-off-detail.component';
+import { PlotDetailsComponent } from './plot-details/plot-details.component';
 
 const routes: Routes = [
   { path: '', component: LoginTabletComponent },
@@ -11,6 +12,7 @@ const routes: Routes = [
   { path: 'job/:type/:id', component: JobDetailsComponent },
   { path: 'job-details/:id', component: JobDetailsComponent },
   { path: 'call-offs/:id', component: CallOffDetailComponent },
+  { path: 'plot-details/:siteId/:plotId', component: PlotDetailsComponent },
   { path: 'call-offs', redirectTo: 'main', pathMatch: 'full' }
 ];
 

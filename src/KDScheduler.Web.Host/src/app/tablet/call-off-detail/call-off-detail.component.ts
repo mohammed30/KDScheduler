@@ -4,6 +4,7 @@ import { CallOffService } from '../../services/call-off.service';
 import { CallOff, Plot } from '../../models/call-off.model';
 import { TabletServiceProxy } from '../services/tablet.service';
 
+
 @Component({
   selector: 'app-call-off-detail',
   templateUrl: './call-off-detail.component.html',
@@ -36,6 +37,7 @@ export class CallOffDetailComponent implements OnInit {
     { name: 'Waiting', color: '#2196F3' }
   ];
   calloffdetails: any;
+  plotdetailes: any[] = [];
 
   constructor(
     private route: ActivatedRoute,
@@ -55,6 +57,7 @@ export class CallOffDetailComponent implements OnInit {
 
   ngOnInit(): void {
 this.GetCalloffdata('104036');
+this.GetPlotsTablet('1974');
     const navigation = this.router.getCurrentNavigation();
 
     if (navigation?.extras?.state?.['job']) {
@@ -86,18 +89,41 @@ this.GetCalloffdata('104036');
     //   });
     // }
   }
+  GetPlotsTablet(siteId: string) {
+    this._TabletServiceProxy
+      .GetPlotsTablet(siteId)
+      .pipe()
+      .subscribe({
+        next: (response) => {
+          const itemsArray = response.body.result.items;
+          this.plotdetailes = itemsArray;
+          // Log to verify call ref and date scheduled fields
+          // if (this.plotdetailes.length > 0) {
+          //   console.log('this.plotdetailes', this.plotdetailes);
+
+          // }
+          
+         
+          // Update tab counts after data is loaded
+           
+        },
+        error: (err) => {
+          console.error('Error loading open jobs:', err);
+          this.calloffdetails = [];
+        }
+      });
+  }
    GetCalloffdata(calloffId: string) {
     this._TabletServiceProxy
       .GetCalloffdata(calloffId)
       .pipe()
       .subscribe({
         next: (response) => {
-          console.log(response, 'response');
           const itemsArray = response.body.result.items;
           this.calloffdetails = itemsArray;
           // Log to verify call ref and date scheduled fields
           if (this.calloffdetails.length > 0) {
-            console.log('this.calloffdetails', this.calloffdetails);
+            // console.log('this.calloffdetails', this.calloffdetails);
 
           }
           
@@ -243,4 +269,46 @@ this.GetCalloffdata('104036');
     
     this.router.navigate(['/tablet/location-jobs', this.callOff.location.id]);
   }
-} 
+
+  GetPlotDetails() {
+    // Replace with your actual API call
+    // this._TabletServiceProxy.GetPlotDetails(...).subscribe(...)
+    // For now, just assign to this.plotdetailes
+    // this.plotdetailes = ...;
+  }
+
+  getPlotStatusText(status: number): string {
+    switch (status) {
+      case 0:
+        return 'Not Started';
+      case 1:
+        return 'In Progress';
+      case 2:
+        return 'Completed';
+      case 3:
+        return 'Aborted';
+      default:
+        return 'Unknown';
+    }
+  }
+
+  onPlotRowClick(plot: any): void {
+    // Navigate to the plot details page
+    const siteId = this.route.snapshot.paramMap.get('id');
+    if (siteId && plot?.id) {
+      this.router.navigate(['/tablet/plot-details', siteId, plot.id]);
+    } else {
+      console.error('Missing siteId or plotId for navigation');
+    }
+  }
+}
+
+/* Add this to your component's CSS/SCSS file:
+.clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.clickable:hover {
+  background: #f5f7fa;
+}
+*/ 
