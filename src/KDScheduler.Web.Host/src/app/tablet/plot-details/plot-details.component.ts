@@ -3,6 +3,43 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TabletServiceProxy } from '../services/tablet.service';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { Injector } from '@angular/core';
+import { MatTableDataSource } from '@node_modules/@angular/material/table';
+
+interface ServiceItem {
+  id: number;
+  name: string;
+  metres: string;
+  photoEvidence: number;
+  notes: string;
+  status: 'NOT_STARTED' | 'NOT_COMPLETE' | 'PART_COMPLETED' | 'COMPLETED';
+  qty?: number;
+  unit_cost?: number;
+  price?: number;
+  color?: string;
+}
+
+interface PlotData {
+  id: number;
+  siteid: number;
+  plot_ref: string;
+  plot_status: number;
+  site_name: string;
+  company: string;
+  colours: Array<{
+    id: number;
+    service_name: string;
+    colourName: string;
+    rgb: string;
+  }>;
+  services: Array<{
+    id: number;
+    service_name: string;
+    status: number;
+    qty: number;
+    unit_cost: number;
+    price: number;
+  }>;
+}
 
 @Component({
   selector: 'app-plot-details',
@@ -29,7 +66,9 @@ export class PlotDetailsComponent extends AppComponentBase implements OnInit {
   availableColors: string[] = [
     'Brown', 'White', 'Black', 'EVT Ivory', 'Cream', 'Light Grey', 'Dark Grey'
   ];
-  GetPlotData: any;
+  GetPlotData: PlotData;
+  
+  services: ServiceItem[] = [];
 
   constructor(
     injector: Injector,
@@ -38,91 +77,106 @@ export class PlotDetailsComponent extends AppComponentBase implements OnInit {
     private tabletService: TabletServiceProxy
   ) {
     super(injector);
+    this.plotId = '';
+    this.callOffId = '';
+    this.siteId = '';
+    this.serviceId = '';
   }
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-
-      this.GetPlotDetails(params.get('plotId'));
-      this.plotId = params.get('plotId');
-      this.siteId = params.get('siteId');
-      this.callOffId = params.get('callOffId') || '107132';
-      this.serviceId = params.get('serviceId') || '';
+    this.route.params.subscribe(params => {
+      this.plotId = params['plotId'];
+      this.callOffId = params['callOffId'];
       
-      if (this.plotId && this.siteId) {
-        this.loadServiceDetails();
+      console.log('Received plotId:', this.plotId);
+      console.log('Received callOffId:', this.callOffId);
+      
+      if (this.plotId) {
+        this.GetPlotDetails(this.plotId);
       } else {
-        this.errorMessage = 'Missing plot or site information';
+        this.errorMessage = 'Missing plot ID';
         this.isLoading = false;
       }
     });
   }
 
-  loadServiceDetails(): void {
-    this.isLoading = true;
-    
-    // Use the service API to load external frames service details
-    this.tabletService.GetPloteDetails(this.plotId)
-      .subscribe({
-        next: (response) => {
-          if (response?.body?.result?.items?.length > 0) {
-            this.plot = response.body.result.items[0];
-            // Extract service details if available
-            this.extractServiceDetails(this.plot);
-          } else {
-            // Fallback to mock data if no data is returned
-            this.loadMockData();
-          }
-          this.isLoading = false;
-        },
-        error: (error) => {
-          console.error('Error loading service details:', error);
-          this.errorMessage = 'Failed to load service details';
-          this.isLoading = false;
-          // Load mock data for demo purposes
-          this.loadMockData();
-        }
-      });
-  }
-
   GetPlotDetails(plotId: string) {
+    this.isLoading = true;
     this.tabletService
       .GetPlotDetails(plotId)
       .pipe()
       .subscribe({
         next: (response) => {
-          console.log(response, 'response200');
-          const itemsArray = response.body.result.items;
-          // Map the site contacts to our Contact interface
-          this.GetPlotData = itemsArray;
-          
-           console.log(this.GetPlotData, 'GetPlotData');  
-          
-          
+          if (response?.body?.result?.items?.length > 0) {
+            this.GetPlotData = response.body.result.items[0];
+            console.log('Plot data loaded:', this.GetPlotData);
+            this.mapServicesToUI();
+          } else {
+            this.errorMessage = 'No plot data found';
+          }
+          this.isLoading = false;
         },
         error: (err) => {
-          console.error('Error fetching contacts:', err);
-  
-          // Fall back to static contacts
-          // this.dataSource = new MatTableDataSource(this.staticContacts);
+          console.error('Error fetching plot details:', err);
+          this.errorMessage = 'Failed to load plot details';
+          this.isLoading = false;
         }
       });
   }
-  extractServiceDetails(plotData: any): void {
-    // Extract service details from plot data
-    // This would be implemented based on the actual API response structure
-    if (plotData.externalFrames) {
-      this.currentStatus = plotData.externalFrames.status || 'NOT_STARTED';
-      this.notes = plotData.externalFrames.notes || '';
-      this.dimensions = plotData.externalFrames.dimensions || '34.40-80M';
-      this.selectedColors = [
-        plotData.externalFrames.primaryColor || 'Brown',
-        plotData.externalFrames.secondaryColor || 'EVT Ivory'
-      ];
-      this.photoCount = plotData.externalFrames.photoCount || 0;
-    } else {
-      this.loadMockData();
+
+  mapServicesToUI(): void {
+    if (!this.GetPlotData || !this.GetPlotData.services) {
+      return;
     }
+
+    this.services = [];
+
+    // Map services from the API response to our UI format
+    this.GetPlotData.services.forEach(service => {
+      // Look up the color for this service if available
+      const colorInfo = this.GetPlotData.colours?.find(
+        c => c.service_name.trim() === service.service_name.trim()
+      );
+
+      // Convert status from numeric value to our enum string
+      let statusStr: 'NOT_STARTED' | 'NOT_COMPLETE' | 'PART_COMPLETED' | 'COMPLETED' = 'NOT_STARTED';
+      
+      switch (service.status) {
+        case 0:
+          statusStr = 'NOT_STARTED';
+          break;
+        case 1:
+          statusStr = 'NOT_COMPLETE';
+          break;
+        case 2:
+          statusStr = 'PART_COMPLETED';
+          break;
+        case 3:
+          statusStr = 'COMPLETED';
+          break;
+      }
+
+      this.services.push({
+        id: service.id,
+        name: service.service_name.trim(),
+        metres: service.qty ? service.qty.toString() : 'N/A',
+        photoEvidence: 0, // Default as this isn't in the API data
+        notes: 'No', // Default as this isn't in the API data
+        status: statusStr,
+        qty: service.qty,
+        unit_cost: service.unit_cost,
+        price: service.price,
+        color: colorInfo?.colourName?.trim() || 'N/A'
+      });
+    });
+
+    // Sort services by name for consistency
+    this.services.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  extractServiceDetails(plotData: any): void {
+    // This method is now replaced by mapServicesToUI
+    console.log('Method deprecated, using mapServicesToUI instead');
   }
 
   loadMockData(): void {
@@ -164,13 +218,10 @@ export class PlotDetailsComponent extends AppComponentBase implements OnInit {
       plotId: this.plotId,
       siteId: this.siteId,
       callOffId: this.callOffId,
-      serviceType: 'External Frames',
-      status: this.currentStatus,
-      primaryColor: this.selectedColors[0],
-      secondaryColor: this.selectedColors[1],
-      notes: this.notes,
-      photoCount: this.photoCount,
-      dimensions: this.dimensions,
+      services: this.services.map(s => ({
+        id: s.id,
+        status: s.status
+      })),
       updatedAt: new Date().toISOString()
     };
     
@@ -183,10 +234,37 @@ export class PlotDetailsComponent extends AppComponentBase implements OnInit {
   }
 
   cancel(): void {
-    this.goBack();
+    // Navigate back to the call-off without saving changes
+    this.router.navigate(['/tablet/call-offs', this.callOffId]);
   }
 
   goBack(): void {
-    this.router.navigate(['/tablet/call-offs', this.siteId]);
+    this.router.navigate(['/tablet/call-offs', this.callOffId]);
+  }
+
+  openServiceDetails(serviceName: string): void {
+    this.router.navigate([
+      '/tablet/call-offs', 
+      this.callOffId, 
+      'plots', 
+      this.plotId, 
+      'services', 
+      serviceName.toLowerCase().replace(/\s+/g, '-')
+    ]);
+  }
+
+  getStatusDisplayText(status: string): string {
+    switch (status) {
+      case 'NOT_STARTED':
+        return 'Not Started';
+      case 'NOT_COMPLETE':
+        return 'Not Complete';
+      case 'PART_COMPLETED':
+        return 'Part Completed';
+      case 'COMPLETED':
+        return 'Completed';
+      default:
+        return 'Unknown';
+    }
   }
 } 

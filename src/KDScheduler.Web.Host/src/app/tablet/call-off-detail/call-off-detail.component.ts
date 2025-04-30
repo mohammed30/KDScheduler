@@ -296,7 +296,7 @@ this.GetPlotsTablet('1974');
     // Navigate to the plot details page
     const siteId = this.route.snapshot.paramMap.get('id');
     if (siteId && plot?.id) {
-      this.router.navigate(['/tablet/plot-details', siteId, plot.id]);
+      this.router.navigate(['/tablet/call-offs', siteId, 'plots', plot.id]);
     } else {
       console.error('Missing siteId or plotId for navigation');
     }

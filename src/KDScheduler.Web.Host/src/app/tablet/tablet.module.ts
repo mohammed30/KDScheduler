@@ -14,6 +14,7 @@ import { MainComponent } from './main/main.component';
 import { JobDetailsComponent } from './job-details/job-details.component';
 import { ReplacePipe } from './shared/replace.pipe';
 import { CallOffDetailComponent } from './call-off-detail/call-off-detail.component';
+import { PlotServiceDetailsComponent } from './plot-service-details/plot-service-details.component';
 import { PlotDetailsComponent } from './plot-details/plot-details.component';
 import { LoginService } from '@account/login/login.service';
 import { AbpModule } from 'abp-ng2-module';
@@ -40,6 +41,7 @@ import { CallOffModule } from '../call-off-app/call-off.module';
     JobDetailsComponent,
     ReplacePipe,
     CallOffDetailComponent,
+    PlotServiceDetailsComponent,
     PlotDetailsComponent
   ],
   imports: [

@@ -1,0 +1,123 @@
+<div class="service-details-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>Loading service details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Service details content -->
+  <div class="main-content" *ngIf="!isLoading && !errorMessage && serviceData">
+    <!-- Header with back button -->
+    <header class="service-header">
+      <div class="header-left">
+        <button class="back-button" (click)="goBack()">
+          <span>←</span>
+        </button>
+        <h1 class="service-title">
+          {{ GetPlotData?.company }} - Plot #{{ GetPlotData?.plot_ref || plotId }} - {{ serviceData.name }}
+        </h1>
+      </div>
+    </header>
+
+    <!-- Service section -->
+    <div class="section service-section">
+      <div class="section-header">
+        <h2>{{ serviceData.name }}</h2>
+        <div class="dimensions">Qty: {{ serviceData.qty || 'N/A' }}</div>
+      </div>
+      
+      <div class="service-info">
+        <div class="info-item">
+          <div class="info-label">Price:</div>
+          <div class="info-value">£{{ serviceData.price | number:'1.2-2' }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Unit Cost:</div>
+          <div class="info-value">£{{ serviceData.unit_cost | number:'1.2-2' }}</div>
+        </div>
+        <div class="info-item" *ngIf="serviceData.color">
+          <div class="info-label">Color:</div>
+          <div class="info-value">{{ serviceData.color }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Color selection section -->
+    <div *ngIf="serviceColor" class="section">
+      <div class="color-selection">
+        <h3>Color Selection</h3>
+        <div class="color-row">
+          <div class="color-box" 
+               [style.background-color]="getColorBackground(serviceColor.rgb)"
+               [style.color]="isLightColor(serviceColor.rgb) ? '#333' : '#fff'">
+            {{ serviceColor.colourName }}
+          </div>
+          <button class="select-color-btn" (click)="openColorSelection()">
+            Change Color
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status section -->
+    <div class="section">
+      <div class="status-buttons">
+        <h3>Service Status</h3>
+        <div class="buttons-row">
+          <button class="status-btn not-started" 
+                  [class.active]="currentStatus === 'NOT_STARTED'"
+                  (click)="setStatus('NOT_STARTED')">
+            Not Started
+          </button>
+          <button class="status-btn not-complete" 
+                  [class.active]="currentStatus === 'NOT_COMPLETE'"
+                  (click)="setStatus('NOT_COMPLETE')">
+            Not Complete
+          </button>
+          <button class="status-btn part-completed" 
+                  [class.active]="currentStatus === 'PART_COMPLETED'"
+                  (click)="setStatus('PART_COMPLETED')">
+            Part Complete
+          </button>
+          <button class="status-btn completed" 
+                  [class.active]="currentStatus === 'COMPLETED'"
+                  (click)="setStatus('COMPLETED')">
+            Completed
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes section -->
+    <div class="section">
+      <div class="notes-section">
+        <h3>Notes</h3>
+        <textarea class="notes-textarea" 
+                  rows="4" 
+                  placeholder="Add notes about this service..." 
+                  [(ngModel)]="notes">
+        </textarea>
+      </div>
+    </div>
+    
+    <!-- Photo evidence section -->
+    <div class="section">
+      <div class="photo-evidence">
+        <button class="photo-btn" (click)="openPhotoEvidence()">
+          Add Photo Evidence ({{ photoCount }})
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer actions -->
+    <div class="footer-actions">
+      <button class="save-btn" (click)="saveDetails()">Save Details</button>
+      <button class="cancel-btn" (click)="cancel()">Cancel</button>
+    </div>
+  </div>
+</div> 

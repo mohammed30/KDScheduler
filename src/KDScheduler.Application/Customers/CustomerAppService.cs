@@ -1595,8 +1595,102 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<PlotWithServiceCountDto>(totalCount, resultList);
     }
-
     public virtual async Task<PagedResultDto<PlotDetailsDto>> GetPlotDetails(string plotId)
+    {
+        try
+        {
+            int intplotId = Convert.ToInt32(plotId);
+
+            // 1. Load the base plot with site info
+            var plotData = await (from plot in _plotServiceRepository.GetAll()
+                                  where plot.Id == intplotId && plot.deleted == false
+                                  join site in _siteRepository.GetAll() on plot.siteid equals site.Id into siteJoin
+                                  from site in siteJoin.DefaultIfEmpty()
+                                  select new
+                                  {
+                                      plot,
+                                      site
+                                  }).FirstOrDefaultAsync();
+
+            if (plotData == null)
+            {
+                return new PagedResultDto<PlotDetailsDto>(0, new List<PlotDetailsDto>());
+            }
+
+            // 2. Load plot_colours and join colours table (in memory)
+            var plotColours = await (from pc in _plot_coloursRepository.GetAll()
+                                     where pc.plotid == intplotId
+                                     join color in _coloursRepository.GetAll() on pc.Colour_ID equals color.Id into colorJoin
+                                     from color in colorJoin.DefaultIfEmpty()
+                                     select new PlotColourDto
+                                     {
+                                         ID = pc.Id,
+                                         Service_name = pc.Service_name,
+                                         Sub_Service_Name = pc.Sub_Service_Name,
+                                         Colour_ID = pc.Colour_ID,
+                                         plotid = pc.plotid,
+                                         TenantId = pc.TenantId,
+                                         ColourName = color != null ? color.colour : null,
+                                         RGB = color != null ? color.rgb.ToString() : null
+                                     }).ToListAsync();
+
+            // 3. Load plot_service data
+            var plotServices = await _plotServiceRepository.GetAll()
+                .Where(s => s.plotid == intplotId)
+                .Select(s => new PlotServiceDto
+                {
+                    id = s.Id,
+                    serviceID = s.serviceID,
+                    price = s.price,
+                    houseID = s.houseID,
+                    service_name = s.service_name,
+                    priority = s.priority,
+                    plotid = s.plotid,
+                    jobid = s.jobid,
+                    status = s.status,
+                    siteid = s.siteid,
+                    deleted = s.deleted,
+                    assignedid = s.assignedid,
+                    scheduled = s.scheduled,
+                    completed = s.completed,
+                    sell = s.sell,
+                    time = s.time,
+                    calloffid_remove = s.calloffid_remove,
+                    assigned = s.assigned,
+                    callref = s.callref,
+                    inisitals = s.inisitals,
+                    permetre = s.permetre,
+                    qty = s.qty,
+                    unit_cost = s.unit_cost,
+                    qty_complete = s.qty_complete,
+                    duplicated = s.duplicated,
+                    last_update = s.last_update,
+                    TenantId = s.TenantId
+                }).ToListAsync();
+
+            // 4. Compose the final result
+            var result = new PlotDetailsDto
+            {
+                Id = plotData.plot.Id,
+                siteid = plotData.plot.siteid,
+                plot_ref = plotData.plot.callref.ToString(),
+                plot_status = plotData.plot.status,
+                deleted = plotData.plot.deleted,
+                TenantId = plotData.plot.TenantId,
+                site_name = plotData.site?.site_name,
+                Company = plotData.site?.company,
+                Colours = plotColours,
+                Services = plotServices
+            };
+
+            return new PagedResultDto<PlotDetailsDto>(1, new List<PlotDetailsDto> { result });
+        }
+        catch (Exception ex)
+        {
+            throw new UserFriendlyException("An error occurred while retrieving plot details.", ex);
+        }
+    }
+    public virtual async Task<PagedResultDto<PlotDetailsDto>> GetPlotServiceDetailsTablet(string plotId)
     {
         try
         {
