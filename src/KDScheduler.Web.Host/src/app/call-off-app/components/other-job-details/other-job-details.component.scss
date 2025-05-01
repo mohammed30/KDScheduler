@@ -1,0 +1,265 @@
+// Overall container
+.other-job-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+// Header styles
+.header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(to right, #c62828, #e53935);
+  color: white;
+  position: relative;
+  height: 48px;
+
+  .back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-right: 16px;
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .actions {
+    .photo-evidence-button {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      min-width: 150px;
+      
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+      }
+    }
+  }
+}
+
+// Loading container
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  
+  p {
+    margin-top: 16px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+// Error container
+.error-container, .no-data-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  
+  mat-icon {
+    font-size: 48px;
+    height: 48px;
+    width: 48px;
+    margin-bottom: 16px;
+  }
+  
+  p {
+    color: rgba(0, 0, 0, 0.6);
+    text-align: center;
+    margin-bottom: 16px;
+  }
+}
+
+// No data container specific styles
+.no-data-container {
+  mat-icon {
+    color: #607d8b;
+  }
+}
+
+// Main content
+.job-details-content {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  background-color: #f5f5f5;
+}
+
+// Plot info
+.plot-info-container {
+  margin-bottom: 16px;
+  
+  .plot-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.87);
+    margin: 0;
+  }
+}
+
+// Color selection
+.color-selection-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: white;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  
+  .color-info {
+    color: rgba(0, 0, 0, 0.7);
+    
+    .selected-color {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      vertical-align: middle;
+    }
+  }
+  
+  .select-color-button {
+    color: rgba(0, 0, 0, 0.87);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+}
+
+// Flooring service question
+.flooring-service-container {
+  background-color: white;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.87);
+  }
+}
+
+// Status selection
+.status-selection-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  
+  .status-button {
+    flex: 1;
+    min-width: calc(50% - 4px);
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #e0e0e0;
+    color: rgba(0, 0, 0, 0.87);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    text-align: center;
+    
+    &:hover {
+      background-color: #d5d5d5;
+    }
+    
+    &.active {
+      background-color: #1976d2;
+      color: white;
+    }
+  }
+}
+
+// Notes section
+.notes-container {
+  background-color: white;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.87);
+  }
+  
+  .notes-input {
+    width: 100%;
+    min-height: 100px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    padding: 8px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.87);
+    
+    &:focus {
+      outline: none;
+      border-color: #1976d2;
+    }
+  }
+}
+
+// Action buttons
+.action-buttons-container {
+  display: flex;
+  gap: 16px;
+  
+  button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+  
+  .save-button {
+    background-color: #4caf50;
+    color: white;
+    
+    &:hover:not(:disabled) {
+      background-color: #43a047;
+    }
+  }
+  
+  .cancel-button {
+    background-color: #f44336;
+    color: white;
+    
+    &:hover:not(:disabled) {
+      background-color: #e53935;
+    }
+  }
+} 

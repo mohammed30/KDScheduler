@@ -34,12 +34,14 @@ import { MyNotesComponent } from './components/my-notes/my-notes.component';
 import { CallOffNotesComponent } from './components/call-off-notes/call-off-notes.component';
 import { ExtrasComponent } from './components/extras/extras.component';
 import { OtherJobsComponent } from './components/other-jobs/other-jobs.component';
+import { OtherJobDetailsComponent } from './components/other-job-details/other-job-details.component';
 import { SignOffComponent } from './components/sign-off/sign-off.component';
 import { CallOffComponent } from './components/call-off/call-off.component';
 
 // Services
 import { CallOffService } from './services/call-off.service';
 import { AddEditExtraComponent } from './components/extras/add-edit-extra/add-edit-extra.component';
+import { SelectExtraDialogComponent } from './components/extras/select-extra-dialog/select-extra-dialog.component';
 
 @NgModule({
   declarations: [
@@ -54,9 +56,11 @@ import { AddEditExtraComponent } from './components/extras/add-edit-extra/add-ed
     CallOffNotesComponent,
     ExtrasComponent,
     OtherJobsComponent,
+    OtherJobDetailsComponent,
     SignOffComponent,
     CallOffComponent,
-    AddEditExtraComponent
+    AddEditExtraComponent,
+    SelectExtraDialogComponent
   ],
   imports: [
     CommonModule,
@@ -72,7 +76,10 @@ import { AddEditExtraComponent } from './components/extras/add-edit-extra/add-ed
           { path: 'my-notes', component: MyNotesComponent },
           { path: 'call-off-notes', component: CallOffNotesComponent },
           { path: 'extras', component: ExtrasComponent },
+          { path: 'extras/add', component: AddEditExtraComponent },
+          { path: 'extras/edit/:extraId', component: AddEditExtraComponent },
           { path: 'other-jobs', component: OtherJobsComponent },
+          { path: 'job-details/:jobId', component: OtherJobDetailsComponent },
           { path: 'sign-off', component: SignOffComponent },
           { path: '', redirectTo: 'call-off', pathMatch: 'full' }
         ]

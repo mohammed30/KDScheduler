@@ -1,0 +1,110 @@
+<div class="other-job-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="back-button" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </div>
+    <div class="title">Other Job</div>
+    <div class="actions">
+      <button class="photo-evidence-button" (click)="openPhotoEvidence()">
+        PHOTO EVIDENCE ({{plot?.photoCount || 0}})
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading indicator -->
+  <div class="loading-container" *ngIf="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading job details...</p>
+  </div>
+
+  <!-- Error message -->
+  <div class="error-container" *ngIf="error">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{error}}</p>
+    <button mat-raised-button color="primary" (click)="loadJobDetails()">Retry</button>
+    <button mat-stroked-button (click)="goBack()" style="margin-top: 12px;">Go Back</button>
+  </div>
+
+  <!-- Main content -->
+  <div class="job-details-content" *ngIf="!loading && !error && plot">
+    <!-- Plot info -->
+    <div class="plot-info-container">
+      <div class="plot-info">
+        <h2 class="plot-title">Plot {{plot.id}}: {{plot.floors}} {{plot.rooms}}</h2>
+      </div>
+    </div>
+
+    <!-- Color selection -->
+    <div class="color-selection-container">
+      <div class="color-info">
+        <span *ngIf="!plot.color">No colour set</span>
+        <span *ngIf="plot.color" class="selected-color" [style.background-color]="plot.color"></span>
+      </div>
+      <button mat-stroked-button class="select-color-button" (click)="selectColor()">
+        Select Colour
+      </button>
+    </div>
+
+    <!-- Flooring service question -->
+    <div class="flooring-service-container">
+      <div class="service-question">
+        <h3>Is this service for Tiled/Vinyl floors?</h3>
+      </div>
+    </div>
+
+    <!-- Status selection -->
+    <div class="status-selection-container">
+      <button class="status-button" 
+              [class.active]="plot.status === 'NOT STARTED'"
+              (click)="updateStatus('NOT STARTED')">
+        NOT STARTED
+      </button>
+      <button class="status-button" 
+              [class.active]="plot.status === 'NOT COMPLETE'"
+              (click)="updateStatus('NOT COMPLETE')">
+        NOT COMPLETE
+      </button>
+      <button class="status-button" 
+              [class.active]="plot.status === 'PART COMPLETED'"
+              (click)="updateStatus('PART COMPLETED')">
+        PART COMPLETED
+      </button>
+      <button class="status-button" 
+              [class.active]="plot.status === 'COMPLETED'"
+              (click)="updateStatus('COMPLETED')">
+        COMPLETED
+      </button>
+    </div>
+
+    <!-- Notes section -->
+    <div class="notes-container">
+      <h3>Notes</h3>
+      <textarea class="notes-input" 
+                [(ngModel)]="plot.notes" 
+                placeholder="Enter notes here..."></textarea>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-buttons-container">
+      <button class="save-button" 
+              [disabled]="isSaving"
+              (click)="saveDetails()">
+        <span *ngIf="!isSaving">SAVE DETAILS</span>
+        <mat-spinner *ngIf="isSaving" diameter="20"></mat-spinner>
+      </button>
+      <button class="cancel-button" 
+              [disabled]="isSaving"
+              (click)="cancel()">
+        CANCEL
+      </button>
+    </div>
+  </div>
+
+  <!-- No data found -->
+  <div class="no-data-container" *ngIf="!loading && !error && !plot">
+    <mat-icon>info</mat-icon>
+    <p>No job details found for the given ID.</p>
+    <button mat-stroked-button (click)="goBack()">Return to Jobs List</button>
+  </div>
+</div> 

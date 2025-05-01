@@ -360,4 +360,15 @@ header.call-off-header {
   .plot-info {
     gap: 10px;
   }
+}
+
+/* Add hover effect for clickable rows */
+.clickable {
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.clickable:hover {
+  background: #f0f0f0;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
 } 

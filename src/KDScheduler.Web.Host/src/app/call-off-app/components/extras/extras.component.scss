@@ -140,3 +140,153 @@
   align-items: center !important;
   justify-content: center !important;
 }
+
+.extras-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background-color: #d32f2f; /* Red background matching the image */
+  color: white;
+  height: 60px;
+  
+  .back-button {
+    display: flex;
+    align-items: center;
+    
+    a {
+      color: white;
+      margin-right: 8px;
+    }
+    
+    .title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+  }
+  
+  .add-extra-btn-header {
+    background-color: transparent;
+    color: white;
+    font-weight: 500;
+    text-transform: uppercase;
+    padding: 4px 16px;
+    border: none;
+    letter-spacing: 0.5px;
+    
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+}
+
+// Custom styles for the add extra dialog
+::ng-deep .add-extra-dialog {
+  .mat-dialog-container {
+    padding: 0;
+    border-radius: 8px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+
+  // Make form fields take less space
+  .mat-form-field-wrapper {
+    padding-bottom: 0;
+  }
+
+  .mat-form-field-appearance-outline .mat-form-field-infix {
+    padding: 0.7em 0 0.7em 0;
+  }
+
+  // Remove white space below textarea
+  textarea.mat-input-element {
+    margin-top: 0px;
+    padding-top: 10px;
+  }
+
+  // Apply scale-in animation
+  animation: scale-in 0.3s ease-out;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.extras-list-container {
+  padding: 16px;
+}
+
+.extras-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.extra-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: white;
+  padding: 16px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: background-color 0.2s;
+  
+  &:hover {
+    background-color: #f9f9f9;
+  }
+}
+
+.extra-info {
+  flex: 1;
+  
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    color: #333;
+  }
+  
+  p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .price {
+    font-weight: bold;
+    margin-top: 8px;
+    color: #d32f2f;
+  }
+}
+
+.extra-checkbox {
+  margin-left: 16px;
+}
+
+.extras-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: white;
+  padding: 16px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-top: 16px;
+  
+  span {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+  }
+  
+  button {
+    background-color: #4caf50;
+    color: white;
+  }
+}

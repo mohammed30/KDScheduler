@@ -1,0 +1,24 @@
+<div class="select-extra-dialog">
+  <div class="dialog-header">
+    <span class="title">Select an Extra:</span>
+    <span class="close-text" (click)="onCancel()">close</span>
+  </div>
+
+  <div class="dialog-content">
+    <div class="extras-list">
+      <div 
+        *ngFor="let extra of extras" 
+        class="extra-item"
+        (click)="selectExtra(extra.id)"
+      >
+        <div class="radio-button">
+          <mat-radio-button
+            [checked]="selectedExtraId === extra.id"
+            (click)="$event.stopPropagation()"
+          ></mat-radio-button>
+        </div>
+        <div class="extra-name">{{ extra.name }}</div>
+      </div>
+    </div>
+  </div>
+</div> 

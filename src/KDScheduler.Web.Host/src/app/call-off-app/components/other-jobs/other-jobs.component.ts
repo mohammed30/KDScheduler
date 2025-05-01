@@ -1,9 +1,24 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { CallOffService } from '../../services/call-off.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+interface Plot {
+  id: string;
+  floors: string;
+  rooms: string;
+  metres: string;
+  photoCount: number;
+  hasNotes: boolean;
+  status: string;
+  isFlooringService?: boolean;
+  notes?: string;
+  tasks?: any[];
+  color?: string;
+}
 
 @Component({
   selector: 'app-other-jobs',
@@ -12,26 +27,48 @@ import { CallOffService } from '../../services/call-off.service';
 })
 export class OtherJobsComponent implements OnInit, OnDestroy {
   callOffId: string;
-  siteId: string;
+  jobId: string;
   loading = true;
   error: string = null;
+  navigationError: string = null;
   jobs: any[] = [];
   filteredJobs: any[] = [];
   filterControl = new FormControl('');
+  activeTab = 'checklist'; // Default active tab
+  selectedPlot: Plot = null;
+  isSaving = false;
   
   private destroyed$ = new Subject<void>();
 
   constructor(
     private route: ActivatedRoute,
-    private callOffService: CallOffService
+    private router: Router,
+    private callOffService: CallOffService,
+    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
+    // Get route parameters
     this.callOffId = this.route.snapshot.paramMap.get('id');
-    this.siteId = '123'; // This would normally come from the call-off data
+    this.jobId = this.route.snapshot.paramMap.get('jobId');
     
-    if (this.siteId) {
-      this.loadOtherJobs();
+    console.log('Init OtherJobsComponent with callOffId:', this.callOffId, 'jobId:', this.jobId);
+    
+    // If jobId is not in the route params, check if we're on the job-details route
+    if (!this.jobId && this.router.url.includes('/job-details/')) {
+      const urlSegments = this.router.url.split('/');
+      const jobIdIndex = urlSegments.findIndex(segment => segment === 'job-details') + 1;
+      if (jobIdIndex > 0 && jobIdIndex < urlSegments.length) {
+        this.jobId = urlSegments[jobIdIndex];
+        console.log('Extracted jobId from URL:', this.jobId);
+      }
+    }
+    
+    // If we have a jobId, load the job details
+    if (this.jobId) {
+      this.loadJobDetails();
+    } else {
+      this.loadJobsList();
     }
     
     // Setup filter
@@ -51,123 +88,203 @@ export class OtherJobsComponent implements OnInit, OnDestroy {
     this.destroyed$.complete();
   }
 
-  loadOtherJobs(): void {
+  loadJobsList(): void {
     this.loading = true;
-    // Load jobs from service
-    // For now, set some dummy data
-    this.jobs = [
-      { 
-        id: 101, 
-        title: 'HVAC Maintenance', 
-        customer: 'ABC Company',
-        site: 'Main Building',
-        status: 'Scheduled',
-        date: new Date(Date.now() + 2 * 86400000),
-        priority: 'Medium',
-        plotName: 'Building A',
-        scheduledDate: new Date(Date.now() + 2 * 86400000),
-        estimatedDuration: 120,
-        assignedTo: 'John Smith',
-        createdAt: new Date(Date.now() - 10 * 86400000),
-        description: 'Regular maintenance of HVAC systems',
-        tasks: [
-          { 
-            id: 1001, 
-            title: 'Inspect air filters',
-            description: 'Check and replace if necessary',
-            status: 'Completed'
-          },
-          { 
-            id: 1002, 
-            title: 'Check refrigerant levels',
-            description: 'Ensure proper cooling operation',
-            status: 'Pending'
-          }
-        ]
-      },
-      { 
-        id: 102, 
-        title: 'Plumbing Repair', 
-        customer: 'ABC Company',
-        site: 'Main Building',
-        status: 'In Progress',
-        date: new Date(),
-        priority: 'High',
-        plotName: 'Building B',
-        scheduledDate: new Date(),
-        estimatedDuration: 90,
-        assignedTo: 'Mike Johnson',
-        createdAt: new Date(Date.now() - 3 * 86400000),
-        description: 'Fix leaking pipes in restroom',
-        tasks: [
-          { 
-            id: 1003, 
-            title: 'Locate leak source',
-            description: 'Identify the exact location',
-            status: 'Completed'
-          },
-          { 
-            id: 1004, 
-            title: 'Replace damaged pipes',
-            description: 'Install new pipes and fittings',
-            status: 'In Progress'
-          }
-        ]
-      },
-      { 
-        id: 103, 
-        title: 'Electrical Inspection', 
-        customer: 'ABC Company',
-        site: 'Main Building',
-        status: 'Completed',
-        date: new Date(Date.now() - 5 * 86400000),
-        priority: 'Low',
-        plotName: 'Building C',
-        scheduledDate: new Date(Date.now() - 5 * 86400000),
-        estimatedDuration: 60,
-        assignedTo: 'Sarah Williams',
-        createdAt: new Date(Date.now() - 15 * 86400000),
-        description: 'Annual electrical system inspection',
-        tasks: [
-          { 
-            id: 1005, 
-            title: 'Check circuit breakers',
-            description: 'Ensure proper operation',
-            status: 'Completed'
-          },
-          { 
-            id: 1006, 
-            title: 'Test emergency systems',
-            description: 'Verify backup power functionality',
-            status: 'Completed'
-          }
-        ]
-      }
-    ];
-    this.filteredJobs = [...this.jobs];
-    this.loading = false;
+    
+    // For demonstration purposes, creating mock data
+    setTimeout(() => {
+      this.jobs = [
+        {
+          id: '1',
+          title: 'Floor Cleaning - Building A',
+          plotName: 'Plot 8',
+          scheduledDate: new Date(),
+          status: 'NOT STARTED'
+        },
+        {
+          id: '2',
+          title: 'Carpet Replacement - Office 203',
+          plotName: 'Plot 10',
+          scheduledDate: new Date(),
+          status: 'COMPLETED'
+        },
+        {
+          id: '3',
+          title: 'Tile Repair - Kitchen Area',
+          plotName: 'Plot 12',
+          scheduledDate: new Date(),
+          status: 'PART COMPLETED'
+        }
+      ];
+      
+      this.filteredJobs = [...this.jobs];
+      this.loading = false;
+    }, 500);
   }
 
-  getStatusClass(status: string): string {
-    switch (status.toLowerCase()) {
-      case 'completed':
-        return 'status-completed';
-      case 'in progress':
-        return 'status-in-progress';
-      case 'scheduled':
-        return 'status-scheduled';
-      default:
-        return '';
+  loadJobDetails(): void {
+    if (!this.jobId) {
+      this.error = 'No job ID provided. Unable to load job details.';
+      this.loading = false;
+      return;
+    }
+    
+    this.loading = true;
+    this.error = null;
+    
+    console.log('Loading job details for jobId:', this.jobId);
+    
+    // For demonstration purposes, creating mock data for the job detail view
+    setTimeout(() => {
+      // Use the jobId from the route to create a mock plot object
+      this.selectedPlot = {
+        id: this.jobId,
+        floors: '- floors',
+        rooms: 'x5 rooms',
+        metres: 'N/A',
+        photoCount: 0,
+        hasNotes: false,
+        status: 'NOT STARTED',
+        isFlooringService: true,
+        notes: '',
+        tasks: []
+      };
+      
+      this.loading = false;
+    }, 500);
+  }
+
+  updateStatus(status: string): void {
+    if (this.selectedPlot) {
+      this.selectedPlot.status = status;
     }
   }
 
-  viewJobDetails(jobId: number): void {
-    console.log(`Navigating to job ${jobId}`);
-    // Navigate to job details
+  saveDetails(): void {
+    if (!this.selectedPlot) return;
+    
+    this.isSaving = true;
+    
+    // Mock API call to save the details
+    setTimeout(() => {
+      this.isSaving = false;
+      this.snackBar.open('Job details saved successfully', 'Close', {
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom'
+      });
+      
+      // Navigate back to the jobs list
+      this.goBack();
+    }, 1000);
+    
+    // In a real application, you would call the service:
+    // this.callOffService.updateJobDetails(this.jobId, this.selectedPlot)
+    //   .pipe(takeUntil(this.destroyed$))
+    //   .subscribe(
+    //     () => {
+    //       this.isSaving = false;
+    //       this.snackBar.open('Job details saved successfully', 'Close', {
+    //         duration: 3000
+    //       });
+    //       this.goBack();
+    //     },
+    //     error => {
+    //       this.isSaving = false;
+    //       this.snackBar.open('Failed to save job details: ' + error.message, 'Close', {
+    //         duration: 5000
+    //       });
+    //     }
+    //   );
+  }
+
+  openPhotoEvidence(): void {
+    if (!this.callOffId || !this.jobId) {
+      console.error('Cannot navigate to photos: callOffId or jobId is missing');
+      this.snackBar.open('Unable to open photo evidence. Missing job information.', 'Close', {
+        duration: 3000
+      });
+      return;
+    }
+    
+    // Navigate to the photo evidence page
+    this.router.navigate(['/call-off', this.callOffId, 'job', this.jobId, 'photos']);
+  }
+
+  goBack(): void {
+    if (this.jobId) {
+      // If we're in the job details, go back to the jobs list
+      if (this.callOffId) {
+        this.router.navigate(['/call-off', this.callOffId, 'jobs']);
+      } else {
+        this.router.navigate(['/other-jobs']);
+      }
+    } else {
+      // If we're in the jobs list, go back to the call-off or to the main page
+      if (this.callOffId) {
+        this.router.navigate(['/call-off', this.callOffId]);
+      } else {
+        this.router.navigate(['/']);
+      }
+    }
+  }
+
+  navigateToJobDetails(jobId: string): void {
+    if (!jobId) {
+      console.error('Cannot navigate to job details: jobId is null or undefined');
+      this.navigationError = 'Unable to navigate to job details: Missing job ID';
+      return;
+    }
+    
+    // Log the current navigation state
+    console.log('Navigating to job details:', {
+      jobId,
+      callOffId: this.callOffId,
+      currentUrl: this.router.url,
+      usingCallOffContext: !!this.callOffId
+    });
+    
+    try {
+      // Clear any previous navigation errors
+      this.navigationError = null;
+      
+      // Explicitly navigate to job-details/:jobId route
+      const url = `/job-details/${jobId}`;
+      console.log(`Navigating to URL: ${url}`);
+      
+      this.router.navigateByUrl(url, { replaceUrl: false }).then(
+        success => {
+          console.log('Navigation result:', success);
+          if (!success) {
+            console.error('Navigation failed - result was false');
+            this.navigationError = 'Failed to navigate to job details. Please try again.';
+          }
+        },
+        error => {
+          console.error('Navigation error:', error);
+          this.navigationError = 'An error occurred while navigating to job details. Please try again.';
+        }
+      );
+    } catch (error) {
+      console.error('Navigation error:', error);
+      this.navigationError = 'An error occurred while navigating to job details. Please try again.';
+    }
+  }
+
+  setActiveTab(tabName: string): void {
+    this.activeTab = tabName;
+  }
+
+  getStatusClass(status: string): string {
+    return 'status-' + status.toLowerCase().replace(' ', '-');
   }
   
   refresh(): void {
-    this.loadOtherJobs();
+    if (this.jobId) {
+      this.loadJobDetails();
+    } else {
+      this.loadJobsList();
+    }
   }
   
   applyFilter(filterValue: string): void {
@@ -180,24 +297,11 @@ export class OtherJobsComponent implements OnInit, OnDestroy {
     this.filteredJobs = this.jobs.filter(job => 
       job.title.toLowerCase().includes(lowerCaseFilter) ||
       job.plotName.toLowerCase().includes(lowerCaseFilter) ||
-      job.status.toLowerCase().includes(lowerCaseFilter) ||
-      job.priority.toLowerCase().includes(lowerCaseFilter) ||
-      job.assignedTo.toLowerCase().includes(lowerCaseFilter)
+      job.status.toLowerCase().includes(lowerCaseFilter)
     );
   }
-  
-  getTaskStatusIcon(status: string): string {
-    switch (status.toLowerCase()) {
-      case 'completed':
-        return 'check_circle';
-      case 'in progress':
-        return 'pending';
-      case 'pending':
-        return 'schedule';
-      case 'cancelled':
-        return 'cancel';
-      default:
-        return 'help';
-    }
+
+  clearNavigationError(): void {
+    this.navigationError = null;
   }
 } 

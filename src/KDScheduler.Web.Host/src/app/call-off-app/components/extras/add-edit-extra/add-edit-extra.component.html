@@ -1,43 +1,63 @@
-<div class="dialog-header">
-    <h2 mat-dialog-title>Add / Edit Extra</h2>
+<div class="full-screen-container">
+  <div class="dialog-header">
+    <div class="header-back">
+      <button mat-icon-button (click)="cancel()">
+        <!-- <mat-icon>arrow_back</mat-icon> -->
+      </button>
+      <h2>Add / Edit Extra</h2>
+    </div>
   </div>
-  
+
   <form [formGroup]="extraForm" (ngSubmit)="save()" *ngIf="extraForm" class="form-container">
-    <mat-dialog-content class="dialog-content">
-      <div class="button-group">
-        <button mat-raised-button color="primary" type="button" (click)="selectExtra()">
-          SELECT EXTRA
-          <span *ngIf="selectedExtra">: {{ selectedExtra.name }}</span>
-        </button>
-        <button mat-stroked-button type="button" (click)="selectReason()">
-          Select Reason
-          <span *ngIf="selectedReason">: {{ selectedReason.name }}</span>
-        </button>
-        <span class="photo-evidence">
-          <button mat-raised-button color="warn" type="button" (click)="addPhotoEvidence()">
-            PHOTO EVIDENCE ({{ photoCount }})
+    <div class="dialog-content">
+      <div class="section-header">
+        <h3>Select the Required Extra</h3>
+      </div>
+      
+      <div class="button-row">
+        <div class="left-buttons">
+          <button mat-stroked-button type="button" (click)="selectExtra()" class="select-extra-btn">
+            SELECT EXTRA
+            <span *ngIf="selectedExtra">: {{ selectedExtra.name }}</span>
           </button>
-        </span>
+          <button mat-stroked-button type="button" (click)="selectReason()" class="select-reason-btn">
+            Select Reason
+            <span *ngIf="selectedReason">: {{ selectedReason.name }}</span>
+          </button>
+        </div>
+        <button mat-raised-button type="button" (click)="addPhotoEvidence()" class="photo-evidence-btn">
+          PHOTO EVIDENCE ({{ photoCount }})
+        </button>
       </div>
-  
-      <div class="form-row">
-        <mat-form-field appearance="outline" class="half-width">
-          <mat-label>Plot Number</mat-label>
-          <input matInput formControlName="plotNumber" />
-          <mat-error *ngIf="extraForm.get('plotNumber')?.invalid && extraForm.get('plotNumber')?.touched">
-            Plot number is required
-          </mat-error>
-        </mat-form-field>
-  
-        <mat-form-field appearance="outline" class="half-width">
-          <mat-label>Metres Used?</mat-label>
-          <input matInput formControlName="metresUsed" />
-        </mat-form-field>
+
+      <div class="form-grid">
+        <div class="form-column">
+          <div class="section-header">
+            <h3>Plot Number</h3>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput formControlName="plotNumber" placeholder="" />
+            <mat-error *ngIf="extraForm.get('plotNumber')?.invalid && extraForm.get('plotNumber')?.touched">
+              Plot number is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-column">
+          <div class="section-header">
+            <h3>Metres Used?</h3>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput formControlName="metresUsed" placeholder="" />
+          </mat-form-field>
+        </div>
       </div>
-  
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Enter Extra Details & Time Spent on Job</mat-label>
-        <textarea matInput formControlName="extraDetails" rows="5"></textarea>
+
+      <div class="section-header">
+        <h3>Enter Extra Details & Time Spent on Job</h3>
+      </div>
+      <mat-form-field appearance="outline" class="full-width details-field">
+        <textarea matInput formControlName="extraDetails" rows="4" placeholder=""></textarea>
         <mat-error *ngIf="extraForm.get('extraDetails')?.invalid && extraForm.get('extraDetails')?.touched">
           Extra details are required
         </mat-error>
@@ -48,15 +68,16 @@
       <input type="hidden" formControlName="extraName">
       <input type="hidden" formControlName="reasonId">
       <input type="hidden" formControlName="reasonName">
-    </mat-dialog-content>
-  
-    <mat-dialog-actions class="actions">
-      <button mat-raised-button color="primary" type="submit" [disabled]="extraForm.invalid" class="save-btn">
+    </div>
+
+    <div class="actions-container">
+      <button mat-raised-button type="submit" [disabled]="extraForm.invalid" class="save-btn">
         SAVE DETAILS
       </button>
-      <button mat-raised-button color="warn" type="button" (click)="cancel()" class="cancel-btn">
+      <button mat-raised-button type="button" (click)="cancel()" class="cancel-btn">
         CANCEL
       </button>
-    </mat-dialog-actions>
+    </div>
   </form>
+</div>
   

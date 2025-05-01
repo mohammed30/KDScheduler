@@ -1,5 +1,24 @@
-<!-- <div *ngIf="extras.length === 0" class="no-extras-container"> -->
-  <div  class="no-extras-container">
+<div class="extras-header">
+  <div class="back-button">
+    <!-- <a mat-icon-button routerLink="../">
+      <mat-icon>arrow_back</mat-icon>
+    </a> -->
+    <!-- <span class="title">Call Off #{{callOffId}} - {{callOffTitle}}</span> -->
+  </div>
+  <button
+    mat-button
+    class="add-extra-btn-header"
+    (click)="onAddExtra()"
+  >
+    ADD EXTRA
+  </button>
+</div>
+
+<div *ngIf="loading" class="loading-container">
+  <mat-spinner></mat-spinner>
+</div>
+
+<div *ngIf="!loading && extras.length === 0" class="no-extras-container">
   <p class="no-extras-message">
     No extras currently exist for this plot.
   </p>
@@ -11,4 +30,27 @@
   >
     ADD EXTRA
   </button>
+</div>
+
+<div *ngIf="!loading && extras.length > 0" class="extras-list-container">
+  <div class="extras-list">
+    <div *ngFor="let extra of extras" class="extra-item" (click)="onEditExtra(extra)">
+      <div class="extra-info">
+        <h3>{{extra.name}}</h3>
+        <p>{{extra.description}}</p>
+        <p class="price">£{{extra.price.toFixed(2)}}</p>
+      </div>
+      <mat-checkbox 
+        [checked]="extra.selected" 
+        (change)="toggleExtra(extra)"
+        (click)="$event.stopPropagation()"
+        class="extra-checkbox">
+      </mat-checkbox>
+    </div>
+  </div>
+  
+  <div class="extras-total" *ngIf="extras.length > 0">
+    <span>Total Selected: £{{getTotalPrice().toFixed(2)}}</span>
+    <button mat-raised-button color="primary" (click)="saveExtras()">SAVE SELECTED</button>
+  </div>
 </div>
