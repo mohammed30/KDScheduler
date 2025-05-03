@@ -1551,6 +1551,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
     //    return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
     //}
+    [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<PlotWithServiceCountDto>> GetPlotsTablet(string siteId)
     {
         int intSiteId = Convert.ToInt32(siteId);
@@ -1595,6 +1596,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<PlotWithServiceCountDto>(totalCount, resultList);
     }
+    [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<PlotDetailsDto>> GetPlotDetails(string plotId)
     {
         try
@@ -1690,6 +1692,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
             throw new UserFriendlyException("An error occurred while retrieving plot details.", ex);
         }
     }
+    [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<PlotDetailsDto>> GetPlotServiceDetailsTablet(string plotId)
     {
         try
@@ -1787,7 +1790,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     }
 
 
-
+    [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<CalloffForView>> GetCalloffDetailsTablet(string calloffId)
     {
         int intcalloffId = Convert.ToInt32(calloffId);
@@ -1821,6 +1824,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<CalloffForView>(totalCount, resultList);
     }
+    //[AbpAuthorize(AppPermissions.Pages_Customer_Create)]
+    [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<CalloffForView>> GetOpenedJobs(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
@@ -1854,7 +1859,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         return new PagedResultDto<CalloffForView>(totalCount, resultList);
     }
 
-
+    [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<GetPlotServiceForViewDto>> GetCompletedJobs(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);
@@ -1907,6 +1912,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<GetPlotServiceForViewDto>(totalCount, results);
     }
+    [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<Sites.Dtos.GetSiteForViewDto>> GetSiteNotes(string siteId)
     {
         int inSiteId = Convert.ToInt32(siteId);

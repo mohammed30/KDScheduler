@@ -37,6 +37,9 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
   }
 
   ngOnInit(): void {
+    // Ensure tenant ID is set to 1 for tablet access
+    this.setTabletTenantId();
+    
     this.GetCompletedJobs('1');
     this.GetOpenedJobs('1');
     
@@ -68,6 +71,9 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
   }
   
   GetCompletedJobs(siteid: string) {
+    // Ensure tenant ID is set to 1 before API call
+    this.setTabletTenantId();
+    
     this._TabletServiceProxy
       .GetCompletedJobs(siteid)
       .pipe()
@@ -90,6 +96,9 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
   }
   
   GetOpenedJobs(siteid: string) {
+    // Ensure tenant ID is set to 1 before API call
+    this.setTabletTenantId();
+    
     this._TabletServiceProxy
       .GetOpenedJobs(siteid)
       .pipe()
@@ -117,12 +126,16 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
         }
       });
   }
+  
   viewJobDetailsOpen(job: any, event?: Event): void {
     if (event) {
       event.stopPropagation();
     }
   
     if (job) {
+      // Ensure tenant ID is set to 1 before navigation
+      this.setTabletTenantId();
+      
       const navigationExtras: NavigationExtras = {
         state: { job }
       };
@@ -139,6 +152,9 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
     if (event) {
       event.stopPropagation(); // Prevent the card click from triggering when button is clicked
     }
+    
+    // Ensure tenant ID is set to 1 before navigation
+    this.setTabletTenantId();
     
     if (type === 'open') {
       // Find the complete job object
@@ -166,6 +182,9 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
     if (event) {
       event.stopPropagation(); // Prevent the card click from triggering when button is clicked
     }
+    
+    // Ensure tenant ID is set to 1 before navigation
+    this.setTabletTenantId();
     
     // Find the job using the id to get its call reference
     const job = this.OpenedJobs.find(j => j.plotService_id === id);
@@ -200,5 +219,11 @@ export class MainComponent extends AppComponentBase implements OnInit, OnDestroy
     setTimeout(() => {
       this.router.navigate(['/tablet-login']);
     }, 500);
+  }
+  
+  private setTabletTenantId(): void {
+    // Set tenant ID to 1 explicitly for tablet app
+    // This uses the ABP framework's method to set the tenant ID cookie
+    abp.multiTenancy.setTenantIdCookie(1);
   }
 } 

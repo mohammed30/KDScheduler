@@ -40,17 +40,17 @@
         <p>{{extra.description}}</p>
         <p class="price">£{{extra.price.toFixed(2)}}</p>
       </div>
-      <mat-checkbox 
+      <!-- <mat-checkbox 
         [checked]="extra.selected" 
         (change)="toggleExtra(extra)"
         (click)="$event.stopPropagation()"
         class="extra-checkbox">
-      </mat-checkbox>
+      </mat-checkbox> -->
     </div>
   </div>
   
-  <div class="extras-total" *ngIf="extras.length > 0">
+  <!-- <div class="extras-total" *ngIf="extras.length > 0">
     <span>Total Selected: £{{getTotalPrice().toFixed(2)}}</span>
     <button mat-raised-button color="primary" (click)="saveExtras()">SAVE SELECTED</button>
-  </div>
+  </div> -->
 </div>

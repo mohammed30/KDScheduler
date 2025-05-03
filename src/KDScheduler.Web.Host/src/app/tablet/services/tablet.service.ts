@@ -1255,16 +1255,25 @@ export class TabletServiceProxy {
     return this.http.get(url, options);
   }
   GetCompletedJobs(siteid: string): Observable<any> {
+    // Set tenant ID to 1 to ensure proper authorization
+    abp.multiTenancy.setTenantIdCookie(1);
+    
     const url = `${this.baseUrl}/api/services/app/Customer/GetCompletedJobs`;
     let params = new HttpParams().set('siteid', siteid);
+    
+    // Add the tenant ID to the request headers
+    const headers = new HttpHeaders({
+      'Accept': 'application/json',
+      [abp.multiTenancy.tenantIdCookieName]: '1' // Explicitly set tenant ID in header
+    });
+    
     const options = {
       observe: 'response' as const,
       responseType: 'json' as const,
-      headers: new HttpHeaders({
-        Accept: 'application/json',
-      }),
+      headers: headers,
       params: params,
     };
+    
     return this.http.get(url, options);
   }
   GetPlotsTablet(siteid: string): Observable<any> {
@@ -1294,16 +1303,25 @@ export class TabletServiceProxy {
     return this.http.get(url, options);
   }
   GetOpenedJobs(siteid: string): Observable<any> {
+    // Set tenant ID to 1 to ensure proper authorization
+    abp.multiTenancy.setTenantIdCookie(1);
+    
     const url = `${this.baseUrl}/api/services/app/Customer/GetOpenedJobs`;
     let params = new HttpParams().set('siteid', siteid);
+    
+    // Add the tenant ID to the request headers
+    const headers = new HttpHeaders({
+      'Accept': 'application/json',
+      [abp.multiTenancy.tenantIdCookieName]: '1' // Explicitly set tenant ID in header
+    });
+    
     const options = {
       observe: 'response' as const,
       responseType: 'json' as const,
-      headers: new HttpHeaders({
-        Accept: 'application/json',
-      }),
+      headers: headers,
       params: params,
     };
+    
     return this.http.get(url, options);
   }
   GetGridDetailsPaged(

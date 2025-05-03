@@ -86,13 +86,15 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
     const urlSegments = this.router.url.split('/');
     console.log('Extracting job ID from URL segments:', urlSegments);
     
-    const jobDetailsIndex = urlSegments.findIndex(segment => segment === 'job-details');
+    // Check for both job-details and other-job-details in the URL
+    const jobDetailsIndex = urlSegments.findIndex(segment => 
+      segment === 'job-details' || segment === 'other-job-details');
     
     if (jobDetailsIndex >= 0 && jobDetailsIndex < urlSegments.length - 1) {
       this.jobId = urlSegments[jobDetailsIndex + 1];
-      console.log(`Found job ID ${this.jobId} in URL at position ${jobDetailsIndex + 1}`);
+      console.log(`Found job ID ${this.jobId} in URL at position ${jobDetailsIndex + 1} after ${urlSegments[jobDetailsIndex]}`);
     } else {
-      console.log('No job-details segment found in URL');
+      console.log('No job-details or other-job-details segment found in URL');
     }
   }
   
@@ -248,38 +250,98 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
   }
 
   openPhotoEvidence(): void {
-    if (!this.callOffId || !this.jobId) {
-      console.error('Cannot navigate to photos: callOffId or jobId is missing');
+    if (!this.jobId) {
+      console.error('Cannot navigate to photos: jobId is missing');
       this.snackBar.open('Unable to open photo evidence. Missing job information.', 'Close', {
         duration: 3000
       });
       return;
     }
     
-    // Navigate to the photo evidence page
-    this.router.navigate(['/call-off', this.callOffId, 'job', this.jobId, 'photos']);
-  }
-
-  goBack(): void {
-    console.log('Navigating back to other-jobs list');
+    console.log('Opening photo evidence for job:', {
+      jobId: this.jobId,
+      callOffId: this.callOffId
+    });
     
     try {
-      // Navigate back to the list of other jobs using navigate for more consistent behavior
-      this.router.navigate(['/other-jobs']).then(
+      let navigationTarget: any[];
+      
+      if (this.callOffId) {
+        // Navigate within call-off context
+        navigationTarget = ['/call-off', this.callOffId, 'job', this.jobId, 'photos'];
+      } else {
+        // Navigate in standalone context
+        navigationTarget = ['/job', this.jobId, 'photos'];
+      }
+      
+      console.log(`Navigating to photos: ${navigationTarget.join('/')}`);
+      
+      this.router.navigate(navigationTarget).then(
         success => {
-          console.log('Navigation back result:', success);
           if (!success) {
-            console.error('Navigation failed, trying alternative route');
-            // If navigation fails, try the root route as fallback
-            this.router.navigate(['/']);
+            console.error('Navigation to photos failed');
+            this.snackBar.open('Failed to open photo evidence. Please try again.', 'Close', {
+              duration: 3000
+            });
           }
         },
         error => {
-          console.error('Navigation back error:', error);
-          // Try to navigate to the root route if there's an error
-          this.router.navigate(['/']);
+          console.error('Navigation to photos error:', error);
+          this.snackBar.open('An error occurred while opening photo evidence.', 'Close', {
+            duration: 3000
+          });
         }
       );
+    } catch (error) {
+      console.error('Error navigating to photos:', error);
+      this.snackBar.open('An error occurred while opening photo evidence.', 'Close', {
+        duration: 3000
+      });
+    }
+  }
+
+  goBack(): void {
+    console.log('Navigating back from job details with context:', {
+      callOffId: this.callOffId,
+      jobId: this.jobId,
+      currentUrl: this.router.url
+    });
+    
+    try {
+      if (this.callOffId) {
+        // If we have a callOffId, return to the jobs list within that call-off
+        this.router.navigate(['/call-off', this.callOffId, 'jobs']).then(
+          success => {
+            console.log('Navigation back to call-off jobs result:', success);
+            if (!success) {
+              console.error('Navigation to call-off jobs failed, trying other-jobs');
+              // If that fails, try the general other-jobs route
+              this.router.navigate(['/other-jobs']);
+            }
+          },
+          error => {
+            console.error('Navigation back to call-off jobs error:', error);
+            this.router.navigate(['/other-jobs']);
+          }
+        );
+      } else {
+        // If no callOffId, navigate to the general other-jobs list
+        this.router.navigate(['/other-jobs']).then(
+          success => {
+            console.log('Navigation back to other-jobs result:', success);
+            if (!success) {
+              console.error('Navigation to other-jobs failed, trying home');
+              // If navigation fails, try the root route as fallback
+              this.router.navigate(['/']);
+            }
+          },
+          error => {
+            console.error('Navigation back to other-jobs error:', error);
+            // Try to navigate to the root route if there's an error
+            this.router.navigate(['/']);
+          }
+        );
+      }
     } catch (error) {
       console.error('Navigation error in goBack:', error);
       // Final fallback - try to navigate to root

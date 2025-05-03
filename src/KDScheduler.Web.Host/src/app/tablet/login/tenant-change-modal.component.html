@@ -1,0 +1,96 @@
+<div
+    appBsModal
+    #tenantChangeModal="bs-modal"
+    (onShown)="onShown()"
+    class="modal fade"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="tenantChangeModal"
+    aria-hidden="true"
+    [config]="{ backdrop: 'static' }"
+>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form
+                *ngIf="active"
+                #changeTenantForm="ngForm"
+                novalidate
+                (ngSubmit)="save()"
+                class="tablet-tenant-form"
+            >
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <span>{{ 'ChangeTenant' | localize }}</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-hidden="true" (click)="close()"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-12 d-flex align-items-center">
+                            <label class="form-label me-3">{{ 'SwitchToTenant' | localize }}</label>
+                            <div class="form-check form-switch">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    name="SwitchToTenant"
+                                    [(ngModel)]="isSwitchToTenant"
+                                    (ngModelChange)="updateSubmitButtonText()"
+                                    checked="checked"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <label class="form-label">
+                                {{ 'TenancyName' | localize }}
+                            </label>
+                            <input
+                                #tenancyNameInput
+                                type="text"
+                                id="tenancyNameInput"
+                                name="tenancyNameInput"
+                                class="form-control"
+                                [(ngModel)]="tenancyName"
+                                [disabled]="!isSwitchToTenant"
+                                required
+                                placeholder="{{ isSwitchToTenant ? ('EnterTenancyName' | localize) : '' }}"
+                                maxlength="64"
+                            />
+
+                            <div 
+                                *ngIf="isSwitchToTenant && changeTenantForm.submitted && !tenancyName"
+                                class="invalid-feedback d-block">
+                                {{ 'TenancyNameRequired' | localize }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        [disabled]="saving"
+                        type="button"
+                        class="btn btn-light-primary"
+                        (click)="close()"
+                    >
+                        {{ 'Cancel' | localize }}
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        [disabled]="isSwitchToTenant && !tenancyName"
+                        [buttonBusy]="saving"
+                        [busyText]="l('ProcessingWithThreeDot')"
+                    >
+                        <i class="fa fa-arrow-circle-right"></i>
+                        <span>{{ submitButtonText }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> 

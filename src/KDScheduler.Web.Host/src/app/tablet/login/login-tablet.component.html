@@ -5,6 +5,18 @@
       <img src="../../../assets/common/images/company-logo.png" alt="KD Scheduler Logo" class="logo">
     <!-- <h2 class="login-title"> Login</h2> -->
     
+    <!-- Tenant Chooser Section -->
+    <!-- <div class="tenant-chooser mb-4" *ngIf="isTenantSelectorVisible && multiTenancyEnabled">
+      <div class="tenant-info" (click)="showTenantChangeModal()">
+        <div class="tenant-label">{{ 'CurrentTenant' | localize }}:</div>
+        <div class="tenant-name" *ngIf="tenancyName">{{ tenancyName }}</div>
+        <div class="tenant-name" *ngIf="!tenancyName">{{ 'NotSelected' | localize }}</div>
+        <div class="tenant-change-link">
+          <a href="javascript:;">{{ 'Change' | localize }}</a>
+        </div>
+      </div>
+    </div> -->
+    
     <div class="form-group">
       <label for="username">Username</label>
       <input
@@ -75,5 +87,15 @@
         </a>
       </div>
     </div>
+    
+    <!-- Shortcut to normal login page -->
+    <!-- <div class="normal-login-link mt-4">
+      <a routerLink="/account/login" class="standard-login-link">
+        <i class="fas fa-desktop"></i> Switch to Standard Login
+      </a>
+    </div> -->
+    
+    <!-- Tenant Change Modal -->
+    <tablet-tenant-change-modal #tenantChangeModal></tablet-tenant-change-modal>
   </div>
 </div> 

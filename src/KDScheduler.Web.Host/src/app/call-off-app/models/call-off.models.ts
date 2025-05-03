@@ -201,4 +201,24 @@ export interface Extra {
   approvedAt?: Date;
   createdBy: string;
   createdAt: Date;
+}
+
+export interface EmailContact {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface SignOffFormData {
+  needsSignOffForm: boolean;
+  formObtained?: boolean;
+  formNotObtainedReason?: string;
+  canObtainSignature?: boolean;
+  customerName?: string;
+  signatureNotObtainedReason?: string;
+  signatureImage?: string;
+  visitId?: string;
+  selectedContacts?: EmailContact[];
+  photoCount?: number;
+  sendReport?: boolean;
 } 

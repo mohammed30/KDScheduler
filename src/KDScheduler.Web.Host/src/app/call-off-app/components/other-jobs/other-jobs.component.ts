@@ -199,16 +199,54 @@ export class OtherJobsComponent implements OnInit, OnDestroy {
   }
 
   openPhotoEvidence(): void {
-    if (!this.callOffId || !this.jobId) {
-      console.error('Cannot navigate to photos: callOffId or jobId is missing');
+    if (!this.jobId) {
+      console.error('Cannot navigate to photos: jobId is missing');
       this.snackBar.open('Unable to open photo evidence. Missing job information.', 'Close', {
         duration: 3000
       });
       return;
     }
     
-    // Navigate to the photo evidence page
-    this.router.navigate(['/call-off', this.callOffId, 'job', this.jobId, 'photos']);
+    console.log('Opening photo evidence for job:', {
+      jobId: this.jobId,
+      callOffId: this.callOffId
+    });
+    
+    try {
+      let navigationTarget: any[];
+      
+      if (this.callOffId) {
+        // Navigate within call-off context
+        navigationTarget = ['/call-off', this.callOffId, 'job', this.jobId, 'photos'];
+      } else {
+        // Navigate in standalone context
+        navigationTarget = ['/job', this.jobId, 'photos'];
+      }
+      
+      console.log(`Navigating to photos: ${navigationTarget.join('/')}`);
+      
+      this.router.navigate(navigationTarget).then(
+        success => {
+          if (!success) {
+            console.error('Navigation to photos failed');
+            this.snackBar.open('Failed to open photo evidence. Please try again.', 'Close', {
+              duration: 3000
+            });
+          }
+        },
+        error => {
+          console.error('Navigation to photos error:', error);
+          this.snackBar.open('An error occurred while opening photo evidence.', 'Close', {
+            duration: 3000
+          });
+        }
+      );
+    } catch (error) {
+      console.error('Error navigating to photos:', error);
+      this.snackBar.open('An error occurred while opening photo evidence.', 'Close', {
+        duration: 3000
+      });
+    }
   }
 
   goBack(): void {
@@ -248,16 +286,41 @@ export class OtherJobsComponent implements OnInit, OnDestroy {
       // Clear any previous navigation errors
       this.navigationError = null;
       
-      // Explicitly navigate to job-details/:jobId route
-      const url = `/job-details/${jobId}`;
-      console.log(`Navigating to URL: ${url}`);
+      // Determine the appropriate URL based on whether we have a callOffId
+      let navigationTarget: any[];
       
-      this.router.navigateByUrl(url, { replaceUrl: false }).then(
+      if (this.callOffId) {
+        // If we have a callOffId, navigate within the call-off context
+        navigationTarget = ['/call-off', this.callOffId, 'job', jobId];
+        console.log(`Navigating with call-off context: ${navigationTarget.join('/')}`);
+      } else {
+        // Otherwise navigate to the other-job-details route instead of job-details
+        navigationTarget = ['/other-job-details', jobId];
+        console.log(`Navigating without call-off context: ${navigationTarget.join('/')}`);
+      }
+      
+      this.router.navigate(navigationTarget).then(
         success => {
           console.log('Navigation result:', success);
           if (!success) {
-            console.error('Navigation failed - result was false');
-            this.navigationError = 'Failed to navigate to job details. Please try again.';
+            console.error('Primary navigation failed - trying fallback route');
+            
+            // Fallback to alternative route if primary navigation fails
+            const fallbackUrl = `/other-job-details/${jobId}`;
+            console.log(`Trying fallback navigation to: ${fallbackUrl}`);
+            
+            this.router.navigateByUrl(fallbackUrl).then(
+              fallbackSuccess => {
+                if (!fallbackSuccess) {
+                  console.error('Fallback navigation also failed');
+                  this.navigationError = 'Failed to navigate to job details. Please try again.';
+                }
+              },
+              fallbackError => {
+                console.error('Fallback navigation error:', fallbackError);
+                this.navigationError = 'An error occurred while navigating to job details. Please try again.';
+              }
+            );
           }
         },
         error => {

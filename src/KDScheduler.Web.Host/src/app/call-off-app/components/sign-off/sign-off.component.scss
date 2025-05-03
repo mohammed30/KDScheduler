@@ -2,6 +2,25 @@
   max-width: 800px;
   margin: 0 auto;
   padding: 16px;
+  position: relative;
+  
+  h2 {
+    font-size: 20px;
+    font-weight: 500;
+    color: white;
+    margin: 0;
+    padding: 16px;
+    background-color: #d64545;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    position: relative;
+    
+    &::before {
+      content: "←";
+      margin-right: 12px;
+      font-weight: 400;
+    }
+  }
 }
 
 .loading-container {
@@ -10,6 +29,21 @@
   align-items: center;
   justify-content: center;
   min-height: 200px;
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  color: white;
 }
 
 .error-message {
@@ -40,17 +74,63 @@
   }
 }
 
-.form-section {
-  margin-bottom: 24px;
+.form-question-section {
+  border-bottom: 1px solid #e0e0e0;
+  padding: 16px 0;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  
+  .question {
+    color: #d64545;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  
+  .answer-buttons {
+    display: flex;
+    gap: 8px;
+    
+    .btn-answer {
+      flex: 1;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      border: none;
+      border-radius: 4px;
+      background-color: #e0e0e0;
+      color: #424242;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &.active {
+        background-color: #7ac142;
+        color: white;
+        
+        &.no-btn {
+          background-color: #d64545;
+        }
+      }
+      
+      &:hover:not(.active) {
+        background-color: #d0d0d0;
+      }
+    }
+  }
 }
 
-.section-title {
-  font-size: 18px;
-  font-weight: 500;
-  margin-bottom: 16px;
-  color: #333;
+.form-section {
+  padding: 16px 0;
   border-bottom: 1px solid #e0e0e0;
-  padding-bottom: 8px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  
+  .question {
+    color: #d64545;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
 }
 
 .form-row {
@@ -87,35 +167,59 @@
 }
 
 .signature-container {
-  border: 2px dashed #ccc;
-  border-radius: 8px;
-  padding: 10px;
-  background-color: #fff;
+  border: none;
+  padding: 0;
+  background-color: #f5f5f5;
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto 20px;
+  max-width: 100%;
+  margin: 0;
+  border-radius: 4px;
+  overflow: hidden;
   
   .signature-canvas {
     width: 100%;
     height: 200px;
-    border: 1px solid #e0e0e0;
-    border-radius: 4px;
+    border: 1px solid #ccc;
     background-color: white;
     touch-action: none; /* Prevents scrolling on touch devices */
+    cursor: crosshair;
+    display: block; /* Prevents inline display issues */
+    
+    &:focus {
+      outline: none;
+      border-color: #d64545;
+    }
+    
+    &.touch-device {
+      // Special styles for touch devices
+      border-width: 2px;
+    }
   }
   
   .signature-actions {
     display: flex;
     justify-content: flex-end;
-    padding: 8px 0 0;
+    padding: 8px 8px 0;
     
-    button {
+    .clear-button {
+      padding: 8px 16px;
+      background-color: transparent;
+      color: #d64545;
+      border: 1px solid #d64545;
+      border-radius: 4px;
       font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        background-color: rgba(214, 69, 69, 0.1);
+      }
     }
   }
 }
 
-.signature-required {
+.signature-required, .photo-required {
   color: #f44336;
   font-size: 12px;
   margin-top: 4px;
@@ -128,6 +232,14 @@
   gap: 16px;
 }
 
+.form-actions {
+  margin-top: 24px;
+  
+  .send-report-option {
+    margin-bottom: 16px;
+  }
+}
+
 .full-width {
   width: 100%;
 }
@@ -136,9 +248,215 @@
   margin-bottom: 8px;
 }
 
+.email-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  
+  .action-button {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    
+    &.add-button {
+      background-color: #7ac142;
+      color: white;
+      
+      &:hover:not(:disabled) {
+        background-color: darken(#7ac142, 10%);
+      }
+      
+      &:disabled {
+        background-color: #e0e0e0;
+        color: #9e9e9e;
+        cursor: not-allowed;
+      }
+    }
+    
+    &.select-button {
+      background-color: #f5f5f5;
+      color: #424242;
+      
+      &:hover {
+        background-color: #e0e0e0;
+      }
+    }
+  }
+}
+
+.email-list {
+  margin-top: 16px;
+  
+  .email-item {
+    display: flex;
+    align-items: center;
+    background-color: #f5f5f5;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    
+    .email-name {
+      font-weight: 500;
+      margin-right: 8px;
+    }
+    
+    .email-address {
+      color: #666;
+      flex: 1;
+    }
+    
+    .remove-button {
+      background: none;
+      border: none;
+      color: #d64545;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      &:hover {
+        background-color: rgba(214, 69, 69, 0.1);
+        border-radius: 50%;
+      }
+    }
+  }
+}
+
+.photo-evidence {
+  .photo-evidence-button {
+    background-color: #d64545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background-color: darken(#d64545, 10%);
+    }
+    
+    .photo-count {
+      background-color: white;
+      color: #d64545;
+      border-radius: 50%;
+      padding: 2px 6px;
+      margin-left: 8px;
+      font-size: 14px;
+    }
+  }
+}
+
+.cancel-button {
+  padding: 12px 24px;
+  background-color: white;
+  color: #424242;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: #f5f5f5;
+  }
+}
+
+.finish-button {
+  padding: 12px 24px;
+  background-color: #7ac142;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover:not(:disabled) {
+    background-color: darken(#7ac142, 10%);
+  }
+  
+  &:disabled {
+    background-color: #e0e0e0;
+    color: #9e9e9e;
+    cursor: not-allowed;
+  }
+}
+
+::ng-deep {
+  .mat-form-field-appearance-legacy .mat-form-field-infix {
+    padding: 0.5em 0;
+  }
+  
+  .mat-form-field-appearance-legacy .mat-form-field-wrapper {
+    padding-bottom: 1em;
+  }
+  
+  .mat-form-field-underline {
+    display: none;
+  }
+  
+  .mat-form-field-flex {
+    background-color: #f5f5f5;
+    padding: 8px 12px !important;
+    border-radius: 4px;
+  }
+  
+  .mat-form-field-label {
+    color: #757575;
+  }
+  
+  // Add smooth transitions for elements
+  .ng-trigger-fadeInOut {
+    transition: opacity 0.3s ease-in-out;
+  }
+  
+  .ng-enter {
+    opacity: 0;
+  }
+  
+  .ng-enter-active {
+    opacity: 1;
+  }
+  
+  .ng-leave {
+    opacity: 1;
+  }
+  
+  .ng-leave-active {
+    opacity: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .sign-off-container {
-    padding: 10px;
+    padding: 0;
+    
+    h2 {
+      border-radius: 0;
+    }
+  }
+  
+  .form-question-section, 
+  .form-section {
+    padding: 16px;
+  }
+  
+  .answer-buttons {
+    flex-direction: column;
+    
+    .btn-answer {
+      width: 100%;
+    }
   }
   
   .actions {
@@ -150,12 +468,35 @@
     }
   }
   
-  .signature-container {
-    padding: 10px;
+  .email-actions {
+    flex-direction: column;
     
-    .signature-canvas {
-      height: 150px;
+    .action-button {
+      width: 100%;
     }
+  }
+}
+
+// Confirmation dialog styles
+.confirmation-dialog {
+  .mat-dialog-title {
+    color: #d64545;
+    font-weight: 500;
+  }
+  
+  .mat-dialog-actions {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+// Snackbar custom styles
+::ng-deep .custom-snackbar {
+  background-color: #323232;
+  color: white;
+  
+  .mat-simple-snackbar-action {
+    color: #7ac142;
   }
 }
 

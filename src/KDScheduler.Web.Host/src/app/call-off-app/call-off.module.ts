@@ -21,6 +21,7 @@ import { MatSortModule } from '@angular/material/sort';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 // Components
 import { OverviewComponent } from './components/overview/overview.component';
@@ -37,6 +38,7 @@ import { OtherJobsComponent } from './components/other-jobs/other-jobs.component
 import { OtherJobDetailsComponent } from './components/other-job-details/other-job-details.component';
 import { SignOffComponent } from './components/sign-off/sign-off.component';
 import { CallOffComponent } from './components/call-off/call-off.component';
+import { ConfirmationDialogComponent } from './components/sign-off/confirmation-dialog/confirmation-dialog.component';
 
 // Services
 import { CallOffService } from './services/call-off.service';
@@ -60,7 +62,8 @@ import { SelectExtraDialogComponent } from './components/extras/select-extra-dia
     SignOffComponent,
     CallOffComponent,
     AddEditExtraComponent,
-    SelectExtraDialogComponent
+    SelectExtraDialogComponent,
+    ConfirmationDialogComponent
   ],
   imports: [
     CommonModule,
@@ -80,6 +83,7 @@ import { SelectExtraDialogComponent } from './components/extras/select-extra-dia
           { path: 'extras/edit/:extraId', component: AddEditExtraComponent },
           { path: 'other-jobs', component: OtherJobsComponent },
           { path: 'job-details/:jobId', component: OtherJobDetailsComponent },
+          { path: 'other-job-details/:jobId', component: OtherJobDetailsComponent },
           { path: 'sign-off', component: SignOffComponent },
           { path: '', redirectTo: 'call-off', pathMatch: 'full' }
         ]
@@ -105,7 +109,8 @@ import { SelectExtraDialogComponent } from './components/extras/select-extra-dia
     MatSortModule,
     MatBadgeModule,
     MatChipsModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatSnackBarModule
   ],
   providers: [
     CallOffService

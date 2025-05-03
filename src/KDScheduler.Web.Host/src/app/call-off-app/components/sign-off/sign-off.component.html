@@ -1,79 +1,241 @@
 <div class="sign-off-container">
-  <h2>Job Sign Off</h2>
-
-  <div class="error-message" *ngIf="error">
+  <h2>Call Off #107133 - Bug Tester</h2>
+  
+  <div class="error-message" *ngIf="error" [@fadeInOut]>
     <span>{{ error }}</span>
   </div>
 
-  <form [formGroup]="signOffForm" (ngSubmit)="submit()">
-    <div class="form-section">
-      <h3 class="section-title">Customer Information</h3>
-      <div class="form-row">
-        <mat-form-field class="full-width">
-          <mat-label>Customer Representative Name</mat-label>
-          <input matInput formControlName="customerRepName" required>
-          <mat-error *ngIf="signOffForm.get('customerRepName')?.invalid && signOffForm.get('customerRepName')?.touched">
-            Customer representative name is required
-          </mat-error>
-        </mat-form-field>
-      </div>
-      
-      <div class="form-row">
-        <mat-checkbox formControlName="hasIssues">
-          Were there any issues or concerns?
-        </mat-checkbox>
-      </div>
-
-      <div class="form-row issues-section" *ngIf="signOffForm.get('hasIssues')?.value">
-        <mat-form-field class="full-width">
-          <mat-label>Describe Issues or Concerns</mat-label>
-          <textarea matInput formControlName="issuesDescription" rows="4"></textarea>
-          <mat-error *ngIf="signOffForm.get('issuesDescription')?.invalid && signOffForm.get('issuesDescription')?.touched">
-            Issues description is required
-          </mat-error>
-        </mat-form-field>
-      </div>
-
-      <div class="form-row">
-        <mat-form-field class="full-width">
-          <mat-label>Additional Comments</mat-label>
-          <textarea matInput formControlName="comments" rows="4"></textarea>
-        </mat-form-field>
+  <form [formGroup]="signOffForm" (ngSubmit)="showConfirmationDialog()">
+    <!-- Step 1: Sign-off form question -->
+    <div class="form-question-section">
+      <div class="question">Do you need to get a Sign off form?</div>
+      <div class="answer-buttons">
+        <button 
+          type="button" 
+          class="btn-answer" 
+          [class.active]="signOffForm.get('needsSignOffForm').value === true"
+          (click)="setNeedsSignOffForm(true)">
+          YES
+        </button>
+        <button 
+          type="button" 
+          class="btn-answer" 
+          [class.active]="signOffForm.get('needsSignOffForm').value === false"
+          [class.no-btn]="signOffForm.get('needsSignOffForm').value === false"
+          (click)="setNeedsSignOffForm(false)">
+          NO
+        </button>
       </div>
     </div>
-
-    <div class="form-section">
-      <h3 class="section-title">Customer Signature</h3>
-      <p>Please sign below to confirm completion of the work.</p>
+    
+    <div *ngIf="signOffForm.get('needsSignOffForm').value === true" [@fadeInOut]>
+      <!-- Step 2: Form obtained question -->
+      <div class="form-question-section">
+        <div class="question">Has a form been obtained?</div>
+        <div class="answer-buttons">
+          <button 
+            type="button" 
+            class="btn-answer" 
+            [class.active]="signOffForm.get('formObtained').value === true"
+            (click)="setFormObtained(true)">
+            YES
+          </button>
+          <button 
+            type="button" 
+            class="btn-answer" 
+            [class.active]="signOffForm.get('formObtained').value === false"
+            [class.no-btn]="signOffForm.get('formObtained').value === false"
+            (click)="setFormObtained(false)">
+            NO
+          </button>
+        </div>
+      </div>
       
-      <div class="signature-container">
-        <canvas #signatureCanvas
-          (mousedown)="startDrawing($event)"
-          (mousemove)="draw($event)"
-          (mouseup)="endDrawing()"
-          (mouseleave)="endDrawing()"
-          (touchstart)="startDrawing($event)"
-          (touchmove)="draw($event)"
-          (touchend)="endDrawing()"
-          class="signature-canvas">
-        </canvas>
+      <!-- If form NOT obtained, show reason field -->
+      <div class="form-section" *ngIf="signOffForm.get('formObtained').value === false" [@fadeInOut]>
+        <div class="question">Why could the form not be obtained?</div>
+        <div class="form-row">
+          <mat-form-field class="full-width">
+            <input 
+              matInput 
+              formControlName="formNotObtainedReason" 
+              placeholder="Enter reason"
+              required>
+            <mat-error *ngIf="signOffForm.get('formNotObtainedReason')?.invalid && signOffForm.get('formNotObtainedReason')?.touched">
+              Please explain why the form could not be obtained
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+      
+      <!-- Step 3: Customer signature question (if form obtained) -->
+      <div *ngIf="signOffForm.get('formObtained').value === true" [@fadeInOut]>
+        <div class="form-question-section">
+          <div class="question">Can the customer signature be obtained?</div>
+          <div class="answer-buttons">
+            <button 
+              type="button" 
+              class="btn-answer" 
+              [class.active]="signOffForm.get('canObtainSignature').value === true"
+              (click)="setCanObtainSignature(true)">
+              YES
+            </button>
+            <button 
+              type="button" 
+              class="btn-answer" 
+              [class.active]="signOffForm.get('canObtainSignature').value === false"
+              [class.no-btn]="signOffForm.get('canObtainSignature').value === false"
+              (click)="setCanObtainSignature(false)">
+              NO
+            </button>
+          </div>
+        </div>
+        
+        <!-- If signature can be obtained -->
+        <div *ngIf="signOffForm.get('canObtainSignature').value === true" [@fadeInOut]>
+          <!-- Customer Information -->
+          <div class="form-section">
+            <div class="question">Customer Name</div>
+            <div class="form-row">
+              <mat-form-field class="full-width">
+                <input 
+                  matInput 
+                  formControlName="customerName" 
+                  placeholder="Enter Customer's Name"
+                  required>
+                <mat-error *ngIf="signOffForm.get('customerName')?.invalid && signOffForm.get('customerName')?.touched">
+                  Customer name is required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
 
-        <div class="signature-actions">
-          <button type="button" mat-button color="primary" (click)="clearSignature()">
-            Clear Signature
+          <!-- Customer Signature -->
+          <div class="form-section">
+            <div class="question">Customer Signature</div>
+            <div class="signature-container">
+              <canvas #signatureCanvas
+                tabindex="0"
+                (mousedown)="startDrawing($event)"
+                (mousemove)="draw($event)"
+                (mouseup)="endDrawing()"
+                (mouseleave)="endDrawing()"
+                class="signature-canvas">
+                Your browser does not support HTML5 canvas
+              </canvas>
+              <div class="signature-actions">
+                <button type="button" class="clear-button" (click)="clearSignature()">
+                  Clear Signature
+                </button>
+              </div>
+            </div>
+            <div class="signature-required" *ngIf="signatureEmpty">
+              * Signature required
+            </div>
+          </div>
+        </div>
+        
+        <!-- If signature cannot be obtained -->
+        <div class="form-section" *ngIf="signOffForm.get('canObtainSignature').value === false" [@fadeInOut]>
+          <div class="question">Why can the signature not be obtained?</div>
+          <div class="form-row">
+            <mat-form-field class="full-width">
+              <input 
+                matInput 
+                formControlName="signatureNotObtainedReason" 
+                placeholder="Enter reason"
+                required>
+              <mat-error *ngIf="signOffForm.get('signatureNotObtainedReason')?.invalid && signOffForm.get('signatureNotObtainedReason')?.touched">
+                Please explain why the signature cannot be obtained
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Step 4: Report Section -->
+    <div class="form-section" *ngIf="signOffForm.get('needsSignOffForm').value !== false" [@fadeInOut]>
+      <div class="question">Report</div>
+      
+      <!-- Email input -->
+      <div class="form-row">
+        <mat-form-field class="full-width">
+          <input 
+            matInput 
+            formControlName="reportEmail" 
+            placeholder="Enter email"
+            type="email">
+          <mat-error *ngIf="signOffForm.get('reportEmail')?.invalid && signOffForm.get('reportEmail')?.touched">
+            Please enter a valid email address
+          </mat-error>
+        </mat-form-field>
+      </div>
+      
+      <!-- Email actions -->
+      <div class="email-actions">
+        <button 
+          type="button" 
+          class="action-button add-button" 
+          (click)="addEmailContact(signOffForm.get('reportEmail').value)"
+          [disabled]="signOffForm.get('reportEmail').invalid || !signOffForm.get('reportEmail').value">
+          ADD
+        </button>
+        <button 
+          type="button" 
+          class="action-button select-button" 
+          (click)="showSelectContactsDialog()">
+          SELECT FROM CONTACTS
+        </button>
+      </div>
+      
+      <!-- Email list -->
+      <div class="email-list" *ngIf="selectedContacts.length > 0">
+        <div class="email-item" *ngFor="let contact of selectedContacts" [@slideIn]>
+          <span class="email-name">{{ contact.name }}</span>
+          <span class="email-address">{{ contact.email }}</span>
+          <button type="button" class="remove-button" (click)="removeEmailContact(contact.id)">
+            <span class="material-icons">close</span>
           </button>
         </div>
       </div>
     </div>
-
-    <div class="actions">
-      <button type="button" mat-stroked-button (click)="cancel()">
-        Cancel
-      </button>
-      <button type="submit" mat-raised-button color="primary" [disabled]="submitInProgress">
-        <span *ngIf="!submitInProgress">Submit</span>
-        <mat-spinner diameter="20" *ngIf="submitInProgress"></mat-spinner>
-      </button>
+    
+    <!-- Step 5: Photo Evidence -->
+    <div class="form-section" *ngIf="signOffForm.get('needsSignOffForm').value !== false" [@fadeInOut]>
+      <div class="photo-evidence">
+        <button 
+          type="button" 
+          class="photo-evidence-button" 
+          (click)="addPhotoEvidence()">
+          PHOTO EVIDENCE <span class="photo-count" *ngIf="photoCount > 0">({{ photoCount }})</span>
+        </button>
+      </div>
+      <div class="photo-required" *ngIf="photoCount === 0">
+        * At least one photo is required
+      </div>
+    </div>
+    
+    <!-- Step 6: Finish Job -->
+    <div class="form-actions">
+      <div class="send-report-option" *ngIf="signOffForm.get('needsSignOffForm').value !== false" [@fadeInOut]>
+        <mat-checkbox formControlName="sendReport">Send Report?</mat-checkbox>
+      </div>
+      
+      <div class="actions">
+        <button type="button" class="cancel-button" (click)="cancel()">
+          CANCEL
+        </button>
+        <button type="submit" class="finish-button" [disabled]="submitInProgress">
+          FINISH JOB
+        </button>
+      </div>
     </div>
   </form>
+  
+  <!-- Loading overlay -->
+  <div class="loading-overlay" *ngIf="loading || submitInProgress">
+    <mat-spinner></mat-spinner>
+    <p>{{ submitInProgress ? 'Submitting...' : 'Loading...' }}</p>
+  </div>
 </div> 
