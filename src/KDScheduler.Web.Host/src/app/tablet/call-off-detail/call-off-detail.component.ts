@@ -3,7 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CallOffService } from '../../services/call-off.service';
 import { CallOff, Plot } from '../../models/call-off.model';
 import { TabletServiceProxy } from '../services/tablet.service';
-
+import { SampleReasonPopupComponent } from './sample-reason-popup.component';
+import { Reason } from '../../call-off-app/components/extras/add-edit-extra/add-edit-extra.component';
 
 @Component({
   selector: 'app-call-off-detail',
@@ -16,16 +17,28 @@ export class CallOffDetailComponent implements OnInit {
   callOff: CallOff | null = null;
   job: any = null; // Add property to store the passed job object
   siteName: string = '';
-  abortReasons: string[] = [
-    'Customer not available',
-    'Weather conditions',
-    'Access issues',
-    'Materials not available',
-    'Equipment failure',
-    'Safety concerns',
-    'Other'
+  isSelectReasonCalloffPopupVisible = false;
+  selectedAbortReason: string | null = null;
+  selectedReasonId: number | null = null;
+  abortReasons: Reason[] = [
+    { id: 1, name: 'Weather' },
+    { id: 2, name: 'Can\'t Reach' },
+    { id: 3, name: 'Not Enough Time' },
+    { id: 4, name: 'Illness/Emergency' },
+    { id: 5, name: 'Other Traders in Plot' },
+    { id: 6, name: 'Other - State Reason in Notes' },
+    { id: 7, name: 'Office/Staff Error' },
+    { id: 8, name: 'Don\'t do on this site' },
+    { id: 9, name: 'Large Gaps' },
+    { id: 10, name: 'Not Fitted (State what in notes if necessary)' },
+    { id: 11, name: 'Scaffold in way' },
+    { id: 12, name: 'Scaffold Dropped' },
+    { id: 13, name: 'Ground Works' },
+    { id: 14, name: 'Tapes On' },
+    { id: 15, name: 'Jet Washing' },
+    { id: 16, name: 'Not Clean' },
+    { id: 17, name: 'Already Done' }
   ];
-  selectedAbortReason: string = '';
   isLoading = true;
   errorMessage = '';
 
@@ -207,23 +220,45 @@ this.GetPlotsTablet('1974');
   }
 
   abortVisit(): void {
-    if (!this.callOff || !this.selectedAbortReason) {
-      return;
-    }
+    // if (!this.callOff) {
+    //   return;
+    // }
 
-    this.callOffService.abortCallOff(this.callOff.id, this.selectedAbortReason)
-      .subscribe({
-        next: () => {
-          // Update the local callOff status
-          if (this.callOff) {
-            this.callOff.status = 'Aborted';
+    // Always show the popup first
+    this.showReasonPopup();
+  }
+
+  showReasonPopup(): void {
+    console.log('Opening reason popup');
+    this.isSelectReasonCalloffPopupVisible = true;
+  }
+
+  onReasonSelected(reason: any): void {
+    console.log('Reason selected:', reason);
+    this.selectedAbortReason = reason.name;
+    this.selectedReasonId = reason.id;
+    this.isSelectReasonCalloffPopupVisible = false;
+    
+    // After selecting a reason, proceed with the abort
+    if (this.callOff) {
+      this.callOffService.abortCallOff(this.callOff.id, this.selectedAbortReason)
+        .subscribe({
+          next: () => {
+            if (this.callOff) {
+              this.callOff.status = 'Aborted';
+            }
+          },
+          error: (error) => {
+            this.errorMessage = 'Failed to abort call-off';
+            console.error('Error aborting call-off:', error);
           }
-        },
-        error: (error) => {
-          this.errorMessage = 'Failed to abort call-off';
-          console.error('Error aborting call-off:', error);
-        }
-      });
+        });
+    }
+  }
+
+  onReasonPopupClose(): void {
+    console.log('Closing reason popup');
+    this.isSelectReasonCalloffPopupVisible = false;
   }
 
   abortPlot(plot: Plot): void {

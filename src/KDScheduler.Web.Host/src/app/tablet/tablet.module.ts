@@ -31,12 +31,15 @@ import { LocalStorageService } from '@shared/utils/local-storage.service';
 import { ScriptLoaderService } from '@shared/utils/script-loader.service';
 import { TabletHttpInterceptor } from './tablet-http.interceptor';
 
-// Material Modules needed for sidebar
+// Material Modules needed for sidebar and popup
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
 
 // Import from call-off-app module
 import { CallOffModule } from '../call-off-app/call-off.module';
+import { SampleReasonPopupComponent } from './call-off-detail/sample-reason-popup.component';
 
 @NgModule({
   declarations: [
@@ -47,7 +50,8 @@ import { CallOffModule } from '../call-off-app/call-off.module';
     ReplacePipe,
     CallOffDetailComponent,
     PlotServiceDetailsComponent,
-    PlotDetailsComponent
+    PlotDetailsComponent,
+    SampleReasonPopupComponent
   ],
   imports: [
     CommonModule,
@@ -72,6 +76,8 @@ import { CallOffModule } from '../call-off-app/call-off.module';
     // Material modules
     MatIconModule,
     MatListModule,
+    MatButtonModule,
+    MatDialogModule,
     
     // Import call-off module for sidebar component
     CallOffModule
