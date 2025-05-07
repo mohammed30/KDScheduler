@@ -5,13 +5,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { SelectReasonPopupComponent } from './components/extras/select-reason-popup/select-reason-popup.component';
-import { SelectExtraPopupComponent } from './components/extras/select-extra-popup/select-extra-popup.component';
+// import { SelectReasonPopupComponent } from './components/extras/select-reason-popup/select-reason-popup.component';
+// import { SelectExtraPopupComponent } from './components/extras/select-extra-popup/select-extra-popup.component';
 
 @NgModule({
   declarations: [
-    SelectReasonPopupComponent,
-    SelectExtraPopupComponent
+    // SelectReasonPopupComponent
+    // SelectExtraPopupComponent
   ],
   imports: [
     CommonModule,
@@ -22,8 +22,8 @@ import { SelectExtraPopupComponent } from './components/extras/select-extra-popu
     MatInputModule
   ],
   exports: [
-    SelectReasonPopupComponent,
-    SelectExtraPopupComponent
+    // SelectReasonPopupComponent
+    // SelectExtraPopupComponent
   ]
 })
 export class CallOffAppModule { } 
