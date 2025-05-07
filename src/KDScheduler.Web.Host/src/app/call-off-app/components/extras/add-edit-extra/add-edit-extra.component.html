@@ -21,7 +21,7 @@
             <span *ngIf="selectedExtra">: {{ selectedExtra.name }}</span>
           </button>
           <button mat-stroked-button type="button" (click)="selectReason()" class="select-reason-btn">
-            Select Reason
+            SELECT REASON
             <span *ngIf="selectedReason">: {{ selectedReason.name }}</span>
           </button>
         </div>
@@ -35,33 +35,24 @@
           <div class="section-header">
             <h3>Plot Number</h3>
           </div>
-          <mat-form-field appearance="outline" class="full-width">
-            <input matInput formControlName="plotNumber" placeholder="" />
-            <mat-error *ngIf="extraForm.get('plotNumber')?.invalid && extraForm.get('plotNumber')?.touched">
-              Plot number is required
-            </mat-error>
-          </mat-form-field>
+          <input class="full-width" formControlName="plotNumber" placeholder="" />
         </div>
 
         <div class="form-column">
           <div class="section-header">
             <h3>Metres Used?</h3>
           </div>
-          <mat-form-field appearance="outline" class="full-width">
-            <input matInput formControlName="metresUsed" placeholder="" />
-          </mat-form-field>
+          <input class="full-width" formControlName="metresUsed" placeholder="" />
         </div>
       </div>
 
       <div class="section-header">
         <h3>Enter Extra Details & Time Spent on Job</h3>
       </div>
-      <mat-form-field appearance="outline" class="full-width details-field">
-        <textarea matInput formControlName="extraDetails" rows="4" placeholder=""></textarea>
-        <mat-error *ngIf="extraForm.get('extraDetails')?.invalid && extraForm.get('extraDetails')?.touched">
-          Extra details are required
-        </mat-error>
-      </mat-form-field>
+      <textarea class="full-width details-field" formControlName="extraDetails" rows="4" placeholder=""></textarea>
+      <div *ngIf="extraForm.get('extraDetails')?.invalid && extraForm.get('extraDetails')?.touched" class="error-text">
+        Extra details are required
+      </div>
 
       <!-- Hidden fields for storing IDs -->
       <input type="hidden" formControlName="extraId">
@@ -79,5 +70,20 @@
       </button>
     </div>
   </form>
+
+  <app-select-extra-popup
+    [isVisible]="isSelectExtraPopupVisible"
+    [selectedExtraId]="selectedExtra?.id"
+    (onClose)="onExtraPopupClose()"
+    (onSelect)="onExtraSelected($event)">
+  </app-select-extra-popup>
+
+  <app-select-reason-popup
+    [isVisible]="isSelectReasonPopupVisible"
+    [selectedReasonId]="selectedReason?.id"
+    [reasons]="reasons"
+    (onClose)="onReasonPopupClose()"
+    (onSelect)="onReasonSelected($event)">
+  </app-select-reason-popup>
 </div>
   

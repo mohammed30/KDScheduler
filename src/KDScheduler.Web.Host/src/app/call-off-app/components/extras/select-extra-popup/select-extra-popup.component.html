@@ -1,0 +1,27 @@
+<div class="select-extra-popup" *ngIf="isVisible">
+  <div class="popup-overlay" (click)="close()"></div>
+  <div class="popup-content">
+    <div class="popup-header">
+      <span class="title">Select an Extra:</span>
+      <span class="close-text" (click)="close()">close</span>
+    </div>
+
+    <div class="popup-body">
+      <div class="extras-list">
+        <div 
+          *ngFor="let extra of extras" 
+          class="extra-item"
+          (click)="selectExtra(extra.id)"
+        >
+          <div class="radio-button">
+            <mat-radio-button
+              [checked]="selectedExtraId === extra.id"
+              (click)="$event.stopPropagation()"
+            ></mat-radio-button>
+          </div>
+          <div class="extra-name">{{ extra.name }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

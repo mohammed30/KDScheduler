@@ -1,9 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
-import { SelectExtraDialogComponent } from '../select-extra-dialog/select-extra-dialog.component';
+import { SelectExtraPopupComponent } from '../select-extra-popup/select-extra-popup.component';
 
 export interface ExtraData {
   plotNumber?: string;
@@ -13,6 +12,11 @@ export interface ExtraData {
   extraName?: string;
   reasonId?: number;
   reasonName?: string;
+}
+
+export interface Reason {
+  id: number;
+  name: string;
 }
 
 @Component({
@@ -29,10 +33,31 @@ export class AddEditExtraComponent implements OnInit {
   extraId: number | null = null;
   callOffId: string | null = null;
   callOffTitle: string | null = null;
+  isSelectExtraPopupVisible = false;
+  isSelectReasonPopupVisible = false;
+
+  readonly reasons: Reason[] = [
+    { id: 1, name: 'Weather' },
+    { id: 2, name: 'Can\'t Reach' },
+    { id: 3, name: 'Not Enough Time' },
+    { id: 4, name: 'Illness/Emergency' },
+    { id: 5, name: 'Other Traders in Plot' },
+    { id: 6, name: 'Other - State Reason in Notes' },
+    { id: 7, name: 'Office/Staff Error' },
+    { id: 8, name: 'Don\'t do on this site' },
+    { id: 9, name: 'Large Gaps' },
+    { id: 10, name: 'Not Fitted (State what in notes if necessary)' },
+    { id: 11, name: 'Scaffold in way' },
+    { id: 12, name: 'Scaffold Dropped' },
+    { id: 13, name: 'Ground Works' },
+    { id: 14, name: 'Tapes On' },
+    { id: 15, name: 'Jet Washing' },
+    { id: 16, name: 'Not Clean' },
+    { id: 17, name: 'Already Done' }
+  ];
 
   constructor(
     private fb: FormBuilder,
-    private dialog: MatDialog,
     private router: Router,
     private route: ActivatedRoute,
     private location: Location
@@ -120,37 +145,39 @@ export class AddEditExtraComponent implements OnInit {
   }
 
   selectExtra() {
-    const dialogRef = this.dialog.open(SelectExtraDialogComponent, {
-      width: '350px',
-      height: '400px',
-      position: { top: '180px' },
-      maxWidth: '100vw',
-      hasBackdrop: false,
-      autoFocus: false,
-      data: {
-        selectedExtraId: this.selectedExtra?.id
-      }
-    });
+    this.isSelectExtraPopupVisible = true;
+  }
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.selectedExtra = result;
-        this.extraForm.patchValue({
-          extraId: result.id,
-          extraName: result.name
-        });
-      }
+  onExtraSelected(extra: { id: number; name: string }) {
+    this.selectedExtra = extra;
+    this.extraForm.patchValue({
+      extraId: extra.id,
+      extraName: extra.name
     });
+  }
+
+  onExtraPopupClose() {
+    this.isSelectExtraPopupVisible = false;
   }
   
   selectReason() {
-    // This would typically open a dialog to select a reason from a list
-    // For now, we'll simulate setting a reason
-    this.selectedReason = { id: 1, name: 'Sample Reason' };
+    console.log('Opening reason popup');
+    this.isSelectReasonPopupVisible = true;
+  }
+
+  onReasonSelected(reason: Reason) {
+    console.log('Reason selected:', reason);
+    this.selectedReason = reason;
     this.extraForm.patchValue({
-      reasonId: this.selectedReason.id,
-      reasonName: this.selectedReason.name
+      reasonId: reason.id,
+      reasonName: reason.name
     });
+    this.isSelectReasonPopupVisible = false;
+  }
+
+  onReasonPopupClose() {
+    console.log('Closing reason popup');
+    this.isSelectReasonPopupVisible = false;
   }
 
   addPhotoEvidence() {

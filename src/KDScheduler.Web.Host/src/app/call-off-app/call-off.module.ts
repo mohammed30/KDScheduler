@@ -39,6 +39,8 @@ import { OtherJobDetailsComponent } from './components/other-job-details/other-j
 import { SignOffComponent } from './components/sign-off/sign-off.component';
 import { CallOffComponent } from './components/call-off/call-off.component';
 import { ConfirmationDialogComponent } from './components/sign-off/confirmation-dialog/confirmation-dialog.component';
+import { SelectExtraPopupComponent } from './components/extras/select-extra-popup/select-extra-popup.component';
+import { SelectReasonPopupComponent } from './components/extras/select-reason-popup/select-reason-popup.component';
 
 // Services
 import { CallOffService } from './services/call-off.service';
@@ -63,7 +65,9 @@ import { SelectExtraDialogComponent } from './components/extras/select-extra-dia
     CallOffComponent,
     AddEditExtraComponent,
     SelectExtraDialogComponent,
-    ConfirmationDialogComponent
+    ConfirmationDialogComponent,
+    SelectExtraPopupComponent,
+    SelectReasonPopupComponent
   ],
   imports: [
     CommonModule,

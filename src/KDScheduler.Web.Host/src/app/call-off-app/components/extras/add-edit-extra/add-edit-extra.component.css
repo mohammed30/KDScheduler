@@ -135,16 +135,56 @@ mat-form-field {
   padding-bottom: 0;
 }
 
+/* Remove dark border from mat-form-field outline */
 ::ng-deep .mat-form-field-appearance-outline .mat-form-field-outline {
-  color: #ccc;
+  color: #e0e0e0 !important;
+  border-color: #e0e0e0 !important;
 }
 
+/* On focus, use a blue border */
 ::ng-deep .mat-form-field-appearance-outline.mat-focused .mat-form-field-outline {
-  color: #7ac142;
+  color: #1976d2 !important;
+  border-color: #1976d2 !important;
 }
 
-::ng-deep .mat-form-field-appearance-outline.mat-form-field-invalid .mat-form-field-outline {
-  color: #d32f2f;
+/* Remove dark border from input and textarea */
+input, textarea {
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 4px !important;
+  color: #222;
+}
+
+input:focus, textarea:focus {
+  border-color: #1976d2 !important;
+  outline: none !important;
+}
+
+button.select-extra-btn,
+button.select-reason-btn,
+button.photo-evidence-btn {
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+button.select-extra-btn:focus,
+button.select-reason-btn:focus,
+button.photo-evidence-btn:focus {
+  border-color: #1976d2 !important;
+  box-shadow: 0 0 0 2px #e3f2fd;
+}
+
+/* Remove any custom dark border from mat-form-field */
+mat-form-field .mat-form-field-outline {
+  color: #e0e0e0 !important;
+  border-color: #e0e0e0 !important;
+}
+
+mat-form-field.mat-focused .mat-form-field-outline {
+  color: #1976d2 !important;
+  border-color: #1976d2 !important;
 }
 
 .actions-container {
@@ -216,4 +256,35 @@ mat-form-field {
     width: 100%;
     margin-top: 8px;
   }
+}
+
+/* Remove black border from MDC outline for mat-form-field */
+::ng-deep .mat-mdc-form-field.mat-mdc-form-field-appearance-outline .mat-mdc-notched-outline {
+  color: #e0e0e0 !important;
+  border-color: #e0e0e0 !important;
+}
+
+/* On focus, use a blue border */
+::ng-deep .mat-mdc-form-field.mat-mdc-form-field-appearance-outline.mat-focused .mat-mdc-notched-outline {
+  color: #1976d2 !important;
+  border-color: #1976d2 !important;
+}
+
+/* Remove black border from the input itself (if any) */
+::ng-deep input.mat-mdc-input-element,
+::ng-deep textarea.mat-mdc-input-element {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Remove native border from all input and textarea inside mat-form-field */
+::ng-deep mat-form-field input,
+::ng-deep mat-form-field textarea,
+::ng-deep .mat-mdc-form-field input,
+::ng-deep .mat-mdc-form-field textarea {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
 }

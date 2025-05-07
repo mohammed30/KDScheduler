@@ -1,0 +1,29 @@
+<div class="popup-overlay" *ngIf="isVisible">
+  <div class="popup-container">
+    <div class="popup-header">
+      <h2>Select a Reason:</h2>
+      <button mat-icon-button (click)="close()" aria-label="Close">
+        <span class="close-x">&#10005;</span>
+      </button>
+    </div>
+    <div class="popup-content">
+      <ul class="reason-list">
+        <li
+          *ngFor="let reason of reasons"
+          (click)="selectReason(reason.id)"
+          [class.selected]="reason.id === selectedReasonId"
+        >
+          <span class="custom-radio">
+            <span class="radio-outer">
+              <span
+                class="radio-inner"
+                *ngIf="reason.id === selectedReasonId"
+              ></span>
+            </span>
+          </span>
+          <span class="reason-label">{{ reason.name }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div> 
