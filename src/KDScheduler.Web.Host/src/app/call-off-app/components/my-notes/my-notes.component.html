@@ -2,7 +2,7 @@
   <h1 class="notes-title">My Notes</h1>
   
   <div class="notes-content">
-    <div class="notes-instruction">
+    <div class="notes-instruction" *ngIf="notes.length === 0">
       <p>Add any notes for the Call Off below</p>
     </div>
     
@@ -16,14 +16,18 @@
     </div>
     
     <div class="button-container">
-      <button class="touch-button save-button" (click)="saveNote()">
+      <button class="touch-button save-button" (click)="saveNote()" [disabled]="saving">
         <span class="button-icon">✓</span>
-        Save
+        {{ currentNoteId ? 'Update' : 'Save' }}
       </button>
-      <button class="touch-button cancel-button" (click)="cancelNote()">
+      <button class="touch-button cancel-button" (click)="cancelNote()" [disabled]="saving">
         <span class="button-icon">✕</span>
         Cancel
       </button>
+    </div>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
     </div>
   </div>
 </div> 

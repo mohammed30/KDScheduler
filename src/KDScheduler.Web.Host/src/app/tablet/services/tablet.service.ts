@@ -34,7 +34,36 @@ export class TabletServiceProxy {
     this.http = http;
     this.baseUrl = baseUrl ?? '';
   }
-
+  UpdateTabletNote(callOffId: string, noteText: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/UpdateTabletNote`;
+    const params = new HttpParams()
+      .set('calloffId', callOffId)
+      .set('noteText', noteText);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      }),
+      params: params
+    };
+    return this.http.put(url, null, options);
+  }
+  GetTabletMyNotes(callOffId: string): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetTabletMyNotes`;
+    let params = new HttpParams().set('callOffId', callOffId);
+    const options = {
+      observe: 'response' as const,
+      responseType: 'json' as const,
+      headers: new HttpHeaders({
+        Accept: 'application/json',
+      }),
+      params: params,
+    };
+    return this.http.get(url, options);
+  }
+  
   GetAllCustomers(
     AllFilter: boolean,
     ActiveCustomersFilter: boolean,

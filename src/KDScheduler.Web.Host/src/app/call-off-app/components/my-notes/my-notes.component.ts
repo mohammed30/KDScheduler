@@ -2,11 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { CallOffService } from '../../services/call-off.service';
+import { TabletServiceProxy } from '@app/tablet/services/tablet.service';
 
 @Component({
   selector: 'app-my-notes',
   templateUrl: './my-notes.component.html',
-  styleUrls: ['./my-notes.component.scss']
+  styleUrls: ['./my-notes.component.scss'],
+  providers: [TabletServiceProxy]
 })
 export class MyNotesComponent implements OnInit {
   callOffId: string;
@@ -17,19 +19,23 @@ export class MyNotesComponent implements OnInit {
   notes: any[] = [];
   noteText: string = '';
   height = 90;
+  currentNoteId: number = null;
+
   constructor(
     private route: ActivatedRoute,
     private callOffService: CallOffService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private tabletService: TabletServiceProxy
   ) {}
 
   ngOnInit(): void {
     this.callOffId = this.route.snapshot.paramMap.get('id');
+    console.log('callOffId', this.callOffId);
+    this.callOffId ='175';
     this.initForm();
-    
-    if (this.callOffId) {
-      this.loadNotes();
-    }
+    // if (this.callOffId) {
+      this.loadNotes(this.callOffId);
+    // }
   }
 
   initForm(): void {
@@ -38,43 +44,92 @@ export class MyNotesComponent implements OnInit {
     });
   }
 
-  loadNotes(): void {
+  loadNotes(callOffId: string): void {
     this.loading = true;
-    // Load notes from service
-    // For now, set some dummy data
-    this.notes = [
-      { id: 1, text: 'Checked heating system, all working fine', date: new Date(), author: 'John Doe' },
-      { id: 2, text: 'Customer requested additional quote for bathroom work', date: new Date(Date.now() - 86400000), author: 'John Doe' }
-    ];
-    this.loading = false;
+    this.tabletService.GetTabletMyNotes(callOffId).subscribe({
+      next: (response) => {
+        const itemsArray = response.body.result.items;
+        console.log('itemsArray', itemsArray);  
+        this.notes = itemsArray.map(item => ({
+          id: item.id,
+          text: item.tabletnotes,
+        }));
+        if (this.notes.length > 0) {
+          this.noteText = this.notes[0].text;
+          this.currentNoteId = this.notes[0].id;
+        }
+        console.log('notes', this.notes);
+      },
+      error: (error) => {
+        console.error('Error loading notes:', error);
+        this.error = 'Failed to load notes';
+      },
+      complete: () => {
+        this.loading = false;
+      }
+    });
   }
 
   saveNote(): void {
     if (this.noteText && this.noteText.trim()) {
       this.saving = true;
       
-      // Here we would send to the server
-      // For now, just add to the local array
-      this.notes.unshift({
-        id: this.notes.length + 1,
-        text: this.noteText,
-        date: new Date(),
-        author: 'John Doe'
-      });
+      if (this.currentNoteId) {
+        // Update existing note
+        const updatedNote = {
+          id: this.currentNoteId,
+          text: this.noteText
+         
+        };
+
+        // Update in the array
+        this.notes = this.notes.map(note => 
+          note.id === this.currentNoteId ? updatedNote : note
+        );
+
+        // Call the update API
+        this.tabletService.UpdateTabletNote(this.callOffId, this.noteText).subscribe({
+          next: (response) => {
+            console.log('Note updated successfully');
+          },
+          error: (error) => {
+            console.error('Error updating note:', error);
+            this.error = 'Failed to update note';
+          },
+          complete: () => {
+            this.saving = false;
+          }
+        });
+      } else {
+        // Create new note if none exists
+        const newNote = {
+          id: Date.now(), // Temporary ID
+          text: this.noteText,
+          date: new Date(),
+          author: 'John Doe'
+        };
+        this.notes = [newNote];
+        this.currentNoteId = newNote.id;
+      }
       
-      // Reset the text area
-      this.noteText = '';
       this.saving = false;
     }
   }
 
   cancelNote(): void {
-    // Clear the text area
-    this.noteText = '';
+    // Reset to the original note text if it exists
+    if (this.notes.length > 0) {
+      this.noteText = this.notes[0].text;
+    } else {
+      this.noteText = '';
+    }
   }
 
   deleteNote(noteId: number): void {
-    // Remove note from the array
     this.notes = this.notes.filter(note => note.id !== noteId);
+    if (this.notes.length === 0) {
+      this.noteText = '';
+      this.currentNoteId = null;
+    }
   }
 } 

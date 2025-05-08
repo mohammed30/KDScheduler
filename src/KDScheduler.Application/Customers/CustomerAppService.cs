@@ -1789,7 +1789,70 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         }
     }
 
+    [AbpAllowAnonymous]
+    public virtual async Task<PagedResultDto<CalloffForView>> UpdateTabletNote(string calloffId, string noteText)
+    {
+        try
+        {
+            int intcalloffId = Convert.ToInt32(calloffId);
 
+            var calloff = await _calloffRepository.FirstOrDefaultAsync(x => x.Id == intcalloffId && x.deleted == 0);
+            if (calloff == null)
+            {
+                throw new UserFriendlyException("Calloff not found.");
+            }
+
+            calloff.tabletnotes = noteText;
+            await _calloffRepository.UpdateAsync(calloff);
+
+            var result = new CalloffForView
+            {
+                Id = calloff.Id,
+                tabletnotes = calloff.tabletnotes
+            };
+
+            return new PagedResultDto<CalloffForView>(1, new List<CalloffForView> { result });
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("An error occurred while updating tablet note.", ex);
+            throw new UserFriendlyException("An error occurred while processing your request. Please try again.");
+        }
+    }
+
+    [AbpAllowAnonymous]
+    public virtual async Task<PagedResultDto<CalloffForView>> GetTabletMyNotes(string calloffId)
+    {
+        try
+        {
+            int intcalloffId = Convert.ToInt32(calloffId);
+
+            var filteredcalloff = _calloffRepository
+                .GetAll()
+                .Where(x => x.Id == intcalloffId
+                         && x.deleted == 0);
+
+            var query = from calloff in filteredcalloff
+                        join site in _siteRepository.GetAll() on calloff.siteid equals site.Id into siteJoined
+                        from site in siteJoined.DefaultIfEmpty()
+                        select new CalloffForView
+                        {
+                            Id = calloff.Id,
+                            tabletnotes = calloff.tabletnotes
+                        };
+
+            var totalCount = await filteredcalloff.CountAsync();
+
+            var resultList = await query.ToListAsync();
+
+            return new PagedResultDto<CalloffForView>(totalCount, resultList);
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("An error occurred while retrieving calloff details.", ex);
+            throw new UserFriendlyException("An error occurred while processing your request. Please try again.");
+        }
+    }
     [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<CalloffForView>> GetCalloffDetailsTablet(string calloffId)
     {
@@ -1824,7 +1887,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
 
         return new PagedResultDto<CalloffForView>(totalCount, resultList);
     }
-    //[AbpAuthorize(AppPermissions.Pages_Customer_Create)]
+
     [AbpAllowAnonymous]
     public virtual async Task<PagedResultDto<CalloffForView>> GetOpenedJobs(string siteId)
     {

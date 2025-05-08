@@ -19,6 +19,7 @@ namespace KDScheduler.Customers
         public string Company { get; set; }
         public string totalprice { get; set; }
         public string colours { get; set; }
+        public string tabletnotes { get; set; }
 
     }
 }

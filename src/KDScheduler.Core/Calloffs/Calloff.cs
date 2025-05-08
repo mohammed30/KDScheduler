@@ -58,6 +58,7 @@ public class CallOff : Entity, IMustHaveTenant
 
     [StringLength(CalloffConsts.MaxnotesLength, MinimumLength = CalloffConsts.MinnotesLength)]
     public virtual string notes { get; set; }
+    public virtual string tabletnotes { get; set; }
 
     [Required]
     public virtual int typeid { get; set; }
