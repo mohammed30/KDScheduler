@@ -1814,8 +1814,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
                         SiteNotes = site.notes_site,
                         deleted = calloff.deleted,
                         site_name = site != null ? site.site_name : null,
-                        Company = site != null ? site.company : null  
-
+                        Company = site != null ? site.company : null,
+                        totalprice = calloff.totalprice.ToString()
                     };
 
         var totalCount = await filteredcalloff.CountAsync();

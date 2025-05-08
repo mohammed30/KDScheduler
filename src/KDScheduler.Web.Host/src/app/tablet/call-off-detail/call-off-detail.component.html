@@ -22,7 +22,7 @@
         <!-- <span class="call-off-id">{{ callOff?.id || '201' }}</span> -->
       </div>
       <div class="header-amount">
-        <span>£{{ callOff?.amount?.toFixed(2) || '0.00' }}</span>
+        <span>£{{ (totalPrice || 0).toFixed(2) }}</span>
       </div>
     </header>
 
@@ -68,11 +68,12 @@
       </app-sample-reason-popup>
 
       <!-- Color Card Section -->
-      <div class="color-card-row">
-        <button class="color-card brown">Brown</button>
-        <button class="color-card ivory">EVT Ivory</button>
-        <button class="color-card green">Green RAL 6021</button>
-        <button class="color-card blue">Green Blue RAL 5001</button>
+      <div class="color-card-row" *ngIf="calloffdetails?.[0]?.colours">
+        <button *ngFor="let color of calloffdetails[0].colours" 
+                class="color-card" 
+                [ngClass]="color.toLowerCase()">
+          {{color}}
+        </button>
       </div>
 
       <!-- Plots section -->

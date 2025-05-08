@@ -52,6 +52,11 @@ export class CallOffDetailComponent implements OnInit {
   calloffdetails: any;
   plotdetailes: any[] = [];
 
+  get totalPrice(): number {
+    const price = this.calloffdetails?.[0]?.totalprice;
+    return typeof price === 'number' ? price : 0;
+  }
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -136,7 +141,7 @@ this.GetPlotsTablet('1974');
           this.calloffdetails = itemsArray;
           // Log to verify call ref and date scheduled fields
           if (this.calloffdetails.length > 0) {
-            // console.log('this.calloffdetails', this.calloffdetails);
+            console.log('this.calloffdetails', this.calloffdetails);
 
           }
           
