@@ -18,6 +18,8 @@ interface Plot {
   notes?: string;
   color?: string;
   tasks?: any[];
+  selectedRooms?: { [key: string]: boolean };
+  roomCounts?: { [key: string]: number };
 }
 
 @Component({
@@ -33,6 +35,14 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
   plot: Plot = null;
   isSaving = false;
   
+  rooms: string[] = [
+    'Bathroom', 'Bedroom', 'Cloakroom', 'Cupboard (state in notes)',
+    'Dining Room', 'En-suite', 'En-suite 2', 'Hallway', 'Kitchen',
+    'Kitchen Storeroom', 'Lounge', 'Other (state what in notes)',
+    'Storeroom (state in notes)', 'Under Stairs Cupboard', 'Utility',
+    'Utility Storeroom', 'W/C'
+  ];
+
   private destroyed$ = new Subject<void>();
 
   constructor(
@@ -131,9 +141,11 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
               photoCount: 0,
               hasNotes: false,
               status: 'NOT STARTED',
-              isFlooringService: true,
+              isFlooringService: false,
               notes: 'Floor Cleaning - Building A',
-              color: null
+              color: null,
+              selectedRooms: {},
+              roomCounts: {}
             };
             break;
           case '2':
@@ -145,9 +157,11 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
               photoCount: 2,
               hasNotes: true,
               status: 'COMPLETED',
-              isFlooringService: true,
+              isFlooringService: false,
               notes: 'Office 203 carpet replaced on schedule',
-              color: '#9c27b0'
+              color: '#9c27b0',
+              selectedRooms: {},
+              roomCounts: {}
             };
             break;
           case '3':
@@ -159,9 +173,11 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
               photoCount: 1,
               hasNotes: true,
               status: 'PART COMPLETED',
-              isFlooringService: true,
+              isFlooringService: false,
               notes: 'Waiting for additional materials',
-              color: null
+              color: null,
+              selectedRooms: {},
+              roomCounts: {}
             };
             break;
           default:
@@ -173,11 +189,21 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
               photoCount: 0,
               hasNotes: false,
               status: 'NOT STARTED',
-              isFlooringService: true,
+              isFlooringService: false,
               notes: '',
-              color: null
+              color: null,
+              selectedRooms: {},
+              roomCounts: {}
             };
         }
+        
+        // Initialize all rooms as unchecked and counts as 0
+        this.rooms.forEach(room => {
+          if (!this.plot.selectedRooms) this.plot.selectedRooms = {};
+          if (!this.plot.roomCounts) this.plot.roomCounts = {};
+          this.plot.selectedRooms[room] = false;
+          this.plot.roomCounts[room] = 0;
+        });
         
         console.log('Job details loaded successfully:', this.plot);
         this.loading = false;
@@ -360,5 +386,18 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
 
   cancel(): void {
     this.goBack();
+  }
+
+  isRoomChecked(room: string): boolean {
+    return !!(this.plot && this.plot.selectedRooms && this.plot.selectedRooms[room]);
+  }
+
+  onRoomCheckChange(room: string): void {
+    // Placeholder for any logic on check change
+  }
+
+  isAnyRoomChecked(): boolean {
+    if (!this.plot || !this.plot.selectedRooms) return false;
+    return this.rooms.some(room => !!this.plot.selectedRooms[room]);
   }
 } 

@@ -48,11 +48,39 @@
 
     <!-- Flooring service question -->
     <div class="flooring-service-container">
-      <div class="service-question">
-        <h3>Is this service for Tiled/Vinyl floors?</h3>
+      <div class="service-question" style="display: flex; align-items: center; gap: 8px;">
+        <h3 style="margin: 0;">Is this service for Tiled/Vinyl floors?</h3>
+        <mat-checkbox
+          [(ngModel)]="plot.isFlooringService"
+          color="primary"
+          style="margin-left: 8px;"
+          aria-label="Tiled/Vinyl floors service toggle"
+        ></mat-checkbox>
       </div>
     </div>
-
+<!-- Rooms section -->
+<div class="rooms-section" *ngIf="plot.isFlooringService">
+  <div style="font-weight: bold; color: #b71c1c; margin-bottom: 8px;">Rooms:</div>
+  <div class="rooms-grid">
+    <div *ngFor="let room of rooms" class="room-card" [class.checked]="isRoomChecked(room)">
+      <mat-checkbox
+        [(ngModel)]="plot.selectedRooms[room]"
+        (change)="onRoomCheckChange(room)"
+        color="primary"
+      >
+        {{ room }}
+      </mat-checkbox>
+      <input
+        type="number"
+        min="0"
+        class="room-count-input"
+        [(ngModel)]="plot.roomCounts[room]"
+        [disabled]="!isRoomChecked(room)"
+        placeholder="0"
+      />
+    </div>
+  </div>
+</div>
     <!-- Status selection -->
     <div class="status-selection-container">
       <button class="status-button" 
@@ -84,6 +112,8 @@
                 [(ngModel)]="plot.notes" 
                 placeholder="Enter notes here..."></textarea>
     </div>
+
+    
 
     <!-- Action buttons -->
     <div class="action-buttons-container">
