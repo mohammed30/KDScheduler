@@ -140,3 +140,4 @@ src/KDScheduler.Web.Host/node_modules
 src/KDScheduler.Web.Host/wwwroot/view-resources/Views/_Bundles
 src/KDScheduler.Web.Host/package-lock.json
 src/KDScheduler.Web.Host/wwwroot/view-resources/**/*.min.*
+/src/KDScheduler.Web.Host/wwwroot/uploads/evidence
