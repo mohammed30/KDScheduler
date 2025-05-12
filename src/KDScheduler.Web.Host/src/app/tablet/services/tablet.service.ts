@@ -1270,6 +1270,10 @@ export class TabletServiceProxy {
     };
     return this.http.get(url, options);
   }
+  UploadEvidence(formData: FormData): Observable<any> {
+    const url = `${this.baseUrl}/api/services/app/Customer/UploadEvidence`;
+    return this.http.post(url, formData);
+  }
   GetSiteContact(siteid: string): Observable<any> {
     const url = `${this.baseUrl}/api/services/app/Customer/GetSiteContact`;
     let params = new HttpParams().set('siteid', siteid);

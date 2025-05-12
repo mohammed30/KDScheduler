@@ -22,6 +22,8 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 
 // Components
 import { OverviewComponent } from './components/overview/overview.component';
@@ -41,6 +43,7 @@ import { CallOffComponent } from './components/call-off/call-off.component';
 import { ConfirmationDialogComponent } from './components/sign-off/confirmation-dialog/confirmation-dialog.component';
 import { SelectExtraPopupComponent } from './components/extras/select-extra-popup/select-extra-popup.component';
 import { SelectReasonPopupComponent } from './components/extras/select-reason-popup/select-reason-popup.component';
+import { EvidenceGalleryComponent } from './components/evidence-gallery/evidence-gallery.component';
 
 // Services
 import { CallOffService } from './services/call-off.service';
@@ -67,7 +70,8 @@ import { SelectExtraDialogComponent } from './components/extras/select-extra-dia
     SelectExtraDialogComponent,
     ConfirmationDialogComponent,
     SelectExtraPopupComponent,
-    SelectReasonPopupComponent
+    SelectReasonPopupComponent,
+    EvidenceGalleryComponent
   ],
   imports: [
     CommonModule,
@@ -114,7 +118,9 @@ import { SelectExtraDialogComponent } from './components/extras/select-extra-dia
     MatBadgeModule,
     MatChipsModule,
     MatCheckboxModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatDatepickerModule,
+    MatNativeDateModule
   ],
   providers: [
     CallOffService

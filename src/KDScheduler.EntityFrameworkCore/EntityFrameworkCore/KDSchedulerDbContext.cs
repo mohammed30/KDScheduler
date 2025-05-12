@@ -18,6 +18,7 @@ using KDScheduler.Chat;
 using KDScheduler.Colour;
 using KDScheduler.Customers;
 using KDScheduler.Editions;
+using KDScheduler.Evidences;
 using KDScheduler.ExtraProperties;
 using KDScheduler.Friendships;
 using KDScheduler.House_services;
@@ -93,7 +94,7 @@ public class KDSchedulerDbContext(DbContextOptions<KDSchedulerDbContext> options
     public virtual DbSet<Audit> Audit { get; set; }
 
     public virtual DbSet<CallOff> Calloff { get; set; }
-
+    public virtual DbSet<Evidence> Evidence { get; set; }
     /* Define an IDbSet for each entity of the application */
 
     public virtual DbSet<OpenIddictApplication> Applications { get; }

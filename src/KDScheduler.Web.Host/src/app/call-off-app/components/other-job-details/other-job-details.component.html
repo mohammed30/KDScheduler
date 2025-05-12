@@ -6,8 +6,15 @@
     </div>
     <div class="title">Other Job Details</div>
     <div class="actions">
-      <button class="photo-evidence-button" (click)="openPhotoEvidence()">
-        PHOTO EVIDENCE ({{plot?.photoCount || 0}})
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        style="display: none"
+        (change)="onPhotoSelected($event)"
+      />
+      <button class="photo-evidence-button" (click)="openEvidenceGallery()">
+        PHOTO EVIDENCE <span class="badge">{{ photoCount }}</span>
       </button>
     </div>
   </div>
@@ -137,4 +144,11 @@
     <p>No job details found for the given ID.</p>
     <button mat-stroked-button (click)="goBack()">Return to Jobs List</button>
   </div>
+
+  <app-evidence-gallery
+    [visible]="isEvidenceGalleryVisible"
+    [plotId]="plot?.id"
+    [plotName]="'Plot ' + plot?.id + ': ' + plot?.floors + ' ' + plot?.rooms"
+    (close)="isEvidenceGalleryVisible = false">
+  </app-evidence-gallery>
 </div> 

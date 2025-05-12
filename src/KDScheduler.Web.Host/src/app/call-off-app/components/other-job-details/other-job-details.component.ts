@@ -5,6 +5,10 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CallOffService } from '../../services/call-off.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { HttpClient } from '@angular/common/http';
+import { TabletServiceProxy } from '../../../tablet/services/tablet.service';
+import { MatDialog } from '@angular/material/dialog';
+import { EvidenceGalleryComponent } from '../evidence-gallery/evidence-gallery.component';
 
 interface Plot {
   id: string;
@@ -22,10 +26,19 @@ interface Plot {
   roomCounts?: { [key: string]: number };
 }
 
+export interface Evidence {
+  id: number;
+  plotId: number;
+  plotName: string;
+  filePath: string;
+  createdAt: string;
+}
+
 @Component({
   selector: 'app-other-job-details',
   templateUrl: './other-job-details.component.html',
-  styleUrls: ['./other-job-details.component.scss']
+  styleUrls: ['./other-job-details.component.scss'],
+  providers: [TabletServiceProxy]
 })
 export class OtherJobDetailsComponent implements OnInit, OnDestroy {
   callOffId: string;
@@ -34,6 +47,7 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
   error: string = null;
   plot: Plot = null;
   isSaving = false;
+  isEvidenceGalleryVisible = false;
   
   rooms: string[] = [
     'Bathroom', 'Bedroom', 'Cloakroom', 'Cupboard (state in notes)',
@@ -44,12 +58,15 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
   ];
 
   private destroyed$ = new Subject<void>();
+  photoCount = 0;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private callOffService: CallOffService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private http: HttpClient,
+    private tabletService: TabletServiceProxy,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -184,7 +201,7 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
             this.plot = {
               id: this.jobId,
               floors: '- floors',
-              rooms: 'x5 rooms',
+              rooms: 'x1 room',
               metres: 'N/A',
               photoCount: 0,
               hasNotes: false,
@@ -197,38 +214,15 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
             };
         }
         
-        // Initialize all rooms as unchecked and counts as 0
-        this.rooms.forEach(room => {
-          if (!this.plot.selectedRooms) this.plot.selectedRooms = {};
-          if (!this.plot.roomCounts) this.plot.roomCounts = {};
-          this.plot.selectedRooms[room] = false;
-          this.plot.roomCounts[room] = 0;
-        });
-        
-        console.log('Job details loaded successfully:', this.plot);
+        this.photoCount = this.plot.photoCount;
         this.loading = false;
-      } catch (err) {
-        console.error('Error creating plot object:', err);
+        this.fetchEvidence(); // Fetch actual evidence after loading plot details
+      } catch (error) {
+        console.error('Error loading job details:', error);
         this.error = 'Failed to load job details. Please try again.';
         this.loading = false;
       }
-    }, 500);
-    
-    // In a real application, you would call the service:
-    // this.callOffService.getJobDetails(this.jobId)
-    //   .pipe(takeUntil(this.destroyed$))
-    //   .subscribe(
-    //     (data) => {
-    //       this.plot = data;
-    //       console.log('Job details loaded successfully:', this.plot);
-    //       this.loading = false;
-    //     },
-    //     (error) => {
-    //       console.error('Error loading job details:', error);
-    //       this.error = 'Failed to load job details: ' + error.message;
-    //       this.loading = false;
-    //     }
-    //   );
+    }, 1000);
   }
 
   updateStatus(status: string): void {
@@ -399,5 +393,65 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
   isAnyRoomChecked(): boolean {
     if (!this.plot || !this.plot.selectedRooms) return false;
     return this.rooms.some(room => !!this.plot.selectedRooms[room]);
+  }
+
+  fetchEvidence(): void {
+    if (!this.plot || !this.plot.id) {
+      console.error('Cannot fetch evidence: plot ID is missing');
+      this.snackBar.open('Unable to fetch evidence. Missing job information.', 'Close', {
+        duration: 3000
+      });
+      return;
+    }
+    
+    console.log('Fetching evidence for job:', {
+      jobId: this.jobId,
+      callOffId: this.callOffId
+    });
+    
+    this.http.get<Evidence[]>(`/api/GetEvidence?plotId=${this.plot.id}`)
+      .subscribe({
+        next: (evidenceList) => {
+          this.photoCount = evidenceList.length;
+          this.plot.photoCount = this.photoCount;
+        },
+        error: (error) => {
+          console.error('Error fetching evidence:', error);
+          this.snackBar.open('An error occurred while fetching evidence.', 'Close', {
+            duration: 3000
+          });
+        }
+      });
+  }
+
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0 && this.plot) {
+      const file = input.files[0];
+      const formData = new FormData();
+      formData.append('file', file, file.name);
+      formData.append('plotId', this.plot.id);
+      this.tabletService.UploadEvidence(formData).subscribe({   
+        next: () => {
+          this.snackBar.open('Photo uploaded successfully', 'Close', { duration: 2000 });
+          this.photoCount++;
+          this.plot.photoCount = this.photoCount;
+          this.fetchEvidence(); // Refresh evidence list
+        },
+        error: () => {
+          this.snackBar.open('Failed to upload photo', 'Close', { duration: 3000 });
+        }
+      });
+    }
+  }
+
+  openEvidenceGallery(): void {
+    if (!this.plot || !this.plot.id) {
+      this.snackBar.open('Unable to open evidence gallery. Missing job information.', 'Close', {
+        duration: 3000
+      });
+      return;
+    }
+    this.isEvidenceGalleryVisible = true;
   }
 } 

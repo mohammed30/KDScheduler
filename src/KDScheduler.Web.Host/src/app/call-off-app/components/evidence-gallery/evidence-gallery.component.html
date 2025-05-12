@@ -1,0 +1,46 @@
+<div class="evidence-gallery-dialog" *ngIf="visible">
+  <div class="dialog-header">
+    <h2>{{ plotName }}</h2>
+    <button mat-icon-button (click)="onClose()" aria-label="Close">
+      ×
+    </button>
+  </div>
+
+  <div class="dialog-content">
+    <div class="gallery-container">
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Loading evidence...</p>
+      </div>
+
+      <div *ngIf="!loading && evidenceList.length === 0" class="no-evidence">
+        <!-- <mat-icon>photo_library</mat-icon> -->
+        <span style="font-size: 48px; color: #bdbdbd;">×</span>
+        <p>No evidence photos found</p>
+      </div>
+
+      <div *ngIf="!loading && evidenceList.length > 0" class="gallery-grid">
+        <div *ngFor="let evidence of evidenceList" class="evidence-item">
+          <img [src]="evidence.filePath" [alt]="evidence.plotName">
+          <div class="evidence-info">
+            <span class="timestamp">{{ evidence.createdAt | date:'medium' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog-actions">
+    <input
+      #fileInput
+      type="file"
+      accept="image/*"
+      style="display: none"
+      (change)="onAddPhoto($event)"
+    />
+    <button mat-raised-button color="primary" (click)="fileInput.click()">
+      Add Photo
+    </button>
+    <button mat-stroked-button (click)="onClose()">Close</button>
+  </div>
+</div> 

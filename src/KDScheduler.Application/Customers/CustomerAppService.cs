@@ -45,6 +45,9 @@ using static KDScheduler.Customers.CustomerAppService;
 using KDScheduler.Colour;
 using KDScheduler.Plot_colour;
 using Castle.MicroKernel;
+using KDScheduler.Evidences;
+using Microsoft.AspNetCore.Http;
+using System.IO;
 
 namespace KDScheduler.Customers;
 
@@ -62,13 +65,14 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
     private readonly IRepository<House_services.House_service> _houseServiceRepository;
     private readonly IRepository<Colours> _coloursRepository;
     private readonly IRepository<Plot_colours> _plot_coloursRepository;
+    private readonly IRepository<Evidence> _evidencesRepository;
 
 
     private readonly IRepository<Plot> _plotRepository;
     private readonly IRepository<Plot_services.Plot_service> _plotServiceRepository;
     private readonly IRepository<Site_Contacts.Site_Contact> _siteContactRepository;
     private readonly IRepository<Staffs.Staff> _staffRepository;
-    
+
     private readonly ICustomerExcelExporter _customerExcelExporter;
 
     public CustomerAppService(
@@ -87,6 +91,8 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         IRepository<Plot_services.Plot_service> plotServiceRepository,
         IRepository<Site_Contacts.Site_Contact> siteContactRepository,
         IRepository<Staffs.Staff> staffRepository,
+        IRepository<Evidence> evidenceRepository,
+
         ICustomerExcelExporter customerExcelExporter
     )
     {
@@ -105,6 +111,7 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         _plot_coloursRepository = plot_coloursRepository;
         _reminderRepository = reminderRepository;
         _staffRepository = staffRepository;
+        _evidencesRepository = evidenceRepository;
         _customerExcelExporter = customerExcelExporter;
     }
 
@@ -2335,6 +2342,53 @@ public class CustomerAppService : KDSchedulerAppServiceBase, ICustomerAppService
         {
             // Log if you have a logger
             throw new Exception($"Error retrieving plot services for Plot ID {plotid}: {e.Message}", e);
+        }
+    }
+    [HttpPost]
+    [AbpAllowAnonymous]
+    public async Task UploadEvidence(IFormFile file, string plotId)
+    {
+        try
+        {
+            if (file == null || file.Length == 0)
+                throw new UserFriendlyException("No file was uploaded.");
+
+            if (!int.TryParse(plotId, out int intPlotId))
+                throw new UserFriendlyException("Invalid plot ID.");
+
+            var fileExtension = Path.GetExtension(file.FileName);
+            var fileName = $"Evidence_{plotId}_{DateTime.Now:yyyyMMddHHmmss}{fileExtension}";
+            var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "evidence");
+
+            if (!Directory.Exists(uploadPath))
+                Directory.CreateDirectory(uploadPath);
+
+            var filePath = Path.Combine(uploadPath, fileName);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var evidence = new Evidence
+            {
+                PlotId = intPlotId,
+                PlotName="testplot",
+                FilePath = $"uploads/evidence/{fileName}",
+                CreatedAt = DateTime.Now,
+                TenantId=1
+            };
+
+            await _evidencesRepository.InsertAsync(evidence);
+        }
+        catch (UserFriendlyException ex)
+        {
+            Logger.Error("A user-friendly error occurred while uploading evidence.", ex);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Logger.Error("An unexpected error occurred while uploading evidence.", ex);
+            throw new UserFriendlyException("An error occurred while uploading the evidence. Please try again.");
         }
     }
     public async Task<PlotPagedResult<Dictionary<string, object>>> GetInitialGridData(
