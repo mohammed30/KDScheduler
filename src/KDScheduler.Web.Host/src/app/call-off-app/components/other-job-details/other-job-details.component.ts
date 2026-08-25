@@ -409,19 +409,19 @@ export class OtherJobDetailsComponent implements OnInit, OnDestroy {
       callOffId: this.callOffId
     });
     
-    this.http.get<Evidence[]>(`/api/GetEvidence?plotId=${this.plot.id}`)
-      .subscribe({
-        next: (evidenceList) => {
-          this.photoCount = evidenceList.length;
-          this.plot.photoCount = this.photoCount;
-        },
-        error: (error) => {
-          console.error('Error fetching evidence:', error);
-          this.snackBar.open('An error occurred while fetching evidence.', 'Close', {
-            duration: 3000
-          });
-        }
-      });
+  //   this.http.get<Evidence[]>(`/api/GetEvidence?plotId=${this.plot.id}`)
+  //     .subscribe({
+  //       next: (evidenceList) => {
+  //         this.photoCount = evidenceList.length;
+  //         this.plot.photoCount = this.photoCount;
+  //       },
+  //       error: (error) => {
+  //         console.error('Error fetching evidence:', error);
+  //         this.snackBar.open('An error occurred while fetching evidence.', 'Close', {
+  //           duration: 3000
+  //         });
+  //       }
+  //     });
   }
 
   onPhotoSelected(event: Event): void {

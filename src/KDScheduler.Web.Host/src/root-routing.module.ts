@@ -4,7 +4,7 @@ import { AppUiCustomizationService } from '@shared/common/ui/app-ui-customizatio
 import { LoginTabletComponent } from 'app/tablet/login/login-tablet.component';
 
 const routes: Routes = [
-  { path: '', redirectTo: '/app/main/dashboard', pathMatch: 'full' },
+  { path: '', redirectTo: '/app/main/mainPage', pathMatch: 'full' },
   {
     path: 'tablet-login',
     component: LoginTabletComponent,
@@ -22,7 +22,7 @@ const routes: Routes = [
     path: 'could-not-connect-server',
     loadChildren: () => import('connection-failed/connection-failed.module').then((m) => m.ConnectionFailedModule),
   },
-  { path: '**', redirectTo: '/app/main/dashboard' },
+  { path: '**', redirectTo: '/app/main/mainPage' },
 ];
 
 @NgModule({

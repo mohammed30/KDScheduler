@@ -34,7 +34,7 @@ import { LoginTabletComponent } from './tablet/login/login-tablet.component';
             path: '',
             children: [
               { path: 'notifications', component: NotificationsComponent },
-              { path: '', redirectTo: '/app/main/dashboard', pathMatch: 'full' },
+              { path: '', redirectTo: '/app/main/mainPage', pathMatch: 'full' },
             ],
           },
           {

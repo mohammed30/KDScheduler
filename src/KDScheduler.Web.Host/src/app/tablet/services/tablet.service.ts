@@ -22,6 +22,7 @@ import {
 import { mergeMap as _observableMergeMap, catchError as _observableCatch, catchError } from 'rxjs/operators';
 import { RemindersDto } from '@shared/service-proxies/service-proxies';
 import { ConsoleLogger } from '@node_modules/@microsoft/signalr/dist/esm/Utils';
+import { Evidence } from '../../call-off-app/components/evidence-gallery/evidence-gallery.component';
 
 
 @Injectable()
@@ -1382,6 +1383,20 @@ export class TabletServiceProxy {
       params: params,
     };
     return this.http.get(url, options);
+  }
+  /**
+   * Loads evidence for a given plot.
+   * @param plotId The plot ID to fetch evidence for.
+   * @returns Observable of Evidence array.
+   */
+  getEvidence(plotId: string): Observable<Evidence[]> {
+    const url = `${this.baseUrl}/api/services/app/Customer/GetEvidence`;
+    const params = new HttpParams().set('plotId', plotId);
+    const options = {
+      params,
+      headers: new HttpHeaders({ Accept: 'application/json' }),
+    };
+    return this.http.get<Evidence[]>(url, options);
   }
 }
 const priorityEntities: PriorityEntity[] = [

@@ -2,6 +2,8 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TabletServiceProxy } from '@app/tablet/services/tablet.service';
+import { Observable } from 'rxjs';
+import { HttpParams, HttpHeaders } from '@angular/common/http';
 
 export interface Evidence {
   id: number;
@@ -34,24 +36,24 @@ export class EvidenceGalleryComponent {
 
   ngOnChanges() {
     if (this.visible && this.plotId) {
-      // this.loadEvidence();
+      this.loadEvidence();
     }
   }
 
   loadEvidence(): void {
     this.loading = true;
-    this.http.get<Evidence[]>(`/api/GetEvidence?plotId=${this.plotId}`)
-      .subscribe({
-        next: (list) => {
-          this.evidenceList = list;
-          this.loading = false;
-        },
-        error: (error) => {
-          console.error('Error loading evidence:', error);
-          this.snackBar.open('Failed to load evidence', 'Close', { duration: 3000 });
-          this.loading = false;
-        }
-      });
+    this.tabletService.getEvidence(this.plotId).subscribe({
+      next: (list) => {
+        this.evidenceList = list;
+        console.log(this.evidenceList);
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error loading evidence:', error);
+        this.snackBar.open('Failed to load evidence', 'Close', { duration: 3000 });
+        this.loading = false;
+      }
+    });
   }
 
   onAddPhoto(event: Event): void {
@@ -62,9 +64,13 @@ export class EvidenceGalleryComponent {
       formData.append('file', file, file.name);
       formData.append('plotId', this.plotId);
       formData.append('plotName', this.plotName);
+      formData.append('createdAt', new Date().toISOString());
+      formData.append('createdBy', 'Tablet'); 
+
+    
 
       this.loading = true;
-      this.http.post('/api/UploadEvidence', formData).subscribe({
+      this.tabletService.UploadEvidence(formData).subscribe({ 
         next: () => {
           this.loadEvidence();
           this.snackBar.open('Photo uploaded successfully', 'Close', { duration: 2000 });
