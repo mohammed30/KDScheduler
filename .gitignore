@@ -141,3 +141,11 @@ src/KDScheduler.Web.Host/wwwroot/view-resources/Views/_Bundles
 src/KDScheduler.Web.Host/package-lock.json
 src/KDScheduler.Web.Host/wwwroot/view-resources/**/*.min.*
 /src/KDScheduler.Web.Host/wwwroot/uploads/evidence
+*.rar
+
+# npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
